@@ -115,6 +115,26 @@ def test_restore_brings_down_results_and_checkpoints_only(tmp_path, no_folder_re
     assert not mirror.push().changed
 
 
+def test_a_wanted_filter_leaves_the_other_files_on_the_drive(tmp_path, no_folder_resolution):
+    drive = colab_drive()
+    mirror = FakeDrive(
+        tmp_path / "local", drive, wanted=lambda r: not r.startswith(("checkpoints/", "results/progress/"))
+    )
+
+    assert mirror.restore() == 1
+    assert set(local_files(mirror.local_dir)) == {"results/settings.json"}
+    assert mirror.pull() == []
+    assert not mirror.push().changed                         # nothing trashed on the Drive
+
+    assert mirror.pull(("checkpoints/ocm.pth",)) == ["checkpoints/ocm.pth"]
+    assert (mirror.local_dir / "checkpoints/ocm.pth").read_bytes() == b"weights"
+
+    write(mirror.local_dir / "results/progress/a.state.pt", "rewritten")
+    mirror.push()
+    states = [e for e in drive.values() if e["name"] == "a.state.pt"]
+    assert len(states) == 3 and any(e.get("data") == b"rewritten" for e in states)
+
+
 def test_a_push_before_a_restore_is_refused(tmp_path):
     with pytest.raises(RuntimeError):
         FakeDrive(tmp_path, {}).push()

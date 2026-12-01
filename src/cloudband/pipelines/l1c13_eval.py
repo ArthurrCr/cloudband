@@ -159,6 +159,55 @@ def seed_counts_path(results_dir: Path, seed: int) -> Path:
     return counts_path(results_dir, SPLIT, f"{EXPERIMENT.name}-seed{seed}")
 
 
+def _scored_or_ready(store, results_dir: Path) -> list[int]:
+    """Seeds whose counts are saved, or whose three networks have finished training."""
+    ocm_protocol, _ = EXPERIMENT.protocols()
+    trained = set(seeds_ready(store))
+    return [
+        seed
+        for seed in ocm_protocol.seeds
+        if seed_counts_path(results_dir, seed).exists() or seed in trained
+    ]
+
+
+# ---- what the evaluation needs from the shared folder ---------------------------
+
+
+def restored_at_start(relative: str) -> bool:
+    """The files of the shared folder downloaded when the evaluation starts.
+
+    results/ without progress/: counts, manifests and reports, all small. The epoch
+    states of progress/ are not used, and of checkpoints/ only those still to be scored
+    are downloaded afterwards (checkpoints_to_fetch), instead of every run ever trained.
+    """
+    return relative.startswith("results/") and not relative.startswith("results/progress/")
+
+
+def checkpoints_to_fetch(store, results_dir: Path, recipe=None) -> list[Path]:
+    """The checkpoints of the finished 13-band and RegNetZ seeds whose counts are not saved.
+
+    A run is finished when its manifest is in results/, which restored_at_start brings.
+    """
+    from cloudband.train import regnetz_recipe
+
+    recipe = recipe or regnetz_recipe.RegNetZRecipe()
+    ocm_protocol, _ = EXPERIMENT.protocols()
+
+    def finished(name: str) -> bool:
+        return store.manifest_path(name).exists()
+
+    names = []
+    for seed in ocm_protocol.seeds:
+        members = list(checkpoint_names(seed).values())
+        if not seed_counts_path(results_dir, seed).exists() and all(map(finished, members)):
+            names += members
+    for seed in recipe.seeds:
+        name = recipe.checkpoint_name(seed)
+        if not regnetz_counts_path(results_dir, seed).exists() and finished(name):
+            names.append(name)
+    return [store.checkpoint_path(name) for name in names]
+
+
 # ---- test data ------------------------------------------------------------------
 
 
@@ -199,9 +248,12 @@ def score_trained(
     load: Callable[[int], Mapping[str, torch.nn.Module]] | None = None,
     log: Log = print,
 ) -> dict[int, pd.DataFrame]:
-    """Counts of every finished 13-band seed on the L1C test; models load only if needed."""
+    """Counts of every finished 13-band seed on the L1C test; models load only if needed.
+
+    A seed whose counts are saved is read back, with or without its checkpoints here.
+    """
     load = load or (lambda seed: load_members(store, seed, device))
-    ready = seeds_ready(store)
+    ready = _scored_or_ready(store, results_dir)
     log(f"13-band seeds finished for every network: {ready}")
     counts = {}
     for seed in ready:
@@ -309,7 +361,8 @@ def score_regnetz(
     """Counts of every finished RegNetZ seed on the L1C test (empty while none is done).
 
     The model reads each patch as in training (regnetz_recipe.predict_classes); the
-    counts are saved, and read back on the next run instead of scoring again.
+    counts are saved, and read back on the next run instead of scoring again (with or
+    without the checkpoint here).
     """
     from cloudband.train import regnetz_recipe
 
@@ -319,7 +372,11 @@ def score_regnetz(
             recipe, store.checkpoint_path(recipe.checkpoint_name(seed)), device
         )
     )
-    ready = [s for s in recipe.seeds if store.is_done(recipe.checkpoint_name(s))]
+    ready = [
+        s
+        for s in recipe.seeds
+        if regnetz_counts_path(results_dir, s).exists() or store.is_done(recipe.checkpoint_name(s))
+    ]
     log(f"RegNetZ seeds finished: {ready}")
     counts = {}
     for seed in ready:

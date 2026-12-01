@@ -184,23 +184,30 @@ def _(
 
 
 @app.cell
-def _(DriveMirror, PROJECT_DIR, RunStore, WORK_DIR, drive, start):
-    # The shared folder of the training, read through the Drive API: the counts of the
-    # R-G-NIR models and of the published versions are read, the 13-band checkpoints
-    # are scored, and what this notebook writes goes back in the last cell.
+def _(DriveMirror, PROJECT_DIR, RunStore, WORK_DIR, drive, l1c13_eval, start):
+    # The shared folder of the training, read through the Drive API. Only results/
+    # (without the epoch states) comes down at first: the counts of the R-G-NIR models
+    # and of the published versions, and the manifests of the finished runs. Then only
+    # the checkpoints of the seeds not scored yet. What this notebook writes goes back
+    # in the last cell.
     DRIVE_FOLDER = ("cloudband_treino",)
     TRAINING_DIR = WORK_DIR / "cloudband_treino"
     RESULTS_DIR = TRAINING_DIR / "results"
     FIGURES_DIR = RESULTS_DIR / "figures"
 
     session = start(PROJECT_DIR, require_accelerator=True)
-    drive_mirror = DriveMirror(drive, TRAINING_DIR, drive_folder=DRIVE_FOLDER)
-    print(f"{drive_mirror.restore()} file(s) restored from {drive_mirror.where}")
+    drive_mirror = DriveMirror(
+        drive, TRAINING_DIR, drive_folder=DRIVE_FOLDER, wanted=l1c13_eval.restored_at_start
+    )
+    print(f"{drive_mirror.restore()} file(s) of results/ restored from {drive_mirror.where}")
     store = RunStore(
         results_dir=RESULTS_DIR,
         checkpoint_dir=TRAINING_DIR / "checkpoints",
         source_dir=PROJECT_DIR / "models",
     )
+    _needed = l1c13_eval.checkpoints_to_fetch(store, RESULTS_DIR)
+    drive_mirror.pull(tuple(drive_mirror.relative(_path) for _path in _needed))
+    print(f"{len(_needed)} checkpoint(s) still to score downloaded")
     return FIGURES_DIR, RESULTS_DIR, drive_mirror, session, store
 
 

@@ -110,6 +110,13 @@ def test_the_molab_evaluation_only_calls_the_pipeline_and_sends_its_results():
     assert text.index("drive_mirror.push_all()") > text.index('figure_by_share(combined, "shadow")')
 
 
+def test_the_molab_evaluation_downloads_only_what_it_reads():
+    text = MOLAB_EVALUATION.read_text()
+    assert "wanted=l1c13_eval.restored_at_start" in text
+    assert text.index("l1c13_eval.checkpoints_to_fetch(") < text.index("l1c13_eval.score_trained(")
+    assert "drive_mirror.pull(" in text
+
+
 def test_the_evaluations_give_torch_a_device_it_accepts():
     """Session.device describes the GPU ("cuda:<name>"); torch.load refuses it as a device."""
     for text in (MOLAB_EVALUATION.read_text(), "\n".join(evaluation_code())):

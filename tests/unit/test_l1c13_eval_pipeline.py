@@ -218,3 +218,68 @@ def test_regnetz_stays_out_until_every_seed_is_trained(scored):
     assert l1c13_eval.share_models(scored.combined) == l1c13_eval.SHARE_MODELS
     with pytest.raises(ValueError, match="RegNetZ"):
         l1c13_eval.table_regnetz(scored.report)
+
+
+def test_the_evaluation_starts_from_results_without_the_epoch_states():
+    assert l1c13_eval.restored_at_start("results/phase2-v2-crop2-counts-test-seed0.csv")
+    assert l1c13_eval.restored_at_start("results/unet-regnetz-d8-l1c13-ft-v1-seed42.json")
+    assert not l1c13_eval.restored_at_start("results/progress/run.state.pt")
+    assert not l1c13_eval.restored_at_start("checkpoints/ocm-rgn-seed0.pth")
+
+
+def test_only_the_checkpoints_of_finished_seeds_not_yet_scored_are_fetched(tmp_path):
+    from cloudband.train.regnetz_recipe import RegNetZRecipe
+    from cloudband.train.store import RunStore
+
+    store = RunStore(tmp_path / "results", tmp_path / "checkpoints", tmp_path / "models")
+    recipe = RegNetZRecipe(seeds=(42, 43))
+    for seed in (0, 1, 2):
+        for name in l1c13_eval.checkpoint_names(seed).values():
+            store.manifest_path(name).write_text("{}")
+    store.manifest_path(l1c13_eval.checkpoint_names(3)["swin"]).write_text("{}")
+    for seed in recipe.seeds:
+        store.manifest_path(recipe.checkpoint_name(seed)).write_text("{}")
+    l1c13_eval.seed_counts_path(store.results_dir, 0).write_text("")
+    l1c13_eval.regnetz_counts_path(store.results_dir, 42).write_text("")
+
+    fetched = l1c13_eval.checkpoints_to_fetch(store, store.results_dir, recipe)
+
+    expected = [
+        *l1c13_eval.checkpoint_names(1).values(), *l1c13_eval.checkpoint_names(2).values(),
+        recipe.checkpoint_name(43),
+    ]
+    assert fetched == [store.checkpoint_path(name) for name in expected]
+
+
+def test_saved_counts_are_read_back_without_their_checkpoints(scored):
+    again = l1c13_eval.score_trained(
+        scored.setting.cache, None, Store(done=False), scored.setting.results, "cpu",
+        load=lambda seed: pytest.fail("a saved seed was scored again"), log=lambda m: None,
+    )
+    assert sorted(again) == [0, 1, 2, 3, 4]
+
+
+def test_saved_regnetz_counts_are_read_back_without_their_checkpoints(scored, monkeypatch):
+    from cloudband.train.regnetz_recipe import RegNetZRecipe
+
+    recipe = RegNetZRecipe(seeds=(42, 43))
+    import cloudband.train.regnetz_recipe as rr
+
+    monkeypatch.setattr(
+        rr, "predict_classes",
+        lambda model, image, recipe, device: (
+            model(torch.zeros(1, 3, *image.shape[-2:])).argmax(1).squeeze(0).numpy()
+        ),
+    )
+    names = {recipe.checkpoint_name(s) for s in recipe.seeds}
+    first = l1c13_eval.score_regnetz(
+        scored.setting.cache, None, regnetz_store(names), scored.setting.results, "cpu",
+        recipe=recipe, load=lambda seed: Fixed(annotation(0), strength=3.0, seed=seed),
+        log=lambda m: None,
+    )
+    again = l1c13_eval.score_regnetz(
+        scored.setting.cache, None, regnetz_store(set()), scored.setting.results, "cpu",
+        recipe=recipe, load=lambda seed: pytest.fail("a saved seed was scored again"),
+        log=lambda m: None,
+    )
+    assert sorted(again) == sorted(first) == [42, 43]

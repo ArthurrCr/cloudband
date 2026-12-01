@@ -131,6 +131,9 @@ class DriveMirror:
     local_dir: Path
     drive_folder: tuple[str, ...] = ("cloudband_treino",)
     mirrored: tuple[str, ...] = MIRRORED
+    # which files restore() and pull() bring down (relative paths); None: every file.
+    # The others stay on the Drive, listed only, so a push still replaces them in place.
+    wanted: Callable[[str], bool] | None = None
     settle_seconds: float = 60.0
     clock: Callable[[], float] = time.time
     log: Callable[[str], None] = print
@@ -250,6 +253,9 @@ class DriveMirror:
         except FileNotFoundError:
             return None
 
+    def _wants(self, relative: str) -> bool:
+        return self.wanted is None or self.wanted(relative)
+
     def _locally_changed(self, relative: str) -> bool:
         return self._local_signature(relative) != self._pushed.get(relative)
 
@@ -282,7 +288,10 @@ class DriveMirror:
         return changed
 
     def restore(self) -> int:
-        """Download results/ and checkpoints/ of the Drive folder. Returns the file count."""
+        """Download results/ and checkpoints/ of the Drive folder (the wanted files only).
+
+        Returns the count of files downloaded or already in step.
+        """
         with self._lock:
             self.local_dir.mkdir(parents=True, exist_ok=True)
             self._folders = {"": resolve_path(self.service, self.drive_folder)}
@@ -290,16 +299,24 @@ class DriveMirror:
             for top in self.mirrored:
                 self._list(top, True, found)
             listed = {relative: pick_copy(copies) for relative, copies in found.items()}
-            total = sum(int(c.get("size", 0)) for c in listed.values())
-            self.log(f"downloading {len(listed)} file(s), {total / 1e9:.2f} GB, from {self.where}")
-            self._pull_listed(listed, scope=lambda _r: True)
+            self._seen.update(listed)
+            kept = {r: c for r, c in listed.items() if self._wants(r)}
+            total = sum(int(c.get("size", 0)) for c in kept.values())
+            left = f" ({len(listed) - len(kept)} left on the Drive)" if len(kept) < len(listed) else ""
+            self.log(
+                f"downloading {len(kept)} file(s), {total / 1e9:.2f} GB, from {self.where}{left}"
+            )
+            self._pull_listed(kept, scope=self._wants)
             for top in self.mirrored:
                 (self.local_dir / top).mkdir(parents=True, exist_ok=True)
             self._restored = True
-            return len(listed)
+            return len(kept)
 
     def pull(self, relative_paths: tuple[str, ...] | None = None) -> list[str]:
-        """Bring down what other sessions changed: everything, or only the given files."""
+        """Bring down what other sessions changed: every wanted file, or the given files.
+
+        Files named here are brought down even when the wanted filter leaves them out.
+        """
         if not self._restored:
             raise RuntimeError("restore() must succeed before a pull")
         with self._lock:
@@ -307,15 +324,19 @@ class DriveMirror:
             if relative_paths is None:
                 for top in self.mirrored:
                     self._list(top, True, found)
-                wanted = None
+                for relative, copies in list(found.items()):
+                    if not self._wants(relative):
+                        self._seen[relative] = pick_copy(copies)
+                        del found[relative]
+                named = None
             else:
-                wanted = set(relative_paths)
-                for folder in sorted({PurePosixPath(r).parent.as_posix() for r in wanted}):
+                named = set(relative_paths)
+                for folder in sorted({PurePosixPath(r).parent.as_posix() for r in named}):
                     self._list(folder, False, found)
-                found = {r: c for r, c in found.items() if r in wanted}
+                found = {r: c for r, c in found.items() if r in named}
             listed = {relative: pick_copy(copies) for relative, copies in found.items()}
             return self._pull_listed(
-                listed, scope=lambda r: wanted is None or r in wanted
+                listed, scope=lambda r: self._wants(r) if named is None else r in named
             )
 
     def push(
