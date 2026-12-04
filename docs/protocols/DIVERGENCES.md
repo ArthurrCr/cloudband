@@ -306,8 +306,13 @@ Status: resolved by a decision, recorded in ADR-0023 D2.
 
 The OmniCloudMask training notebook builds one `Learner` per backbone and calls `fine_tune`
 with a single base learning rate, so `regnety_004` and `convnextv2_nano` share it. The rate
-is not tuned per backbone in the paper, and the value in our native configuration (0.005) has
-no source we could find, which is listed as open.
+is not tuned per backbone in the paper. Its value is in the paper itself (corrected on
+04/12/2026; this entry said earlier that it had no source): "The OCM models were trained using
+the Fastai fine-tune method for 50 frozen epochs and 50 unfrozen epochs with an initial
+learning rate of 0.005". That is V1. The public notebook, published with the V2 weights and
+updated for V3, uses 15 + 15 epochs and `base_lr = 0.001` instead. Our native configuration
+keeps the paper's 0.005; the shared protocol takes its epochs from the notebook and searches
+the rate (`docs/protocols/configuracoes_de_treino.md`, section 4).
 
 Our protocol searches the rate of each network over the same grid with the same proxy budget
 (ADR-0023 D2), so the two OCM backbones may end up at different rates. This departs from the
@@ -500,3 +505,41 @@ differs in loss, optimiser, schedule, epoch budget and its stopping rule, batch,
 augmentation (none here), learning-rate selection, and the padding in the loss. The three can
 be read side by side on the same test patches, as the published OmniCloudMask versions are, but
 a difference between them is not one of architecture.
+
+## D20. OmniCloudMask training: what the sources leave open, and our checkpoint rule
+
+Status: recorded on 04/12/2026, from the paper, the authors' repository history and the
+Hugging Face card of the V4 training data. The full table is in
+`docs/protocols/configuracoes_de_treino.md`.
+
+1. **Effective batch of V1.** The paper says "the batch size was set to 4, gradient
+   accumulation was set to 32". In fastai, `GradientAccumulation(n_acc)` counts samples, not
+   steps, so `n_acc=32` would be an effective batch of 32; read as 32 steps it is 128. This
+   project uses 128 for both architectures (ADR-0023). The public notebooks pass
+   `GradientAccumulation(128)` with a batch of 10, an update every 13 steps (130 samples).
+2. **Checkpoint of V1.** Not found in the passages of the paper we could read; it reports
+   "the final loss on the validation dataset" (0.29 RegNetY, 0.26 ConvNeXtV2). The public V2
+   and V3 notebooks have no checkpoint callback, so they keep the weights of the last epoch.
+3. **Which data V3 used.** The notebook committed with the V3 weights (`8c9809c`, internal name
+   `OCM_7.43_R_G_NIR_test`, the same number as the V3 weights) also trains on CloudSEN12
+   scribble and 2k, which `MODEL_CHANGELOG.md` assigns to V4. Which list the published V3
+   weights used cannot be told from the sources.
+4. **V2 code.** The first public notebook (`8df79b6`) was committed an hour after the V2
+   weights, with the internal name `OCM_6.45_RG_NIR` against `OCM_6.43` on the published
+   weights: a nearby version, not shown to be the same one. Its `BatchResample` already draws
+   the interpolation (bilinear or nearest, with or without antialiasing), so the random
+   interpolation of V2 is now seen in code of that date, not only inferred from the changelog.
+5. **Possible overlap of V4 with our test split.** The V4 card counts CloudSEN12 scribble
+   (20,000) and 2k (1,694) from their train, validation and test splits as training data,
+   while CloudSEN12 test itself (975 patches at two levels) is evaluation only. Whether those
+   scribble and 2k patches share ROIs with the high-quality test patches scored here was not
+   checked. An independent audit (`syre-ai/cloudmask-acceptance-audit`) reports no shared
+   scene ids or spatial overlap on the 960 test scenes it screened. Until checked, a published
+   V4 (and possibly V3) result on our test split carries this caveat.
+6. **Our checkpoint is the best epoch of the second phase.** fastai's `SaveModelCallback`
+   resets its best value at every `fit` (`reset_on_fit=True`) and reloads the best weights at
+   the end of each. `fine_tune`, as run here, is two fits. So the second phase starts from the
+   best weights of the first, and the saved checkpoint is the lowest validation loss of epochs
+   16 to 30, not of all 30. The same holds for the learning-rate proxy (epochs 6 to 10). The
+   `best_epoch` field of the manifests is the minimum over all 30 epochs and would disagree
+   only if the global minimum fell in the first phase. The rule is the same for OCM and Swin.
