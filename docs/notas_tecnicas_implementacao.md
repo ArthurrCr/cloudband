@@ -576,6 +576,10 @@ L1C: Focal Tversky, Adam 1e-4, ReduceLROnPlateau, até 50 épocas com early stop
 `notebooks/06_regnetz/train_regnetz_ft_molab.py`. Retomada por época como nos outros treinos. Não é comparação
 controlada com OCM e Swin (DIVERGENCES D19).
 
+### Resultados
+
+Os números de teste das fases 2 e 2b e da RegNetZ, com a fonte de cada um, estão em `docs/results/fase2.md`.
+
 ### Fases 3 e 4 (não iniciadas)
 
 Pacotes vazios no repositório: `features/`, `tokens/`, `ranking/`, `lobo/`, `sensors/`.

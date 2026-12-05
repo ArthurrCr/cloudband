@@ -1,0 +1,268 @@
+# Resultados da fase 2: OCM × Swin-T + UPerNet, e a U-Net + RegNetZ-D8
+
+Este documento reúne os resultados de teste da fase 2. Cada número vem de um CSV gravado pela avaliação na pasta
+compartilhada `cloudband_treino/results/` do Google Drive; o nome do arquivo está indicado em cada tabela. Os CSVs
+não ficam no repositório. O código que os produz está aqui.
+
+O documento tem três partes:
+
+1. R-G-NIR: L1C e L2A, lido em 19/11/2026.
+2. 13 bandas: L1C, lido em 28/11/2026.
+3. U-Net + RegNetZ-D8: 13 bandas, L1C, lido em 01/12/2026.
+
+O que limita cada leitura está em `../LIMITATIONS.md`. As decisões de protocolo estão em
+`../protocols/DIVERGENCES.md`.
+
+---
+
+## Como os números foram obtidos
+
+**Dados.** É o split de teste do CloudSEN12+, com rótulos de alta qualidade: 975 patches de 509 × 509 pixels, que
+são 195 locais (ROIs) com 5 datas cada. Os patches foram lidos com o recorte corrigido (DIVERGENCES D17). O nível
+principal é o L1C, e o L2A entra como leitura secundária só no experimento R-G-NIR.
+
+**Métrica.** A métrica é a acurácia balanceada (BOA) de cada experimento binário do CloudSEN12:
+
+- clear: céu limpo contra o resto;
+- cloud: nuvem espessa e fina contra o resto;
+- shadow: sombra de nuvem contra o resto.
+
+Cada inferência grava a matriz de confusão de cada patch e experimento (`phase2-v2-crop2-counts-*.csv`); todas as
+estatísticas saem dessas contagens (`src/cloudband/eval/phase2.py`).
+
+- **BOA mediano por patch.** É a convenção do CloudSEN12 (Aybar et al., 2022, Tabela 6). Calcula-se o BOA de cada
+  patch e toma-se a mediana sobre os patches em que ele é definido, isto é, os que têm a classe e o complemento. O
+  n é o mesmo para todos os modelos: clear 709, cloud 772, shadow 671. Para cada seed tira-se uma mediana, e a
+  tabela mostra a média e o desvio padrão dessas medianas entre as seeds.
+- **Comparação pareada por ROI.** Primeiro, cada modelo é reduzido à média das suas 5 seeds. Depois, o BOA de cada
+  ROI é calculado somando as contagens dos seus 5 patches. A tabela traz:
+  - a diferença média A − B, em pontos de BOA;
+  - o intervalo de 95% por bootstrap das ROIs (10.000 reamostragens);
+  - a fração das ROIs em que A é melhor;
+  - o p do teste de postos sinalizados de Wilcoxon, ajustado por Holm sobre os três experimentos da comparação.
+
+  A unidade é a ROI porque as 5 datas de um mesmo local não são independentes.
+- **Versões publicadas do OmniCloudMask.** As versões 1.0 a 4.0 foram avaliadas com o pacote 1.7.0 e os pesos atuais
+  (DIVERGENCES D9, D13, D14). Servem de referência: foram treinadas com outros dados e outra receita.
+
+**Código e notebooks.**
+
+| Parte | Lógica | Notebook |
+|---|---|---|
+| R-G-NIR | `src/cloudband/pipelines/phase2_eval.py` | `notebooks/00_baselines/score_ocm_cloudsen12.ipynb` |
+| 13 bandas e RegNetZ | `src/cloudband/pipelines/l1c13_eval.py` | `notebooks/05_l1c13_training/evaluate_l1c13_molab.py` |
+
+Os modelos treinados por nós usaram 5 seeds cada:
+
+- OCM: ensemble de regnety_004 e convnextv2_nano;
+- Swin-T + UPerNet;
+- RegNetZ-D8.
+
+O OCM e o Swin seguem o protocolo da ADR-0023 rev. 2, e a RegNetZ segue a receita da DIVERGENCES D19.
+
+---
+
+## 1. R-G-NIR (treino em L1C + L2A)
+
+### BOA mediano por patch (%), teste L1C, média ± DP das 5 seeds
+
+Fonte: `phase2-v2-report-test-median-per-patch-per-seed.csv`.
+
+| Modelo | clear | cloud | shadow |
+|---|---|---|---|
+| OCM publicado 1.0 | 91,57 | 92,78 | 89,31 |
+| OCM publicado 2.0 | 90,69 | 92,26 | 89,58 |
+| OCM publicado 3.0 | 91,84 | 92,67 | 90,47 |
+| OCM publicado 4.0 | 92,27 | 93,16 | 90,33 |
+| OCM (ensemble) | 91,58 ± 0,16 | 92,68 ± 0,07 | 90,40 ± 0,53 |
+| regnety sozinha | 91,52 ± 0,10 | 92,85 ± 0,12 | 90,22 ± 0,25 |
+| convnext sozinha | 90,53 ± 0,22 | 91,66 ± 0,23 | 89,41 ± 1,02 |
+| Swin-T + UPerNet | 91,46 ± 0,30 | 92,50 ± 0,10 | 88,61 ± 0,58 |
+
+### OCM × Swin por ROI, teste L1C (pontos de BOA, IC 95%, % das ROIs em que o primeiro vence, p de Holm)
+
+Fonte: `phase2-v2-report-test-{ocm,regnety-alone,convnext-alone}-vs-swin-per-roi.csv`.
+
+| Comparação | clear | cloud | shadow |
+|---|---|---|---|
+| OCM − Swin | +0,34 [0,16; 0,53], 73%, p < 0,0001 | +0,30 [0,13; 0,48], 65%, p < 0,0001 | +1,73 [1,27; 2,20], 87%, p < 0,0001 |
+| regnety sozinha − Swin | +0,06 [−0,30; 0,42], 64%, p 0,019 | +0,20 [−0,12; 0,52], 60%, p 0,010 | +1,64 [1,18; 2,10], 82%, p < 0,0001 |
+| convnext sozinha − Swin | −0,31 [−0,47; −0,14], 31%, p < 0,0001 | −0,39 [−0,56; −0,22], 30%, p < 0,0001 | +0,81 [0,30; 1,31], 73%, p < 0,0001 |
+
+No regnety em clear e cloud, o intervalo da média inclui zero, mas o Wilcoxon dá p < 0,05. O Wilcoxon testa os postos
+das diferenças, não a média: a maioria das ROIs favorece o regnety por pouco, e algumas favorecem o Swin por muito.
+A leitura correta é empate prático.
+
+### Modelos treinados × OCM publicado, por ROI, teste L1C
+
+Fonte: `phase2-v2-report-test-{ocm,swin}-vs-ocm-published-{1-0,4-0}-per-roi.csv`.
+
+| Comparação | clear | cloud | shadow |
+|---|---|---|---|
+| OCM − publicado 1.0 | +0,02 [−0,26; 0,28], p 0,18 | −0,23 [−0,48; −0,01], p 0,064 | +1,34 [0,92; 1,80], p < 0,0001 |
+| OCM − publicado 4.0 | −0,52 [−0,74; −0,32], p < 0,0001 | −0,57 [−0,78; −0,37], p < 0,0001 | +0,56 [−0,01; 1,24], p 0,009 |
+| Swin − publicado 4.0 | −0,87 [−1,10; −0,64], p < 0,0001 | −0,87 [−1,10; −0,66], p < 0,0001 | −1,17 [−1,89; −0,38], p < 0,0001 |
+
+### Teste L2A
+
+Fontes: `phase2-v2-report-test_l2a-median-per-patch-per-seed.csv` e
+`phase2-v2-report-test_l2a-ocm-vs-swin-per-roi.csv`.
+
+| Modelo | clear | cloud | shadow |
+|---|---|---|---|
+| OCM publicado 4.0 | 92,18 | 92,98 | 89,55 |
+| OCM (ensemble) | 91,58 ± 0,16 | 92,48 ± 0,10 | 90,06 ± 0,44 |
+| Swin-T + UPerNet | 91,23 ± 0,31 | 92,30 ± 0,05 | 88,37 ± 0,64 |
+
+| Comparação por ROI | clear | cloud | shadow |
+|---|---|---|---|
+| OCM − Swin | +0,37 [0,19; 0,56], 71%, p < 0,0001 | +0,33 [0,16; 0,51], 66%, p < 0,0001 | +1,64 [1,19; 2,08], 87%, p < 0,0001 |
+
+### Leitura
+
+- **OCM × Swin:** o OCM vence o Swin nos três experimentos, em L1C e em L2A. A vantagem é pequena em clear e cloud
+  (cerca de 0,3 ponto) e grande em shadow (cerca de 1,7 ponto, em 87% das ROIs).
+- **De onde vem a vantagem:**
+  - Em shadow, vem das backbones: cada uma sozinha já vence o Swin.
+  - Em clear e cloud, vem do ensemble: o regnety sozinho empata com o Swin, e o convnext sozinho perde.
+- **Contra o publicado 4.0:** o OCM treinado aqui perde cerca de 0,5 ponto em clear e cloud. Em shadow o intervalo
+  toca o zero. O publicado foi treinado com mais dados e outra receita, então serve de referência, não de comparação
+  controlada.
+- **Ressalvas:**
+  - o treino usou o recorte antigo (LIMITATIONS L1);
+  - a melhor época do OCM caiu no fim das 30, o que sugere que ele pode estar subtreinado.
+
+---
+
+## 2. 13 bandas (treino e teste em L1C)
+
+As duas arquiteturas foram treinadas com as 13 bandas do L1C, com o recorte corrigido e o mesmo protocolo, em 5
+seeds. A busca de LR foi refeita: regnety 0,001; convnext 0,0003; Swin 0,0003. Detalhes em DIVERGENCES D18 e
+LIMITATIONS L2.
+
+### BOA mediano por patch (%), teste L1C, média ± DP das 5 seeds
+
+Fonte: `phase2-v2-report-test-l1c13-median-per-patch-per-seed.csv`.
+
+| Modelo | clear | cloud | shadow |
+|---|---|---|---|
+| OCM (ensemble) | 91,48 ± 0,10 | 92,73 ± 0,12 | 89,83 ± 0,19 |
+| regnety sozinha | 91,26 ± 0,19 | 92,81 ± 0,16 | 89,43 ± 0,19 |
+| convnext sozinha | 90,57 ± 0,16 | 91,84 ± 0,17 | 89,04 ± 0,43 |
+| Swin-T + UPerNet | 91,65 ± 0,34 | 92,62 ± 0,36 | 89,17 ± 0,68 |
+
+### OCM × Swin com 13 bandas, por ROI
+
+Fonte: `phase2-v2-report-test-l1c13-{ocm,regnety-alone,convnext-alone}-vs-swin-per-roi.csv`.
+
+| Comparação | clear | cloud | shadow |
+|---|---|---|---|
+| OCM − Swin | +0,25 [0,08; 0,42], 62%, p 0,0008 | +0,32 [0,14; 0,52], 63%, p 0,0003 | +0,78 [0,42; 1,15], 73%, p < 0,0001 |
+| regnety sozinha − Swin | +0,04 [−0,17; 0,27], 48%, p 0,89 | +0,20 [−0,01; 0,44], 55%, p 0,25 | +0,24 [−0,17; 0,66], 62%, p 0,09 |
+| convnext sozinha − Swin | −0,25 [−0,41; −0,09], 32%, p < 0,0001 | −0,25 [−0,43; −0,07], 33%, p < 0,0001 | +0,33 [−0,07; 0,73], 63%, p 0,007 |
+
+### 13 bandas − R-G-NIR, por arquitetura, por ROI (só informativo)
+
+Fonte: `phase2-v2-report-test-l1c13-{ocm-13-bands-vs-ocm,swin-13-bands-vs-swin}-r-g-nir-per-roi.csv`.
+
+| Comparação | clear | cloud | shadow |
+|---|---|---|---|
+| OCM | +0,19 [−0,05; 0,44], p 0,89 | +0,38 [0,12; 0,65], p 0,11 | −0,44 [−0,80; −0,09], p 0,001 |
+| Swin | +0,29 [0,07; 0,51], p 0,0007 | +0,36 [0,12; 0,60], p 0,015 | +0,50 [0,10; 0,89], p 0,0001 |
+
+Essa comparação não isola o efeito das bandas. Entre os dois experimentos mudam também:
+
+- os dados de treino, que aqui são só L1C;
+- o recorte;
+- a primeira camada (LIMITATIONS L2).
+
+### Leitura
+
+- **OCM × Swin:** com 13 bandas, o OCM continua à frente do Swin nos três experimentos, com significância. Em clear
+  e cloud, a vantagem é de cerca de 0,3 ponto, como com 3 bandas. Em shadow, cai de 1,7 para 0,8 ponto.
+- **Backbones:**
+  - O regnety sozinho empata com o Swin, e o convnext sozinho perde em clear e cloud.
+  - Em shadow, nenhuma backbone sozinha vence o Swin com clareza. A vantagem do OCM vem do ensemble.
+- **Mediana por patch × ROI em clear:** na mediana por patch, o Swin fica um pouco acima do OCM (91,65 contra
+  91,48), ao contrário da comparação por ROI. As duas estatísticas pesam os patches de formas diferentes, e a
+  diferença é pequena nas duas.
+- **13 contra 3 bandas:** o Swin melhora nos três experimentos. O OCM melhora pouco em clear e cloud e piora em
+  shadow.
+- **Contra o publicado 4.0:** nenhum modelo de 13 bandas alcança o OCM publicado 4.0 em clear e cloud.
+
+---
+
+## 3. U-Net + RegNetZ-D8 (13 bandas, L1C)
+
+É a rede proposta no repositório Cloud-Segmentation, treinada de novo com a receita de lá, em 5 seeds (42 a 46).
+
+- **Treino:**
+  - perda Focal Tversky (α 0,3, β 0,7, γ 0,75);
+  - Adam 1e-4 com ReduceLROnPlateau;
+  - até 50 épocas, com parada antecipada;
+  - melhor checkpoint escolhido pela perda de validação.
+- **Entrada:**
+  - lote 4;
+  - canvas de 512 com o preenchimento;
+  - imagem ÷ 10.000;
+  - sem aumento de dados.
+
+O código está em `src/cloudband/train/regnetz_recipe.py`. Como a receita é diferente da do OCM e do Swin, a
+comparação é entre sistemas inteiros, não entre arquiteturas sob o mesmo protocolo (DIVERGENCES D19).
+
+### BOA mediano por patch (%), teste L1C, média ± DP das 5 seeds
+
+Fonte: `phase2-v2-report-test-l1c13-median-per-patch-per-seed.csv`.
+
+| Modelo | clear | cloud | shadow |
+|---|---|---|---|
+| RegNetZ-D8 | 91,71 ± 0,40 | 92,94 ± 0,19 | **92,60 ± 0,21** |
+| OCM 13 bandas (ensemble) | 91,48 ± 0,10 | 92,73 ± 0,12 | 89,83 ± 0,19 |
+| Swin-T + UPerNet 13 bandas | 91,65 ± 0,34 | 92,62 ± 0,36 | 89,17 ± 0,68 |
+| OCM publicado 4.0 | 92,27 | 93,16 | 90,33 |
+
+### RegNetZ × OCM e Swin, 13 bandas, por ROI
+
+Fonte: `phase2-v2-report-test-l1c13-regnetz-vs-{ocm,swin}-13-bands-per-roi.csv`. Contagens:
+`phase2-v2-crop2-counts-test-l1c13-regnetz-seed{42..46}.csv`.
+
+| Comparação | clear | cloud | shadow |
+|---|---|---|---|
+| RegNetZ − OCM | −0,33 [−0,65; −0,04], 48%, p 0,31 | −0,49 [−0,79; −0,22], 42%, p 0,0005 | +1,63 [0,96; 2,25], 83%, p < 0,0001 |
+| RegNetZ − Swin | −0,08 [−0,41; 0,24], 53%, p 0,77 | −0,17 [−0,51; 0,16], 52%, p 0,77 | +2,41 [1,79; 2,97], 85%, p < 0,0001 |
+
+### Leitura
+
+- **Shadow:** a RegNetZ é claramente a melhor em sombra. Fica +1,6 ponto acima do OCM e +2,4 acima do Swin por ROI,
+  vencendo em mais de 80% das ROIs. Na mediana por patch, atinge 92,6%, acima do OCM publicado 4.0 (90,3%) e de
+  todos os modelos R-G-NIR.
+- **Clear e cloud:**
+  - contra o Swin, empate;
+  - contra o OCM, perde pouco por ROI: −0,3 em clear, que não é significativo depois do Holm, e −0,5 em cloud,
+    que é;
+  - na mediana por patch, fica levemente acima dos dois.
+- **Variação entre seeds:** a seed 44 é a mais fraca em clear (91,0), e o DP em clear (0,40) é o maior entre os
+  modelos de 13 bandas.
+- **Ressalvas:**
+  - A receita difere em perda, entrada, número de épocas e seleção do checkpoint, então o ganho em sombra não pode
+    ser atribuído só à arquitetura.
+  - Uma explicação plausível, não testada aqui, é a Focal Tversky: com β > α, ela penaliza mais os falsos negativos,
+    o que favorece classes pequenas como a sombra.
+  - Para isolar a arquitetura, seria preciso treinar a RegNetZ com o protocolo da ADR-0023, ou o OCM e o Swin com
+    a Focal Tversky.
+
+---
+
+## Referências
+
+- Aybar, C. et al. (2022). CloudSEN12, a global dataset for semantic understanding of cloud and cloud shadow in
+  Sentinel-2. *Scientific Data* 9, 782. https://doi.org/10.1038/s41597-022-01878-2. Convenção do BOA mediano por
+  patch: Tabela 6.
+- Aybar, C. et al. (2024). CloudSEN12+: The largest dataset of expert-labeled pixels for cloud and cloud shadow
+  detection in Sentinel-2. *Data in Brief* 56, 110852. Split de teste usado aqui.
+- Wright, N. et al. (2025). Training sensor-agnostic deep learning models for remote sensing: achieving
+  state-of-the-art cloud and cloud shadow identification with OmniCloudMask. *Remote Sensing of Environment* 322,
+  114694. Protocolo e divergências em `../protocols/ocm_protocol.md` e `../protocols/DIVERGENCES.md`.
+- Holm, S. (1979). A simple sequentially rejective multiple test procedure. *Scandinavian Journal of Statistics*
+  6(2), 65–70.
+- Wilcoxon, F. (1945). Individual comparisons by ranking methods. *Biometrics Bulletin* 1(6), 80–83.
