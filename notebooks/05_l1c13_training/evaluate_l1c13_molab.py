@@ -295,8 +295,8 @@ def _(combined, l1c13_eval):
 
 @app.cell
 def _(FIGURES_DIR, combined, l1c13_eval, show):
-    # clear: BOA by share of clear pixels, published 4.0, each architecture at R-G-NIR
-    # and at 13 bands, and RegNetZ.
+    # clear: BOA by share of clear pixels, the published versions 1.0 to 4.0, each
+    # architecture at R-G-NIR and at 13 bands, and RegNetZ.
     _figure = l1c13_eval.figure_by_share(combined, "clear")
     show(_figure, FIGURES_DIR, l1c13_eval.figure_name("by-share-clear"), lambda _f: None)
     _figure

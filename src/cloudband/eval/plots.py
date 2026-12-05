@@ -188,7 +188,8 @@ def plot_boa_by_share(
     colors = {**share_colors(models), **(colors or {})}
     width = 0.84 / len(models)
 
-    fig, ax = plt.subplots(figsize=(14, 6))
+    # wider when there are many bars per group, so the values above them stay legible
+    fig, ax = plt.subplots(figsize=(max(14.0, 1.8 * len(models)), 6))
     for index, model in enumerate(models):
         positions, heights, spreads = [], [], []
         for group, bin_label in enumerate(bins):
