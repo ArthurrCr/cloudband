@@ -108,6 +108,18 @@ def test_the_figures_are_built(scored):
     assert list(share.columns) == ["patches", *[l1c13_eval.LABELS[m] for m in l1c13_eval.SHARE_MODELS]]
 
 
+def test_the_share_figures_show_every_published_version(scored):
+    published = [f"OCM published {v:.1f}" for v in phase2_eval.PUBLISHED_VERSIONS]
+    assert l1c13_eval.SHARE_MODELS[: len(published)] == phase2_eval.PUBLISHED
+    assert all(model in l1c13_eval.COLORS for model in l1c13_eval.SHARE_MODELS)
+    grays = [l1c13_eval.COLORS[m] for m in phase2_eval.PUBLISHED]
+    assert len(set(grays)) == len(grays)
+    for name in ("clear", "cloud", "shadow"):
+        figure = l1c13_eval.figure_by_share(scored.combined, name)
+        legend = [t.get_text() for t in figure.axes[0].get_legend().get_texts()]
+        assert legend[: len(published)] == published
+
+
 def test_the_report_is_saved_apart_from_the_phase2_one(scored, tmp_path):
     paths = l1c13_eval.save_report(scored.report, tmp_path)
     assert paths and all(p.name.startswith("phase2-v2-report-test-l1c13-") for p in paths)

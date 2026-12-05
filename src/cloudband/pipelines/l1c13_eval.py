@@ -85,12 +85,12 @@ COLORS = {
     "ocm rgn": "#86b6ef",
     "swin rgn": "#f5a582",
     REGNETZ: "#2a9d5c",
-    # the gray of 4.0 in the phase 2 figures, which show all four versions
-    published_name(PUBLISHED_VERSIONS[-1]): plots.PUBLISHED_RAMP[-1],
+    # the grays of the phase 2 figures, light to dark from 1.0 to 4.0
+    **{name: plots.PUBLISHED_RAMP[i] for i, name in enumerate(PUBLISHED)},
 }
-# Bars of the share figures: the latest published version, then each architecture at
+# Bars of the share figures: the four published versions, then each architecture at
 # R-G-NIR and at 13 bands, side by side.
-SHARE_MODELS = (published_name(PUBLISHED_VERSIONS[-1]), "ocm rgn", "ocm", "swin rgn", "swin")
+SHARE_MODELS = (*PUBLISHED, "ocm rgn", "ocm", "swin rgn", "swin")
 SHARE_MODELS_WITH_REGNETZ = (*SHARE_MODELS, REGNETZ)
 
 BANDS_VS_RGN = (
