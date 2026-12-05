@@ -76,9 +76,9 @@ architectures.
 | Framework | Fastai `fine_tune` |
 | Epochs | 50 frozen plus 50 unfrozen |
 | Initial learning rate | 0.005 |
-| Batch | 4 with gradient accumulation 32, effective 128 |
+| Batch | 4 with gradient accumulation 32; effective 128 if 32 is steps, 32 if it is fastai's `n_acc` (DIVERGENCES D20) |
 | Loss | Cross entropy |
-| Checkpoint | Lowest validation cross entropy loss |
+| Checkpoint | Not found in the passages checked; the paper reports the final validation loss, 0.29 RegNetY and 0.26 ConvNeXtV2 (D20) |
 | Architecture | Two Fastai Dynamic U-Nets |
 | Backbones | RegNetY 004 and ConvNeXtV2 nano, ImageNet weights from timm |
 | Ensemble | Soft voting, mean predicted confidence per pixel and class |
@@ -93,7 +93,9 @@ Augmentations, section 2.9:
 | Scene edge | 10 % per batch | Zeros along the edge, label deliberately unchanged |
 | Rotations and flips | 100 % | 0/90/180/270 plus vertical and horizontal flips |
 
-The training protocol is fully specified here, in contrast to roughly 30 % for STUPmask.
+The training protocol is fully specified here, in contrast to roughly 30 % for STUPmask. The
+epochs, learning rate, batch and resolution range above are quoted from the paper in
+`configuracoes_de_treino.md`, section 4.2, checked on 04/12/2026.
 
 ## Inference
 
@@ -237,9 +239,10 @@ for every batch, the interpolation of the image between `bilinear` and `nearest`
 draws bilinear, also whether to apply antialiasing. The label is always resized by nearest
 neighbour. The class docstring says so, and `MODEL_CHANGELOG.md` puts the change at V2
 ("Introduced random interpolation for improved robustness"). So the scale was already random in
-the paper; what became random at V2 is the interpolation method. One caveat: the code is the
-current one, not a V2 snapshot, so that V2 drew between exactly these two modes is inferred from
-the changelog and the docstring, not seen in V2 code.
+the paper; what became random at V2 is the interpolation method. The first public notebook
+(commit `8df79b6`, committed an hour after the V2 weights on 17/06/2025) already has this
+`BatchResample`, so the random interpolation is seen in code of the V2 date, not only inferred
+from the changelog (DIVERGENCES D20).
 
 The same notebook also widens the scale range to 0.07 to 1.11 of the native scale, with a plateau
 distribution between 0.33 and 1.0 (`BatchResample(max_scale=1.111, min_scale=0.07,
@@ -280,15 +283,18 @@ weights range from 0.2 for Kappaset to 1.1 for super-resolution tiles and OCM sc
 
 The card states that the CloudSEN12 validation and test splits are used only for evaluation and
 never for training. The counts confirm it: 1,070 validation is 535 patches at two processing
-levels, and 1,950 test is 975 at two levels, matching the published splits. A CloudSEN12+ test
-result measured with v4 weights is therefore not contaminated.
+levels, and 1,950 test is 975 at two levels, matching the published splits. The high-quality test
+patches themselves are therefore not in the V4 training data. The card also counts CloudSEN12
+scribble and 2k patches from their train, validation and test splits as training data; whether
+those share ROIs with the high-quality test patches was not checked (DIVERGENCES D20).
 
 ### Training protocol
 
 The hyperparameters in the Training section above are the V1 protocol, which is the paper. The
-changelog records no training settings for V2 to V4, so learning rate, epoch budget, batch size
-and augmentation probabilities are documented only for V1. ADR-0023 reproduces that protocol,
-which is the only one fully specified.
+changelog records no training settings for V2 to V4. The public notebooks committed with the V2
+and V3 weights give 15 + 15 epochs, `base_lr = 0.001` and a batch of 10 accumulated to 128
+samples, with the later augmentations; nothing documents the V4 training. The table of every
+version, with its source, is in `configuracoes_de_treino.md`.
 
 **Our choice: V1, without the random interpolation of V2** (decision recorded on 22/11/2026).
 This project trains with the paper's recipe, which is V1. The multi-resolution step draws a GSD

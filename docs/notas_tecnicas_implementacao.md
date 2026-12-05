@@ -47,10 +47,11 @@ Este documento guarda o nível de detalhe que foi cortado da proposta oficial (2
 >   não os do pacote atual (ADR-0023 D6). Detalhes em `docs/protocols/ocm_protocol.md`.
 > - **Os pesos V1, que produziram os números do paper, não carregam mais** num PyTorch atual (DIVERGENCES D13).
 >   Todo o projeto usa `omnicloudmask==1.7.0` com os pesos mais recentes, comparáveis entre si mas não com o paper.
-> - **Hiperparâmetros de treino do OCM: há uma inconsistência a resolver na documentação.**
->   O `ocm_protocol.md` registra 50+50 épocas e LR inicial 0,005. O código (`train/protocol.py`) segue o notebook
->   de treino público do OCM: 15+15 épocas e `base_lr = 1e-3`. A DIVERGENCES D15 diz que o 0,005 não tem fonte
->   encontrada. O repositório usa 15+15; a fonte de cada número precisa ser conferida e os docs alinhados.
+> - **Hiperparâmetros de treino do OCM (resolvido em 04/12/2026).** Os dois conjuntos de números têm fonte e
+>   descrevem versões diferentes. O artigo (V1) diz 50 + 50 épocas e LR inicial 0,005. O caderno público, publicado
+>   com os pesos V2 e atualizado para a V3, usa 15 + 15 épocas e `base_lr = 1e-3`. O protocolo compartilhado usa
+>   as épocas do caderno e busca o LR de cada rede (ADR-0023 D2 e D5, DIVERGENCES D15). A configuração de cada
+>   modelo, com a fonte de cada valor, está em `docs/protocols/configuracoes_de_treino.md`.
 > - **O "frozen" do `fine_tune` não congela nada aqui**, nem no notebook do OCM: o `Learner` é criado sem
 >   splitter, então há um único grupo de parâmetros. Na prática são duas fases one-cycle sobre a rede inteira,
 >   com LR `base_lr` na primeira e `base_lr/2` na segunda (`train/progress.py`).
