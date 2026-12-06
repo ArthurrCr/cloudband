@@ -276,6 +276,30 @@ def test_the_median_table_follows_the_cloudsen12_convention():
 
 
 
+def test_the_tail_table_reads_the_per_patch_boa_of_each_seed():
+    data = samples(count=30)
+    counts_by_seed = {0: score(data), 1: score(data, models(truth_seed=1))}
+    tails = evaluation.boa_tails(counts_by_seed)
+    medians = evaluation.median_table(counts_by_seed)
+
+    for seed in (0, 1):
+        per_patch = evaluation.unit_boa(counts_by_seed[seed], "scene").loc["swin", "shadow"].dropna()
+        assert len(per_patch) == tails.loc[("swin", "shadow"), "n"]
+    both = [evaluation.unit_boa(counts_by_seed[s], "scene").loc["swin", "shadow"].dropna()
+            for s in (0, 1)]
+    row = tails.loc[("swin", "shadow")]
+    assert row["P50"] == pytest.approx(medians.loc[("swin", "shadow"), "mean"] * 100)
+    assert row["P10"] == pytest.approx(np.mean([b.quantile(0.10) for b in both]) * 100)
+    assert row["min"] == pytest.approx(np.mean([b.min() for b in both]) * 100)
+    assert row["% < 90"] == pytest.approx(np.mean([(b < 0.9).mean() for b in both]) * 100)
+    assert list(tails.columns) == ["n", "P50", "P25", "P10", "P5", "min", "% < 90", "% < 80"]
+    assert (tails["P50"] >= tails["P25"]).all() and (tails["P10"] >= tails["min"]).all()
+
+    long = evaluation.patch_boa(counts_by_seed)
+    assert set(long.columns) == {"model", "scene", "experiment", "boa", "seed"}
+    assert long["boa"].notna().all()
+
+
 def test_the_clear_pixel_audit_finds_padding_kept_as_clear():
     counts = score(samples(count=10))
     clean = evaluation.clear_pixel_audit(counts)

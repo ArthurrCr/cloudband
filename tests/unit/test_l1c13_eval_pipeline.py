@@ -120,6 +120,21 @@ def test_the_share_figures_show_every_published_version(scored):
         assert legend[: len(published)] == published
 
 
+def test_the_tail_table_and_figures_cover_the_share_models(scored):
+    table = l1c13_eval.table_tails(scored.combined)
+    experiments = list(dict.fromkeys(table.index.get_level_values("experiment")))
+    assert experiments == ["clear", "cloud", "shadow"]
+    names = list(dict.fromkeys(table.index.get_level_values("model")))
+    assert names == [l1c13_eval.LABELS[m] for m in l1c13_eval.share_models(scored.combined)]
+    assert table["n"].dtype.kind == "i"
+    for name in ("clear", "cloud", "shadow"):
+        figure = l1c13_eval.figure_tails(scored.combined, name)
+        whole, tail = figure.axes
+        assert whole.get_ylim() == (0, 100) and tail.get_ylim() == (0, 20)
+        legend = [t.get_text() for t in tail.get_legend().get_texts()]
+        assert legend[:4] == [f"OCM published {v:.1f}" for v in phase2_eval.PUBLISHED_VERSIONS]
+
+
 def test_the_report_is_saved_apart_from_the_phase2_one(scored, tmp_path):
     paths = l1c13_eval.save_report(scored.report, tmp_path)
     assert paths and all(p.name.startswith("phase2-v2-report-test-l1c13-") for p in paths)

@@ -322,6 +322,43 @@ def _(FIGURES_DIR, combined, l1c13_eval, show):
 
 
 @app.cell
+def _(combined, l1c13_eval):
+    # Lower tail of the BOA per patch (%): P50 is the median of the tables above; P25,
+    # P10, P5 and the minimum show how badly the worst patches go, "% < 90" and "% < 80"
+    # how often. Mean over the seeds.
+    l1c13_eval.table_tails(combined)
+    return
+
+
+@app.cell
+def _(FIGURES_DIR, combined, l1c13_eval, show):
+    # clear: cumulative distribution of the BOA per patch (clear). The lower
+    # left is the tail: the curve further right and lower fails less.
+    _figure = l1c13_eval.figure_tails(combined, "clear")
+    show(_figure, FIGURES_DIR, l1c13_eval.figure_name("tail-clear"), lambda _f: None)
+    _figure
+    return
+
+
+@app.cell
+def _(FIGURES_DIR, combined, l1c13_eval, show):
+    # cloud: cumulative distribution of the BOA per patch (cloud (thick + thin)), same models.
+    _figure = l1c13_eval.figure_tails(combined, "cloud")
+    show(_figure, FIGURES_DIR, l1c13_eval.figure_name("tail-cloud"), lambda _f: None)
+    _figure
+    return
+
+
+@app.cell
+def _(FIGURES_DIR, combined, l1c13_eval, show):
+    # shadow: cumulative distribution of the BOA per patch (cloud shadow), same models.
+    _figure = l1c13_eval.figure_tails(combined, "shadow")
+    show(_figure, FIGURES_DIR, l1c13_eval.figure_name("tail-shadow"), lambda _f: None)
+    _figure
+    return
+
+
+@app.cell
 def _(combined, drive_mirror, report):
     # Sends the counts, tables and figures this notebook wrote to the shared folder.
     assert combined and report

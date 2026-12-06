@@ -38,6 +38,7 @@ from matplotlib.figure import Figure
 
 from cloudband.eval import phase2 as evaluation
 from cloudband.eval import plots
+from cloudband.eval.plots import EXPERIMENT_ORDER
 from cloudband.pipelines import phase0
 from cloudband.pipelines.phase2_eval import (
     ENSEMBLES,
@@ -524,6 +525,36 @@ def figure_by_share(
         table, list(models), LABELS,
         f"{experiment_name}: BOA by share of {SHARE_CLASSES[experiment_name]} pixels in the "
         "patch, L1C test, R-G-NIR and 13 bands",
+        colors=COLORS,
+    )
+
+
+def table_tails(combined, models: Sequence[str] | None = None) -> pd.DataFrame:
+    """Lower tail of the per-patch BOA (%) of the chosen models, per experiment.
+
+    P50 is the median of the other tables; P25, P10 and P5 and the minimum show how
+    badly the worst patches go, and "% < 90" and "% < 80" how often. Mean over seeds.
+    """
+    models = list(models or share_models(combined))
+    table = evaluation.boa_tails(combined)
+    table = table[table.index.get_level_values("model").isin(models)]
+    order = pd.MultiIndex.from_product([EXPERIMENT_ORDER, models], names=["experiment", "model"])
+    table = table.swaplevel().reindex(order).dropna(how="all")
+    table["n"] = table["n"].astype(int)
+    return table.rename(index=LABELS, level="model")
+
+
+def figure_tails(
+    combined, experiment_name: str, models: Sequence[str] | None = None
+) -> Figure:
+    """Cumulative distribution of the per-patch BOA of the chosen models, one experiment."""
+    models = list(models or share_models(combined))
+    per_patch = evaluation.patch_boa(combined)
+    per_patch = per_patch[per_patch["experiment"] == experiment_name]
+    return plots.plot_boa_distribution(
+        per_patch, models, LABELS,
+        f"{experiment_name}: distribution of the BOA per patch, L1C test, R-G-NIR and "
+        "13 bands",
         colors=COLORS,
     )
 

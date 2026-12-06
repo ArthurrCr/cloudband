@@ -230,3 +230,75 @@ def plot_boa_by_share(
     plt.close(fig)
     return fig
 
+
+# Line colours of the published versions in the distribution figure: one step darker
+# than the bars (PUBLISHED_RAMP), since the lightest gray is faint as a thin line.
+PUBLISHED_LINE_RAMP = ("#b0afa8", "#8a8984", "#5f5e59", "#2f2e2b")
+TAIL_ZOOM_PERCENT = 20
+
+
+def plot_boa_distribution(
+    per_patch: pd.DataFrame,
+    models: Sequence[str],
+    labels: Mapping[str, str],
+    title: str,
+    colors: Mapping[str, str],
+) -> Figure:
+    """Cumulative distribution of the per-patch BOA of each model, for one experiment.
+
+    per_patch holds the columns model, seed and boa (patch_boa of one experiment). A
+    curve at (x, y) means y% of the patches have a BOA of x% or less; with seeds, the
+    curve pools the seeds, which is the mean of their curves. Left: the whole
+    distribution; right: the worst TAIL_ZOOM_PERCENT % of the patches, where the
+    failures are. Published versions are dashed.
+    """
+    published = [m for m in models if "published" in m]
+    line_colors = {
+        **colors,
+        **{m: PUBLISHED_LINE_RAMP[min(i, len(PUBLISHED_LINE_RAMP) - 1)]
+           for i, m in enumerate(published)},
+    }
+    curves = {}
+    for model in models:
+        values = np.sort(per_patch.loc[per_patch["model"] == model, "boa"].to_numpy() * 100)
+        if len(values):
+            curves[model] = (values, np.arange(1, len(values) + 1) / len(values) * 100)
+    lowest = min(v[0] for v, _ in curves.values())
+    left = min(50.0, 10 * np.floor(lowest / 10))
+    zoom_right = max(np.percentile(v, TAIL_ZOOM_PERCENT) for v, _ in curves.values())
+    zoom_right = min(100.0, np.ceil(zoom_right) + 1)
+
+    fig, (full, zoom) = plt.subplots(1, 2, figsize=(16, 6.5),
+                                     gridspec_kw={"width_ratios": [1, 1]})
+    for model, (values, share) in curves.items():
+        style = {"color": line_colors[model], "linewidth": 1.8,
+                 "linestyle": "--" if model in published else "-"}
+        for ax in (full, zoom):
+            ax.step(values, share, where="post", label=labels.get(model, model), **style)
+    full.set_xlim(left, 100)
+    full.set_ylim(0, 100)
+    full.set_title("whole distribution", color=INK, fontsize=10.5)
+    zoom.set_xlim(left, zoom_right)
+    zoom.set_ylim(0, TAIL_ZOOM_PERCENT)
+    zoom.set_title(f"worst {TAIL_ZOOM_PERCENT}% of the patches (lower tail)", color=INK,
+                   fontsize=10.5)
+    for ax in (full, zoom):
+        ax.set_xlabel("BOA of the patch (%)", color=MUTED)
+        ax.set_ylabel("patches with this BOA or less (%)", color=MUTED)
+        ax.grid(color="#e5e4df", linewidth=0.8)
+        ax.set_axisbelow(True)
+        for spine in ("top", "right"):
+            ax.spines[spine].set_visible(False)
+        ax.tick_params(colors=MUTED)
+    zoom.legend(frameon=False, loc="upper left", bbox_to_anchor=(1.0, 1.0), labelcolor=INK,
+                fontsize=9)
+    n = int(per_patch.groupby(["model", "seed"]).size().max())
+    fig.suptitle(title, color=INK, fontsize=12, x=0.01, ha="left")
+    fig.text(0.01, 0.005, f"n = {n} patches that hold both the class and its complement  ·  "
+             "a curve further right and lower is better  ·  trained models: the 5 seeds "
+             "pooled (the mean of their curves)  ·  dashed: published versions",
+             color=MUTED, fontsize=8.5)
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    plt.close(fig)
+    return fig
+
