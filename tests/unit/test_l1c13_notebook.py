@@ -81,12 +81,13 @@ def test_the_evaluation_notebook_only_calls_the_pipeline_in_order():
         "l1c13_eval.save_report(", "figure_all_models(report)",
         'figure_by_share(combined, "clear")', 'figure_by_share(combined, "cloud")',
         'figure_by_share(combined, "shadow")', "table_ocm_vs_swin(", "table_bands(",
-        "table_vs_published(", "shared.push()",
+        "table_vs_published(", "table_tails(combined)", 'figure_tails(combined, "clear")',
+        'figure_tails(combined, "cloud")', 'figure_tails(combined, "shadow")', "shared.push()",
     ]
     positions = [next(i for i, s in enumerate(cells) if step in s) for step in steps]
     assert positions == sorted(positions)
     figures = [s for s in cells if "figure_" in s and "show(" in s]
-    assert len(figures) == 4 and all(s.count("show(") == 1 for s in figures)
+    assert len(figures) == 7 and all(s.count("show(") == 1 for s in figures)
 
 
 MOLAB_EVALUATION = NOTEBOOK.with_name("evaluate_l1c13_molab.py")
@@ -122,3 +123,15 @@ def test_the_evaluations_give_torch_a_device_it_accepts():
     for text in (MOLAB_EVALUATION.read_text(), "\n".join(evaluation_code())):
         assert "session.device" not in text
         assert 'DEVICE = "cuda" if torch.cuda.is_available() else "cpu"' in text
+
+
+def test_both_evaluation_notebooks_show_the_tail_before_sending():
+    molab = MOLAB_EVALUATION.read_text()
+    colab = EVALUATION.read_text()
+    for text, send in ((molab, "drive_mirror.push_all()"), (colab, "shared.push()")):
+        assert "l1c13_eval.table_tails(combined)" in text
+        for name in ("clear", "cloud", "shadow"):
+            assert f'figure_tails(combined, \\"{name}\\")' in text or f'figure_tails(combined, "{name}")' in text
+            assert f"tail-{name}" in text
+        assert text.index("figure_tails(") < text.index(send)
+

@@ -381,6 +381,48 @@ def share_labels(bins: Sequence[float] = SHARE_BINS) -> list[str]:
     return [f"{low:g}–{high:g}%" for low, high in zip(bins[:-1], bins[1:])]
 
 
+# The lower tail of the per-patch BOA: the median hides how often and how badly a model
+# fails, so the tail table and the distribution figure show it.
+TAIL_QUANTILES = (0.5, 0.25, 0.10, 0.05)
+TAIL_THRESHOLDS = (0.90, 0.80)
+
+
+def patch_boa(counts_by_seed: Mapping[int, pd.DataFrame]) -> pd.DataFrame:
+    """BOA of every patch where it is defined, one row per seed, model, experiment and patch.
+
+    Defined means the patch holds both the experiment's class and its complement, as
+    in the median of the CloudSEN12 convention (median_table).
+    """
+    frames = []
+    for seed, frame in counts_by_seed.items():
+        long = unit_boa(frame, "scene").stack().rename("boa").reset_index()
+        frames.append(long.dropna(subset=["boa"]).assign(seed=seed))
+    return pd.concat(frames, ignore_index=True)
+
+
+def boa_tails(
+    counts_by_seed: Mapping[int, pd.DataFrame],
+    quantiles: Sequence[float] = TAIL_QUANTILES,
+    thresholds: Sequence[float] = TAIL_THRESHOLDS,
+) -> pd.DataFrame:
+    """The lower tail of the per-patch BOA of every model and experiment, in percent.
+
+    Per seed: the quantiles of the per-patch BOA (P50 is the median of the CloudSEN12
+    convention), its minimum, and the percentage of patches below each threshold. Then
+    the mean over the seeds, as the median is reported; a model without seeds has the
+    same value in every seed. n is the patch count, which depends on the annotation only.
+    """
+    grouped = patch_boa(counts_by_seed).groupby(["model", "experiment", "seed"])["boa"]
+    columns = {"n": grouped.count()}
+    for q in quantiles:
+        columns[f"P{round(q * 100)}"] = grouped.quantile(q) * 100
+    columns["min"] = grouped.min() * 100
+    for t in thresholds:
+        columns[f"% < {round(t * 100)}"] = grouped.apply(lambda b, t=t: (b < t).mean() * 100)
+    per_seed = pd.DataFrame(columns)
+    return per_seed.groupby(level=["model", "experiment"]).mean()
+
+
 def class_share(counts: pd.DataFrame) -> pd.Series:
     """Percent of each patch's annotated pixels in each experiment's class.
 
