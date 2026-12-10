@@ -236,7 +236,7 @@ def _(RESULTS_DIR, cache, l1c13_eval, store, test_table, torch):
     report = l1c13_eval.build_report(combined)
     _saved = l1c13_eval.save_report(report, RESULTS_DIR)
     print(f"seeds: {sorted(counts)}; {len(_saved)} tables saved to {RESULTS_DIR}")
-    return combined, report
+    return DEVICE, combined, report
 
 
 @app.cell
@@ -354,6 +354,98 @@ def _(FIGURES_DIR, combined, l1c13_eval, show):
     # shadow: cumulative distribution of the BOA per patch (cloud shadow), same models.
     _figure = l1c13_eval.figure_tails(combined, "shadow")
     show(_figure, FIGURES_DIR, l1c13_eval.figure_name("tail-shadow"), lambda _f: None)
+    _figure
+    return
+
+
+@app.cell
+def _(combined, l1c13_eval):
+    # Recall (100 - omission error), precision (100 - commission error), F1 and IoU of
+    # each class over the whole split; F1 and IoU per patch (median); "% missed": the
+    # patches where the model predicts none of the class (BOA of exactly 50 %).
+    l1c13_eval.table_class_metrics(combined)
+    return
+
+
+@app.cell
+def _(FIGURES_DIR, combined, l1c13_eval, show):
+    # Recall against precision of each class: which models trade one for the other.
+    _figure = l1c13_eval.figure_precision_recall(combined)
+    show(_figure, FIGURES_DIR, l1c13_eval.figure_name("precision-recall"), lambda _f: None)
+    _figure
+    return
+
+
+@app.cell
+def _(combined, l1c13_eval):
+    # False alarms: on the patches without a class (left out of its BOA), how often and
+    # how much of it each model invents.
+    l1c13_eval.table_false_alarms(combined)
+    return
+
+
+@app.cell
+def _(DEVICE, drive_mirror, l1c13_eval, store):
+    # Gallery models: OCM (ensemble) and Swin at 13 bands, seed 0, and RegNetZ, seed 42.
+    # Only their checkpoints are downloaded.
+    _paths = l1c13_eval.gallery_checkpoints(store)
+    drive_mirror.pull(tuple(drive_mirror.relative(_path) for _path in _paths))
+    predictors = l1c13_eval.gallery_predictors(store, DEVICE)
+    return (predictors,)
+
+
+@app.cell
+def _(FIGURES_DIR, cache, combined, l1c13_eval, predictors, show, test_table):
+    # The 6 patches where RegNetZ does worst in shadow (mean BOA over its seeds):
+    # picture, annotation and the prediction of each model.
+    _scenes = l1c13_eval.worst_patches(combined, l1c13_eval.REGNETZ, "shadow")
+    _figure = l1c13_eval.figure_gallery(
+        cache, test_table, combined, predictors, "shadow", _scenes,
+        "shadow: the patches where RegNetZ does worst",
+    )
+    show(_figure, FIGURES_DIR, l1c13_eval.figure_name("gallery-worst-shadow-regnetz"), lambda _f: None)
+    _figure
+    return
+
+
+@app.cell
+def _(FIGURES_DIR, cache, combined, l1c13_eval, predictors, show, test_table):
+    # The 6 patches where RegNetZ does worst in cloud (mean BOA over its seeds):
+    # picture, annotation and the prediction of each model.
+    _scenes = l1c13_eval.worst_patches(combined, l1c13_eval.REGNETZ, "cloud")
+    _figure = l1c13_eval.figure_gallery(
+        cache, test_table, combined, predictors, "cloud", _scenes,
+        "cloud: the patches where RegNetZ does worst",
+    )
+    show(_figure, FIGURES_DIR, l1c13_eval.figure_name("gallery-worst-cloud-regnetz"), lambda _f: None)
+    _figure
+    return
+
+
+@app.cell
+def _(FIGURES_DIR, cache, combined, l1c13_eval, predictors, show, test_table):
+    # The 6 patches where RegNetZ does worst in clear (mean BOA over its seeds):
+    # picture, annotation and the prediction of each model.
+    _scenes = l1c13_eval.worst_patches(combined, l1c13_eval.REGNETZ, "clear")
+    _figure = l1c13_eval.figure_gallery(
+        cache, test_table, combined, predictors, "clear", _scenes,
+        "clear: the patches where RegNetZ does worst",
+    )
+    show(_figure, FIGURES_DIR, l1c13_eval.figure_name("gallery-worst-clear-regnetz"), lambda _f: None)
+    _figure
+    return
+
+
+@app.cell
+def _(FIGURES_DIR, cache, combined, l1c13_eval, predictors, show, test_table):
+    # The 6 patches hardest in shadow for all three models (mean BOA over its seeds):
+    # picture, annotation and the prediction of each model.
+    _scenes = l1c13_eval.hardest_patches(combined, "shadow")
+    _figure = l1c13_eval.figure_gallery(
+        cache, test_table, combined, predictors, "shadow", _scenes,
+        "shadow: the patches hardest for all three models",
+    )
+    show(_figure, FIGURES_DIR, l1c13_eval.figure_name("gallery-hardest-shadow"), lambda _f: None)
     _figure
     return
 

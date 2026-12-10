@@ -300,6 +300,57 @@ def test_the_tail_table_reads_the_per_patch_boa_of_each_seed():
     assert long["boa"].notna().all()
 
 
+def test_class_metrics_sum_the_split_and_take_the_median_per_patch():
+    data = samples(count=30)
+    counts_by_seed = {0: score(data), 1: score(data, models(truth_seed=1))}
+    per_seed = evaluation.class_metrics_per_seed(counts_by_seed)
+    table = evaluation.class_metrics(counts_by_seed)
+    assert list(table.columns) == ["n", "recall", "precision", "F1", "IoU", "F1 per patch",
+                                   "IoU per patch", "% missed"]
+
+    frame = counts_by_seed[1]
+    part = frame[(frame.model == "swin") & (frame.experiment == "shadow")]
+    tp, fp, fn = part["tp"].sum(), part["fp"].sum(), part["fn"].sum()
+    row = per_seed.loc[("swin", "shadow", 1)]
+    assert row["recall"] == pytest.approx(tp / (tp + fn) * 100)
+    assert row["precision"] == pytest.approx(tp / (tp + fp) * 100)
+    assert row["F1"] == pytest.approx(2 * tp / (2 * tp + fp + fn) * 100)
+    both = part[(part.tp + part.fn > 0) & (part.tn + part.fp > 0)]
+    f1 = 2 * both.tp / (2 * both.tp + both.fp + both.fn)
+    assert row["F1 per patch"] == pytest.approx(f1.median() * 100)
+    assert row["n"] == len(both)
+    assert table.loc[("swin", "shadow"), "F1"] == pytest.approx(
+        per_seed.xs(("swin", "shadow"), level=["model", "experiment"])["F1"].mean()
+    )
+
+
+def test_a_patch_without_any_predicted_class_pixel_is_missed_and_scores_half():
+    frame = pd.DataFrame(
+        [("m", "a", "r", "shadow", 0, 90, 0, 10), ("m", "b", "r", "shadow", 5, 90, 0, 5)],
+        columns=list(evaluation.COLUMNS),
+    )
+    table = evaluation.class_metrics({0: frame})
+    assert table.loc[("m", "shadow"), "% missed"] == pytest.approx(50)
+    assert evaluation.boa(frame.iloc[[0]]).iloc[0] == pytest.approx(0.5)
+
+
+def test_false_alarms_are_read_on_the_patches_without_the_class():
+    frame = pd.DataFrame(
+        [
+            ("m", "a", "r", "shadow", 0, 100, 0, 0),    # clean
+            ("m", "b", "r", "shadow", 0, 99, 1, 0),     # one pixel invented
+            ("m", "c", "r", "shadow", 0, 80, 20, 0),    # a fifth of the patch invented
+            ("m", "d", "r", "shadow", 5, 90, 5, 0),     # has shadow: not counted here
+        ],
+        columns=list(evaluation.COLUMNS),
+    )
+    row = evaluation.false_alarms({0: frame}).loc[("m", "shadow")]
+    assert row["n"] == 3
+    assert row["% with any pixel"] == pytest.approx(200 / 3)
+    assert row["% with ≥ 1% of the patch"] == pytest.approx(200 / 3)
+    assert row["mean % of the patch"] == pytest.approx((0 + 1 + 20) / 3)
+
+
 def test_the_clear_pixel_audit_finds_padding_kept_as_clear():
     counts = score(samples(count=10))
     clean = evaluation.clear_pixel_audit(counts)

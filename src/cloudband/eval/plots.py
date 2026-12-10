@@ -302,3 +302,147 @@ def plot_boa_distribution(
     plt.close(fig)
     return fig
 
+
+def plot_precision_recall(
+    per_seed: pd.DataFrame,
+    models: Sequence[str],
+    labels: Mapping[str, str],
+    title: str,
+    colors: Mapping[str, str],
+) -> Figure:
+    """Recall against precision of each experiment's class, one panel per experiment.
+
+    per_seed is class_metrics_per_seed's output (indexed by model, experiment, seed). A
+    model with seeds shows each seed as a small dot and their mean as a large one; a
+    published version is a diamond. The gray curves are equal F1, so a point further
+    up and right is better, and its position says whether it trades precision for
+    recall or the opposite.
+    """
+    fig, axes = plt.subplots(1, len(EXPERIMENT_ORDER), figsize=(20, 6.2))
+    for ax, experiment in zip(axes, EXPERIMENT_ORDER, strict=True):
+        part = per_seed.xs(experiment, level="experiment")
+        points = part.loc[part.index.get_level_values("model").isin(models)]
+        low = float(min(points["recall"].min(), points["precision"].min()))
+        low = max(0.0, 5 * np.floor((low - 1) / 5))
+        grid = np.linspace(low, 100, 200)
+        for f1 in range(int(np.ceil(low / 5) * 5), 100, 5):
+            precision = f1 * grid / (2 * grid - f1)
+            keep = (precision >= low) & (precision <= 100) & (2 * grid > f1)
+            ax.plot(grid[keep], precision[keep], color=GRID, linewidth=0.9, zorder=0)
+        for model in models:
+            if model not in points.index.get_level_values("model"):
+                continue
+            seeds = points.xs(model, level="model")
+            color = colors.get(model, _model_color(model))
+            if "published" in model:
+                ax.scatter(seeds["recall"].mean(), seeds["precision"].mean(), marker="D",
+                           s=55, color=color, edgecolor=INK, linewidth=0.6, zorder=3,
+                           label=labels.get(model, model))
+                continue
+            ax.scatter(seeds["recall"], seeds["precision"], s=14, color=color, alpha=0.45,
+                       linewidth=0, zorder=2)
+            ax.scatter(seeds["recall"].mean(), seeds["precision"].mean(), s=70, color=color,
+                       edgecolor="white", linewidth=0.8, zorder=3,
+                       label=labels.get(model, model))
+        ax.set_xlim(low, 100)
+        ax.set_ylim(low, 100)
+        ax.set_aspect("equal")
+        ax.set_title(experiment, color=INK, fontsize=11)
+        ax.set_xlabel("recall (%)  ·  100 − omission error", color=MUTED)
+        ax.set_ylabel("precision (%)  ·  100 − commission error", color=MUTED)
+        for spine in ("top", "right"):
+            ax.spines[spine].set_visible(False)
+        ax.tick_params(colors=MUTED)
+    handles, names = axes[0].get_legend_handles_labels()
+    fig.legend(handles, names, frameon=False, loc="center left", bbox_to_anchor=(0.835, 0.5),
+               labelcolor=INK, fontsize=9)
+    fig.suptitle(title, color=INK, fontsize=12, x=0.01, ha="left")
+    fig.text(0.01, 0.005, "pixels of the whole split summed  ·  gray curves: equal F1, every "
+             "5 points  ·  small dots: the seeds of a trained model, large dot: their mean  ·  "
+             "diamond: published version", color=MUTED, fontsize=8.5)
+    fig.tight_layout(rect=(0, 0.03, 0.83, 1))
+    plt.close(fig)
+    return fig
+
+
+# Class colours of the gallery: clear, thick cloud, thin cloud, cloud shadow, no data.
+CLASS_COLORS = ("#4c9a6a", "#f7f7f4", "#8fc1e3", "#5b3f8c")
+NO_DATA_COLOR = "#d6d5cf"
+CLASS_NAMES = ("clear", "thick cloud", "thin cloud", "cloud shadow")
+
+
+def _class_image(classes: np.ndarray) -> np.ndarray:
+    colours = np.array([matplotlib_rgb(c) for c in CLASS_COLORS])
+    out = np.empty((*classes.shape, 3))
+    out[...] = matplotlib_rgb(NO_DATA_COLOR)
+    known = (classes >= 0) & (classes < len(CLASS_COLORS))
+    out[known] = colours[classes[known]]
+    return out
+
+
+def matplotlib_rgb(color: str) -> tuple[float, float, float]:
+    from matplotlib.colors import to_rgb
+
+    return to_rgb(color)
+
+
+def true_color(image: np.ndarray, bands: Sequence[int]) -> np.ndarray:
+    """A reflectance stack as an RGB picture, each patch stretched to its 2–98 % range."""
+    rgb = np.moveaxis(image[list(bands)].astype(np.float32), 0, -1)
+    valid = np.isfinite(rgb).all(-1) & (rgb > 0).any(-1)
+    if not valid.any():
+        return np.zeros_like(rgb)
+    low, high = np.percentile(rgb[valid], [2, 98])
+    return np.clip((rgb - low) / max(high - low, 1e-6), 0, 1)
+
+
+def plot_gallery(
+    rows: Sequence[Mapping],
+    models: Sequence[str],
+    labels: Mapping[str, str],
+    title: str,
+    note: str,
+) -> Figure:
+    """Patches one per row: the picture, the annotation and each model's prediction.
+
+    Each row is a mapping with "rgb" (H × W × 3 in 0..1), "annotation" (class indices),
+    "predictions" (model -> class indices), "scores" (model -> BOA in %) and "caption"
+    (the row's name). The BOA of the experiment is written over each prediction.
+    """
+    columns = 2 + len(models)
+    fig, axes = plt.subplots(len(rows), columns, figsize=(2.9 * columns, 2.9 * len(rows) + 1.1),
+                             squeeze=False)
+    heads = ["image (true colour)", "annotation", *[labels.get(m, m) for m in models]]
+    for r, row in enumerate(rows):
+        panels = [row["rgb"], _class_image(row["annotation"]),
+                  *[_class_image(row["predictions"][m]) for m in models]]
+        for c, (ax, panel) in enumerate(zip(axes[r], panels, strict=True)):
+            ax.imshow(panel, interpolation="nearest")
+            ax.set_xticks([])
+            ax.set_yticks([])
+            for spine in ax.spines.values():
+                spine.set_color(GRID)
+            if r == 0:
+                ax.set_title(heads[c], color=INK, fontsize=9.5, wrap=True)
+            if c >= 2:
+                model = models[c - 2]
+                ax.text(0.03, 0.97, f"BOA {row['scores'][model]:.1f}%", transform=ax.transAxes,
+                        va="top", ha="left", fontsize=8.5, color=INK,
+                        bbox={"facecolor": "white", "edgecolor": "none", "alpha": 0.8,
+                              "pad": 1.5})
+        axes[r][0].set_ylabel(row["caption"], color=MUTED, fontsize=8, rotation=0,
+                              ha="right", va="center", labelpad=6)
+    from matplotlib.patches import Patch
+
+    legend = [Patch(facecolor=c, edgecolor=MUTED, linewidth=0.5, label=n)
+              for c, n in zip(CLASS_COLORS, CLASS_NAMES, strict=True)]
+    legend.append(Patch(facecolor=NO_DATA_COLOR, edgecolor=MUTED, linewidth=0.5,
+                        label="no data"))
+    fig.legend(handles=legend, loc="lower center", ncol=len(legend), frameon=False,
+               bbox_to_anchor=(0.5, 0.0), fontsize=9, labelcolor=INK)
+    fig.suptitle(title, color=INK, fontsize=12, x=0.01, ha="left")
+    fig.text(0.01, 0.025, note, color=MUTED, fontsize=8.5)
+    fig.tight_layout(rect=(0.04, 0.05, 1, 0.97))
+    plt.close(fig)
+    return fig
+

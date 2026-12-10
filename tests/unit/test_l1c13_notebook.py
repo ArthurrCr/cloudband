@@ -82,12 +82,18 @@ def test_the_evaluation_notebook_only_calls_the_pipeline_in_order():
         'figure_by_share(combined, "clear")', 'figure_by_share(combined, "cloud")',
         'figure_by_share(combined, "shadow")', "table_ocm_vs_swin(", "table_bands(",
         "table_vs_published(", "table_tails(combined)", 'figure_tails(combined, "clear")',
-        'figure_tails(combined, "cloud")', 'figure_tails(combined, "shadow")', "shared.push()",
+        'figure_tails(combined, "cloud")', 'figure_tails(combined, "shadow")',
+        "table_class_metrics(combined)", "figure_precision_recall(combined)",
+        "table_false_alarms(combined)", "gallery_predictors(store, DEVICE)",
+        'worst_patches(combined, l1c13_eval.REGNETZ, "shadow")',
+        'worst_patches(combined, l1c13_eval.REGNETZ, "cloud")',
+        'worst_patches(combined, l1c13_eval.REGNETZ, "clear")',
+        'hardest_patches(combined, "shadow")', "shared.push()",
     ]
     positions = [next(i for i, s in enumerate(cells) if step in s) for step in steps]
     assert positions == sorted(positions)
     figures = [s for s in cells if "figure_" in s and "show(" in s]
-    assert len(figures) == 7 and all(s.count("show(") == 1 for s in figures)
+    assert len(figures) == 12 and all(s.count("show(") == 1 for s in figures)
 
 
 MOLAB_EVALUATION = NOTEBOOK.with_name("evaluate_l1c13_molab.py")
@@ -134,4 +140,16 @@ def test_both_evaluation_notebooks_show_the_tail_before_sending():
             assert f'figure_tails(combined, \\"{name}\\")' in text or f'figure_tails(combined, "{name}")' in text
             assert f"tail-{name}" in text
         assert text.index("figure_tails(") < text.index(send)
+
+
+
+
+def test_the_molab_gallery_downloads_only_its_checkpoints_before_predicting():
+    text = MOLAB_EVALUATION.read_text()
+    assert text.index("l1c13_eval.gallery_checkpoints(store)") < text.index(
+        "l1c13_eval.gallery_predictors(store, DEVICE)")
+    for name in ("gallery-worst-shadow-regnetz", "gallery-worst-cloud-regnetz",
+                 "gallery-worst-clear-regnetz", "gallery-hardest-shadow", "precision-recall"):
+        assert f'figure_name("{name}")' in text
+    assert text.index("gallery-hardest-shadow") < text.index("drive_mirror.push_all()")
 

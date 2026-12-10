@@ -32,6 +32,7 @@ import re
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import torch
 from matplotlib.figure import Figure
@@ -536,12 +537,7 @@ def table_tails(combined, models: Sequence[str] | None = None) -> pd.DataFrame:
     badly the worst patches go, and "% < 90" and "% < 80" how often. Mean over seeds.
     """
     models = list(models or share_models(combined))
-    table = evaluation.boa_tails(combined)
-    table = table[table.index.get_level_values("model").isin(models)]
-    order = pd.MultiIndex.from_product([EXPERIMENT_ORDER, models], names=["experiment", "model"])
-    table = table.swaplevel().reindex(order).dropna(how="all")
-    table["n"] = table["n"].astype(int)
-    return table.rename(index=LABELS, level="model")
+    return _models_in(evaluation.boa_tails(combined), models)
 
 
 def figure_tails(
@@ -556,6 +552,170 @@ def figure_tails(
         f"{experiment_name}: distribution of the BOA per patch, L1C test, R-G-NIR and "
         "13 bands",
         colors=COLORS,
+    )
+
+
+# ---- metrics of the class itself, from the saved counts ----------------------------
+
+
+def _models_in(table: pd.DataFrame, models: Sequence[str]) -> pd.DataFrame:
+    """Rows of the chosen models, by experiment then model, with the report's labels."""
+    table = table[table.index.get_level_values("model").isin(models)]
+    order = pd.MultiIndex.from_product([EXPERIMENT_ORDER, models], names=["experiment", "model"])
+    table = table.swaplevel().reindex(order).dropna(how="all")
+    table["n"] = table["n"].astype(int)
+    return table.rename(index=LABELS, level="model")
+
+
+def table_class_metrics(combined, models: Sequence[str] | None = None) -> pd.DataFrame:
+    """Recall, precision, F1 and IoU (%) of each experiment's class, mean over seeds.
+
+    Recall is 100 minus the omission error and precision 100 minus the commission
+    error, over the pixels of the whole split. "F1 per patch" and "IoU per patch" are
+    medians over the patches where the BOA is defined; "% missed" is how many of those
+    the model leaves without a single pixel of the class (a BOA of exactly 50 %).
+    """
+    models = list(models or share_models(combined))
+    return _models_in(evaluation.class_metrics(combined), models)
+
+
+def figure_precision_recall(combined, models: Sequence[str] | None = None) -> Figure:
+    """Recall against precision of each experiment's class, every model and seed."""
+    models = list(models or share_models(combined))
+    return plots.plot_precision_recall(
+        evaluation.class_metrics_per_seed(combined), models, LABELS,
+        "Recall and precision of each class, L1C test, R-G-NIR and 13 bands", colors=COLORS,
+    )
+
+
+def table_false_alarms(combined, models: Sequence[str] | None = None) -> pd.DataFrame:
+    """How much of each class the models invent on the patches without it (%)."""
+    models = list(models or share_models(combined))
+    return _models_in(evaluation.false_alarms(combined), models)
+
+
+# ---- gallery of the worst patches ----------------------------------------------------
+
+# The 13-band models shown, each at its first seed: OCM (ensemble), Swin and RegNetZ.
+GALLERY_MODELS = ("ocm", "swin", REGNETZ)
+GALLERY_SIZE = 6
+# B04, B03 and B02 in the 13-band stack (B01, B02, B03, B04, ...).
+TRUE_COLOR_BANDS = (3, 2, 1)
+
+
+def patch_scores(combined, models: Sequence[str], experiment_name: str) -> pd.DataFrame:
+    """BOA per patch (%) of the chosen models in one experiment, mean over the seeds.
+
+    Only the patches where the BOA is defined; one column per model.
+    """
+    per_patch = evaluation.patch_boa(combined)
+    part = per_patch[(per_patch["experiment"] == experiment_name)
+                     & per_patch["model"].isin(models)]
+    table = part.groupby(["scene", "model"])["boa"].mean().unstack("model") * 100
+    return table[[m for m in models if m in table.columns]]
+
+
+def worst_patches(
+    combined, model: str, experiment_name: str, count: int = GALLERY_SIZE
+) -> list[str]:
+    """The patches where one model's BOA (mean over seeds) is lowest, worst first."""
+    scores = patch_scores(combined, [model], experiment_name)[model]
+    return list(scores.sort_values(kind="stable").index[:count])
+
+
+def hardest_patches(
+    combined, experiment_name: str, models: Sequence[str] = GALLERY_MODELS,
+    count: int = GALLERY_SIZE,
+) -> list[str]:
+    """The patches where the chosen models do worst together (mean of their BOA)."""
+    scores = patch_scores(combined, models, experiment_name).mean(axis=1)
+    return list(scores.sort_values(kind="stable").index[:count])
+
+
+def gallery_checkpoints(store, recipe=None) -> list[Path]:
+    """Checkpoints of the gallery models: the first 13-band seed and the first RegNetZ seed."""
+    from cloudband.train import regnetz_recipe
+
+    recipe = recipe or regnetz_recipe.RegNetZRecipe()
+    ocm_protocol, _ = EXPERIMENT.protocols()
+    names = [*checkpoint_names(ocm_protocol.seeds[0]).values(),
+             recipe.checkpoint_name(recipe.seeds[0])]
+    return [store.checkpoint_path(name) for name in names]
+
+
+def gallery_predictors(store, device: str, recipe=None) -> dict[str, Callable]:
+    """A function from the raw 13-band stack to the class map, for each gallery model."""
+    from cloudband.train import regnetz_recipe
+    from cloudband.train.normalize import dynamic_z_score
+
+    recipe = recipe or regnetz_recipe.RegNetZRecipe()
+    ocm_protocol, _ = EXPERIMENT.protocols()
+    members = load_members(store, ocm_protocol.seeds[0], device)
+    regnetz = regnetz_recipe.load_trained(
+        recipe, store.checkpoint_path(recipe.checkpoint_name(recipe.seeds[0])), device
+    )
+
+    def member_predictor(parts):
+        def predict(image):
+            tensor = torch.from_numpy(dynamic_z_score(image.astype(np.float32)))
+            tensor = tensor.unsqueeze(0).to(device)
+            with torch.no_grad():
+                mean = torch.stack([torch.softmax(members[p](tensor), dim=1) for p in parts])
+                return mean.mean(0).argmax(dim=1).squeeze(0).cpu().numpy()
+        return predict
+
+    return {
+        "ocm": member_predictor(ENSEMBLES["ocm"]),
+        "swin": member_predictor(("swin",)),
+        REGNETZ: lambda image: regnetz_recipe.predict_classes(regnetz, image, recipe, device),
+    }
+
+
+def gallery_samples(cache: LocalCache, table: pd.DataFrame, scenes: Sequence[str]) -> list:
+    """The cached test samples of the chosen patches, in the order given."""
+    wanted, found = set(scenes), {}
+    for sample in cache.samples(SPLIT, table):
+        if sample.identifier in wanted:
+            found[sample.identifier] = sample
+            if len(found) == len(wanted):
+                break
+    missing = [scene for scene in scenes if scene not in found]
+    if missing:
+        raise KeyError(f"patches not in the test cache: {missing}")
+    return [found[scene] for scene in scenes]
+
+
+def figure_gallery(
+    cache: LocalCache, table: pd.DataFrame, combined, predictors: Mapping[str, Callable],
+    experiment_name: str, scenes: Sequence[str], title: str,
+) -> Figure:
+    """The chosen patches, one per row: picture, annotation and each model's prediction.
+
+    The BOA over each prediction is that seed's, for this experiment; the patches were
+    chosen by the mean over the seeds, so the two can differ a little.
+    """
+    shares = evaluation.class_share(next(iter(combined.values())))
+    rows = []
+    for sample in gallery_samples(cache, table, scenes):
+        predictions = {name: np.asarray(predict(sample.image)).squeeze()
+                       for name, predict in predictors.items()}
+        scores = {}
+        for name, prediction in predictions.items():
+            counts = evaluation.score_predictor([sample], lambda _image, p=prediction: p, name)
+            counts = counts[counts["experiment"] == experiment_name]
+            scores[name] = float(evaluation.boa(counts).iloc[0] * 100)
+        share = shares.loc[(sample.identifier, experiment_name)]
+        rows.append({
+            "rgb": plots.true_color(sample.image, TRUE_COLOR_BANDS),
+            "annotation": sample.annotation,
+            "predictions": predictions,
+            "scores": scores,
+            "caption": f"{sample.identifier}\n{share:.1f}% {experiment_name}",
+        })
+    return plots.plot_gallery(
+        rows, list(predictors), LABELS, title,
+        "each model at its first seed (OCM and Swin seed 0, RegNetZ seed 42)  ·  BOA of the "
+        f"{experiment_name} experiment for that prediction  ·  L1C test, 13 bands",
     )
 
 
