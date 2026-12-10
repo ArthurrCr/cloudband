@@ -57,7 +57,18 @@ Log = Callable[[str], None]
 
 
 def published_name(version: float) -> str:
+    """Internal name of a version of the authors' weights: in the counts and file names."""
     return f"ocm published {version:.1f}"
+
+
+def library_label(version: float) -> str:
+    """How a version is shown in figures and tables.
+
+    These are the weights the authors distribute with the omnicloudmask library, run by
+    this project on its test split; no result here comes from their paper. The internal
+    name (published_name) stays, so the saved counts and reports keep their file names.
+    """
+    return f"OmniCloudMask {version:.1f} (library)"
 
 
 PUBLISHED = tuple(published_name(version) for version in PUBLISHED_VERSIONS)
@@ -67,7 +78,7 @@ LABELS = {
     "convnext": "convnext trained",
     "ocm": "OCM trained (ensemble)",
     "swin": "Swin-T + UPerNet trained",
-    **{published_name(v): f"OCM published {v:.1f}" for v in PUBLISHED_VERSIONS},
+    **{published_name(v): library_label(v) for v in PUBLISHED_VERSIONS},
 }
 # The class whose share sorts the patches into ranges, per experiment.
 SHARE_CLASSES = {
@@ -388,13 +399,18 @@ def versus_published_titles(reports, level: str) -> list[str]:
     ]
 
 
+def _library_versions(text: str) -> str:
+    """Internal version names in a table title, written as in the figures."""
+    for version in PUBLISHED_VERSIONS:
+        text = text.replace(published_name(version), library_label(version))
+    return text
+
+
 def table_vs_published(reports, level: str) -> pd.DataFrame:
     """Trained OCM and Swin minus each published version, per ROI, in BOA points."""
     table = _in_points(evaluation.stacked(reports[level], versus_published_titles(reports, level)))
     return table.rename(
-        index=lambda name: name.replace(" vs ", " − ").replace(
-            "ocm published ", "published "
-        ),
+        index=lambda name: _library_versions(name.replace(" vs ", " − ")),
         level=0,
     )
 

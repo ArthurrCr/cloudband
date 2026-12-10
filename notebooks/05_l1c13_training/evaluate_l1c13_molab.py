@@ -187,7 +187,7 @@ def _(
 def _(DriveMirror, PROJECT_DIR, RunStore, WORK_DIR, drive, l1c13_eval, start):
     # The shared folder of the training, read through the Drive API. Only results/
     # (without the epoch states) comes down at first: the counts of the R-G-NIR models
-    # and of the published versions, and the manifests of the finished runs. Then only
+    # and of the OmniCloudMask library versions, and the manifests of the finished runs. Then only
     # the checkpoints of the seeds not scored yet. What this notebook writes goes back
     # in the last cell.
     DRIVE_FOLDER = ("cloudband_treino",)
@@ -226,7 +226,7 @@ def _(WORK_DIR, l1c13_eval):
 @app.cell
 def _(RESULTS_DIR, cache, l1c13_eval, store, test_table, torch):
     # Counts: the 13-band seeds and the RegNetZ seeds are scored here (or read back if
-    # already saved); the R-G-NIR seeds and the published versions come from phase 2.
+    # already saved); the R-G-NIR seeds and the OmniCloudMask library versions come from phase 2.
     DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
     counts = l1c13_eval.score_trained(cache, test_table, store, RESULTS_DIR, DEVICE)
     rgn = l1c13_eval.load_rgn_counts(RESULTS_DIR, sorted(counts))
@@ -272,14 +272,15 @@ def _(l1c13_eval, report):
 
 @app.cell
 def _(l1c13_eval, report):
-    # OCM and Swin at 13 bands minus each published OmniCloudMask version, per ROI.
+    # OCM and Swin at 13 bands minus each OmniCloudMask library version, per ROI.
     l1c13_eval.table_vs_published(report)
     return
 
 
 @app.cell
 def _(FIGURES_DIR, l1c13_eval, report, show):
-    # Where every model stands, per experiment: published versions, R-G-NIR, 13 bands.
+    # Where every model stands, per experiment: OmniCloudMask library versions, R-G-NIR,
+    # 13 bands.
     _figure = l1c13_eval.figure_all_models(report)
     show(_figure, FIGURES_DIR, l1c13_eval.figure_name("all-models"), lambda _f: None)
     _figure
@@ -295,7 +296,7 @@ def _(combined, l1c13_eval):
 
 @app.cell
 def _(FIGURES_DIR, combined, l1c13_eval, show):
-    # clear: BOA by share of clear pixels, the published versions 1.0 to 4.0, each
+    # clear: BOA by share of clear pixels, the OmniCloudMask library versions 1.0 to 4.0, each
     # architecture at R-G-NIR and at 13 bands, and RegNetZ.
     _figure = l1c13_eval.figure_by_share(combined, "clear")
     show(_figure, FIGURES_DIR, l1c13_eval.figure_name("by-share-clear"), lambda _f: None)

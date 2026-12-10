@@ -122,8 +122,8 @@ def test_the_tables_are_in_points_and_name_every_model(setting):
     paper = phase2_eval.published_cloudsen12_tables(published)
     for experiment, row in (("cloud", "cloud/no cloud"), ("shadow", "cloud shadow"),
                             ("clear", "valid/invalid")):
-        assert everything.loc[("OCM published 4.0", experiment), "mean"] == pytest.approx(
-            paper.loc[("L1C", "OCM published 4.0", row), "median_boa"], abs=0.0051
+        assert everything.loc[("OmniCloudMask 4.0 (library)", experiment), "mean"] == pytest.approx(
+            paper.loc[("L1C", "OmniCloudMask 4.0 (library)", row), "median_boa"], abs=0.0051
         )   # the paper table is rounded to two decimals
 
     swin = phase2_eval.table_ocm_vs_swin(reports, "L1C")
@@ -135,6 +135,8 @@ def test_the_tables_are_in_points_and_name_every_model(setting):
 
     versus = phase2_eval.table_vs_published(reports, "L1C")
     assert len(versus.index.get_level_values(0).unique()) == 2 * len(phase2_eval.PUBLISHED)
+    assert "OCM − OmniCloudMask 1.0 (library)" in versus.index.get_level_values(0)
+    assert not any("published" in name for name in versus.index.get_level_values(0))
 
 
 def test_published_versions_alone_give_whole_split_and_paper_tables(setting):

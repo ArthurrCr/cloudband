@@ -91,13 +91,13 @@ def test_the_report_compares_the_13_band_models_and_the_bands(scored):
     assert in_points == pytest.approx(bands["mean diff"].to_numpy() * 100)
 
     published = l1c13_eval.table_vs_published(report)
-    assert "OCM 13 bands − published 4.0" in published.index.get_level_values(0)
+    assert "OCM 13 bands − OmniCloudMask 4.0 (library)" in published.index.get_level_values(0)
 
 
 def test_every_model_is_named_in_the_all_models_table(scored):
     table = l1c13_eval.table_all_models(scored.report)
     names = list(dict.fromkeys(table.index.get_level_values(0)))
-    assert names[:4] == [f"OCM published {v:.1f}" for v in phase2_eval.PUBLISHED_VERSIONS]
+    assert names[:4] == [f"OmniCloudMask {v:.1f} (library)" for v in phase2_eval.PUBLISHED_VERSIONS]
     assert "OCM R-G-NIR (ensemble)" in names and "OCM 13 bands (ensemble)" in names
 
 
@@ -110,7 +110,7 @@ def test_the_figures_are_built(scored):
 
 
 def test_the_share_figures_show_every_published_version(scored):
-    published = [f"OCM published {v:.1f}" for v in phase2_eval.PUBLISHED_VERSIONS]
+    published = [f"OmniCloudMask {v:.1f} (library)" for v in phase2_eval.PUBLISHED_VERSIONS]
     assert l1c13_eval.SHARE_MODELS[: len(published)] == phase2_eval.PUBLISHED
     assert all(model in l1c13_eval.COLORS for model in l1c13_eval.SHARE_MODELS)
     grays = [l1c13_eval.COLORS[m] for m in phase2_eval.PUBLISHED]
@@ -133,7 +133,7 @@ def test_the_tail_table_and_figures_cover_the_share_models(scored):
         whole, tail = figure.axes
         assert whole.get_ylim() == (0, 100) and tail.get_ylim() == (0, 20)
         legend = [t.get_text() for t in tail.get_legend().get_texts()]
-        assert legend[:4] == [f"OCM published {v:.1f}" for v in phase2_eval.PUBLISHED_VERSIONS]
+        assert legend[:4] == [f"OmniCloudMask {v:.1f} (library)" for v in phase2_eval.PUBLISHED_VERSIONS]
 
 
 def test_the_class_metric_tables_and_figure_cover_the_share_models(scored):

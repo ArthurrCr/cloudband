@@ -48,8 +48,10 @@ from cloudband.pipelines.phase2_eval import (
     SHARE_CLASSES,
     VERSUS_SWIN,
     _in_points,
+    _library_versions,
     check_fast_reader,
     counts_path,
+    library_label,
     published_name,
 )
 from cloudband.train.cache import LocalCache, bytes_per_sample
@@ -74,7 +76,7 @@ LABELS = {
     "ocm rgn": "OCM R-G-NIR (ensemble)",
     "swin rgn": "Swin-T + UPerNet R-G-NIR",
     REGNETZ: "U-Net + RegNetZ-D8 13 bands (FT)",
-    **{published_name(v): f"OCM published {v:.1f}" for v in PUBLISHED_VERSIONS},
+    **{published_name(v): library_label(v) for v in PUBLISHED_VERSIONS},
 }
 # Same families as phase 2 (OCM blue, Swin orange); R-G-NIR is the lighter step.
 COLORS = {
@@ -476,9 +478,7 @@ def table_vs_published(report) -> pd.DataFrame:
     ]
     table = _in_points(evaluation.stacked(report, titles))
     return table.rename(
-        index=lambda name: name.replace(" vs ", " 13 bands − ").replace(
-            "ocm published ", "published "
-        ),
+        index=lambda name: _library_versions(name.replace(" vs ", " 13 bands − ")),
         level=0,
     )
 
