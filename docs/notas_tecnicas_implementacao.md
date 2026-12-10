@@ -225,17 +225,18 @@ Este documento guarda o nível de detalhe que foi cortado da proposta oficial (2
 >   nos três experimentos; e, por ROI, cada backbone do OCM sozinha × Swin, para separar o efeito do ensemble.
 >   O BOA por patch do caminho novo coincide com o do pipeline anterior (testado, e conferido no notebook contra
 >   os CSVs antigos).
->   O mesmo notebook avalia as quatro versões publicadas do OmniCloudMask (pacote 1.7.0, modelos 1.0 a 4.0) nos
+>   O mesmo notebook avalia as quatro versões do OmniCloudMask distribuídas pela biblioteca (pacote 1.7.0, modelos
+>   1.0 a 4.0; nenhum número vem do artigo, que só descreve o treino da 1.0) nos
 >   mesmos patches do cache, em L1C e L2A, e elas entram nas tabelas e nos gráficos como referência: OCM e Swin
 >   treinados contra cada versão, por ROI. Não fazem parte da comparação controlada, porque foram treinadas com
 >   outros dados e outra receita. O BOA por patch lido do cache é conferido contra o da avaliação anterior, lida do
 >   arquivo remoto.
 >   O notebook só chama `pipelines/phase2_eval.py`. Cada gráfico tem a sua célula, sob um título, e a mesma
->   sequência se repete para L1C e L2A: onde cada modelo fica (as quatro versões publicadas e as seeds dos
+>   sequência se repete para L1C e L2A: onde cada modelo fica (as quatro versões da biblioteca e as seeds dos
 >   treinados); BOA por faixa da porcentagem de pixels da classe do experimento no patch (0–10%, 10–30%, 30–60%,
 >   60–100%; em cloud, nuvem espessa + fina; em shadow, que ocupa menos do patch, 0–5%, 5–15%, 15–40%, 40–100%), um
 >   gráfico de barras por experimento; e as tabelas dos testes
->   (OCM − Swin e cada backbone − Swin; OCM e Swin − cada versão publicada). Tabelas e figuras ficam em
+>   (OCM − Swin e cada backbone − Swin; OCM e Swin − cada versão da biblioteca). Tabelas e figuras ficam em
 >   `cloudband_treino/results`.
 >   Os gráficos e as tabelas descritivas seguem a convenção do CloudSEN12 (Aybar et al. 2022, Tabela 6): o BOA de
 >   cada patch, e a mediana sobre os patches em que ele existe (com a classe e o complemento); o n de cada faixa
@@ -565,7 +566,7 @@ arquivos comprimidos, que são mais lentos de ler. Detalhes em DIVERGENCES D18 e
 
 Avaliação: `notebooks/05_l1c13_training/evaluate_l1c13_molab.py` (molab) ou `evaluate_l1c13_colab.ipynb` (Colab, quando houver GPU), com a lógica em
 `src/cloudband/pipelines/l1c13_eval.py`. Pontua os modelos de 13 bandas no teste L1C (contagens
-`phase2-v2-crop2-counts-test-l1c13-seed{n}.csv`) e lê as contagens dos modelos R-G-NIR e das versões publicadas
+`phase2-v2-crop2-counts-test-l1c13-seed{n}.csv`) e lê as contagens dos modelos R-G-NIR e das versões da biblioteca OmniCloudMask
 que a avaliação da fase 2 já salvou. A comparação do experimento é OCM × Swin, os dois com 13 bandas; a comparação
 13 bandas × R-G-NIR de cada arquitetura é só informativa (LIMITATIONS L2).
 

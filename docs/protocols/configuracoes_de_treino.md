@@ -5,7 +5,8 @@ Este documento reúne a configuração de treino de cada modelo que aparece nos 
 - os modelos treinados por este projeto:
   - OCM (regnety_004 + convnextv2_nano) e Swin-T + UPerNet, nos experimentos R-G-NIR e 13 bandas;
   - U-Net + RegNetZ-D8;
-- as versões publicadas 1.0 a 4.0 do OmniCloudMask, usadas como referência.
+- as versões 1.0 a 4.0 do OmniCloudMask, isto é, os pesos que os autores distribuem pela biblioteca `omnicloudmask`,
+  usadas como referência. Só o treino da 1.0 está descrito no artigo.
 
 Conferido em 04/12/2026. Cada valor indica a sua fonte:
 
@@ -41,7 +42,7 @@ O que nenhuma fonte diz está marcado como **não documentado**. Nada foi preenc
 | Normalização | Z-score dinâmico | idem | idem | idem | imagem ÷ 10.000 |
 | Seeds | 0 a 4 | 0 a 4 | 0 a 4 | 0 a 4 | 42 a 46 |
 
-### Versões publicadas do OmniCloudMask
+### Versões do OmniCloudMask (biblioteca)
 
 | | V1 (artigo) | V2 | V3 | V4 |
 |---|---|---|---|---|
@@ -254,7 +255,7 @@ Todas pararam antes das 50 épocas. Cada época levou cerca de 150 s.
 
 ---
 
-## 4. Versões publicadas do OmniCloudMask
+## 4. Versões do OmniCloudMask (biblioteca)
 
 ### 4.1 Linha do tempo das fontes
 
@@ -300,7 +301,7 @@ Consequências:
 |---|---|---|
 | Mudança declarada | "Introduced random interpolation for improved robustness"; segundo backbone trocado por `edgenext_small`; dados iguais aos da V1 | [OCM: `MODEL_CHANGELOG.md`] |
 | Pesos | `regnety_004.pycls_in1k` e `edgenext_small.usi_in1k`, fastai | [OCM: `model_download_links.csv`] |
-| Caderno mais próximo | commit `8df79b6`, do mesmo dia dos pesos. O nome interno no caderno é `OCM_6.45_RG_NIR`, e o dos pesos publicados é `OCM_6.43`: versão próxima, não comprovadamente a mesma | [OCM@8df79b6] |
+| Caderno mais próximo | commit `8df79b6`, do mesmo dia dos pesos. O nome interno no caderno é `OCM_6.45_RG_NIR`, e o dos pesos distribuídos é `OCM_6.43`: versão próxima, não comprovadamente a mesma | [OCM@8df79b6] |
 | Dados (caderno) | CloudSEN12 high, treino em L1C + L2A; validação pelos arquivos "validation" | [OCM@8df79b6] |
 | Épocas e LR (caderno) | `fine_tune(epochs=15, freeze_epochs=15, base_lr=0.001)` | [OCM@8df79b6] |
 | Lote (caderno) | 10 por passo, `GradientAccumulation(128)`, que atualiza a cada 13 passos (130 amostras) | [OCM@8df79b6], [fastai] |
@@ -317,7 +318,7 @@ Consequências:
 | Mudança declarada | dados adicionados: CloudSEN12 high do Planetary Computer, CloudSEN12 high SR (super-resolução 2×), KappaSet, OCM hard negatives | [OCM: `MODEL_CHANGELOG.md`, `docs/how-it-works.md`] |
 | Pesos | `PM_model_OCM_7.43_R_G_NIR_*` (regnety_004, edgenext_small), fastai | [OCM: `model_download_links.csv`] |
 | Caderno | commit `8c9809c` ("Updated training notebook and datasets to v3.0"), do mesmo dia dos pesos, com nome interno `OCM_7.43_R_G_NIR_test` | [OCM@8c9809c, igual em 42f509e] |
-| **Inconsistência** | o caderno treina também com CloudSEN12 scribble e 2k (de treino, validação e teste), que o changelog só atribui à V4. Não dá para dizer qual lista de dados a V3 publicada usou | [OCM@42f509e], [OCM: `MODEL_CHANGELOG.md`] |
+| **Inconsistência** | o caderno treina também com CloudSEN12 scribble e 2k (de treino, validação e teste), que o changelog só atribui à V4. Não dá para dizer qual lista de dados os pesos V3 da biblioteca usaram | [OCM@42f509e], [OCM: `MODEL_CHANGELOG.md`] |
 | Épocas, LR, lote, precisão (caderno) | os mesmos do caderno V2: 15 + 15, `base_lr=0.001`, 10 por passo com acumulação até 128 amostras, bf16 | [OCM@42f509e] |
 | Perda (caderno) | `CrossEntropyLossFlatImageTypeWeighted`: entropia cruzada com `ignore_index=99` e um peso por imagem conforme a origem (high 0,9; scribble 0,5; 2k 0,5; KappaSet 0,25; SR 0,25; Planetary Computer 0,9; hard negatives 0,9) | [OCM@42f509e: `training/utils.py`, caderno] |
 | Leitura das imagens (caderno) | a B8A é lida na grade de 20 m e levada a 509 px por interpolação sorteada entre vizinho mais próximo e linear; as imagens 2k são reamostradas para 509 também com interpolação sorteada | [OCM@42f509e] |
@@ -342,7 +343,7 @@ Consequências:
 - **Lote efetivo da V1:** 32 ou 128 (ver 4.2).
 - **Otimizador, decaimento de peso e precisão da V1:** não documentados.
 - **Configuração de treino da V4:** não documentada.
-- **Dados da V3:** qual lista de dados a V3 publicada usou (ver 4.4).
+- **Dados da V3:** qual lista de dados os pesos V3 da biblioteca usaram (ver 4.4).
 - **Sobreposição com o nosso teste:** se os patches scribble e 2k dos splits de validação e teste do CloudSEN12, que
   a V4 usa no treino, compartilham ROIs com o teste de alta qualidade usado aqui. O cartão diz que o
   CloudSEN12 test (os 975 patches de alta qualidade) nunca entra no treino. Uma auditoria independente

@@ -20,7 +20,7 @@ preenchimento do lado errado: cada patch mantinha 3 colunas de preenchimento (im
   característica comum dos dados de treino, não uma diferença entre elas.
 - O teste é lido com o recorte corrigido: só pixels reais e anotados entram na conta, e a reação de um modelo a uma
   entrada zerada não pesa em nenhum resultado.
-- As versões publicadas do OmniCloudMask são avaliadas nos mesmos patches corrigidos, e não ganham mais com a faixa.
+- As versões 1.0 a 4.0 do OmniCloudMask (pesos da biblioteca) são avaliadas nos mesmos patches corrigidos, e não ganham mais com a faixa.
 
 **O que não se pode afirmar:** que os modelos treinados teriam o mesmo desempenho se treinados com o recorte
 correto. O efeito esperado é pequeno (0,59% dos pixels), mas não foi medido.

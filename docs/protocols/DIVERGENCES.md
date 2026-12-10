@@ -348,7 +348,7 @@ Random interpolation (added 22/11/2026). The resampling step of the authors' cod
 between bilinear and nearest, and for bilinear whether to antialias; the label stays nearest.
 `MODEL_CHANGELOG.md` dates this to model version 2.0. It is not in the paper, so it follows the
 rule above and is left out: our resampling is always bilinear without antialiasing for the image
-and nearest for the label, for both architectures. The published versions 2.0 to 4.0 trained with
+and nearest for the label, for both architectures. The library versions 2.0 to 4.0 trained with
 it and our models did not, one more difference to keep in mind when reading them against each
 other (D14).
 

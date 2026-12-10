@@ -310,11 +310,11 @@ plateau range of the current notebook. The reasons:
 - the choice is the same for OCM and Swin, so it does not favour either architecture in the
   comparison.
 
-Consequence: the published versions 2.0 to 4.0 trained with random interpolation and our models
+Consequence: the library versions 2.0 to 4.0 trained with random interpolation and our models
 did not. This is one more difference between them and our models, on top of data and backbone
 (DIVERGENCES D14). Random interpolation is meant to make the model robust to other resolutions and
 resampling; our test is scored at the native 10 m without any resampling, so how much of the gap
-to the published versions it explains is not known.
+to the library versions it explains is not known.
 
 ### Consequence for this project
 

@@ -15,7 +15,7 @@ está em LIMITATIONS L1.
 ### Sintoma
 
 Os gráficos de BOA por faixa de pixels da classe (teste L1C, convenção do CloudSEN12) mostraram os modelos
-treinados muito abaixo das quatro versões publicadas do OmniCloudMask **só** na faixa clear 0–10%. Nessa faixa
+treinados muito abaixo das quatro versões do OmniCloudMask (biblioteca) **só** na faixa clear 0–10%. Nessa faixa
 havia n = 162 patches, contra n = 57 num gráfico equivalente feito antes, no projeto anterior
 (Cloud-Segmentation); nas outras faixas os dois números ficavam próximos.
 
@@ -25,7 +25,7 @@ Todos os números abaixo vêm das contagens de confusão salvas por patch no tes
 com o recorte antigo: `phase2-v2-counts-test-ocm-rgn-published-v1.7.0-model{1.0,4.0}.csv` e
 `phase2-v2-counts-test-seed0.csv`, em `cloudband_treino/results`.
 
-**1. Os modelos são avaliados sobre os mesmos patches e o mesmo rótulo.** Os seis modelos (as versões publicadas
+**1. Os modelos são avaliados sobre os mesmos patches e o mesmo rótulo.** Os seis modelos (as versões da biblioteca
 1.0 e 4.0, regnety, convnext, o ensemble OCM e o Swin) cobrem os mesmos 975 patches, e `class_share` confirma que
 todos têm a mesma contagem de pixels de cada classe em cada patch (ela recusa as contagens se algum modelo
 divergir). A diferença não vinha de patches ou rótulos diferentes entre os modelos.
@@ -34,8 +34,8 @@ divergir). A diferença não vinha de patches ou rótulos diferentes entre os mo
 
 | Modelo | BOA | Sensibilidade (pixels de céu limpo achados) | Especificidade |
 |---|---|---|---|
-| OCM publicado 1.0 | 0,952 | 0,957 | 0,995 |
-| OCM publicado 4.0 | 0,954 | 0,967 | 0,995 |
+| OmniCloudMask 1.0 (biblioteca) | 0,952 | 0,957 | 0,995 |
+| OmniCloudMask 4.0 (biblioteca) | 0,954 | 0,967 | 0,995 |
 | regnety treinado | 0,916 | 0,861 | 0,993 |
 | Swin treinado | 0,879 | 0,793 | 0,996 |
 | OCM treinado (ensemble) | 0,868 | 0,776 | 0,992 |
@@ -62,7 +62,7 @@ fixa rotulada como céu limpo presente em todo patch.
 
 | Modelo | Pixels da faixa marcados como céu limpo (de 1.527) |
 |---|---|
-| OCM publicado 4.0 | 1.527 em todos os 67 |
+| OmniCloudMask 4.0 (biblioteca) | 1.527 em todos os 67 |
 | regnety treinado | média 1.387 (mínimo 1.111) |
 | Swin treinado | média 1.248 (mínimo 518) |
 | OCM treinado (ensemble) | média 1.214 (mínimo 998) |
@@ -115,7 +115,7 @@ O notebook de avaliação foi rodado de novo com o recorte corrigido (CROP_REVIS
 e `phase2-v2-crop2-counts-test-seed{0..4}.csv` (e as equivalentes `test_l2a`). Comparação no teste L1C, com as
 mesmas contagens do item 3 de um lado e as contagens novas do outro.
 
-**A faixa de preenchimento sumiu** (`clear_pixel_audit` sobre o OCM publicado 4.0):
+**A faixa de preenchimento sumiu** (`clear_pixel_audit` sobre o OmniCloudMask 4.0 (biblioteca)):
 
 | Medida | Recorte antigo | Recorte corrigido |
 |---|---|---|
@@ -133,17 +133,17 @@ seed 0, para comparar com a mesma base do item 2):
 
 | Modelo | n antes | BOA antes | Sensibilidade antes | n depois | BOA depois | Sensibilidade depois |
 |---|---|---|---|---|---|---|
-| OCM publicado 1.0 | 162 | 0,952 | 0,957 | 97 | 0,841 | 0,699 |
-| OCM publicado 4.0 | 162 | 0,954 | 0,967 | 97 | 0,872 | 0,771 |
+| OmniCloudMask 1.0 (biblioteca) | 162 | 0,952 | 0,957 | 97 | 0,841 | 0,699 |
+| OmniCloudMask 4.0 (biblioteca) | 162 | 0,954 | 0,967 | 97 | 0,872 | 0,771 |
 | OCM treinado (ensemble) | 162 | 0,868 | 0,776 | 97 | 0,870 | 0,762 |
 | regnety treinado | 162 | 0,916 | 0,861 | 97 | 0,844 | 0,708 |
 | convnext treinado | 162 | 0,835 | 0,682 | 97 | 0,849 | 0,781 |
 | Swin treinado | 162 | 0,879 | 0,793 | 97 | 0,828 | 0,695 |
 
-As versões publicadas caíram de cerca de 0,95 para 0,84–0,87: os pontos que ganhavam ao marcar a faixa zerada como
+As versões da biblioteca caíram de cerca de 0,95 para 0,84–0,87: os pontos que ganhavam ao marcar a faixa zerada como
 céu limpo, pela máscara de no-data do pacote [4], deixaram de existir. Os modelos treinados mudaram pouco, porque
-acertavam só parte da faixa. Com o recorte corrigido, o OCM treinado (0,870) fica praticamente empatado com o OCM
-publicado 4.0 (0,872) nessa faixa, e acima da versão 1.0. A diferença de 8 a 12 pontos vista antes era um artefato
+acertavam só parte da faixa. Com o recorte corrigido, o OCM treinado (0,870) fica praticamente empatado com o
+OmniCloudMask 4.0 da biblioteca (0,872) nessa faixa, e acima da versão 1.0. A diferença de 8 a 12 pontos vista antes era um artefato
 do recorte, não uma diferença entre os modelos.
 
 ### Efeito na faixa clear 0–10% e o n = 57

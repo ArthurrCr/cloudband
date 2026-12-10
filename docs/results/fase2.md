@@ -42,8 +42,12 @@ estatísticas saem dessas contagens (`src/cloudband/eval/phase2.py`).
   - o p do teste de postos sinalizados de Wilcoxon, ajustado por Holm sobre os três experimentos da comparação.
 
   A unidade é a ROI porque as 5 datas de um mesmo local não são independentes.
-- **Versões publicadas do OmniCloudMask.** As versões 1.0 a 4.0 foram avaliadas com o pacote 1.7.0 e os pesos atuais
-  (DIVERGENCES D9, D13, D14). Servem de referência: foram treinadas com outros dados e outra receita.
+- **OmniCloudMask 1.0 a 4.0 (biblioteca).** São os pesos que os autores distribuem pela biblioteca `omnicloudmask`,
+  rodados por este projeto, com o pacote 1.7.0, no nosso split de teste e com as nossas métricas (DIVERGENCES D9, D13,
+  D14). **Nenhum número deste documento vem do artigo do OmniCloudMask.** O artigo descreve só o treino da versão 1.0;
+  as versões 2.0 a 4.0 existem apenas na biblioteca e no seu changelog (`protocols/configuracoes_de_treino.md`, seção
+  4). Servem de referência e não de comparação controlada: a 1.0 treinou com os mesmos dados dos nossos modelos
+  R-G-NIR, mas com outra receita; a 3.0 e a 4.0 treinaram com mais conjuntos de dados (D20).
 
 **Código e notebooks.**
 
@@ -70,10 +74,10 @@ Fonte: `phase2-v2-report-test-median-per-patch-per-seed.csv`.
 
 | Modelo | clear | cloud | shadow |
 |---|---|---|---|
-| OCM publicado 1.0 | 91,57 | 92,78 | 89,31 |
-| OCM publicado 2.0 | 90,69 | 92,26 | 89,58 |
-| OCM publicado 3.0 | 91,84 | 92,67 | 90,47 |
-| OCM publicado 4.0 | 92,27 | 93,16 | 90,33 |
+| OmniCloudMask 1.0 (biblioteca) | 91,57 | 92,78 | 89,31 |
+| OmniCloudMask 2.0 (biblioteca) | 90,69 | 92,26 | 89,58 |
+| OmniCloudMask 3.0 (biblioteca) | 91,84 | 92,67 | 90,47 |
+| OmniCloudMask 4.0 (biblioteca) | 92,27 | 93,16 | 90,33 |
 | OCM (ensemble) | 91,58 ± 0,16 | 92,68 ± 0,07 | 90,40 ± 0,53 |
 | regnety sozinha | 91,52 ± 0,10 | 92,85 ± 0,12 | 90,22 ± 0,25 |
 | convnext sozinha | 90,53 ± 0,22 | 91,66 ± 0,23 | 89,41 ± 1,02 |
@@ -93,15 +97,15 @@ No regnety em clear e cloud, o intervalo da média inclui zero, mas o Wilcoxon d
 das diferenças, não a média: a maioria das ROIs favorece o regnety por pouco, e algumas favorecem o Swin por muito.
 A leitura correta é empate prático.
 
-### Modelos treinados × OCM publicado, por ROI, teste L1C
+### Modelos treinados × OmniCloudMask da biblioteca, por ROI, teste L1C
 
 Fonte: `phase2-v2-report-test-{ocm,swin}-vs-ocm-published-{1-0,4-0}-per-roi.csv`.
 
 | Comparação | clear | cloud | shadow |
 |---|---|---|---|
-| OCM − publicado 1.0 | +0,02 [−0,26; 0,28], p 0,18 | −0,23 [−0,48; −0,01], p 0,064 | +1,34 [0,92; 1,80], p < 0,0001 |
-| OCM − publicado 4.0 | −0,52 [−0,74; −0,32], p < 0,0001 | −0,57 [−0,78; −0,37], p < 0,0001 | +0,56 [−0,01; 1,24], p 0,009 |
-| Swin − publicado 4.0 | −0,87 [−1,10; −0,64], p < 0,0001 | −0,87 [−1,10; −0,66], p < 0,0001 | −1,17 [−1,89; −0,38], p < 0,0001 |
+| OCM − OmniCloudMask 1.0 | +0,02 [−0,26; 0,28], p 0,18 | −0,23 [−0,48; −0,01], p 0,064 | +1,34 [0,92; 1,80], p < 0,0001 |
+| OCM − OmniCloudMask 4.0 | −0,52 [−0,74; −0,32], p < 0,0001 | −0,57 [−0,78; −0,37], p < 0,0001 | +0,56 [−0,01; 1,24], p 0,009 |
+| Swin − OmniCloudMask 4.0 | −0,87 [−1,10; −0,64], p < 0,0001 | −0,87 [−1,10; −0,66], p < 0,0001 | −1,17 [−1,89; −0,38], p < 0,0001 |
 
 ### Teste L2A
 
@@ -110,7 +114,7 @@ Fontes: `phase2-v2-report-test_l2a-median-per-patch-per-seed.csv` e
 
 | Modelo | clear | cloud | shadow |
 |---|---|---|---|
-| OCM publicado 4.0 | 92,18 | 92,98 | 89,55 |
+| OmniCloudMask 4.0 (biblioteca) | 92,18 | 92,98 | 89,55 |
 | OCM (ensemble) | 91,58 ± 0,16 | 92,48 ± 0,10 | 90,06 ± 0,44 |
 | Swin-T + UPerNet | 91,23 ± 0,31 | 92,30 ± 0,05 | 88,37 ± 0,64 |
 
@@ -125,9 +129,10 @@ Fontes: `phase2-v2-report-test_l2a-median-per-patch-per-seed.csv` e
 - **De onde vem a vantagem:**
   - Em shadow, vem das backbones: cada uma sozinha já vence o Swin.
   - Em clear e cloud, vem do ensemble: o regnety sozinho empata com o Swin, e o convnext sozinho perde.
-- **Contra o publicado 4.0:** o OCM treinado aqui perde cerca de 0,5 ponto em clear e cloud. Em shadow o intervalo
-  toca o zero. O publicado foi treinado com mais dados e outra receita, então serve de referência, não de comparação
-  controlada.
+- **Contra o OmniCloudMask 4.0 (biblioteca):** o OCM treinado aqui perde cerca de 0,5 ponto em clear e cloud. Em
+  shadow o intervalo toca o zero. A 4.0 foi treinada com mais dados e outra receita, então serve de referência, não de
+  comparação controlada. Contra a 1.0, que treinou com os mesmos dados, o OCM treinado empata em clear e cloud e
+  vence em shadow.
 - **Ressalvas:**
   - o treino usou o recorte antigo (LIMITATIONS L1);
   - a melhor época do OCM caiu no fim das 30, o que sugere que ele pode estar subtreinado.
@@ -188,7 +193,7 @@ Essa comparação não isola o efeito das bandas. Entre os dois experimentos mud
   diferença é pequena nas duas.
 - **13 contra 3 bandas:** o Swin melhora nos três experimentos. O OCM melhora pouco em clear e cloud e piora em
   shadow.
-- **Contra o publicado 4.0:** nenhum modelo de 13 bandas alcança o OCM publicado 4.0 em clear e cloud.
+- **Contra o OmniCloudMask 4.0 (biblioteca):** nenhum modelo de 13 bandas o alcança em clear e cloud.
 
 ---
 
@@ -219,7 +224,7 @@ Fonte: `phase2-v2-report-test-l1c13-median-per-patch-per-seed.csv`.
 | RegNetZ-D8 | 91,71 ± 0,40 | 92,94 ± 0,19 | **92,60 ± 0,21** |
 | OCM 13 bandas (ensemble) | 91,48 ± 0,10 | 92,73 ± 0,12 | 89,83 ± 0,19 |
 | Swin-T + UPerNet 13 bandas | 91,65 ± 0,34 | 92,62 ± 0,36 | 89,17 ± 0,68 |
-| OCM publicado 4.0 | 92,27 | 93,16 | 90,33 |
+| OmniCloudMask 4.0 (biblioteca) | 92,27 | 93,16 | 90,33 |
 
 ### RegNetZ × OCM e Swin, 13 bandas, por ROI
 
@@ -234,7 +239,7 @@ Fonte: `phase2-v2-report-test-l1c13-regnetz-vs-{ocm,swin}-13-bands-per-roi.csv`.
 ### Leitura
 
 - **Shadow:** a RegNetZ é claramente a melhor em sombra. Fica +1,6 ponto acima do OCM e +2,4 acima do Swin por ROI,
-  vencendo em mais de 80% das ROIs. Na mediana por patch, atinge 92,6%, acima do OCM publicado 4.0 (90,3%) e de
+  vencendo em mais de 80% das ROIs. Na mediana por patch, atinge 92,6%, acima do OmniCloudMask 4.0 da biblioteca (90,3%) e de
   todos os modelos R-G-NIR.
 - **Clear e cloud:**
   - contra o Swin, empate;

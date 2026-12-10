@@ -141,7 +141,7 @@ def plot_all_models(
     axes[0].set_yticks([top - rows[m] for m in order], [labels.get(m, m) for m in order],
                        color=INK)
     fig.suptitle(title, color=INK, fontsize=12, x=0.01, ha="left")
-    fig.text(0.01, 0.005, "gray diamond: published model (no seeds)  ·  small dots: the seeds of "
+    fig.text(0.01, 0.005, "gray diamond: OmniCloudMask library weights (no seeds)  ·  small dots: the seeds of "
              "a trained model  ·  large dot and number: their mean",
              color=MUTED, fontsize=8.5)
     fig.tight_layout(rect=(0, 0.03, 1, 1))
@@ -296,7 +296,7 @@ def plot_boa_distribution(
     fig.suptitle(title, color=INK, fontsize=12, x=0.01, ha="left")
     fig.text(0.01, 0.005, f"n = {n} patches that hold both the class and its complement  ·  "
              "a curve further right and lower is better  ·  trained models: the 5 seeds "
-             "pooled (the mean of their curves)  ·  dashed: published versions",
+             "pooled (the mean of their curves)  ·  dashed: OmniCloudMask library versions",
              color=MUTED, fontsize=8.5)
     fig.tight_layout(rect=(0, 0.03, 1, 1))
     plt.close(fig)
@@ -359,7 +359,7 @@ def plot_precision_recall(
     fig.suptitle(title, color=INK, fontsize=12, x=0.01, ha="left")
     fig.text(0.01, 0.005, "pixels of the whole split summed  ·  gray curves: equal F1, every "
              "5 points  ·  small dots: the seeds of a trained model, large dot: their mean  ·  "
-             "diamond: published version", color=MUTED, fontsize=8.5)
+             "diamond: OmniCloudMask library version", color=MUTED, fontsize=8.5)
     fig.tight_layout(rect=(0, 0.03, 0.83, 1))
     plt.close(fig)
     return fig
