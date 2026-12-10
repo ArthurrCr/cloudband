@@ -1,5 +1,6 @@
 import types
 
+import numpy as np
 import pandas as pd
 import pytest
 import torch
@@ -133,6 +134,60 @@ def test_the_tail_table_and_figures_cover_the_share_models(scored):
         assert whole.get_ylim() == (0, 100) and tail.get_ylim() == (0, 20)
         legend = [t.get_text() for t in tail.get_legend().get_texts()]
         assert legend[:4] == [f"OCM published {v:.1f}" for v in phase2_eval.PUBLISHED_VERSIONS]
+
+
+def test_the_class_metric_tables_and_figure_cover_the_share_models(scored):
+    expected = [l1c13_eval.LABELS[m] for m in l1c13_eval.share_models(scored.combined)]
+
+    def without_class(frame):
+        """The first patch loses every pixel of each class, for every model alike."""
+        frame = frame.copy()
+        rows = frame["scene"] == frame["scene"].iloc[0]
+        frame.loc[rows, "tn"] += frame.loc[rows, "fn"]
+        frame.loc[rows, "fp"] += frame.loc[rows, "tp"]
+        frame.loc[rows, ["tp", "fn"]] = 0
+        return frame
+
+    absent = {seed: without_class(frame) for seed, frame in scored.combined.items()}
+    for table in (l1c13_eval.table_class_metrics(scored.combined),
+                  l1c13_eval.table_false_alarms(absent)):
+        assert list(dict.fromkeys(table.index.get_level_values("experiment"))) == [
+            "clear", "cloud", "shadow"]
+        assert list(dict.fromkeys(table.index.get_level_values("model"))) == expected
+        assert table["n"].dtype.kind == "i"
+    figure = l1c13_eval.figure_precision_recall(scored.combined)
+    assert [ax.get_title() for ax in figure.axes] == ["clear", "cloud", "shadow"]
+
+
+def test_the_gallery_picks_the_worst_patches_and_draws_each_model(scored, monkeypatch):
+    scores = l1c13_eval.patch_scores(scored.combined, ["ocm", "swin"], "shadow")
+    worst = l1c13_eval.worst_patches(scored.combined, "swin", "shadow", count=3)
+    assert worst == list(scores["swin"].sort_values(kind="stable").index[:3])
+    hardest = l1c13_eval.hardest_patches(scored.combined, "shadow", ["ocm", "swin"], count=2)
+    assert hardest == list(scores.mean(axis=1).sort_values(kind="stable").index[:2])
+
+    monkeypatch.setattr(l1c13_eval, "TRUE_COLOR_BANDS", (2, 1, 0))
+    predictors = {"ocm": lambda image: np.zeros(image.shape[-2:], np.int64),
+                  "swin": lambda image: np.full(image.shape[-2:], 3, np.int64)}
+    figure = l1c13_eval.figure_gallery(
+        scored.setting.cache, None, scored.combined, predictors, "shadow", worst, "worst",
+    )
+    assert len(figure.axes) == 3 * 4
+    texts = [t.get_text() for ax in figure.axes for t in ax.texts]
+    assert "BOA 50.0%" in texts   # predicting no shadow at all, or shadow everywhere
+    with pytest.raises(KeyError, match="not in the test cache"):
+        l1c13_eval.gallery_samples(scored.setting.cache, None, ["no-such-patch"])
+
+
+def test_the_gallery_downloads_only_the_first_seed_of_each_model(tmp_path):
+    from cloudband.train.regnetz_recipe import RegNetZRecipe
+    from cloudband.train.store import RunStore
+
+    store = RunStore(tmp_path / "results", tmp_path / "checkpoints", tmp_path / "models")
+    recipe = RegNetZRecipe()
+    paths = l1c13_eval.gallery_checkpoints(store, recipe)
+    names = [*l1c13_eval.checkpoint_names(0).values(), recipe.checkpoint_name(42)]
+    assert paths == [store.checkpoint_path(name) for name in names]
 
 
 def test_the_report_is_saved_apart_from_the_phase2_one(scored, tmp_path):

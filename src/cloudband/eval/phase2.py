@@ -423,6 +423,90 @@ def boa_tails(
     return per_seed.groupby(level=["model", "experiment"]).mean()
 
 
+# Metrics of the class itself, beside the BOA. The BOA averages the accuracy on the
+# class and on its complement, so a false alarm of a rare class barely moves it; recall
+# (1 - omission error), precision (1 - commission error), F1 and IoU look at the class
+# pixels only. False alarms are measured where the BOA is not defined at all: on the
+# patches without the class.
+FALSE_ALARM_SHARE = 0.01
+
+
+def _class_frame(frame: pd.DataFrame) -> pd.DataFrame:
+    positive = frame["tp"] + frame["fn"]
+    negative = frame["tn"] + frame["fp"]
+    union = frame["tp"] + frame["fp"] + frame["fn"]
+    return frame.assign(
+        both=(positive > 0) & (negative > 0),
+        absent=(positive == 0) & (negative > 0),
+        missed=(positive > 0) & (frame["tp"] + frame["fp"] == 0),
+        f1=2 * frame["tp"] / (frame["tp"] + union).where(union > 0),
+        iou=frame["tp"] / union.where(union > 0),
+        false_share=frame["fp"] / negative.where(negative > 0),
+    )
+
+
+def class_metrics_per_seed(counts_by_seed: Mapping[int, pd.DataFrame]) -> pd.DataFrame:
+    """Recall, precision, F1 and IoU of each experiment's class, per model and seed, in %.
+
+    The first four sum every patch's counts over the split. "F1 per patch" and "IoU per
+    patch" are medians over the patches where the BOA is defined (both the class and
+    its complement present), as the CloudSEN12 median. "% missed" is the share of
+    those patches where the model predicts no pixel of the class at all: a BOA of
+    exactly 50 %.
+    """
+    keys = ["model", "experiment"]
+    frames = []
+    for seed, frame in counts_by_seed.items():
+        frame = _class_frame(frame)
+        summed = frame.groupby(keys)[list(COUNTS)].sum()
+        tp, fp, fn = summed["tp"], summed["fp"], summed["fn"]
+        defined = frame[frame["both"]].groupby(keys)
+        table = pd.DataFrame({
+            "n": defined.size(),
+            "recall": tp / (tp + fn) * 100,
+            "precision": tp / (tp + fp) * 100,
+            "F1": 2 * tp / (2 * tp + fp + fn) * 100,
+            "IoU": tp / (tp + fp + fn) * 100,
+            "F1 per patch": defined["f1"].median() * 100,
+            "IoU per patch": defined["iou"].median() * 100,
+            "% missed": defined["missed"].mean() * 100,
+        })
+        frames.append(table.assign(seed=seed).set_index("seed", append=True))
+    return pd.concat(frames)
+
+
+def class_metrics(counts_by_seed: Mapping[int, pd.DataFrame]) -> pd.DataFrame:
+    """class_metrics_per_seed averaged over the seeds, indexed by model and experiment."""
+    return class_metrics_per_seed(counts_by_seed).groupby(level=["model", "experiment"]).mean()
+
+
+def false_alarms(
+    counts_by_seed: Mapping[int, pd.DataFrame], share: float = FALSE_ALARM_SHARE
+) -> pd.DataFrame:
+    """How much of the class each model invents on the patches without it, in %.
+
+    The patches without the class are left out of its BOA, so a model that paints
+    shadow on shadow-free scenes is not penalised there. n is how many such patches
+    there are (from the annotation only); then the share of them where the model marks
+    at least one pixel, the share where it marks at least `share` of the patch, and
+    the mean share of the patch it marks. Per seed, then the mean over the seeds.
+    """
+    keys = ["model", "experiment"]
+    threshold = f"% with ≥ {share * 100:g}% of the patch"
+    frames = []
+    for seed, frame in counts_by_seed.items():
+        frame = _class_frame(frame)
+        grouped = frame[frame["absent"]].groupby(keys)
+        table = pd.DataFrame({
+            "n": grouped.size(),
+            "% with any pixel": grouped["fp"].apply(lambda v: (v > 0).mean() * 100),
+            threshold: grouped["false_share"].apply(lambda v: (v >= share).mean() * 100),
+            "mean % of the patch": grouped["false_share"].mean() * 100,
+        })
+        frames.append(table.assign(seed=seed).set_index("seed", append=True))
+    return pd.concat(frames).groupby(level=keys).mean()
+
+
 def class_share(counts: pd.DataFrame) -> pd.Series:
     """Percent of each patch's annotated pixels in each experiment's class.
 
