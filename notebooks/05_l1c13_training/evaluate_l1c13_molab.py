@@ -372,8 +372,9 @@ def _(FIGURES_DIR, combined, l1c13_eval, show):
     # Recall against precision of each class: which models trade one for the other.
     _figure = l1c13_eval.figure_precision_recall(combined)
     show(_figure, FIGURES_DIR, l1c13_eval.figure_name("precision-recall"), lambda _f: None)
-    _figure
-    return
+    precision_recall_figure = _figure
+    precision_recall_figure
+    return (precision_recall_figure,)
 
 
 @app.cell
@@ -404,8 +405,9 @@ def _(FIGURES_DIR, cache, combined, l1c13_eval, predictors, show, test_table):
         "shadow: the patches where RegNetZ does worst",
     )
     show(_figure, FIGURES_DIR, l1c13_eval.figure_name("gallery-worst-shadow-regnetz"), lambda _f: None)
-    _figure
-    return
+    gallery_worst_shadow = _figure
+    gallery_worst_shadow
+    return (gallery_worst_shadow,)
 
 
 @app.cell
@@ -418,8 +420,9 @@ def _(FIGURES_DIR, cache, combined, l1c13_eval, predictors, show, test_table):
         "cloud: the patches where RegNetZ does worst",
     )
     show(_figure, FIGURES_DIR, l1c13_eval.figure_name("gallery-worst-cloud-regnetz"), lambda _f: None)
-    _figure
-    return
+    gallery_worst_cloud = _figure
+    gallery_worst_cloud
+    return (gallery_worst_cloud,)
 
 
 @app.cell
@@ -432,8 +435,9 @@ def _(FIGURES_DIR, cache, combined, l1c13_eval, predictors, show, test_table):
         "clear: the patches where RegNetZ does worst",
     )
     show(_figure, FIGURES_DIR, l1c13_eval.figure_name("gallery-worst-clear-regnetz"), lambda _f: None)
-    _figure
-    return
+    gallery_worst_clear = _figure
+    gallery_worst_clear
+    return (gallery_worst_clear,)
 
 
 @app.cell
@@ -446,14 +450,27 @@ def _(FIGURES_DIR, cache, combined, l1c13_eval, predictors, show, test_table):
         "shadow: the patches hardest for all three models",
     )
     show(_figure, FIGURES_DIR, l1c13_eval.figure_name("gallery-hardest-shadow"), lambda _f: None)
-    _figure
-    return
+    gallery_hardest_shadow = _figure
+    gallery_hardest_shadow
+    return (gallery_hardest_shadow,)
 
 
 @app.cell
-def _(combined, drive_mirror, report):
+def _(
+    combined,
+    drive_mirror,
+    gallery_hardest_shadow,
+    gallery_worst_clear,
+    gallery_worst_cloud,
+    gallery_worst_shadow,
+    precision_recall_figure,
+    report,
+):
     # Sends the counts, tables and figures this notebook wrote to the shared folder.
+    # It takes the last figures as inputs, so it always runs after them.
     assert combined and report
+    assert gallery_worst_shadow and gallery_worst_cloud and gallery_worst_clear
+    assert gallery_hardest_shadow and precision_recall_figure
     _report = drive_mirror.push_all()
     print(f"{len(_report.uploaded)} file(s) sent to the Drive")
     return

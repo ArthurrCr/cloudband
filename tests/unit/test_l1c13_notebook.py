@@ -153,3 +153,17 @@ def test_the_molab_gallery_downloads_only_its_checkpoints_before_predicting():
         assert f'figure_name("{name}")' in text
     assert text.index("gallery-hardest-shadow") < text.index("drive_mirror.push_all()")
 
+
+
+def test_the_molab_send_cell_runs_after_the_last_figures():
+    """marimo orders cells by their inputs, so the send cell takes the figures as inputs."""
+    import ast
+
+    tree = ast.parse(MOLAB_EVALUATION.read_text())
+    send = next(
+        node for node in tree.body
+        if isinstance(node, ast.FunctionDef) and "drive_mirror.push_all()" in ast.unparse(node)
+    )
+    inputs = {arg.arg for arg in send.args.args}
+    assert {"gallery_worst_shadow", "gallery_worst_cloud", "gallery_worst_clear",
+            "gallery_hardest_shadow", "precision_recall_figure"} <= inputs
