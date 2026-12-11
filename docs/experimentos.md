@@ -1,0 +1,438 @@
+# Registro de experimentos
+
+Lista do que já foi testado no projeto: a pergunta de cada experimento, o que foi feito, os resultados e a
+conclusão, com data. Serve para conferir o que já existe antes de propor um experimento novo. Os números vêm dos
+documentos citados em cada entrada, que trazem as fontes (CSVs no Drive, manifests, código).
+
+**Como manter:**
+- uma entrada nova por experimento, no fim da seção 2;
+- a data é a da leitura do resultado (ou da decisão), no formato dd/mm/aaaa;
+- quando um resultado substituir outro, mover o antigo para a seção 4 e dizer por quê;
+- números aproximados levam "~" e a origem.
+
+Atualizado em 11/12/2026.
+
+---
+
+## 1. Resumo
+
+| ID | Data | Experimento | Conclusão curta |
+|---|---|---|---|
+| E01 | até 29/10/2026 | Fidelidade do pipeline com a biblioteca OmniCloudMask (PixBox S2, PixBox L8, CloudSEN12+) | Pipeline de métrica validado: reproduz o notebook de referência no PixBox S2 dentro da margem da cena ausente |
+| E02 | 31/10/2026 | Auditoria das divisões e semelhança L1C × L2A | Sem vazamento entre splits; o L2A é quase uma cópia do L1C depois da normalização |
+| E03 | 31/10/2026 | Revisão do protocolo de treino (v1 → v2) | Aumentos não eram aplicados e a validação era reamostrada; tudo da v1 foi descartado |
+| E04 | nov/2026 | Busca de LR por rede (R-G-NIR e 13 bandas) | Nenhum vencedor na ponta da grade; LRs diferentes por rede |
+| E05 | 15/11/2026 (confirmado 17/11) | Auditoria do recorte de 509 pixels | Defeito no recorte encontrado e corrigido; a diferença na faixa clear 0–10% era artefato |
+| E06 | 19/11/2026 | Fase 2, R-G-NIR: OCM × Swin-T + UPerNet (treino L1C + L2A) | OCM vence o Swin nos três experimentos; vantagem grande só em sombra |
+| E07 | 28/11/2026 | Fase 2b, 13 bandas (L1C): OCM × Swin-T + UPerNet | OCM continua à frente; em sombra a vantagem cai de 1,7 para 0,8 ponto |
+| E08 | 01/12/2026 | U-Net + RegNetZ-D8 com Focal Tversky (receita antiga) | Melhor BOA em sombra; empata ou perde pouco em clear e cloud |
+| E09 | 07/12/2026 | Cauda da distribuição do BOA por patch (13 bandas) | A mediana esconde falhas completas; a RegNetZ falha por completo em um pouco mais de cenas de sombra |
+| E10 | 10/12/2026 | Precisão, revocação, F1 e IoU por classe (13 bandas) | O ganho de BOA da RegNetZ em sombra é troca de precisão por revocação; F1 empatado |
+
+---
+
+## 2. Experimentos
+
+### E01. Fidelidade do pipeline com a biblioteca OmniCloudMask (Fase 0)
+
+**Data:** concluída até 29/10/2026 (registrada nas notas técnicas nessa data).
+
+**Premissa:** antes de comparar modelos, o pipeline (mapeamento de rótulos, amostragem de pixels e métrica BOA)
+precisa reproduzir um resultado conhecido.
+
+**O que foi feito:**
+- pacote `omnicloudmask` 1.7.0 com os pesos mais recentes;
+- três coleções: PixBox Sentinel-2 (28 das 29 cenas), PixBox Landsat 8 (11 cenas) e o teste do CloudSEN12+.
+
+**Resultados (BOA, %):**
+
+| Coleção | Pixels | clear | cloud | shadow |
+|---|---|---|---|---|
+| PixBox Sentinel-2, 28 cenas | 16.801 | 92,35 | 91,60 | 82,07 |
+| PixBox Landsat 8, 11 cenas | 18.830 | 96,47 | 96,35 | 83,64 |
+| CloudSEN12+ teste, 975 patches (pixels somados, recorte antigo) | 252.603.975 | 94,32 | 93,91 | 88,02 |
+
+- No PixBox S2, a diferença para o notebook de referência do pacote é de −0,07, +0,08 e +0,70 ponto. Fica dentro da
+  margem que a cena ausente explica (78,53 a 81,62 em sombra) (DIVERGENCES D11).
+- Os valores do artigo do OCM (92,2 / 91,2 / 80,5 no PixBox S2) vêm dos pesos 1.0. O notebook de referência, com
+  pesos mais novos, dá +0,22 / +0,32 / +0,87 ponto (D9).
+- No PixBox L8, os pesos 4.0 ficam +5,02 / +4,89 / +8,42 pontos acima do artigo, quase tudo em sensibilidade (D14).
+
+**Conclusão:** o pipeline de métrica está validado. Valores do artigo e da versão 4.0 não são intercambiáveis, então
+a fase 2 treina os modelos em vez de comparar com a 4.0.
+
+**Ressalvas:**
+- Na Fase 0, os pesos 1.0 não carregaram (D13), mas a fase 2 pontua a 1.0 (E06). Conferir se a D13 precisa ser
+  atualizada.
+- A linha do CloudSEN12+ usa pixels somados e o recorte antigo (E05), então não se compara com o BOA mediano por patch
+  das fases seguintes (ver seção 4).
+
+**Fontes:** `notas_tecnicas_implementacao.md` seção 6; `protocols/DIVERGENCES.md` D9, D11, D13, D14;
+`protocols/ocm_protocol.md`.
+
+---
+
+### E02. Auditoria das divisões e semelhança L1C × L2A
+
+**Data:** 31/10/2026.
+
+**Premissa:** treinar com L1C e L2A juntos, como o OCM, não pode vazar informação entre splits. Também era preciso
+saber quanto o L2A acrescenta de fato.
+
+**O que foi feito:** `datasets/split_audit.py` e `eval/level_similarity.py`; semelhança medida em 200 patches de
+treino.
+
+**Resultados:**
+- Splits: treino 1.698 ROIs, validação 107, teste 195; nenhuma ROI em dois splits; todo patch existe nos dois níveis
+  (8.490 / 535 / 975).
+- Semelhança do mesmo patch entre L1C e L2A (mediana [quartis]):
+
+| Banda | Diferença bruta relativa | Correlação | Diferença após o Z-score (`z_rmse`) |
+|---|---|---|---|
+| B04 | 0,164 [0,105–0,224] | 0,996 [0,987–0,999] | 0,088 [0,042–0,162] |
+| B03 | 0,230 [0,160–0,297] | 0,990 [0,968–0,998] | 0,141 [0,068–0,251] |
+| B8A | 0,051 [0,031–0,077] | 0,998 [0,987–0,999] | 0,068 [0,039–0,160] |
+
+**Conclusão:**
+- Não há vazamento.
+- Depois da normalização, o L2A é quase uma cópia do L1C. O treino deve ser descrito como 8.490 cenas em dois níveis,
+  não 16.980 imagens diferentes.
+- O teste principal é só L1C; o L2A é um resultado secundário e nunca é somado ao L1C.
+
+**Fontes:** `notas_tecnicas_implementacao.md` seção 2.18; ADR-0023 D5.
+
+---
+
+### E03. Revisão do protocolo de treino (v1 → v2)
+
+**Data:** 31/10/2026.
+
+**Premissa:** o protocolo declarado na ADR-0023 precisa ser o protocolo de fato executado, igual para as duas
+arquiteturas.
+
+**O que foi encontrado nas primeiras runs (v1):**
+- os aumentos de dados eram declarados nos manifests, mas nenhum código os aplicava. As três runs do OCM terminadas
+  atingiram a menor perda de validação na época 16 de 30 e pioraram depois;
+- a validação era reamostrada como o treino (9 a 22 m), enquanto o teste é a 10 m nativos.
+
+**Decisão:** revisão 2 da ADR-0023.
+- Os quatro aumentos do artigo do OCM passam a ser aplicados: retângulo aleatório, borda de cena, rotações e
+  espelhamentos, rasgo.
+- A validação passa a rodar a 10 m.
+- As buscas de LR recomeçam.
+
+**Conclusão:** todas as runs da v1 foram descartadas. Os ids ganharam o sufixo `-v2`. Sem aumentos, a comparação
+favoreceria a CNN, porque transformers dependem mais de aumento de dados.
+
+**Fontes:** `adr/ADR-0023.md`, revisão 2; DIVERGENCES D16; PR #7.
+
+---
+
+### E04. Busca da taxa de aprendizado por rede
+
+**Data:** novembro de 2026: R-G-NIR depois da revisão 2 (E03), e 13 bandas a partir de 20/11/2026.
+
+**Premissa:** cada rede recebe a mesma busca, para que nenhuma arquitetura saia em desvantagem por um LR mal
+escolhido (ADR-0023 D2, DIVERGENCES D15).
+
+**O que foi feito:**
+- grade de seis pontos (3e-5 a 1e-2);
+- proxy de 5 + 5 épocas na seed 0;
+- nota de cada candidato: menor perda de validação da segunda fase do proxy.
+
+**Resultados (perda de validação; vencedor em negrito):**
+
+| Rede | 3e-5 | 1e-4 | 3e-4 | 1e-3 | 3e-3 | 1e-2 |
+|---|---|---|---|---|---|---|
+| regnety, R-G-NIR | 0,4894 | 0,3928 | 0,3385 | 0,2913 | **0,2857** | div. |
+| convnext, R-G-NIR | 0,3157 | 0,2969 | **0,2889** | 0,3030 | 0,4858 | div. |
+| Swin, R-G-NIR | 0,2946 | 0,2668 | **0,2625** | 0,2627 | 0,2763 | 0,3832 |
+| regnety, 13 bandas | 0,4234 | 0,3675 | 0,3147 | **0,2964** | div. | div. |
+| convnext, 13 bandas | 0,3142 | 0,2858 | **0,2852** | 0,3055 | 0,4576 | div. |
+| Swin, 13 bandas | 0,3101 | 0,2772 | **0,2541** | 0,2567 | 0,2747 | 0,3368 |
+
+**Conclusão:**
+- Nenhum vencedor ficou numa ponta da grade.
+- No Swin R-G-NIR, 3e-4 e 1e-3 empataram (diferença de 0,0002).
+- O regnety muda de LR entre 3 e 13 bandas (0,003 para 0,001); o convnext e o Swin ficam em 0,0003.
+
+**Fontes:** `protocols/configuracoes_de_treino.md` seção 2.5; arquivos `*-lr-search.json` no Drive.
+
+---
+
+### E05. Auditoria do recorte do patch de 509 pixels
+
+**Data:** defeito encontrado em 15/11/2026; correção confirmada em 17/11/2026.
+
+**Premissa:** os modelos treinados ficavam muito abaixo das versões da biblioteca só na faixa clear 0–10% (n = 162,
+contra n = 57 no projeto anterior). Era preciso saber se isso era diferença entre os modelos ou erro de dados.
+
+**O que foi verificado:**
+- todos os modelos usam os mesmos patches e os mesmos rótulos;
+- nenhum patch tinha menos de 1.527 pixels de céu limpo (3 × 509), e 67 tinham exatamente isso;
+- a faixa era preenchimento: imagem zerada, rotulada como céu limpo. A biblioteca a acertava por inteiro por causa
+  da máscara de no-data;
+- o preenchimento fica à direita e embaixo, e não à esquerda, como diz o dataset card.
+
+**Resultados (faixa clear 0–10%, mediana, seed 0):**
+
+| Modelo | BOA antes (n 162) | BOA depois (n 97) |
+|---|---|---|
+| OmniCloudMask 1.0 (biblioteca) | 0,952 | 0,841 |
+| OmniCloudMask 4.0 (biblioteca) | 0,954 | 0,872 |
+| OCM treinado (ensemble) | 0,868 | 0,870 |
+| regnety treinado | 0,916 | 0,844 |
+| convnext treinado | 0,835 | 0,849 |
+| Swin treinado | 0,879 | 0,828 |
+
+**Conclusão:**
+- A diferença de 8 a 12 pontos era artefato do recorte.
+- `VALID_COLUMNS` foi corrigido e `check_padding` passou a recusar recortes errados.
+- As contagens novas levam `crop2` no nome.
+- Os modelos R-G-NIR não foram retreinados (decisão de 15/11/2026, LIMITATIONS L1).
+
+**Em aberto:** o n = 57 do projeto anterior não foi reproduzido.
+
+**Fontes:** `AUDIT.md` A1; DIVERGENCES D17; LIMITATIONS L1; PRs #22 a #26.
+
+---
+
+### E06. Fase 2, R-G-NIR: OCM × Swin-T + UPerNet
+
+**Data:** resultados lidos em 19/11/2026.
+
+**Premissa:** sob o mesmo protocolo (ADR-0023 rev. 2), com R-G-NIR, os mesmos dados (L1C + L2A) e 5 seeds, a CNN do
+OCM (ensemble regnety_004 + convnextv2_nano) e um transformer (Swin-T + UPerNet) se diferenciam?
+
+**O que foi feito:**
+- 15 runs (5 seeds × 3 redes), `fine_tune` 15 + 15 épocas;
+- avaliação no teste L1C (principal) e L2A (secundário), com o recorte corrigido;
+- BOA mediano por patch, mais comparação pareada por ROI (bootstrap, Wilcoxon, Holm);
+- as versões 1.0 a 4.0 da biblioteca como referência.
+
+**Resultados (BOA mediano por patch, %, teste L1C, média ± DP das seeds):**
+
+| Modelo | clear | cloud | shadow |
+|---|---|---|---|
+| OmniCloudMask 1.0 (biblioteca) | 91,57 | 92,78 | 89,31 |
+| OmniCloudMask 2.0 (biblioteca) | 90,69 | 92,26 | 89,58 |
+| OmniCloudMask 3.0 (biblioteca) | 91,84 | 92,67 | 90,47 |
+| OmniCloudMask 4.0 (biblioteca) | 92,27 | 93,16 | 90,33 |
+| OCM (ensemble) | 91,58 ± 0,16 | 92,68 ± 0,07 | 90,40 ± 0,53 |
+| regnety sozinha | 91,52 ± 0,10 | 92,85 ± 0,12 | 90,22 ± 0,25 |
+| convnext sozinha | 90,53 ± 0,22 | 91,66 ± 0,23 | 89,41 ± 1,02 |
+| Swin-T + UPerNet | 91,46 ± 0,30 | 92,50 ± 0,10 | 88,61 ± 0,58 |
+
+Por ROI (pontos de BOA, IC 95%): OCM − Swin = +0,34 (clear), +0,30 (cloud), +1,73 (shadow, 87% das ROIs), todos
+com p < 0,0001. O L2A dá as mesmas conclusões.
+
+**Conclusão:**
+- O OCM vence o Swin nos três experimentos, por pouco em clear e cloud e por bastante em sombra.
+- Em sombra, a vantagem vem das backbones: cada uma sozinha já vence o Swin.
+- Em clear e cloud, a vantagem vem do ensemble: o regnety sozinho empata com o Swin.
+- Contra a 1.0 (mesmos dados, outra receita), o OCM treinado empata em clear e cloud e vence em sombra. Contra a 4.0
+  (mais dados), perde cerca de 0,5 ponto em clear e cloud.
+
+**Ressalvas:**
+- o treino usou o recorte antigo (L1);
+- a melhor época do OCM ficou entre 26 e 30 de 30, possivelmente subtreinado; a do Swin ficou entre 9 e 18.
+
+**Fontes:** `results/fase2.md` parte 1; projeto, `claude/resultados-fase2.md`.
+
+---
+
+### E07. Fase 2b, 13 bandas (L1C): OCM × Swin-T + UPerNet
+
+**Data:** decisão de 20/11/2026; resultados lidos em 28/11/2026.
+
+**Premissa:** o ranking do E06 se mantém quando as duas arquiteturas veem as 13 bandas do Sentinel-2?
+
+**O que foi feito:**
+- 13 bandas, só L1C, porque o L2A não tem B10;
+- recorte corrigido;
+- primeira camada adaptada de 3 para 13 canais pela mesma regra do timm nas duas redes;
+- nova busca de LR (E04), 5 seeds.
+
+**Resultados (BOA mediano por patch, %, teste L1C):**
+
+| Modelo | clear | cloud | shadow |
+|---|---|---|---|
+| OCM (ensemble) | 91,48 ± 0,10 | 92,73 ± 0,12 | 89,83 ± 0,19 |
+| regnety sozinha | 91,26 ± 0,19 | 92,81 ± 0,16 | 89,43 ± 0,19 |
+| convnext sozinha | 90,57 ± 0,16 | 91,84 ± 0,17 | 89,04 ± 0,43 |
+| Swin-T + UPerNet | 91,65 ± 0,34 | 92,62 ± 0,36 | 89,17 ± 0,68 |
+
+Por ROI: OCM − Swin = +0,25 (clear, p 0,0008), +0,32 (cloud, p 0,0003), +0,78 (shadow, p < 0,0001).
+
+13 bandas − R-G-NIR, por ROI (só informativo):
+
+| Arquitetura | clear | cloud | shadow |
+|---|---|---|---|
+| OCM | +0,19 | +0,38 | −0,44 |
+| Swin | +0,29 | +0,36 | +0,50 |
+
+**Conclusão:**
+- O OCM continua à frente do Swin nos três experimentos. Em sombra, a vantagem cai de 1,7 para 0,8 ponto e vem do
+  ensemble: nenhuma backbone sozinha vence o Swin com clareza.
+- Com 13 bandas, o Swin melhora em tudo; o OCM melhora pouco em clear e cloud e piora em sombra.
+- Nenhum modelo de 13 bandas alcança a 4.0 em clear e cloud.
+
+**Ressalva:** a comparação 13 × 3 bandas não isola as bandas, porque mudam também os dados de treino, o recorte e a
+primeira camada (LIMITATIONS L2).
+
+**Fontes:** `results/fase2.md` parte 2; DIVERGENCES D18; LIMITATIONS L2; PRs #28, #32.
+
+---
+
+### E08. U-Net + RegNetZ-D8 com Focal Tversky (receita do repositório anterior)
+
+**Data:** treino a partir de 28/11/2026; resultados lidos em 01/12/2026.
+
+**Premissa:** os resultados da rede proposta no repositório Cloud-Segmentation se repetem com 5 seeds?
+
+**O que foi feito:**
+- `smp.Unet` com `tu-regnetz_d8`, 13 bandas, L1C;
+- Focal Tversky (α 0,3, β 0,7, γ 0,75), Adam 1e-4, ReduceLROnPlateau;
+- até 50 épocas com parada antecipada, lote 4;
+- canvas de 512 com o preenchimento na perda, sem aumento de dados;
+- seeds 42 a 46.
+
+**Resultados (BOA mediano por patch, %, teste L1C):**
+
+| Modelo | clear | cloud | shadow |
+|---|---|---|---|
+| RegNetZ-D8 | 91,71 ± 0,40 | 92,94 ± 0,19 | 92,60 ± 0,21 |
+| OCM 13 bandas | 91,48 ± 0,10 | 92,73 ± 0,12 | 89,83 ± 0,19 |
+| Swin 13 bandas | 91,65 ± 0,34 | 92,62 ± 0,36 | 89,17 ± 0,68 |
+| OmniCloudMask 4.0 (biblioteca) | 92,27 | 93,16 | 90,33 |
+
+Por ROI:
+
+| Comparação | clear | cloud | shadow |
+|---|---|---|---|
+| RegNetZ − OCM | −0,33 (p 0,31) | −0,49 (p 0,0005) | +1,63 (83% das ROIs, p < 0,0001) |
+| RegNetZ − Swin | −0,08 (p 0,77) | −0,17 (p 0,77) | +2,41 (85% das ROIs, p < 0,0001) |
+
+**Conclusão:**
+- É a melhor em sombra no BOA, acima até da 4.0.
+- Empata com o Swin em clear e cloud, e perde pouco para o OCM em cloud.
+- A seed 44 é a mais fraca em clear (91,0).
+
+**Ressalva:** a receita difere em perda, otimizador, épocas, lote, normalização, aumento de dados e preenchimento,
+então o ganho não pode ser atribuído à arquitetura nem à perda (DIVERGENCES D19). O E10 mostra de onde ele vem.
+
+**Fontes:** `results/fase2.md` parte 3; DIVERGENCES D19; `protocols/configuracoes_de_treino.md`; PRs #35, #36.
+
+---
+
+### E09. Cauda da distribuição do BOA por patch (13 bandas)
+
+**Data:** código em 06/12/2026; figuras lidas em 07/12/2026.
+
+**Premissa:** o BOA mediano é o padrão do CloudSEN12, mas a mediana não mostra os patches em que o modelo falha. Dois
+modelos com a mesma mediana podem ter caudas diferentes.
+
+**O que foi feito:**
+- quantis da cauda do BOA por patch (`TAIL_QUANTILES`, `boa_tails`);
+- distribuição acumulada com zoom nos 20% piores;
+- figuras `phase2-v2-l1c13-tail-{clear,cloud,shadow}.png`.
+
+**Resultados (leitura das figuras):**
+- o degrau em BOA 50% corresponde a falhas completas: nenhum pixel da classe previsto no patch;
+- em sombra, a RegNetZ é melhor na maioria dos patches, mas falha por completo em um pouco mais de cenas que os
+  outros modelos (~2,5% dos patches, lido na figura);
+- em clear e cloud, a melhor cauda é a do OCM 13 bandas.
+
+**Conclusão:** a mediana e a cauda podem ordenar os modelos de forma diferente. As duas precisam ser reportadas
+juntas.
+
+**Pendente:** a tabela exata da cauda (`table_tails`) ainda não foi transcrita para os documentos.
+
+**Fontes:** `eval/phase2.py` (`patch_boa`, `boa_tails`); `pipelines/l1c13_eval.py` (`table_tails`,
+`figure_tails`); PR #41.
+
+---
+
+### E10. Precisão, revocação, F1 e IoU por classe (13 bandas)
+
+**Data:** 10/12/2026.
+
+**Premissa:** o BOA quase não pune falsos alarmes de uma classe rara. É preciso verificar se o ganho da RegNetZ em
+sombra é melhor detecção ou só mais pixels marcados como sombra.
+
+**O que foi feito:**
+- precisão, revocação, F1 e IoU por classe, com pixels somados no teste e também como medianas por patch;
+- falsos alarmes nos patches sem a classe;
+- galeria das piores cenas;
+- figura `phase2-v2-l1c13-precision-recall.png`.
+
+**Resultados (sombra; valores aproximados, lidos na figura):**
+
+| Modelo | Revocação | Precisão | F1 |
+|---|---|---|---|
+| OmniCloudMask 1.0 (biblioteca) | ~74,7 | ~83,8 | ~79,0 |
+| OmniCloudMask 2.0 (biblioteca) | ~76,5 | ~82,7 | ~79,5 |
+| OmniCloudMask 3.0 (biblioteca) | ~77,9 | ~84,5 | ~81,1 |
+| OmniCloudMask 4.0 (biblioteca) | ~77,4 | ~85,5 | ~81,2 |
+| OCM R-G-NIR | ~78 | ~82,8 | ~80,3 |
+| Swin R-G-NIR | ~74,8 | ~83,1 | ~78,7 |
+| OCM 13 bandas | ~77 | ~82,3 | ~79,6 |
+| Swin 13 bandas | ~75,7 | ~82,9 | ~79,1 |
+| RegNetZ 13 bandas | ~81,7 | ~77,6 | ~79,6 |
+
+**Conclusão:**
+- O ganho de BOA da RegNetZ em sombra é uma troca de precisão por revocação, como se espera da Focal Tversky com
+  β > α.
+- Ela tem a maior revocação e a menor precisão, empata no F1 com o OCM 13 bandas e fica abaixo das versões 3.0 e 4.0.
+- O BOA mediano premia essa troca.
+
+**Pendente:**
+- tabelas exatas de métricas por classe e de falsos alarmes (rodar `evaluate_l1c13_molab.py` depois do PR #43);
+- figuras da galeria, ainda não recebidas.
+
+**Fontes:** `eval/phase2.py` (`class_metrics`, `false_alarms`); `eval/plots.py` (`plot_precision_recall`,
+`plot_gallery`); PRs #42, #43; projeto, `claude/resultados-fase2.md`.
+
+---
+
+## 3. Decisões que mudam o que foi testado
+
+| Data | Decisão | Motivo | Registro |
+|---|---|---|---|
+| 29/10/2026 | Teste principal só L1C; L2A como resultado secundário | O L2A são as mesmas cenas; somar inflaria o teste pareado | ADR-0023 D5 |
+| 31/10/2026 | Protocolo v2: aumentos do OCM e validação a 10 m | Ver E03 | ADR-0023 rev. 2 |
+| 15/11/2026 | Não retreinar os modelos R-G-NIR depois da correção do recorte | Defeito igual para as duas arquiteturas; teste lido com o recorte certo | D17, L1 |
+| 20/11/2026 | Experimento de 13 bandas só em L1C, primeira camada adaptada pelo timm | O L2A não tem B10 | D18, L2 |
+| 22/11/2026 | Receita da v1.0 do OCM, sem a interpolação aleatória da v2.0 | A interpolação aleatória não está no artigo | D14, D16, PR #29 |
+| 28/11/2026 | RegNetZ com a receita do repositório anterior, não com a ADR-0023 | Objetivo era reproduzir o resultado antigo | D19 |
+| 10/12/2026 | Chamar os pesos distribuídos de "OmniCloudMask X (biblioteca)" | Os números são nossos, rodando a biblioteca, e não do artigo | PR #44 |
+
+---
+
+## 4. Resultados descartados ou substituídos
+
+| O quê | Por quê | Substituído por |
+|---|---|---|
+| Todas as runs e buscas de LR do protocolo v1 | Aumentos não aplicados e validação reamostrada (E03) | Runs `-v2` |
+| Runs do convnext treinadas a 3e-3 antes da busca própria dele | A busca deu outro LR (ADR-0023 D2) | convnext a 3e-4 |
+| Contagens e figuras sem `crop2` no nome | Recorte errado (E05) | Contagens `phase2-v2-crop2-*` |
+| CloudSEN12+ da Fase 0 (94,32 / 93,91 / 88,02) | Pixels somados e recorte antigo | BOA mediano por patch com recorte corrigido (E06) |
+
+---
+
+## 5. Ainda não testado
+
+O que já foi proposto e ainda não rodou. O desenho de cada item está em `artigos/artigo-1-avaliacao-cloudsen12.md`.
+
+| Item | Pergunta | Precisa de treino? |
+|---|---|---|
+| Inversão de ranking por seed | Uma seed por modelo inverte quantas comparações? | Não |
+| Concordância entre métricas | BOA mediano, F1, IoU e cauda ordenam os modelos igual? | Não |
+| Ponto de operação | Quanto o BOA de sombra muda só com um viés no logit, escolhido na validação? | Não, só inferência |
+| Focal Tversky no protocolo único | O efeito da perda depende da arquitetura? regnety, convnextv2 e Swin com Focal Tversky, 13 bandas | Sim, 15 runs |
+| RGB | Quanto se perde sem o NIR? | Sim, 5 runs |
+| R-G-NIR só L1C com recorte corrigido | Isolar o efeito das bandas (LIMITATIONS L2) e o efeito do recorte (L1) | Sim |
+| Validação externa | As conclusões valem no PixBox S2, no PixBox L8 (só R-G-NIR) e no KappaSet? | Não, só inferência |
+| Sobreposição da V4 com o nosso teste | Os patches scribble e 2k do treino da V4 compartilham ROIs com o teste? (D20, item 5) | Não |
+| n = 57 do projeto anterior | De onde vinha o n da faixa clear 0–10%? (E05) | Não |
+| Estudo de bandas e foundation model | Qual a melhor combinação de três bandas? Um modelo RGB grande compensa a falta do NIR? | Sim (dissertação) |
