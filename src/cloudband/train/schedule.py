@@ -41,8 +41,20 @@ class Network:
     suffix: str = ""
 
 
-def phase2_networks(ocm_protocol, swin_protocol, ocm_dls, swin_dls, pretrained=True):
-    """The three networks of the comparison, in the order their work is taken."""
+def phase2_networks(
+    ocm_protocol,
+    swin_protocol,
+    ocm_dls,
+    swin_dls,
+    pretrained=True,
+    dinov3_protocol=None,
+    dinov3_dls=None,
+):
+    """The networks of the comparison, in the order their work is taken.
+
+    The two OCM backbones and Swin+UPerNet, and DINOv3 + UPerNet when its protocol is
+    given (the "rgb" experiment).
+    """
     from cloudband.models.ocm import PAPER_BACKBONES, build_unet, ocm_search_protocol
     from cloudband.models.swin_upernet import build_swin_upernet
 
@@ -70,6 +82,25 @@ def phase2_networks(ocm_protocol, swin_protocol, ocm_dls, swin_dls, pretrained=T
             dls=swin_dls,
         )
     )
+    if dinov3_protocol is not None:
+        from cloudband.models.dinov3_upernet import build_dinov3_upernet
+
+        if dinov3_dls is None:
+            raise ValueError("DINOv3 needs its own dataloaders (its own micro-batch)")
+        networks.append(
+            Network(
+                label="DINOv3+UPerNet",
+                search_protocol=dinov3_protocol,
+                base_protocol=dinov3_protocol,
+                builder=lambda: build_dinov3_upernet(
+                    pretrained=pretrained,
+                    in_chans=len(dinov3_protocol.bands),
+                    layer_decay=dinov3_protocol.layer_decay,
+                    backbone_lr_ratio=dinov3_protocol.backbone_lr_ratio,
+                ),
+                dls=dinov3_dls,
+            )
+        )
     return networks
 
 

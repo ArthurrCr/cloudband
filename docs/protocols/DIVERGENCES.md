@@ -29,6 +29,7 @@ Status values: `open`, `resolved`.
 | D18 | The 13-band experiment: L1C only, and a pretrained stem adapted from 3 to 13 bands | resolved |
 | D19 | U-Net + RegNetZ-D8 retrained with the recipe of the earlier repository, not ADR-0023 | resolved |
 | D21 | The loss experiment: Focal Tversky in place of cross entropy, nothing else changed | resolved |
+| D22 | The RGB experiment: DINOv3 ViT-L/16 (satellite) + UPerNet against OCM and Swin, every layer trained | resolved |
 
 ## D1. STUPmask Sentinel-2 training set
 
@@ -578,4 +579,49 @@ budget, grid and seeds. It shares that experiment's cache and micro-batch.
 What this allows: the difference between `l1c13-ft` and `l1c13` of one network is the
 effect of the loss, with the learning rate searched for each. What it does not: the
 effect at R-G-NIR, whose models trained on L1C and L2A with the old crop (L1).
+
+## D22. The RGB experiment: DINOv3 ViT-L/16 (satellite) + UPerNet against OCM and Swin, every layer trained
+
+Status: resolved (decision of 13/12/2026; code in `models/dinov3_upernet.py`,
+`train/protocol.py`, `train/experiments.py`, `train/loop.py`).
+
+Question: does a large encoder pretrained on satellite imagery, DINOv3, do better than the
+networks of the comparison? Its satellite weights read three bands, red, green and blue,
+so the comparison is made at those three bands for all three architectures.
+
+Decided:
+
+1. **The experiment `rgb`.** OCM (regnety_004 and convnextv2_nano), Swin-T + UPerNet and
+   DINOv3 + UPerNet on B04, B03 and B02, in that order, on L1C only, with the fixed crop and
+   the shared protocol otherwise (augmentations, multi-resolution 9 to 22 m, validation at
+   10 m, 15 + 15 epochs, effective batch 128, dynamic Z-score, 5 seeds). L1C only keeps it
+   comparable with the 13-band experiments, which cannot use L2A (D18). OCM and Swin are
+   trained at RGB too, so that DINOv3 is compared with them at the same bands. Its own cache
+   (`cloudband_cache_rgb`) and micro-batch setting (`micro_batch_rgb`).
+2. **The encoder.** timm `vit_large_patch16_dinov3.sat493m`: ViT-L/16 distilled on
+   SAT-493M (Maxar RGB at 0.6 m), the weights Meta publishes under the DINOv3 license. They
+   are gated on Hugging Face: the token must belong to an account that accepted the
+   license. The normalisation is the protocol's dynamic Z-score, as for the other networks,
+   not the SAT-493M mean and standard deviation of its pretraining.
+3. **The decoder.** The UPerNet of the Swin model (transformers `UperNetHead`, pool scales
+   1, 2, 3, 6), fed by blocks 6, 12, 18 and 24 after the encoder's final norm, turned into
+   a pyramid at 1/4, 1/8, 1/16 and 1/32 of the input as in ViTDet and BEiT (two transposed
+   convolutions, one, none, a max-pool). The input is padded with zeros to a multiple of
+   32 pixels and the logits cut back.
+4. **Learning rates, every layer trained.** One optimiser group per block. The rate the
+   search picks is the decoder's; the encoder's last block and final norm get a tenth of
+   it, and each block below the one above times 0.8, down to the patch embedding and the
+   class and register tokens, which get 0.8 times the first block's (0.1 x 0.8^24 of the
+   decoder's). The ratio 0.1 between encoder and decoder is a choice of this project; the
+   search runs on the decoder's rate over the shared grid, so the encoder's last block sees
+   1e-5 to 1e-3. Both phases of `fine_tune` keep every layer training: with several groups
+   fastai's freeze() would leave only the decoder training, so the loop calls unfreeze()
+   instead, and each group gets its multiplier times the phase's peak (base_lr, then
+   base_lr / 2) in place of the slices fine_tune passes. Weight decay 0.01 on every
+   parameter, as for the other networks.
+
+What this allows: DINOv3 against OCM and Swin at the same three bands, data and protocol.
+What it does not: the effect of the bands (RGB against R-G-NIR or 13 bands mixes the bands
+with the training data and crop, L2), and DINOv3 as its authors fine-tune it (they report
+dense results with frozen encoders or other decoders).
 

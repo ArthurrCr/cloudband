@@ -189,11 +189,20 @@ def run_worker(args) -> None:
             augmentation=protocol.augmentation if protocol.augment else None,
         )
 
+    dinov3_protocol = chosen.dinov3_protocol()
+    if dinov3_protocol is not None and "dinov3" not in decided:
+        raise SystemExit("no DINOv3 micro-batch decided yet: run the micro-batch cell first")
     networks = phase2_networks(
         ocm_protocol,
         swin_protocol,
         make_dataloaders(decided["ocm"], ocm_protocol),
         make_dataloaders(decided["swin"], swin_protocol),
+        dinov3_protocol=dinov3_protocol,
+        dinov3_dls=(
+            make_dataloaders(decided["dinov3"], dinov3_protocol)
+            if dinov3_protocol is not None
+            else None
+        ),
     )
     try:
         outcome = run_everything(networks, store, seeds=ocm_protocol.seeds)

@@ -12,6 +12,9 @@ seeds, is the shared one of ADR-0023, so the experiments differ only in their in
 - "l1c13-ft": the "l1c13" experiment with the Focal Tversky loss in place of cross
   entropy (DIVERGENCES D21). Same input, so it shares that experiment's cache and
   micro-batch.
+- "rgb": red, green and blue (B04, B03, B02), L1C only, for OCM, Swin+UPerNet and a
+  third network, DINOv3 ViT-L/16 pretrained on satellite RGB + UPerNet, every layer
+  trained with layer-wise learning rates (DIVERGENCES D22).
 
 The molab notebook and its parallel workers read the same entry, so a worker always
 trains what the notebook set up.
@@ -27,12 +30,16 @@ import pandas as pd
 from cloudband.pipelines.phase0 import RGN_INDICES
 from cloudband.train.cache import bytes_per_sample
 from cloudband.train.protocol import (
+    RGB_INDICES,
     TrainProtocol,
+    dinov3_rgb_protocol,
     ocm_l1c13_ft_protocol,
     ocm_l1c13_protocol,
+    ocm_rgb_protocol,
     ocm_shared_protocol,
     swin_l1c13_ft_protocol,
     swin_l1c13_protocol,
+    swin_rgb_protocol,
     swin_shared_protocol,
 )
 
@@ -50,12 +57,20 @@ class Experiment:
     reader_bands: tuple[int, ...] | None
     cache_dir_name: str
     micro_batch_setting: str
+    # A third network trained on the same input, when the experiment has one.
+    dinov3: Callable[[float], TrainProtocol] | None = None
 
     def protocols(
         self, learning_rate: float = PLACEHOLDER_LEARNING_RATE
     ) -> tuple[TrainProtocol, TrainProtocol]:
         """The OCM and the Swin+UPerNet protocol, in that order."""
         return self.ocm(learning_rate), self.swin(learning_rate)
+
+    def dinov3_protocol(
+        self, learning_rate: float = PLACEHOLDER_LEARNING_RATE
+    ) -> TrainProtocol | None:
+        """The DINOv3 protocol, or None when the experiment has no DINOv3 network."""
+        return self.dinov3(learning_rate) if self.dinov3 is not None else None
 
     @property
     def levels(self) -> tuple[str, ...]:
@@ -112,6 +127,16 @@ EXPERIMENTS: dict[str, Experiment] = {
         reader_bands=None,
         cache_dir_name="cloudband_cache_l1c13",
         micro_batch_setting="micro_batch_l1c13",
+    ),
+    "rgb": Experiment(
+        name="rgb",
+        description="red, green and blue (B04, B03, B02), L1C only, with DINOv3",
+        ocm=ocm_rgb_protocol,
+        swin=swin_rgb_protocol,
+        reader_bands=RGB_INDICES,
+        cache_dir_name="cloudband_cache_rgb",
+        micro_batch_setting="micro_batch_rgb",
+        dinov3=dinov3_rgb_protocol,
     ),
 }
 

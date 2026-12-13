@@ -1,0 +1,198 @@
+import numpy as np
+import pytest
+import timm
+import torch
+
+from cloudband.models.dinov3_upernet import (
+    DINOV3_SAT_MODEL,
+    Dinov3UperNet,
+    dinov3_splitter,
+)
+from cloudband.train import experiments
+from cloudband.train.loop import build_learner, fit_protocol, group_multipliers
+from cloudband.train.protocol import (
+    L1C_BANDS,
+    PROTOCOL_REVISION,
+    RGB_BANDS,
+    RGB_INDICES,
+    TrainProtocol,
+    dinov3_rgb_protocol,
+    ocm_l1c13_protocol,
+    ocm_rgb_protocol,
+    swin_l1c13_protocol,
+    swin_rgb_protocol,
+)
+
+
+def tiny_model(layer_decay=0.8, backbone_lr_ratio=0.1):
+    """The architecture of the real model at a size a test can train: 4 blocks of 64."""
+    encoder = timm.create_model(
+        "vit_small_patch16_dinov3", pretrained=False, num_classes=0,
+        dynamic_img_size=True, depth=4, embed_dim=64, num_heads=2,
+    )
+    return Dinov3UperNet(
+        encoder, layers=(0, 1, 2, 3), layer_decay=layer_decay,
+        backbone_lr_ratio=backbone_lr_ratio,
+    )
+
+
+def test_the_encoder_is_the_satellite_dinov3_vit_large():
+    config = timm.models.get_pretrained_cfg(DINOV3_SAT_MODEL)
+    assert config.hf_hub_id == "timm/vit_large_patch16_dinov3.sat493m"
+    assert DINOV3_SAT_MODEL.startswith("vit_large_patch16_dinov3")
+
+
+@pytest.mark.parametrize("size", [64, 72, 231])
+def test_the_output_has_the_input_size_even_when_it_is_not_a_multiple_of_32(size):
+    model = tiny_model().eval()
+    with torch.no_grad():
+        assert model(torch.randn(2, 3, size, size)).shape == (2, 4, size, size)
+
+
+def test_every_parameter_is_in_exactly_one_group_and_every_group_has_a_rate():
+    model = tiny_model()
+    groups = dinov3_splitter(model)
+    ids = [id(p) for group in groups for p in group]
+    assert len(ids) == len(set(ids)) == len(list(model.parameters()))
+    assert len(groups) == len(model.lr_multipliers) == 1 + 4 + 1 + 1
+
+
+def test_the_rate_falls_by_the_decay_from_the_last_block_down_to_the_embedding():
+    model = tiny_model(layer_decay=0.8, backbone_lr_ratio=0.1)
+    embedding, *blocks, norm, decoder = model.lr_multipliers
+    assert decoder == 1.0
+    assert blocks[-1] == pytest.approx(0.1) and norm == pytest.approx(0.1)
+    for lower, upper in zip(blocks, blocks[1:]):
+        assert lower == pytest.approx(0.8 * upper)
+    assert embedding == pytest.approx(0.8 * blocks[0])
+    assert embedding == pytest.approx(0.1 * 0.8 ** 4)
+
+
+def test_the_rgb_protocols_change_only_the_input_from_the_13_band_ones():
+    for rgb, l1c13 in ((ocm_rgb_protocol, ocm_l1c13_protocol), (swin_rgb_protocol, swin_l1c13_protocol)):
+        new, old = rgb(3e-4), l1c13(3e-4)
+        differ = {name for name in vars(old) if getattr(old, name) != getattr(new, name)}
+        assert differ == {"run_id", "bands", "band_indices"}
+        assert new.run_id.endswith(PROTOCOL_REVISION)
+    assert RGB_BANDS == ("B04", "B03", "B02")
+    assert tuple(L1C_BANDS[i] for i in RGB_INDICES) == RGB_BANDS
+
+
+def test_the_dinov3_protocol_is_the_swin_rgb_one_with_layer_wise_rates():
+    dinov3, swin = dinov3_rgb_protocol(1e-3), swin_rgb_protocol(1e-3)
+    differ = {name for name in vars(swin) if getattr(swin, name) != getattr(dinov3, name)}
+    assert differ == {"run_id", "architecture", "pretrained_source", "layer_decay", "backbone_lr_ratio"}
+    assert (dinov3.layer_decay, dinov3.backbone_lr_ratio) == (0.8, 0.1)
+
+
+def test_the_rgb_experiment_has_three_networks_and_its_own_cache():
+    chosen = experiments.experiment("rgb")
+    assert chosen.reader_bands == RGB_INDICES and chosen.levels == ("L1C",)
+    assert chosen.dinov3_protocol().architecture == "dinov3"
+    assert experiments.experiment("l1c13").dinov3_protocol() is None
+    others = {e.cache_dir_name for name, e in experiments.EXPERIMENTS.items() if name != "rgb"}
+    assert chosen.cache_dir_name not in others
+
+
+def test_phase2_networks_adds_dinov3_when_its_protocol_is_given():
+    from cloudband.train.schedule import phase2_networks
+
+    chosen = experiments.experiment("rgb")
+    ocm, swin = chosen.protocols()
+    plain = phase2_networks(ocm, swin, "ocm-dls", "swin-dls", pretrained=False)
+    with_dinov3 = phase2_networks(
+        ocm, swin, "ocm-dls", "swin-dls", pretrained=False,
+        dinov3_protocol=chosen.dinov3_protocol(), dinov3_dls="dinov3-dls",
+    )
+    assert [n.label for n in with_dinov3][:-1] == [n.label for n in plain]
+    assert with_dinov3[-1].label == "DINOv3+UPerNet" and with_dinov3[-1].dls == "dinov3-dls"
+    with pytest.raises(ValueError, match="dataloaders"):
+        phase2_networks(ocm, swin, "o", "s", dinov3_protocol=chosen.dinov3_protocol())
+
+
+PATCH = 64
+
+
+def fake_read_sample(table, index, crop_to_valid=True):
+    from cloudband.datasets.cloudsen12 import Sample
+
+    rng = np.random.default_rng(index)
+    return Sample(
+        identifier=f"scene-{index}",
+        image=rng.integers(0, 10000, size=(3, PATCH, PATCH)).astype(np.int32),
+        annotation=rng.integers(0, 4, size=(PATCH, PATCH)).astype(np.int32),
+    )
+
+
+def tiny_protocol(**changes) -> TrainProtocol:
+    from dataclasses import replace
+
+    return replace(
+        dinov3_rgb_protocol(1e-3),
+        frozen_epochs=1, unfrozen_epochs=1, effective_batch_size=4,
+        min_gsd_m=100.0, max_gsd_m=100.0, augment=False, native_validation=False,
+        mixed_precision=False, **changes,
+    )
+
+
+def tiny_learner(tmp_path, protocol):
+    from cloudband.train.data import build_dataloaders
+
+    dls = build_dataloaders(
+        train_table=range(4), valid_table=range(2), micro_batch_size=2,
+        read_sample=fake_read_sample, bands_selected=True,
+    )
+    learner = build_learner(dls, tiny_model(protocol.layer_decay, protocol.backbone_lr_ratio), protocol)
+    learner.path = tmp_path
+    return learner
+
+
+def test_every_layer_trains_in_both_phases_at_its_own_rate(tmp_path):
+    protocol = tiny_protocol()
+    learner = tiny_learner(tmp_path, protocol)
+    before = {name: p.detach().clone() for name, p in learner.model.named_parameters()}
+
+    rates = []
+
+    from fastai.callback.core import Callback
+
+    class Rates(Callback):
+        order = 100
+
+        def after_batch(self):
+            if self.training:
+                rates.append([h["lr"] for h in self.opt.hypers])
+
+    fit_protocol(learner, protocol, seed=0, extra_cbs=(Rates(),))
+
+    assert all(p.requires_grad for p in learner.model.parameters())
+    moved = [
+        name for name, p in learner.model.named_parameters()
+        if not torch.equal(before[name], p.detach())
+    ]
+    assert any(name.startswith("encoder.patch_embed") for name in moved)
+    assert any(name.startswith("encoder.blocks.0.") for name in moved)
+    assert any(name.startswith("head.") for name in moved)
+    multipliers = np.array(learner.model.lr_multipliers)
+    for step in rates:
+        assert np.allclose(np.array(step) / step[-1], multipliers)
+
+
+def test_a_layer_wise_protocol_refuses_a_model_without_rates(tmp_path):
+    from fastai.learner import Learner
+
+    from cloudband.train.loss import build_loss
+
+    protocol = tiny_protocol()
+    model = torch.nn.Conv2d(3, 4, 1)
+    learner = Learner(None, model, loss_func=build_loss())
+    with pytest.raises(ValueError, match="lr_multipliers"):
+        group_multipliers(learner, protocol)
+
+
+def test_a_model_built_with_other_rates_is_refused(tmp_path):
+    protocol = tiny_protocol()
+    learner = tiny_learner(tmp_path, protocol)
+    learner.model.layer_decay = 0.9
+    with pytest.raises(ValueError, match="other layer-wise rates"):
+        group_multipliers(learner, protocol)

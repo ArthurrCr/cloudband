@@ -17,7 +17,7 @@ from fastai.learner import Learner
 from fastai.torch_core import default_device, set_seed
 
 from cloudband.train.augment import GeometricAugmentation
-from cloudband.train.loss import CROSS_ENTROPY
+from cloudband.train.loss import CROSS_ENTROPY, build_loss
 from cloudband.train.progress import (
     STATE_VERSION,
     EpochSaver,
@@ -150,6 +150,49 @@ def _cuda_available() -> bool:
 def _use_mixed_precision(protocol: TrainProtocol) -> bool:
     """Mixed precision needs a GPU; without one the flag is ignored."""
     return protocol.mixed_precision and _cuda_available()
+
+
+def build_learner(dls, model, protocol: TrainProtocol) -> Learner:
+    """A Learner with the protocol's loss.
+
+    A model with parameter_groups (DINOv3) gets one optimiser group per entry, so
+    each can have its own learning rate (lr_multipliers); the others keep fastai's
+    single group, as OCM's own notebook builds it.
+    """
+    if hasattr(model, "parameter_groups"):
+        return Learner(
+            dls, model, loss_func=build_loss(protocol.loss),
+            splitter=lambda m: m.parameter_groups(),
+        )
+    return Learner(dls, model, loss_func=build_loss(protocol.loss))
+
+
+def group_multipliers(learner: Learner, protocol: TrainProtocol) -> list[float] | None:
+    """The per-group learning rates of a layer-wise protocol, checked against the model."""
+    if protocol.layer_decay == 1.0 and protocol.backbone_lr_ratio == 1.0:
+        return None
+    model = learner.model
+    multipliers = getattr(model, "lr_multipliers", None)
+    if multipliers is None:
+        raise ValueError(
+            f"{protocol.run_id}: the protocol asks for layer-wise learning rates and "
+            f"the model {type(model).__name__} has no lr_multipliers"
+        )
+    if (getattr(model, "layer_decay", None), getattr(model, "backbone_lr_ratio", None)) != (
+        protocol.layer_decay, protocol.backbone_lr_ratio,
+    ):
+        raise ValueError(
+            f"{protocol.run_id}: the model was built with other layer-wise rates than "
+            "the protocol's"
+        )
+    groups = len(learner.splitter(model))
+    if groups != len(multipliers):
+        raise ValueError(
+            f"{protocol.run_id}: {groups} groups of parameters and "
+            f"{len(multipliers)} learning-rate multipliers; build the Learner with "
+            "build_learner"
+        )
+    return list(multipliers)
 
 
 def checkpoint_name(protocol: TrainProtocol, seed: int, suffix: str = "") -> str:
@@ -288,6 +331,10 @@ def fit_protocol(
     # cross-entropy runs, saved before the loss was a setting, still resumes.
     if protocol.loss != CROSS_ENTROPY:
         fingerprint["loss"] = protocol.loss
+    multipliers = group_multipliers(learner, protocol)
+    if multipliers is not None:
+        fingerprint["layer_decay"] = protocol.layer_decay
+        fingerprint["backbone_lr_ratio"] = protocol.backbone_lr_ratio
     resume = progress_store.load_epoch_state(name) if progress_store else None
     if resume is not None:
         _check_resume(resume, fingerprint)
@@ -329,7 +376,7 @@ def fit_protocol(
     for callback in extra_cbs:
         learner.add_cb(callback)
     try:
-        specs = phase_specs(protocol)
+        specs = phase_specs(protocol, multipliers)
         first_phase = 0
         done = 0
         if resume is not None:
@@ -349,7 +396,12 @@ def fit_protocol(
             if index < first_phase:
                 continue
             already = done if index == first_phase else 0
-            (learner.freeze if spec.name == "frozen" else learner.unfreeze)()
+            # With several groups, freeze() would leave only the decoder training;
+            # every layer trains in both phases here, as with the single-group models.
+            if multipliers is None:
+                (learner.freeze if spec.name == "frozen" else learner.unfreeze)()
+            else:
+                learner.unfreeze()
             callbacks = []
             if resume is not None and index == first_phase and already > 0:
                 if resume["opt"] is not None:

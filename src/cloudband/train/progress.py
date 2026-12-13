@@ -41,7 +41,7 @@ class PhaseSpec:
     div: float
 
 
-def phase_specs(protocol) -> tuple[PhaseSpec, PhaseSpec]:
+def phase_specs(protocol, multipliers=None) -> tuple[PhaseSpec, PhaseSpec]:
     """The two phases of Learner.fine_tune, exactly as it builds them.
 
     The names are fastai's. On a Learner without a splitter, which is how OCM's own
@@ -50,6 +50,8 @@ def phase_specs(protocol) -> tuple[PhaseSpec, PhaseSpec]:
     network, base_lr in the first phase and base_lr / 2 in the second.
     """
     base_lr = protocol.learning_rate
+    if multipliers is not None:
+        return _grouped_phase_specs(protocol, multipliers)
     first = PhaseSpec(
         name="frozen",
         epochs=protocol.frozen_epochs,
@@ -62,6 +64,33 @@ def phase_specs(protocol) -> tuple[PhaseSpec, PhaseSpec]:
         name="unfrozen",
         epochs=protocol.unfrozen_epochs,
         lr_max=slice(half / 100, half),
+        pct_start=0.3,
+        div=5.0,
+    )
+    return first, second
+
+
+def _grouped_phase_specs(protocol, multipliers) -> tuple[PhaseSpec, PhaseSpec]:
+    """The same two phases for a model with one learning rate per group of parameters.
+
+    Each group gets its multiplier times the peak of the phase (base_lr, then base_lr / 2),
+    instead of the slices fine_tune passes, which on several groups would give the
+    earlier ones a tenth of the rate (first phase) or spread them over two decades
+    (second phase). Nothing is frozen in either phase (see fit_protocol).
+    """
+    base_lr = protocol.learning_rate
+    rates = [float(m) for m in multipliers]
+    first = PhaseSpec(
+        name="frozen",
+        epochs=protocol.frozen_epochs,
+        lr_max=[base_lr * m for m in rates],
+        pct_start=0.99,
+        div=25.0,
+    )
+    second = PhaseSpec(
+        name="unfrozen",
+        epochs=protocol.unfrozen_epochs,
+        lr_max=[base_lr / 2 * m for m in rates],
         pct_start=0.3,
         div=5.0,
     )

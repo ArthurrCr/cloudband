@@ -212,7 +212,7 @@ def test_the_l1c13_experiment_has_its_own_cache_and_micro_batch():
 
 def test_an_unknown_experiment_is_refused():
     with pytest.raises(ValueError, match="unknown experiment"):
-        experiments.experiment("rgb")
+        experiments.experiment("rgbn-l2a")
 
 
 def test_the_tables_come_from_the_experiment_levels_l1c_first():

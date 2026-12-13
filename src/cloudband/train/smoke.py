@@ -17,10 +17,8 @@ import torch
 import torch.nn.functional as F
 from fastai.callback.core import Callback
 from fastai.data.core import DataLoaders
-from fastai.learner import Learner
 
-from cloudband.train.loop import fit_protocol
-from cloudband.train.loss import build_loss
+from cloudband.train.loop import build_learner, fit_protocol
 from cloudband.train.protocol import (
     FULL_FROZEN_EPOCHS,
     FULL_UNFROZEN_EPOCHS,
@@ -106,7 +104,7 @@ def estimate_cost(
     if torch.cuda.is_available():
         torch.cuda.reset_peak_memory_stats()
 
-    learner = Learner(small_dls, model_builder(), loss_func=build_loss(protocol.loss))
+    learner = build_learner(small_dls, model_builder(), protocol)
     timer = EpochTimer()
     short = replace(protocol, frozen_epochs=2, unfrozen_epochs=1)
     result = fit_protocol(
