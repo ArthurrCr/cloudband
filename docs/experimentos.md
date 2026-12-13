@@ -321,6 +321,9 @@ Por ROI:
 **Ressalva:** a receita difere em perda, otimizador, épocas, lote, normalização, aumento de dados e preenchimento,
 então o ganho não pode ser atribuído à arquitetura nem à perda (DIVERGENCES D19). O E10 mostra de onde ele vem.
 
+**Situação:** removida do código e da avaliação em 13/12/2026. No lugar dela entrou o experimento de perda `l1c13-ft`,
+que aplica a Focal Tversky às redes da comparação com o protocolo único (D21).
+
 **Fontes:** `results/fase2.md` parte 3; DIVERGENCES D19; `protocols/configuracoes_de_treino.md`; PRs #35, #36.
 
 ---
@@ -407,6 +410,7 @@ sombra é melhor detecção ou só mais pixels marcados como sombra.
 | 28/11/2026 | RegNetZ com a receita do repositório anterior, não com a ADR-0023 | Objetivo era reproduzir o resultado antigo | D19 |
 | 10/12/2026 | Chamar os pesos distribuídos de "OmniCloudMask X (biblioteca)" | Os números são nossos, rodando a biblioteca, e não do artigo | PR #44 |
 | 13/12/2026 | Experimento de perda `l1c13-ft`: Focal Tversky no lugar da entropia cruzada, o resto igual ao `l1c13` | Medir o efeito só da perda, que a RegNetZ misturava com a receita | D21 |
+| 13/12/2026 | Remover a U-Net + RegNetZ-D8 do código e da avaliação | A receita dela mistura perda, arquitetura e treino; o `l1c13-ft` isola a perda | D19, D21 |
 | 13/12/2026 | Experimento `rgb`: OCM, Swin e DINOv3 ViT-L/16 (satélite) + UPerNet em B04, B03 e B02, só L1C | Comparar o DINOv3 com as mesmas bandas; ele só lê RGB | D22 |
 
 ---

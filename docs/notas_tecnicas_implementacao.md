@@ -572,6 +572,9 @@ que a avaliação da fase 2 já salvou. A comparação do experimento é OCM × 
 
 ### U-Net + RegNetZ-D8 (Focal Tversky), reprodução do repositório anterior (28/11/2026)
 
+> **13/12/2026:** removida do código e da avaliação. A Focal Tversky passou a ser testada nas redes da comparação,
+> com o protocolo único (experimento `l1c13-ft`, DIVERGENCES D21). O DINOv3 entrou no experimento `rgb` (D22).
+
 Rede proposta no repositório Cloud-Segmentation, treinada de novo com a receita de lá, 5 seeds (42 a 46), 13 bandas,
 L1C: Focal Tversky, Adam 1e-4, ReduceLROnPlateau, até 50 épocas com early stopping, batch 4, imagem ÷ 10.000, canvas
 512, sem aumento de dados. Código em `src/cloudband/train/regnetz_recipe.py`, notebook do molab em

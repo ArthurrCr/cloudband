@@ -474,8 +474,10 @@ References
 
 ## D19. U-Net + RegNetZ-D8 retrained with the recipe of the earlier repository, not ADR-0023
 
-Status: resolved (decision of 28/11/2026; code in `train/regnetz_recipe.py`, notebook
-`notebooks/06_regnetz/train_regnetz_ft_molab.py`).
+Status: resolved (decision of 28/11/2026). The code (`train/regnetz_recipe.py`, notebook
+`notebooks/06_regnetz/train_regnetz_ft_molab.py`) was removed on 13/12/2026, when the
+loss experiment (D21) took its place in the evaluation; it stays in the git history, and
+its results in `docs/results/fase2.md`.
 
 Question: the network proposed in the earlier repository, U-Net + RegNetZ-D8 on 13 bands
 with Focal Tversky ("UNet+RegNetZ-D8 (FT)" in its figures), is trained again, 5 seeds, to see
@@ -577,7 +579,10 @@ budget, grid and seeds. It shares that experiment's cache and micro-batch.
    made under one loss is never continued under the other.
 
 What this allows: the difference between `l1c13-ft` and `l1c13` of one network is the
-effect of the loss, with the learning rate searched for each. What it does not: the
+effect of the loss, with the learning rate searched for each. The 13-band evaluation
+(`pipelines/l1c13_eval.py`) scores the five seeds of `l1c13-ft` once all are trained, as
+models with the suffix " ft", and reports Focal Tversky minus cross entropy per network
+and OCM minus Swin with Focal Tversky, per ROI (`table_loss`). What it does not: the
 effect at R-G-NIR, whose models trained on L1C and L2A with the old crop (L1).
 
 ## D22. The RGB experiment: DINOv3 ViT-L/16 (satellite) + UPerNet against OCM and Swin, every layer trained
