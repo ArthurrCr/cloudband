@@ -102,7 +102,7 @@ def train_ocm_ensemble(
     results = {}
     for backbone_name in PAPER_BACKBONES:
         model = model_builder(backbone_name, img_size=img_size, pretrained=pretrained)
-        learner = Learner(dls, model, loss_func=build_loss())
+        learner = Learner(dls, model, loss_func=build_loss(protocol.loss))
         results[backbone_name] = fit_protocol(
             learner, protocol, seed=seed, checkpoint_suffix=backbone_name
         )
@@ -161,7 +161,7 @@ def run_ocm_ensemble_phase2(
         runs[backbone_name] = {}
         for seed in seeds:
             model = build_unet(backbone_name, img_size=img_size, pretrained=pretrained)
-            learner = Learner(dls, model, loss_func=build_loss())
+            learner = Learner(dls, model, loss_func=build_loss(winning_protocol.loss))
             fit_result = fit_protocol(
                 learner, winning_protocol, seed=seed, checkpoint_suffix=backbone_name
             )

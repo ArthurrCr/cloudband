@@ -17,6 +17,7 @@ from fastai.learner import Learner
 from fastai.torch_core import default_device, set_seed
 
 from cloudband.train.augment import GeometricAugmentation
+from cloudband.train.loss import CROSS_ENTROPY
 from cloudband.train.progress import (
     STATE_VERSION,
     EpochSaver,
@@ -223,9 +224,9 @@ def fit_protocol(
 
     Gradient accumulation makes the actual optimiser step match the
     protocol's effective batch size regardless of the dataloader's own
-    per-step batch size. The checkpoint tracks valid_loss, which is cross
-    entropy given the loss this project trains with, matching the
-    protocol's checkpoint_metric.
+    per-step batch size. The checkpoint tracks valid_loss, which is the loss
+    the protocol trains with (cross entropy, or Focal Tversky in the loss
+    experiment), matching the protocol's checkpoint_metric.
 
     checkpoint_suffix distinguishes multiple models trained under the same
     run_id and seed, such as the separate backbones in an ensemble; without
@@ -283,6 +284,10 @@ def fit_protocol(
         "augment": protocol.augment,
         "native_validation": protocol.native_validation,
     }
+    # Only a loss other than cross entropy is recorded, so the progress of the
+    # cross-entropy runs, saved before the loss was a setting, still resumes.
+    if protocol.loss != CROSS_ENTROPY:
+        fingerprint["loss"] = protocol.loss
     resume = progress_store.load_epoch_state(name) if progress_store else None
     if resume is not None:
         _check_resume(resume, fingerprint)

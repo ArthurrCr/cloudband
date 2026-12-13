@@ -52,3 +52,42 @@ def test_full_stack_from_fake_samples_through_a_real_training_step():
     fit_protocol(learner, protocol, seed=protocol.seeds[0])
 
     assert learner.recorder.losses
+
+def test_a_focal_tversky_protocol_trains_and_records_its_loss(tmp_path):
+    from fastai.learner import Learner
+
+    from cloudband.train.loss import build_loss, FocalTverskyLossFlat
+
+    class Progress:
+        def __init__(self):
+            self.saved = []
+
+        def load_epoch_state(self, name):
+            return None
+
+        def save_epoch_state(self, name, state):
+            self.saved.append(state)
+
+    dls = build_dataloaders(
+        train_table=range(4),
+        valid_table=range(4),
+        micro_batch_size=2,
+        read_sample=fake_read_sample,
+    )
+    protocol = TrainProtocol(
+        run_id="ocm-l1c13-ft-cs12-shared",
+        architecture="ocm",
+        learning_rate=1e-3,
+        frozen_epochs=1,
+        unfrozen_epochs=1,
+        effective_batch_size=4,
+        loss="focal_tversky",
+    )
+    learner = Learner(dls, TinySegmenter(), loss_func=build_loss(protocol.loss), path=tmp_path)
+    assert isinstance(learner.loss_func, FocalTverskyLossFlat)
+    progress = Progress()
+
+    result = fit_protocol(learner, protocol, seed=protocol.seeds[0], progress_store=progress)
+
+    assert len(result.valid_losses) == 2 and all(0 <= v <= 1 for v in result.valid_losses)
+    assert progress.saved and all(s["fingerprint"]["loss"] == "focal_tversky" for s in progress.saved)

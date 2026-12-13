@@ -125,7 +125,7 @@ def train_swin_upernet(
 ):
     """Train the Swin+UPerNet model under the shared protocol."""
     model = model_builder(img_size=img_size, pretrained=pretrained)
-    learner = Learner(dls, model, loss_func=build_loss())
+    learner = Learner(dls, model, loss_func=build_loss(protocol.loss))
     return fit_protocol(learner, protocol, seed=seed)
 
 

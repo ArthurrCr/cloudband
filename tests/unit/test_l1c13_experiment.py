@@ -201,8 +201,13 @@ def test_the_l1c13_experiment_has_its_own_cache_and_micro_batch():
     assert chosen.levels == ("L1C",)
     assert chosen.band_count == 13
     assert chosen.reader_bands is None
-    names = [(e.cache_dir_name, e.micro_batch_setting) for e in experiments.EXPERIMENTS.values()]
-    assert len(set(names)) == len(names)
+    # experiments may share a cache and a micro-batch only when their input is the same
+    inputs = {}
+    for e in experiments.EXPERIMENTS.values():
+        key = (e.cache_dir_name, e.micro_batch_setting)
+        inputs.setdefault(key, set()).add((e.reader_bands, e.levels, e.band_count))
+    assert all(len(found) == 1 for found in inputs.values())
+    assert experiments.experiment("rgn").cache_dir_name != chosen.cache_dir_name
 
 
 def test_an_unknown_experiment_is_refused():
@@ -251,3 +256,29 @@ def test_workers_are_told_which_experiment_to_train(tmp_path, monkeypatch):
         capture_output=True, text=True, env={"PYTHONPATH": "src"}, check=False,
     )
     assert "--experiment" in reply.stdout
+
+
+@pytest.mark.parametrize("make, base", [
+    ("ocm_l1c13_ft_protocol", ocm_l1c13_protocol),
+    ("swin_l1c13_ft_protocol", swin_l1c13_protocol),
+])
+def test_the_focal_tversky_protocols_change_only_the_loss(make, base):
+    from cloudband.train import protocol as protocols
+
+    new, old = getattr(protocols, make)(3e-4), base(3e-4)
+    differ = {name for name in vars(old) if getattr(old, name) != getattr(new, name)}
+    assert differ == {"run_id", "loss", "checkpoint_metric"}
+    assert new.loss == "focal_tversky" and "-ft-" in new.run_id
+    assert new.run_id.endswith(PROTOCOL_REVISION)
+
+
+def test_the_loss_experiment_shares_the_13_band_cache_and_micro_batch():
+    ft, ce = experiments.experiment("l1c13-ft"), experiments.experiment("l1c13")
+    assert ft.cache_dir_name == ce.cache_dir_name
+    assert ft.micro_batch_setting == ce.micro_batch_setting
+    assert ft.levels == ce.levels and ft.band_count == ce.band_count
+    ocm, swin = ft.protocols(1e-3)
+    assert ocm.loss == swin.loss == "focal_tversky"
+    assert {ocm.run_id, swin.run_id}.isdisjoint(
+        {p.run_id for p in ce.protocols(1e-3)}
+    )

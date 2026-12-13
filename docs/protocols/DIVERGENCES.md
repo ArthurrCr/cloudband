@@ -28,6 +28,7 @@ Status values: `open`, `resolved`.
 | D17 | The 509 window was cropped from the wrong side | resolved |
 | D18 | The 13-band experiment: L1C only, and a pretrained stem adapted from 3 to 13 bands | resolved |
 | D19 | U-Net + RegNetZ-D8 retrained with the recipe of the earlier repository, not ADR-0023 | resolved |
+| D21 | The loss experiment: Focal Tversky in place of cross entropy, nothing else changed | resolved |
 
 ## D1. STUPmask Sentinel-2 training set
 
@@ -543,3 +544,38 @@ Hugging Face card of the V4 training data. The full table is in
    16 to 30, not of all 30. The same holds for the learning-rate proxy (epochs 6 to 10). The
    `best_epoch` field of the manifests is the minimum over all 30 epochs and would disagree
    only if the global minimum fell in the first phase. The rule is the same for OCM and Swin.
+
+## D21. The loss experiment: Focal Tversky in place of cross entropy, nothing else changed
+
+Status: resolved (decision of 13/12/2026; code in `train/loss.py`, `train/protocol.py`,
+`train/experiments.py`).
+
+Question: the U-Net + RegNetZ-D8 (D19) had the best median BOA in shadow, but its
+recipe differed from the ADR-0023 protocol in almost everything, and its precision and
+recall showed the gain to be mostly recall bought with precision, as a Focal Tversky
+loss with beta > alpha should give. Does the loss alone change the results of the
+networks of the comparison?
+
+Decided: the experiment `l1c13-ft` trains the three networks of the 13-band experiment
+(regnety_004, convnextv2_nano and Swin-T + UPerNet, so the OCM ensemble too) with the
+Focal Tversky loss, everything else as in `l1c13`: same bands, data, crop, augmentations,
+budget, grid and seeds. It shares that experiment's cache and micro-batch.
+
+1. **The loss.** alpha 0.3, beta 0.7, gamma 0.75, smoothing 1e-5, the values of the
+   earlier repository, summed over the micro-batch and averaged over the four classes
+   (`FocalTverskyLossFlat`). One change from that repository: pixels labelled no-data are
+   left out of every sum, as cross entropy leaves them out, where the earlier code counted
+   its padding as clear sky. Checked by a test against the earlier formula.
+2. **A new learning-rate search.** The scale of the loss moves the optimum, so each
+   network searches the same grid again under the new run ids
+   (`ocm-l1c13-ft-cs12-shared-v2`, `swin-l1c13-ft-cs12-shared-v2`).
+3. **The checkpoint.** The epoch of lowest validation Focal Tversky (second phase, D20
+   item 6), as the cross-entropy runs keep the epoch of lowest validation cross entropy.
+   The protocol records `checkpoint_metric = val_focal_tversky`.
+4. **Resumed progress.** The loss enters the fingerprint of a run in flight, so progress
+   made under one loss is never continued under the other.
+
+What this allows: the difference between `l1c13-ft` and `l1c13` of one network is the
+effect of the loss, with the learning rate searched for each. What it does not: the
+effect at R-G-NIR, whose models trained on L1C and L2A with the old crop (L1).
+
