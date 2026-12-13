@@ -217,6 +217,21 @@ e sessões em que as runs rodaram.
 
 ---
 
+### 2.8 Experimento de perda: Focal Tversky (13/12/2026)
+
+O experimento `l1c13-ft` treina as mesmas três redes do experimento de 13 bandas (regnety, convnext e Swin) com a
+perda Focal Tversky no lugar da entropia cruzada. Todo o resto é igual ao `l1c13` **[código: `train/experiments.py`,
+`train/protocol.py`]**:
+
+- **Perda:** α 0,3, β 0,7, γ 0,75, suavização 1e-5, somada no micro-lote e com média nas 4 classes; os pixels sem dado
+  ficam fora de todas as somas **[código: `train/loss.py`, `FocalTverskyLossFlat`]**. São os valores da RegNetZ (seção 3),
+  com uma diferença: lá o preenchimento entrava na perda.
+- **LR:** nova busca na mesma grade, com ids novos (`ocm-l1c13-ft-cs12-shared-v2`, `swin-l1c13-ft-cs12-shared-v2`).
+- **Checkpoint:** a época de menor Focal Tversky de validação na segunda fase.
+- **Cache e micro-lote:** os do `l1c13`.
+
+Motivo e limites: DIVERGENCES D21.
+
 ## 3. U-Net + RegNetZ-D8 (receita do repositório anterior)
 
 É a reprodução da rede proposta em `github.com/ArthurrCr/Cloud-Segmentation`, com a receita daquele repositório como

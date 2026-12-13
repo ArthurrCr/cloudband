@@ -95,7 +95,7 @@ def train_phase2_run(
     checkpoint_suffix keeps apart models trained under the same run_id and
     seed, such as the backbones of an ensemble.
     """
-    learner = Learner(dls, model_builder(), loss_func=build_loss())
+    learner = Learner(dls, model_builder(), loss_func=build_loss(winning_protocol.loss))
     fit_result = fit_protocol(
         learner,
         winning_protocol,

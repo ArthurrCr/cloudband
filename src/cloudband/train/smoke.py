@@ -106,7 +106,7 @@ def estimate_cost(
     if torch.cuda.is_available():
         torch.cuda.reset_peak_memory_stats()
 
-    learner = Learner(small_dls, model_builder(), loss_func=build_loss())
+    learner = Learner(small_dls, model_builder(), loss_func=build_loss(protocol.loss))
     timer = EpochTimer()
     short = replace(protocol, frozen_epochs=2, unfrozen_epochs=1)
     result = fit_protocol(

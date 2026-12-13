@@ -10,7 +10,7 @@ documentos citados em cada entrada, que trazem as fontes (CSVs no Drive, manifes
 - quando um resultado substituir outro, mover o antigo para a seção 4 e dizer por quê;
 - números aproximados levam "~" e a origem.
 
-Atualizado em 11/12/2026.
+Atualizado em 13/12/2026.
 
 ---
 
@@ -406,6 +406,7 @@ sombra é melhor detecção ou só mais pixels marcados como sombra.
 | 22/11/2026 | Receita da v1.0 do OCM, sem a interpolação aleatória da v2.0 | A interpolação aleatória não está no artigo | D14, D16, PR #29 |
 | 28/11/2026 | RegNetZ com a receita do repositório anterior, não com a ADR-0023 | Objetivo era reproduzir o resultado antigo | D19 |
 | 10/12/2026 | Chamar os pesos distribuídos de "OmniCloudMask X (biblioteca)" | Os números são nossos, rodando a biblioteca, e não do artigo | PR #44 |
+| 13/12/2026 | Experimento de perda `l1c13-ft`: Focal Tversky no lugar da entropia cruzada, o resto igual ao `l1c13` | Medir o efeito só da perda, que a RegNetZ misturava com a receita | D21 |
 
 ---
 
@@ -429,7 +430,7 @@ O que já foi proposto e ainda não rodou. O desenho de cada item está em `arti
 | Inversão de ranking por seed | Uma seed por modelo inverte quantas comparações? | Não |
 | Concordância entre métricas | BOA mediano, F1, IoU e cauda ordenam os modelos igual? | Não |
 | Ponto de operação | Quanto o BOA de sombra muda só com um viés no logit, escolhido na validação? | Não, só inferência |
-| Focal Tversky no protocolo único | O efeito da perda depende da arquitetura? regnety, convnextv2 e Swin com Focal Tversky, 13 bandas | Sim, 15 runs |
+| Focal Tversky no protocolo único (`l1c13-ft`, em treino desde 13/12/2026) | O efeito da perda depende da arquitetura? regnety, convnextv2 e Swin com Focal Tversky, 13 bandas (D21) | Sim, 15 runs e 18 candidatos de LR |
 | RGB | Quanto se perde sem o NIR? | Sim, 5 runs |
 | R-G-NIR só L1C com recorte corrigido | Isolar o efeito das bandas (LIMITATIONS L2) e o efeito do recorte (L1) | Sim |
 | Validação externa | As conclusões valem no PixBox S2, no PixBox L8 (só R-G-NIR) e no KappaSet? | Não, só inferência |

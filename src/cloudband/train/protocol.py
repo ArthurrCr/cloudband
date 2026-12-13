@@ -178,6 +178,30 @@ def swin_l1c13_protocol(learning_rate: float) -> TrainProtocol:
     )
 
 
+# The loss experiment: the 13-band protocols with Focal Tversky in place of cross entropy,
+# nothing else changed. The learning rate is searched again, since the scale of the loss
+# moves the optimum, and the checkpoint is the epoch of lowest validation Focal Tversky,
+# as the cross-entropy runs keep the epoch of lowest validation cross entropy.
+def ocm_l1c13_ft_protocol(learning_rate: float) -> TrainProtocol:
+    """OCM on all 13 L1C bands, trained with the Focal Tversky loss."""
+    return replace(
+        ocm_l1c13_protocol(learning_rate),
+        run_id=f"ocm-l1c13-ft-cs12-shared-{PROTOCOL_REVISION}",
+        loss="focal_tversky",
+        checkpoint_metric="val_focal_tversky",
+    )
+
+
+def swin_l1c13_ft_protocol(learning_rate: float) -> TrainProtocol:
+    """Swin+UPerNet on all 13 L1C bands, trained with the Focal Tversky loss."""
+    return replace(
+        swin_l1c13_protocol(learning_rate),
+        run_id=f"swin-l1c13-ft-cs12-shared-{PROTOCOL_REVISION}",
+        loss="focal_tversky",
+        checkpoint_metric="val_focal_tversky",
+    )
+
+
 def ocm_native_protocol() -> TrainProtocol:
     return TrainProtocol(
         run_id=f"ocm-rgn-cs12-native-{PROTOCOL_REVISION}",

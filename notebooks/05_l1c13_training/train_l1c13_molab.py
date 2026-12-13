@@ -278,7 +278,10 @@ def _(dataset, experiment, hf_checked, load_tables):
 
     # All 13 bands of L1C (B01 to B12 with B8A and B10), trained on L1C only: L2A has
     # no B10 (DIVERGENCES D18). Same protocol, grid and seeds as the R-G-NIR models.
-    EXPERIMENT = experiment("l1c13")
+    # "l1c13": cross entropy (finished). "l1c13-ft": the same with the Focal Tversky
+    # loss (DIVERGENCES D21); it reuses the cache and micro-batch of "l1c13".
+    EXPERIMENT_NAME = "l1c13-ft"
+    EXPERIMENT = experiment(EXPERIMENT_NAME)
     print(f"experiment {EXPERIMENT.name}: {EXPERIMENT.description}")
 
     for _level, _source in EXPERIMENT.remote_sources(dataset).items():

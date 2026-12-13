@@ -9,6 +9,9 @@ seeds, is the shared one of ADR-0023, so the experiments differ only in their in
   phase 2 comparison, whose models are already trained.
 - "l1c13": all 13 bands of the L1C product, trained on L1C only, since L2A has no B10
   (DIVERGENCES D18).
+- "l1c13-ft": the "l1c13" experiment with the Focal Tversky loss in place of cross
+  entropy (DIVERGENCES D21). Same input, so it shares that experiment's cache and
+  micro-batch.
 
 The molab notebook and its parallel workers read the same entry, so a worker always
 trains what the notebook set up.
@@ -25,8 +28,10 @@ from cloudband.pipelines.phase0 import RGN_INDICES
 from cloudband.train.cache import bytes_per_sample
 from cloudband.train.protocol import (
     TrainProtocol,
+    ocm_l1c13_ft_protocol,
     ocm_l1c13_protocol,
     ocm_shared_protocol,
+    swin_l1c13_ft_protocol,
     swin_l1c13_protocol,
     swin_shared_protocol,
 )
@@ -95,6 +100,15 @@ EXPERIMENTS: dict[str, Experiment] = {
         description="all 13 L1C bands (B01 to B12, with B8A and B10), L1C only",
         ocm=ocm_l1c13_protocol,
         swin=swin_l1c13_protocol,
+        reader_bands=None,
+        cache_dir_name="cloudband_cache_l1c13",
+        micro_batch_setting="micro_batch_l1c13",
+    ),
+    "l1c13-ft": Experiment(
+        name="l1c13-ft",
+        description="all 13 L1C bands, L1C only, Focal Tversky loss",
+        ocm=ocm_l1c13_ft_protocol,
+        swin=swin_l1c13_ft_protocol,
         reader_bands=None,
         cache_dir_name="cloudband_cache_l1c13",
         micro_batch_setting="micro_batch_l1c13",

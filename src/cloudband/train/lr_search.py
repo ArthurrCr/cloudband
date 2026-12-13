@@ -88,7 +88,7 @@ def search_learning_rate(
             busy.append(learning_rate)
             continue
         try:
-            learner = Learner(dls, model_builder(), loss_func=build_loss())
+            learner = Learner(dls, model_builder(), loss_func=build_loss(protocol.loss))
             try:
                 result = fit_protocol(
                     learner, candidate, seed=seed, checkpoint_suffix=suffix,
