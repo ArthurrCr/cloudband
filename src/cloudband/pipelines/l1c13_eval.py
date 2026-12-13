@@ -18,11 +18,10 @@ In the counts, the 13-band models keep the phase 2 names (regnety, convnext, ocm
 swin), so the phase 2 report applies unchanged; the R-G-NIR models are renamed with
 the suffix " rgn".
 
-The U-Net + RegNetZ-D8 of the earlier repository (DIVERGENCES D19), when its seeds are
-trained, joins as "regnetz". It reads the image as it was trained, divided by 10,000 on
-the 512 canvas, and is scored on the same 509 windows. Its recipe is not the OCM and
-Swin one, so its comparisons with them are between whole systems, as with the published
-versions, and say nothing about architecture alone.
+The loss experiment (l1c13-ft, DIVERGENCES D21), the same three networks trained with
+the Focal Tversky loss, joins once all its seeds are trained, renamed with the suffix
+" ft". Its comparisons with the cross-entropy models of the same network are the effect
+of the loss alone: same input, protocol and seeds, learning rate searched for each.
 """
 
 from __future__ import annotations
@@ -55,16 +54,18 @@ from cloudband.pipelines.phase2_eval import (
     published_name,
 )
 from cloudband.train.cache import LocalCache, bytes_per_sample
-from cloudband.train.experiments import experiment
+from cloudband.train.experiments import Experiment, experiment
 from cloudband.train.loop import checkpoint_name
 from cloudband.train.protocol import PROTOCOL_REVISION
 
 EXPERIMENT = experiment("l1c13")
+LOSS_EXPERIMENT = experiment("l1c13-ft")
 SPLIT = "test"  # the L1C test split
 TRAINED = ("regnety", "convnext", "ocm", "swin")
 RGN_SUFFIX = " rgn"
 RGN = tuple(f"{model}{RGN_SUFFIX}" for model in TRAINED)
-REGNETZ = "regnetz"
+FT_SUFFIX = " ft"
+FT = tuple(f"{model}{FT_SUFFIX}" for model in TRAINED)
 
 LABELS = {
     "regnety": "regnety 13 bands",
@@ -75,10 +76,14 @@ LABELS = {
     "convnext rgn": "convnext R-G-NIR",
     "ocm rgn": "OCM R-G-NIR (ensemble)",
     "swin rgn": "Swin-T + UPerNet R-G-NIR",
-    REGNETZ: "U-Net + RegNetZ-D8 13 bands (FT)",
+    "regnety ft": "regnety 13 bands, Focal Tversky",
+    "convnext ft": "convnext 13 bands, Focal Tversky",
+    "ocm ft": "OCM 13 bands (ensemble), Focal Tversky",
+    "swin ft": "Swin-T + UPerNet 13 bands, Focal Tversky",
     **{published_name(v): library_label(v) for v in PUBLISHED_VERSIONS},
 }
-# Same families as phase 2 (OCM blue, Swin orange); R-G-NIR is the lighter step.
+# Same families as phase 2 (OCM blue, Swin orange); R-G-NIR is the lighter step and
+# Focal Tversky the darker one.
 COLORS = {
     "regnety": "#5598e7",
     "convnext": "#5598e7",
@@ -88,22 +93,30 @@ COLORS = {
     "convnext rgn": "#a9cbf4",
     "ocm rgn": "#86b6ef",
     "swin rgn": "#f5a582",
-    REGNETZ: "#2a9d5c",
+    "regnety ft": "#2c62a8",
+    "convnext ft": "#2c62a8",
+    "ocm ft": "#0b3366",
+    "swin ft": "#a8431b",
     # the grays of the phase 2 figures, light to dark from 1.0 to 4.0
     **{name: plots.PUBLISHED_RAMP[i] for i, name in enumerate(PUBLISHED)},
 }
 # Bars of the share figures: the four published versions, then each architecture at
 # R-G-NIR and at 13 bands, side by side.
 SHARE_MODELS = (*PUBLISHED, "ocm rgn", "ocm", "swin rgn", "swin")
-SHARE_MODELS_WITH_REGNETZ = (*SHARE_MODELS, REGNETZ)
+SHARE_MODELS_WITH_FT = (*SHARE_MODELS, "ocm ft", "swin ft")
 
 BANDS_VS_RGN = (
     "OCM 13 bands vs OCM R-G-NIR, per ROI",
     "Swin 13 bands vs Swin R-G-NIR, per ROI",
 )
-REGNETZ_VS = (
-    "RegNetZ vs OCM 13 bands, per ROI",
-    "RegNetZ vs Swin 13 bands, per ROI",
+# The loss experiment: each network with Focal Tversky minus the same network with cross
+# entropy, then OCM minus Swin when both train with Focal Tversky.
+LOSS_VS = (
+    ("OCM Focal Tversky vs OCM cross entropy, per ROI", "ocm ft", "ocm"),
+    ("regnety Focal Tversky vs regnety cross entropy, per ROI", "regnety ft", "regnety"),
+    ("convnext Focal Tversky vs convnext cross entropy, per ROI", "convnext ft", "convnext"),
+    ("Swin Focal Tversky vs Swin cross entropy, per ROI", "swin ft", "swin"),
+    ("OCM vs Swin with Focal Tversky, per ROI", "ocm ft", "swin ft"),
 )
 
 Log = Callable[[str], None]
@@ -119,9 +132,9 @@ def _backbones() -> tuple[str, str]:
     return regnety, convnext
 
 
-def checkpoint_names(seed: int) -> dict[str, str]:
+def checkpoint_names(seed: int, chosen: Experiment = EXPERIMENT) -> dict[str, str]:
     """The checkpoint of each 13-band network of one seed."""
-    ocm_protocol, swin_protocol = EXPERIMENT.protocols()
+    ocm_protocol, swin_protocol = chosen.protocols()
     regnety, convnext = _backbones()
     return {
         "regnety": checkpoint_name(ocm_protocol, seed, regnety),
@@ -130,24 +143,26 @@ def checkpoint_names(seed: int) -> dict[str, str]:
     }
 
 
-def seeds_ready(store) -> list[int]:
+def seeds_ready(store, chosen: Experiment = EXPERIMENT) -> list[int]:
     """Seeds whose three 13-band networks have all finished training."""
-    ocm_protocol, _ = EXPERIMENT.protocols()
+    ocm_protocol, _ = chosen.protocols()
     return [
         seed
         for seed in ocm_protocol.seeds
-        if all(store.is_done(name) for name in checkpoint_names(seed).values())
+        if all(store.is_done(name) for name in checkpoint_names(seed, chosen).values())
     ]
 
 
-def load_members(store, seed: int, device: str) -> dict[str, torch.nn.Module]:
+def load_members(
+    store, seed: int, device: str, chosen: Experiment = EXPERIMENT
+) -> dict[str, torch.nn.Module]:
     """The two OCM backbones and Swin of one seed, built for 13 input bands."""
     from cloudband.models.ocm import build_unet
     from cloudband.models.swin_upernet import build_swin_upernet
     from cloudband.train.store import load_model_from_checkpoint
 
     regnety, convnext = _backbones()
-    bands = EXPERIMENT.band_count
+    bands = chosen.band_count
     builders = {
         "regnety": lambda: build_unet(regnety, pretrained=False, in_chans=bands),
         "convnext": lambda: build_unet(convnext, pretrained=False, in_chans=bands),
@@ -155,22 +170,24 @@ def load_members(store, seed: int, device: str) -> dict[str, torch.nn.Module]:
     }
     return {
         model: load_model_from_checkpoint(builders[model], store.checkpoint_path(name), device)
-        for model, name in checkpoint_names(seed).items()
+        for model, name in checkpoint_names(seed, chosen).items()
     }
 
 
-def seed_counts_path(results_dir: Path, seed: int) -> Path:
-    return counts_path(results_dir, SPLIT, f"{EXPERIMENT.name}-seed{seed}")
+def seed_counts_path(results_dir: Path, seed: int, chosen: Experiment = EXPERIMENT) -> Path:
+    return counts_path(results_dir, SPLIT, f"{chosen.name}-seed{seed}")
 
 
-def _scored_or_ready(store, results_dir: Path) -> list[int]:
+def _scored_or_ready(
+    store, results_dir: Path, chosen: Experiment = EXPERIMENT
+) -> list[int]:
     """Seeds whose counts are saved, or whose three networks have finished training."""
-    ocm_protocol, _ = EXPERIMENT.protocols()
-    trained = set(seeds_ready(store))
+    ocm_protocol, _ = chosen.protocols()
+    trained = set(seeds_ready(store, chosen))
     return [
         seed
         for seed in ocm_protocol.seeds
-        if seed_counts_path(results_dir, seed).exists() or seed in trained
+        if seed_counts_path(results_dir, seed, chosen).exists() or seed in trained
     ]
 
 
@@ -187,28 +204,25 @@ def restored_at_start(relative: str) -> bool:
     return relative.startswith("results/") and not relative.startswith("results/progress/")
 
 
-def checkpoints_to_fetch(store, results_dir: Path, recipe=None) -> list[Path]:
-    """The checkpoints of the finished 13-band and RegNetZ seeds whose counts are not saved.
+def checkpoints_to_fetch(store, results_dir: Path) -> list[Path]:
+    """The checkpoints of the finished seeds whose counts are not saved, of both the
+    cross-entropy and the Focal Tversky experiment.
 
     A run is finished when its manifest is in results/, which restored_at_start brings.
     """
-    from cloudband.train import regnetz_recipe
-
-    recipe = recipe or regnetz_recipe.RegNetZRecipe()
-    ocm_protocol, _ = EXPERIMENT.protocols()
 
     def finished(name: str) -> bool:
         return store.manifest_path(name).exists()
 
     names = []
-    for seed in ocm_protocol.seeds:
-        members = list(checkpoint_names(seed).values())
-        if not seed_counts_path(results_dir, seed).exists() and all(map(finished, members)):
-            names += members
-    for seed in recipe.seeds:
-        name = recipe.checkpoint_name(seed)
-        if not regnetz_counts_path(results_dir, seed).exists() and finished(name):
-            names.append(name)
+    for chosen in (EXPERIMENT, LOSS_EXPERIMENT):
+        ocm_protocol, _ = chosen.protocols()
+        for seed in ocm_protocol.seeds:
+            members = list(checkpoint_names(seed, chosen).values())
+            if not seed_counts_path(results_dir, seed, chosen).exists() and all(
+                map(finished, members)
+            ):
+                names += members
     return [store.checkpoint_path(name) for name in names]
 
 
@@ -251,17 +265,19 @@ def score_trained(
     device: str,
     load: Callable[[int], Mapping[str, torch.nn.Module]] | None = None,
     log: Log = print,
+    chosen: Experiment = EXPERIMENT,
 ) -> dict[int, pd.DataFrame]:
-    """Counts of every finished 13-band seed on the L1C test; models load only if needed.
+    """Counts of every finished seed of an experiment on the L1C test; models load only
+    if needed.
 
     A seed whose counts are saved is read back, with or without its checkpoints here.
     """
-    load = load or (lambda seed: load_members(store, seed, device))
-    ready = _scored_or_ready(store, results_dir)
-    log(f"13-band seeds finished for every network: {ready}")
+    load = load or (lambda seed: load_members(store, seed, device, chosen))
+    ready = _scored_or_ready(store, results_dir, chosen)
+    log(f"{chosen.name}: seeds finished for every network: {ready}")
     counts = {}
     for seed in ready:
-        path = seed_counts_path(results_dir, seed)
+        path = seed_counts_path(results_dir, seed, chosen)
         if path.exists():
             counts[seed] = evaluation.load_counts(path)
             continue
@@ -269,12 +285,36 @@ def score_trained(
         frame = evaluation.score_models(cache.samples(SPLIT, table), members, ENSEMBLES, device)
         evaluation.save_counts(frame, path)
         counts[seed] = frame
-        log(f"seed {seed}: scored and saved")
+        log(f"{chosen.name} seed {seed}: scored and saved")
         del members
         gc.collect()
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
     return counts
+
+
+def score_loss_experiment(
+    cache: LocalCache,
+    table: pd.DataFrame,
+    store,
+    results_dir: Path,
+    device: str,
+    load: Callable[[int], Mapping[str, torch.nn.Module]] | None = None,
+    log: Log = print,
+) -> dict[int, pd.DataFrame]:
+    """Counts of the Focal Tversky models, renamed with " ft"; empty until every seed is done.
+
+    Scored like the cross-entropy ones and saved with the same model names, so the saved
+    counts of the two experiments have the same form.
+    """
+    counts = score_trained(
+        cache, table, store, results_dir, device, load=load, log=log, chosen=LOSS_EXPERIMENT
+    )
+    seeds = LOSS_EXPERIMENT.protocols()[0].seeds
+    if counts and len(counts) != len(seeds):
+        log(f"{LOSS_EXPERIMENT.name} is left out until all {len(seeds)} seeds are done")
+        return {}
+    return {seed: frame.assign(model=frame["model"] + FT_SUFFIX) for seed, frame in counts.items()}
 
 
 def load_rgn_counts(results_dir: Path, seeds: Sequence[int]) -> dict[int, pd.DataFrame]:
@@ -320,91 +360,32 @@ def combine(
     counts: Mapping[int, pd.DataFrame],
     rgn: Mapping[int, pd.DataFrame],
     published: pd.DataFrame,
-    regnetz: Mapping[int, pd.DataFrame] | None = None,
+    ft: Mapping[int, pd.DataFrame] | None = None,
 ) -> dict[int, pd.DataFrame]:
     """Per seed: the 13-band models, the R-G-NIR models of the same seed number, the
-    RegNetZ seed of the same rank if given, and the published versions, all on exactly
-    the same patches.
+    Focal Tversky models of the same seed number if given, and the published versions,
+    all on exactly the same patches.
 
     Seeds of the experiments are independent draws; the comparisons average each model
     over its seeds before pairing patches or ROIs, so which seed meets which plays no
-    part. RegNetZ seeds (42 to 46) are matched to the others by rank.
+    part.
     """
     missing = sorted(set(counts) ^ set(rgn))
     if missing:
         raise ValueError(f"seeds {missing} are in one experiment and not in the other")
-    if regnetz and len(regnetz) != len(counts):
+    if ft and set(ft) != set(counts):
         raise ValueError(
-            f"{len(regnetz)} RegNetZ seeds for {len(counts)} seeds of the other models"
+            f"Focal Tversky seeds {sorted(ft)} differ from the cross-entropy seeds "
+            f"{sorted(counts)}"
         )
-    extra = dict(zip(sorted(counts), (regnetz[s] for s in sorted(regnetz)))) if regnetz else {}
     joined = {}
     for seed, frame in counts.items():
-        parts = [frame, rgn[seed]] + ([extra[seed]] if seed in extra else [])
+        parts = [frame, rgn[seed]] + ([ft[seed]] if ft else [])
         for part in parts[1:]:
             if set(frame["scene"]) != set(part["scene"]):
                 raise ValueError(f"seed {seed}: the counts of two models cover different patches")
         joined[seed] = pd.concat(parts, ignore_index=True)
     return evaluation.with_reference(joined, published)
-
-
-def regnetz_counts_path(results_dir: Path, seed: int) -> Path:
-    return counts_path(results_dir, SPLIT, f"{EXPERIMENT.name}-{REGNETZ}-seed{seed}")
-
-
-def score_regnetz(
-    cache: LocalCache,
-    table: pd.DataFrame,
-    store,
-    results_dir: Path,
-    device: str,
-    recipe=None,
-    load: Callable[[int], torch.nn.Module] | None = None,
-    log: Log = print,
-) -> dict[int, pd.DataFrame]:
-    """Counts of every finished RegNetZ seed on the L1C test (empty while none is done).
-
-    The model reads each patch as in training (regnetz_recipe.predict_classes); the
-    counts are saved, and read back on the next run instead of scoring again (with or
-    without the checkpoint here).
-    """
-    from cloudband.train import regnetz_recipe
-
-    recipe = recipe or regnetz_recipe.RegNetZRecipe()
-    load = load or (
-        lambda seed: regnetz_recipe.load_trained(
-            recipe, store.checkpoint_path(recipe.checkpoint_name(seed)), device
-        )
-    )
-    ready = [
-        s
-        for s in recipe.seeds
-        if regnetz_counts_path(results_dir, s).exists() or store.is_done(recipe.checkpoint_name(s))
-    ]
-    log(f"RegNetZ seeds finished: {ready}")
-    counts = {}
-    for seed in ready:
-        path = regnetz_counts_path(results_dir, seed)
-        if path.exists():
-            counts[seed] = evaluation.load_counts(path)
-            continue
-        model = load(seed)
-        frame = evaluation.score_predictor(
-            cache.samples(SPLIT, table),
-            lambda image, model=model: regnetz_recipe.predict_classes(model, image, recipe, device),
-            REGNETZ,
-        )
-        evaluation.save_counts(frame, path)
-        counts[seed] = frame
-        log(f"RegNetZ seed {seed}: scored and saved")
-        del model
-        gc.collect()
-        if torch.cuda.is_available():
-            torch.cuda.empty_cache()
-    if ready and len(ready) != len(recipe.seeds):
-        log(f"RegNetZ is left out until all {len(recipe.seeds)} seeds are done")
-        return {}
-    return counts
 
 
 # ---- report ---------------------------------------------------------------------
@@ -415,14 +396,15 @@ def build_report(combined: Mapping[int, pd.DataFrame]) -> dict[str, pd.DataFrame
     tables = evaluation.report(combined, published=PUBLISHED)
     for title, (model_a, model_b) in zip(BANDS_VS_RGN, (("ocm", "ocm rgn"), ("swin", "swin rgn"))):
         tables[title] = evaluation.paired_comparison(combined, model_a, model_b, "roi")
-    if _has_regnetz(combined):
-        for title, other in zip(REGNETZ_VS, ("ocm", "swin")):
-            tables[title] = evaluation.paired_comparison(combined, REGNETZ, other, "roi")
+    if has_loss_experiment(combined):
+        for title, model_a, model_b in LOSS_VS:
+            tables[title] = evaluation.paired_comparison(combined, model_a, model_b, "roi")
     return tables
 
 
-def _has_regnetz(combined: Mapping[int, pd.DataFrame]) -> bool:
-    return any(REGNETZ in set(frame["model"]) for frame in combined.values())
+def has_loss_experiment(combined: Mapping[int, pd.DataFrame]) -> bool:
+    """Whether the Focal Tversky models were scored and joined."""
+    return any(FT[0] in set(frame["model"]) for frame in combined.values())
 
 
 def save_report(report: Mapping[str, pd.DataFrame], results_dir: Path) -> list[Path]:
@@ -442,7 +424,7 @@ def table_all_models(report) -> pd.DataFrame:
     """Median BOA per patch (percent) of every model: the seeds, their mean and SD."""
     table = _in_points(report["median per patch, per seed"])
     order = [
-        m for m in (*PUBLISHED, *RGN, *TRAINED, REGNETZ) if m in table.index.get_level_values(0)
+        m for m in (*PUBLISHED, *RGN, *TRAINED, *FT) if m in table.index.get_level_values(0)
     ]
     return table.reindex(order, level=0).rename(index=LABELS, level=0)
 
@@ -457,14 +439,14 @@ def table_bands(report) -> pd.DataFrame:
     return _in_points(evaluation.stacked(report, BANDS_VS_RGN))
 
 
-def table_regnetz(report) -> pd.DataFrame:
-    """RegNetZ minus OCM and minus Swin, all at 13 bands, per ROI, in BOA points.
-
-    Comparisons of whole systems: RegNetZ was trained with another recipe (D19).
-    """
-    titles = [title for title in REGNETZ_VS if title in report]
+def table_loss(report) -> pd.DataFrame:
+    """Focal Tversky minus cross entropy for each network, then OCM minus Swin with
+    Focal Tversky, all at 13 bands, per ROI, in BOA points."""
+    titles = [title for title, _, _ in LOSS_VS if title in report]
     if not titles:
-        raise ValueError("no RegNetZ in the report: its five seeds are not all scored")
+        raise ValueError(
+            "no Focal Tversky models in the report: the five seeds of l1c13-ft are not all scored"
+        )
     return _in_points(evaluation.stacked(report, titles))
 
 
@@ -492,7 +474,7 @@ def figure_all_models(report) -> Figure:
     present = set(table.index.get_level_values(0))
     groups = [
         [m for m in group if m in present]
-        for group in (PUBLISHED, RGN, TRAINED, (REGNETZ,))
+        for group in (PUBLISHED, RGN, TRAINED, FT)
     ]
     return plots.plot_all_models(
         table, [g for g in groups if g], LABELS,
@@ -502,8 +484,8 @@ def figure_all_models(report) -> Figure:
 
 
 def share_models(combined) -> tuple[str, ...]:
-    """The models of the share figures: RegNetZ joins when it was scored."""
-    return SHARE_MODELS_WITH_REGNETZ if _has_regnetz(combined) else SHARE_MODELS
+    """The models of the share figures: the Focal Tversky ones join when they were scored."""
+    return SHARE_MODELS_WITH_FT if has_loss_experiment(combined) else SHARE_MODELS
 
 
 def table_by_share(combined, models: Sequence[str] | None = None) -> pd.DataFrame:
@@ -596,8 +578,10 @@ def table_false_alarms(combined, models: Sequence[str] | None = None) -> pd.Data
 
 # ---- gallery of the worst patches ----------------------------------------------------
 
-# The 13-band models shown, each at its first seed: OCM (ensemble), Swin and RegNetZ.
-GALLERY_MODELS = ("ocm", "swin", REGNETZ)
+# The 13-band models shown, each at its first seed: OCM (ensemble) and Swin, and the same
+# two trained with Focal Tversky once that experiment is scored.
+GALLERY_MODELS = ("ocm", "swin")
+GALLERY_MODELS_WITH_FT = ("ocm", "swin", "ocm ft", "swin ft")
 GALLERY_SIZE = 6
 # B04, B03 and B02 in the 13-band stack (B01, B02, B03, B04, ...).
 TRUE_COLOR_BANDS = (3, 2, 1)
@@ -623,39 +607,40 @@ def worst_patches(
     return list(scores.sort_values(kind="stable").index[:count])
 
 
+def gallery_models(combined) -> tuple[str, ...]:
+    return GALLERY_MODELS_WITH_FT if has_loss_experiment(combined) else GALLERY_MODELS
+
+
+def gallery_focus(combined) -> str:
+    """The model whose worst patches the gallery shows: OCM with Focal Tversky once it
+    is scored, otherwise OCM."""
+    return "ocm ft" if has_loss_experiment(combined) else "ocm"
+
+
 def hardest_patches(
-    combined, experiment_name: str, models: Sequence[str] = GALLERY_MODELS,
+    combined, experiment_name: str, models: Sequence[str] | None = None,
     count: int = GALLERY_SIZE,
 ) -> list[str]:
     """The patches where the chosen models do worst together (mean of their BOA)."""
+    models = list(models or gallery_models(combined))
     scores = patch_scores(combined, models, experiment_name).mean(axis=1)
     return list(scores.sort_values(kind="stable").index[:count])
 
 
-def gallery_checkpoints(store, recipe=None) -> list[Path]:
-    """Checkpoints of the gallery models: the first 13-band seed and the first RegNetZ seed."""
-    from cloudband.train import regnetz_recipe
-
-    recipe = recipe or regnetz_recipe.RegNetZRecipe()
-    ocm_protocol, _ = EXPERIMENT.protocols()
-    names = [*checkpoint_names(ocm_protocol.seeds[0]).values(),
-             recipe.checkpoint_name(recipe.seeds[0])]
+def gallery_checkpoints(store, combined) -> list[Path]:
+    """Checkpoints of the gallery models: the first seed of each experiment shown."""
+    names = list(checkpoint_names(EXPERIMENT.protocols()[0].seeds[0]).values())
+    if has_loss_experiment(combined):
+        first = LOSS_EXPERIMENT.protocols()[0].seeds[0]
+        names += checkpoint_names(first, LOSS_EXPERIMENT).values()
     return [store.checkpoint_path(name) for name in names]
 
 
-def gallery_predictors(store, device: str, recipe=None) -> dict[str, Callable]:
+def gallery_predictors(store, device: str, combined) -> dict[str, Callable]:
     """A function from the raw 13-band stack to the class map, for each gallery model."""
-    from cloudband.train import regnetz_recipe
     from cloudband.train.normalize import dynamic_z_score
 
-    recipe = recipe or regnetz_recipe.RegNetZRecipe()
-    ocm_protocol, _ = EXPERIMENT.protocols()
-    members = load_members(store, ocm_protocol.seeds[0], device)
-    regnetz = regnetz_recipe.load_trained(
-        recipe, store.checkpoint_path(recipe.checkpoint_name(recipe.seeds[0])), device
-    )
-
-    def member_predictor(parts):
+    def member_predictor(members, parts):
         def predict(image):
             tensor = torch.from_numpy(dynamic_z_score(image.astype(np.float32)))
             tensor = tensor.unsqueeze(0).to(device)
@@ -664,11 +649,14 @@ def gallery_predictors(store, device: str, recipe=None) -> dict[str, Callable]:
                 return mean.mean(0).argmax(dim=1).squeeze(0).cpu().numpy()
         return predict
 
-    return {
-        "ocm": member_predictor(ENSEMBLES["ocm"]),
-        "swin": member_predictor(("swin",)),
-        REGNETZ: lambda image: regnetz_recipe.predict_classes(regnetz, image, recipe, device),
-    }
+    predictors = {}
+    for chosen, suffix in ((EXPERIMENT, ""), (LOSS_EXPERIMENT, FT_SUFFIX)):
+        if chosen is LOSS_EXPERIMENT and not has_loss_experiment(combined):
+            continue
+        members = load_members(store, chosen.protocols()[0].seeds[0], device, chosen)
+        predictors["ocm" + suffix] = member_predictor(members, ENSEMBLES["ocm"])
+        predictors["swin" + suffix] = member_predictor(members, ("swin",))
+    return predictors
 
 
 def gallery_samples(cache: LocalCache, table: pd.DataFrame, scenes: Sequence[str]) -> list:
@@ -714,7 +702,7 @@ def figure_gallery(
         })
     return plots.plot_gallery(
         rows, list(predictors), LABELS, title,
-        "each model at its first seed (OCM and Swin seed 0, RegNetZ seed 42)  ·  BOA of the "
+        "each model at its first seed (seed 0)  ·  BOA of the "
         f"{experiment_name} experiment for that prediction  ·  L1C test, 13 bands",
     )
 

@@ -85,10 +85,10 @@ def test_the_evaluation_notebook_only_calls_the_pipeline_in_order():
         "table_vs_published(", "table_tails(combined)", 'figure_tails(combined, "clear")',
         'figure_tails(combined, "cloud")', 'figure_tails(combined, "shadow")',
         "table_class_metrics(combined)", "figure_precision_recall(combined)",
-        "table_false_alarms(combined)", "gallery_predictors(store, DEVICE)",
-        'worst_patches(combined, l1c13_eval.REGNETZ, "shadow")',
-        'worst_patches(combined, l1c13_eval.REGNETZ, "cloud")',
-        'worst_patches(combined, l1c13_eval.REGNETZ, "clear")',
+        "table_false_alarms(combined)", "gallery_predictors(store, DEVICE, combined)",
+        'worst_patches(combined, focus, "shadow")',
+        'worst_patches(combined, focus, "cloud")',
+        'worst_patches(combined, focus, "clear")',
         'hardest_patches(combined, "shadow")', "shared.push()",
     ]
     positions = [next(i for i, s in enumerate(cells) if step in s) for step in steps]
@@ -147,10 +147,10 @@ def test_both_evaluation_notebooks_show_the_tail_before_sending():
 
 def test_the_molab_gallery_downloads_only_its_checkpoints_before_predicting():
     text = MOLAB_EVALUATION.read_text()
-    assert text.index("l1c13_eval.gallery_checkpoints(store)") < text.index(
-        "l1c13_eval.gallery_predictors(store, DEVICE)")
-    for name in ("gallery-worst-shadow-regnetz", "gallery-worst-cloud-regnetz",
-                 "gallery-worst-clear-regnetz", "gallery-hardest-shadow", "precision-recall"):
+    assert text.index("l1c13_eval.gallery_checkpoints(store, combined)") < text.index(
+        "l1c13_eval.gallery_predictors(store, DEVICE, combined)")
+    for name in ("gallery-worst-shadow", "gallery-worst-cloud",
+                 "gallery-worst-clear", "gallery-hardest-shadow", "precision-recall"):
         assert f'figure_name("{name}")' in text
     assert text.index("gallery-hardest-shadow") < text.index("drive_mirror.push_all()")
 

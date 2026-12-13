@@ -179,15 +179,15 @@ def test_the_gallery_picks_the_worst_patches_and_draws_each_model(scored, monkey
         l1c13_eval.gallery_samples(scored.setting.cache, None, ["no-such-patch"])
 
 
-def test_the_gallery_downloads_only_the_first_seed_of_each_model(tmp_path):
-    from cloudband.train.regnetz_recipe import RegNetZRecipe
+def test_the_gallery_downloads_only_the_first_seed_of_each_model(scored, tmp_path):
     from cloudband.train.store import RunStore
 
     store = RunStore(tmp_path / "results", tmp_path / "checkpoints", tmp_path / "models")
-    recipe = RegNetZRecipe()
-    paths = l1c13_eval.gallery_checkpoints(store, recipe)
-    names = [*l1c13_eval.checkpoint_names(0).values(), recipe.checkpoint_name(42)]
-    assert paths == [store.checkpoint_path(name) for name in names]
+    paths = l1c13_eval.gallery_checkpoints(store, scored.combined)
+    assert paths == [store.checkpoint_path(n) for n in l1c13_eval.checkpoint_names(0).values()]
+    with_ft = l1c13_eval.gallery_checkpoints(store, with_loss_experiment(scored).combined)
+    ft_names = l1c13_eval.checkpoint_names(0, l1c13_eval.LOSS_EXPERIMENT).values()
+    assert with_ft == paths + [store.checkpoint_path(n) for n in ft_names]
 
 
 def test_the_report_is_saved_apart_from_the_phase2_one(scored, tmp_path):
@@ -208,127 +208,122 @@ def test_seeds_must_match_between_the_experiments(scored):
         l1c13_eval.combine(scored.counts, rgn, pd.DataFrame())
 
 
-def regnetz_store(done):
-    class DoneStore(Store):
-        def is_done(self, name):
-            return name in done
-
-        def checkpoint_path(self, name):
-            return name
-
-    return DoneStore()
-
-
-def test_regnetz_reads_the_image_as_in_training_and_is_cut_back_to_the_window():
-    import numpy as np
-
-    from cloudband.train.regnetz_recipe import RegNetZRecipe, predict_classes
-
-    seen = []
-
-    class Probe(torch.nn.Module):
-        def forward(self, x):
-            seen.append(x)
-            out = torch.zeros(1, 4, *x.shape[-2:])
-            out[:, 2] = 1.0
-            return out
-
-    recipe = RegNetZRecipe(canvas=64)
-    image = np.full((13, 61, 61), 5000, np.uint16)
-    classes = predict_classes(Probe(), image, recipe)
-    assert classes.shape == (61, 61) and (classes == 2).all()
-    assert seen[0].shape == (1, 13, 64, 64)
-    assert torch.allclose(seen[0][0, :, :61, :61], torch.tensor(0.5))
-    assert not seen[0][0, :, 61:, :].any() and not seen[0][0, :, :, 61:].any()
-
-
-def test_regnetz_joins_the_report_once_all_its_seeds_are_scored(scored, monkeypatch):
-    from cloudband.train.regnetz_recipe import RegNetZRecipe
-
-    recipe = RegNetZRecipe(seeds=(42, 43, 44, 45, 46))
-    names = {recipe.checkpoint_name(s) for s in recipe.seeds}
+def focal_tversky_models():
+    """Fakes of the Focal Tversky networks, apart from the cross-entropy ones."""
     truth = annotation(0)
-    loads = []
+    return {
+        "regnety": Fixed(truth, strength=3.0, seed=7),
+        "convnext": Fixed(truth, strength=2.2, seed=8),
+        "swin": Fixed(truth, strength=1.8, seed=9),
+    }
 
-    def load(seed):
-        loads.append(seed)
-        return Fixed(truth, strength=3.0, seed=seed)
 
-    import cloudband.train.regnetz_recipe as rr
-
-    monkeypatch.setattr(
-        rr, "predict_classes",
-        lambda model, image, recipe, device: (
-            model(torch.zeros(1, 3, *image.shape[-2:])).argmax(1).squeeze(0).numpy()
-        ),
+def with_loss_experiment(scored, store=None, load=None):
+    ft = l1c13_eval.score_loss_experiment(
+        scored.setting.cache, None, store or Store(), scored.setting.results, "cpu",
+        load=load or (lambda seed: focal_tversky_models()), log=lambda m: None,
     )
-    regnetz = l1c13_eval.score_regnetz(
-        scored.setting.cache, None, regnetz_store(names), scored.setting.results, "cpu",
-        recipe=recipe, load=load, log=lambda m: None,
-    )
-    assert loads == list(recipe.seeds) and sorted(regnetz) == list(recipe.seeds)
-    assert l1c13_eval.regnetz_counts_path(scored.setting.results, 42).name == (
-        "phase2-v2-crop2-counts-test-l1c13-regnetz-seed42.csv"
-    )
-
     combined = l1c13_eval.combine(
         scored.counts, l1c13_eval.load_rgn_counts(scored.setting.results, sorted(scored.counts)),
-        l1c13_eval.load_published(scored.setting.results), regnetz,
+        l1c13_eval.load_published(scored.setting.results), ft,
     )
-    assert all("regnetz" in set(frame["model"]) for frame in combined.values())
-    report = l1c13_eval.build_report(combined)
-    table = l1c13_eval.table_regnetz(report)
-    assert set(table.index.get_level_values(0)) == {
-        "RegNetZ vs OCM 13 bands", "RegNetZ vs Swin 13 bands",
-    }
-    assert "U-Net + RegNetZ-D8 13 bands (FT)" in l1c13_eval.table_all_models(report).index
-    assert l1c13_eval.share_models(combined)[-1] == "regnetz"
-    assert isinstance(l1c13_eval.figure_by_share(combined, "shadow"), Figure)
+    return types.SimpleNamespace(ft=ft, combined=combined, report=l1c13_eval.build_report(combined))
+
+
+def test_the_checkpoints_of_the_loss_experiment_are_its_own():
+    names = l1c13_eval.checkpoint_names(2, l1c13_eval.LOSS_EXPERIMENT)
+    assert names["swin"] == "swin-l1c13-ft-cs12-shared-v2-seed2"
+    assert names["regnety"].startswith("ocm-l1c13-ft-cs12-shared-v2-seed2-regnety")
+    assert set(names.values()).isdisjoint(l1c13_eval.checkpoint_names(2).values())
+
+
+def test_the_loss_experiment_joins_the_report_once_all_its_seeds_are_scored(scored):
+    joined = with_loss_experiment(scored)
+    assert sorted(joined.ft) == [0, 1, 2, 3, 4]
+    path = l1c13_eval.seed_counts_path(scored.setting.results, 0, l1c13_eval.LOSS_EXPERIMENT)
+    assert path.name == "phase2-v2-crop2-counts-test-l1c13-ft-seed0.csv" and path.exists()
+    saved = set(pd.read_csv(path)["model"])
+    assert saved == {"regnety", "convnext", "swin", "ocm"}
+    for frame in joined.combined.values():
+        assert set(l1c13_eval.FT) <= set(frame["model"])
+        assert set(l1c13_eval.TRAINED) <= set(frame["model"])
+
+    report = joined.report
+    table = l1c13_eval.table_loss(report)
+    assert list(dict.fromkeys(table.index.get_level_values(0))) == [
+        title.removesuffix(", per ROI") for title, _, _ in l1c13_eval.LOSS_VS
+    ]
+    ocm = report["OCM Focal Tversky vs OCM cross entropy, per ROI"]
+    assert ocm["mean diff"].to_numpy() == pytest.approx(
+        (ocm["boa ocm ft"] - ocm["boa ocm"]).to_numpy()
+    )
+    names = l1c13_eval.table_all_models(report).index.get_level_values(0)
+    assert "OCM 13 bands (ensemble), Focal Tversky" in names
+    assert l1c13_eval.share_models(joined.combined)[-2:] == ("ocm ft", "swin ft")
+    assert l1c13_eval.gallery_models(joined.combined)[-2:] == ("ocm ft", "swin ft")
+    assert l1c13_eval.gallery_focus(joined.combined) == "ocm ft"
+    assert all(m in l1c13_eval.COLORS for m in l1c13_eval.FT)
+    assert isinstance(l1c13_eval.figure_by_share(joined.combined, "shadow"), Figure)
     assert isinstance(l1c13_eval.figure_all_models(report), Figure)
+    assert isinstance(l1c13_eval.figure_precision_recall(joined.combined), Figure)
 
 
-def test_regnetz_stays_out_until_every_seed_is_trained(scored):
-    from cloudband.train.regnetz_recipe import RegNetZRecipe
+def test_the_loss_experiment_stays_out_until_every_seed_is_trained(scored):
+    first_two = {
+        name
+        for seed in (0, 1)
+        for name in l1c13_eval.checkpoint_names(seed, l1c13_eval.LOSS_EXPERIMENT).values()
+    }
 
-    recipe = RegNetZRecipe()
-    some = {recipe.checkpoint_name(42), recipe.checkpoint_name(43)}
-    regnetz = l1c13_eval.score_regnetz(
-        scored.setting.cache, None, regnetz_store(some), scored.setting.results, "cpu",
-        recipe=recipe, load=lambda seed: Fixed(annotation(0)), log=lambda m: None,
+    class Partial(Store):
+        def is_done(self, name):
+            return name in first_two
+
+    ft = l1c13_eval.score_loss_experiment(
+        scored.setting.cache, None, Partial(), scored.setting.results, "cpu",
+        load=lambda seed: focal_tversky_models(), log=lambda m: None,
     )
-    assert regnetz == {}
+    assert ft == {}
     assert l1c13_eval.share_models(scored.combined) == l1c13_eval.SHARE_MODELS
-    with pytest.raises(ValueError, match="RegNetZ"):
-        l1c13_eval.table_regnetz(scored.report)
+    assert l1c13_eval.gallery_focus(scored.combined) == "ocm"
+    with pytest.raises(ValueError, match="Focal Tversky"):
+        l1c13_eval.table_loss(scored.report)
+
+
+def test_the_seeds_of_the_loss_experiment_must_be_those_of_cross_entropy(scored):
+    ft = {seed: frame for seed, frame in with_loss_experiment(scored).ft.items() if seed != 4}
+    rgn = l1c13_eval.load_rgn_counts(scored.setting.results, sorted(scored.counts))
+    with pytest.raises(ValueError, match="Focal Tversky seeds"):
+        l1c13_eval.combine(scored.counts, rgn, pd.DataFrame(), ft)
 
 
 def test_the_evaluation_starts_from_results_without_the_epoch_states():
     assert l1c13_eval.restored_at_start("results/phase2-v2-crop2-counts-test-seed0.csv")
-    assert l1c13_eval.restored_at_start("results/unet-regnetz-d8-l1c13-ft-v1-seed42.json")
+    assert l1c13_eval.restored_at_start("results/ocm-l1c13-ft-cs12-shared-v2-seed0-regnety.json")
     assert not l1c13_eval.restored_at_start("results/progress/run.state.pt")
     assert not l1c13_eval.restored_at_start("checkpoints/ocm-rgn-seed0.pth")
 
 
 def test_only_the_checkpoints_of_finished_seeds_not_yet_scored_are_fetched(tmp_path):
-    from cloudband.train.regnetz_recipe import RegNetZRecipe
     from cloudband.train.store import RunStore
 
     store = RunStore(tmp_path / "results", tmp_path / "checkpoints", tmp_path / "models")
-    recipe = RegNetZRecipe(seeds=(42, 43))
+    ft = l1c13_eval.LOSS_EXPERIMENT
     for seed in (0, 1, 2):
         for name in l1c13_eval.checkpoint_names(seed).values():
             store.manifest_path(name).write_text("{}")
     store.manifest_path(l1c13_eval.checkpoint_names(3)["swin"]).write_text("{}")
-    for seed in recipe.seeds:
-        store.manifest_path(recipe.checkpoint_name(seed)).write_text("{}")
+    for seed in (0, 1):
+        for name in l1c13_eval.checkpoint_names(seed, ft).values():
+            store.manifest_path(name).write_text("{}")
     l1c13_eval.seed_counts_path(store.results_dir, 0).write_text("")
-    l1c13_eval.regnetz_counts_path(store.results_dir, 42).write_text("")
+    l1c13_eval.seed_counts_path(store.results_dir, 0, ft).write_text("")
 
-    fetched = l1c13_eval.checkpoints_to_fetch(store, store.results_dir, recipe)
+    fetched = l1c13_eval.checkpoints_to_fetch(store, store.results_dir)
 
     expected = [
         *l1c13_eval.checkpoint_names(1).values(), *l1c13_eval.checkpoint_names(2).values(),
-        recipe.checkpoint_name(43),
+        *l1c13_eval.checkpoint_names(1, ft).values(),
     ]
     assert fetched == [store.checkpoint_path(name) for name in expected]
 
@@ -341,27 +336,10 @@ def test_saved_counts_are_read_back_without_their_checkpoints(scored):
     assert sorted(again) == [0, 1, 2, 3, 4]
 
 
-def test_saved_regnetz_counts_are_read_back_without_their_checkpoints(scored, monkeypatch):
-    from cloudband.train.regnetz_recipe import RegNetZRecipe
-
-    recipe = RegNetZRecipe(seeds=(42, 43))
-    import cloudband.train.regnetz_recipe as rr
-
-    monkeypatch.setattr(
-        rr, "predict_classes",
-        lambda model, image, recipe, device: (
-            model(torch.zeros(1, 3, *image.shape[-2:])).argmax(1).squeeze(0).numpy()
-        ),
+def test_saved_focal_tversky_counts_are_read_back_without_their_checkpoints(scored):
+    first = with_loss_experiment(scored).ft
+    again = l1c13_eval.score_loss_experiment(
+        scored.setting.cache, None, Store(done=False), scored.setting.results, "cpu",
+        load=lambda seed: pytest.fail("a saved seed was scored again"), log=lambda m: None,
     )
-    names = {recipe.checkpoint_name(s) for s in recipe.seeds}
-    first = l1c13_eval.score_regnetz(
-        scored.setting.cache, None, regnetz_store(names), scored.setting.results, "cpu",
-        recipe=recipe, load=lambda seed: Fixed(annotation(0), strength=3.0, seed=seed),
-        log=lambda m: None,
-    )
-    again = l1c13_eval.score_regnetz(
-        scored.setting.cache, None, regnetz_store(set()), scored.setting.results, "cpu",
-        recipe=recipe, load=lambda seed: pytest.fail("a saved seed was scored again"),
-        log=lambda m: None,
-    )
-    assert sorted(again) == sorted(first) == [42, 43]
+    assert sorted(again) == sorted(first) == [0, 1, 2, 3, 4]

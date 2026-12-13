@@ -250,6 +250,9 @@ Motivo e limites: DIVERGENCES D22.
 
 ## 3. U-Net + RegNetZ-D8 (receita do repositório anterior)
 
+> **Removida do código em 13/12/2026.** O experimento de perda (seção 2.8) tomou o lugar dela na avaliação. A receita
+> fica registrada aqui, o código no histórico do git e os resultados em `docs/results/fase2.md`.
+
 É a reprodução da rede proposta em `github.com/ArthurrCr/Cloud-Segmentation`, com a receita daquele repositório como
 estava em dezembro de 2025, e não com a ADR-0023 (DIVERGENCES D19). Todos os valores abaixo vêm de
 **[código: `train/regnetz_recipe.py`]**. O manifest de cada seed grava a mesma receita

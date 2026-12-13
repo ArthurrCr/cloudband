@@ -34,7 +34,7 @@ def test_build_loss_raises_without_ignore_index_on_the_same_batch():
     assert raised
 
 def _old_focal_tversky(logits, targets, alpha=0.3, beta=0.7, gamma=0.75, smooth=1e-5):
-    """The formula of the earlier repository (train/regnetz_recipe.py), as the reference."""
+    """The formula of the earlier repository (losses/segmentation.py there), as the reference."""
     probs = torch.softmax(logits, dim=1)
     onehot = torch.nn.functional.one_hot(targets, logits.shape[1]).permute(0, 3, 1, 2).float()
     dims = (0, 2, 3)

@@ -225,14 +225,15 @@ def _(WORK_DIR, l1c13_eval):
 
 @app.cell
 def _(RESULTS_DIR, cache, l1c13_eval, store, test_table, torch):
-    # Counts: the 13-band seeds and the RegNetZ seeds are scored here (or read back if
-    # already saved); the R-G-NIR seeds and the OmniCloudMask library versions come from phase 2.
+    # Counts: the 13-band seeds, with cross entropy and with Focal Tversky (l1c13-ft, once
+    # its five seeds are trained), are scored here or read back if already saved; the
+    # R-G-NIR seeds and the OmniCloudMask library versions come from phase 2.
     DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
     counts = l1c13_eval.score_trained(cache, test_table, store, RESULTS_DIR, DEVICE)
     rgn = l1c13_eval.load_rgn_counts(RESULTS_DIR, sorted(counts))
     published = l1c13_eval.load_published(RESULTS_DIR)
-    regnetz = l1c13_eval.score_regnetz(cache, test_table, store, RESULTS_DIR, DEVICE)
-    combined = l1c13_eval.combine(counts, rgn, published, regnetz)
+    ft = l1c13_eval.score_loss_experiment(cache, test_table, store, RESULTS_DIR, DEVICE)
+    combined = l1c13_eval.combine(counts, rgn, published, ft)
     report = l1c13_eval.build_report(combined)
     _saved = l1c13_eval.save_report(report, RESULTS_DIR)
     print(f"seeds: {sorted(counts)}; {len(_saved)} tables saved to {RESULTS_DIR}")
@@ -264,9 +265,10 @@ def _(l1c13_eval, report):
 
 @app.cell
 def _(l1c13_eval, report):
-    # U-Net + RegNetZ-D8 (Focal Tversky) minus OCM and minus Swin, all at 13 bands, per
-    # ROI. Whole systems: RegNetZ was trained with the earlier repository's recipe (D19).
-    l1c13_eval.table_regnetz(report)
+    # The loss experiment (D21): each network with Focal Tversky minus the same network
+    # with cross entropy, then OCM minus Swin both with Focal Tversky, per ROI, in BOA
+    # points. Fails until the five seeds of l1c13-ft are trained and scored.
+    l1c13_eval.table_loss(report)
     return
 
 
@@ -297,7 +299,7 @@ def _(combined, l1c13_eval):
 @app.cell
 def _(FIGURES_DIR, combined, l1c13_eval, show):
     # clear: BOA by share of clear pixels, the OmniCloudMask library versions 1.0 to 4.0, each
-    # architecture at R-G-NIR and at 13 bands, and RegNetZ.
+    # architecture at R-G-NIR and at 13 bands, and with Focal Tversky once scored.
     _figure = l1c13_eval.figure_by_share(combined, "clear")
     show(_figure, FIGURES_DIR, l1c13_eval.figure_name("by-share-clear"), lambda _f: None)
     _figure
@@ -387,25 +389,27 @@ def _(combined, l1c13_eval):
 
 
 @app.cell
-def _(DEVICE, drive_mirror, l1c13_eval, store):
-    # Gallery models: OCM (ensemble) and Swin at 13 bands, seed 0, and RegNetZ, seed 42.
-    # Only their checkpoints are downloaded.
-    _paths = l1c13_eval.gallery_checkpoints(store)
+def _(DEVICE, combined, drive_mirror, l1c13_eval, store):
+    # Gallery models: OCM (ensemble) and Swin at 13 bands, seed 0, and the same two with
+    # Focal Tversky once that experiment is scored. Only their checkpoints are downloaded.
+    _paths = l1c13_eval.gallery_checkpoints(store, combined)
     drive_mirror.pull(tuple(drive_mirror.relative(_path) for _path in _paths))
-    predictors = l1c13_eval.gallery_predictors(store, DEVICE)
+    predictors = l1c13_eval.gallery_predictors(store, DEVICE, combined)
     return (predictors,)
 
 
 @app.cell
 def _(FIGURES_DIR, cache, combined, l1c13_eval, predictors, show, test_table):
-    # The 6 patches where RegNetZ does worst in shadow (mean BOA over its seeds):
-    # picture, annotation and the prediction of each model.
-    _scenes = l1c13_eval.worst_patches(combined, l1c13_eval.REGNETZ, "shadow")
+    # The 6 patches where the focus model (OCM with Focal Tversky once scored, otherwise
+    # OCM) does worst in shadow (mean BOA over its seeds): picture, annotation and the
+    # prediction of each model.
+    _focus = l1c13_eval.gallery_focus(combined)
+    _scenes = l1c13_eval.worst_patches(combined, _focus, "shadow")
     _figure = l1c13_eval.figure_gallery(
         cache, test_table, combined, predictors, "shadow", _scenes,
-        "shadow: the patches where RegNetZ does worst",
+        f"shadow: the patches where {l1c13_eval.LABELS[_focus]} does worst",
     )
-    show(_figure, FIGURES_DIR, l1c13_eval.figure_name("gallery-worst-shadow-regnetz"), lambda _f: None)
+    show(_figure, FIGURES_DIR, l1c13_eval.figure_name("gallery-worst-shadow"), lambda _f: None)
     gallery_worst_shadow = _figure
     gallery_worst_shadow
     return (gallery_worst_shadow,)
@@ -413,14 +417,16 @@ def _(FIGURES_DIR, cache, combined, l1c13_eval, predictors, show, test_table):
 
 @app.cell
 def _(FIGURES_DIR, cache, combined, l1c13_eval, predictors, show, test_table):
-    # The 6 patches where RegNetZ does worst in cloud (mean BOA over its seeds):
-    # picture, annotation and the prediction of each model.
-    _scenes = l1c13_eval.worst_patches(combined, l1c13_eval.REGNETZ, "cloud")
+    # The 6 patches where the focus model (OCM with Focal Tversky once scored, otherwise
+    # OCM) does worst in cloud (mean BOA over its seeds): picture, annotation and the
+    # prediction of each model.
+    _focus = l1c13_eval.gallery_focus(combined)
+    _scenes = l1c13_eval.worst_patches(combined, _focus, "cloud")
     _figure = l1c13_eval.figure_gallery(
         cache, test_table, combined, predictors, "cloud", _scenes,
-        "cloud: the patches where RegNetZ does worst",
+        f"cloud: the patches where {l1c13_eval.LABELS[_focus]} does worst",
     )
-    show(_figure, FIGURES_DIR, l1c13_eval.figure_name("gallery-worst-cloud-regnetz"), lambda _f: None)
+    show(_figure, FIGURES_DIR, l1c13_eval.figure_name("gallery-worst-cloud"), lambda _f: None)
     gallery_worst_cloud = _figure
     gallery_worst_cloud
     return (gallery_worst_cloud,)
@@ -428,14 +434,16 @@ def _(FIGURES_DIR, cache, combined, l1c13_eval, predictors, show, test_table):
 
 @app.cell
 def _(FIGURES_DIR, cache, combined, l1c13_eval, predictors, show, test_table):
-    # The 6 patches where RegNetZ does worst in clear (mean BOA over its seeds):
-    # picture, annotation and the prediction of each model.
-    _scenes = l1c13_eval.worst_patches(combined, l1c13_eval.REGNETZ, "clear")
+    # The 6 patches where the focus model (OCM with Focal Tversky once scored, otherwise
+    # OCM) does worst in clear (mean BOA over its seeds): picture, annotation and the
+    # prediction of each model.
+    _focus = l1c13_eval.gallery_focus(combined)
+    _scenes = l1c13_eval.worst_patches(combined, _focus, "clear")
     _figure = l1c13_eval.figure_gallery(
         cache, test_table, combined, predictors, "clear", _scenes,
-        "clear: the patches where RegNetZ does worst",
+        f"clear: the patches where {l1c13_eval.LABELS[_focus]} does worst",
     )
-    show(_figure, FIGURES_DIR, l1c13_eval.figure_name("gallery-worst-clear-regnetz"), lambda _f: None)
+    show(_figure, FIGURES_DIR, l1c13_eval.figure_name("gallery-worst-clear"), lambda _f: None)
     gallery_worst_clear = _figure
     gallery_worst_clear
     return (gallery_worst_clear,)
@@ -443,12 +451,12 @@ def _(FIGURES_DIR, cache, combined, l1c13_eval, predictors, show, test_table):
 
 @app.cell
 def _(FIGURES_DIR, cache, combined, l1c13_eval, predictors, show, test_table):
-    # The 6 patches hardest in shadow for all three models (mean BOA over its seeds):
+    # The 6 patches hardest in shadow for all the gallery models (mean BOA over the seeds):
     # picture, annotation and the prediction of each model.
     _scenes = l1c13_eval.hardest_patches(combined, "shadow")
     _figure = l1c13_eval.figure_gallery(
         cache, test_table, combined, predictors, "shadow", _scenes,
-        "shadow: the patches hardest for all three models",
+        "shadow: the patches hardest for all the gallery models",
     )
     show(_figure, FIGURES_DIR, l1c13_eval.figure_name("gallery-hardest-shadow"), lambda _f: None)
     gallery_hardest_shadow = _figure
