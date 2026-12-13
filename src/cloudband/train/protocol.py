@@ -120,6 +120,13 @@ class TrainProtocol:
     # Validate at the native 10 m instead of at a resolution drawn per batch, so the
     # learning rate and the checkpoint are chosen at the resolution the test uses.
     native_validation: bool = False
+    # Layer-wise learning rates, for an encoder whose optimiser has one group of
+    # parameters per block (DINOv3, DIVERGENCES D22): the searched rate is the
+    # decoder's, the encoder's last block gets backbone_lr_ratio times it, and each
+    # block below the one above times layer_decay. 1.0 and 1.0 mean one rate for the
+    # whole network, as for OCM and Swin.
+    layer_decay: float = 1.0
+    backbone_lr_ratio: float = 1.0
 
 
 # Revision 2 of the protocol (ADR-0023, "Revision 2"): the augmentations are applied
@@ -199,6 +206,53 @@ def swin_l1c13_ft_protocol(learning_rate: float) -> TrainProtocol:
         run_id=f"swin-l1c13-ft-cs12-shared-{PROTOCOL_REVISION}",
         loss="focal_tversky",
         checkpoint_metric="val_focal_tversky",
+    )
+
+
+# Red, green and blue of the L1C product, in that order, for the comparison with an
+# encoder pretrained on RGB only (DINOv3, DIVERGENCES D22). Indices into the 13 L1C bands.
+RGB_BANDS: tuple = ("B04", "B03", "B02")
+RGB_INDICES: tuple = (3, 2, 1)
+
+
+def ocm_rgb_protocol(learning_rate: float) -> TrainProtocol:
+    """OCM on red, green and blue, L1C only; otherwise the shared protocol unchanged."""
+    return replace(
+        ocm_shared_protocol(learning_rate),
+        run_id=f"ocm-rgb-cs12-shared-{PROTOCOL_REVISION}",
+        bands=RGB_BANDS,
+        band_indices=RGB_INDICES,
+        processing_levels=("L1C",),
+    )
+
+
+def swin_rgb_protocol(learning_rate: float) -> TrainProtocol:
+    """Swin+UPerNet on red, green and blue, L1C only."""
+    return replace(
+        swin_shared_protocol(learning_rate),
+        run_id=f"swin-rgb-cs12-shared-{PROTOCOL_REVISION}",
+        bands=RGB_BANDS,
+        band_indices=RGB_INDICES,
+        processing_levels=("L1C",),
+    )
+
+
+DINOV3_LAYER_DECAY = 0.8
+DINOV3_BACKBONE_LR_RATIO = 0.1
+
+
+def dinov3_rgb_protocol(learning_rate: float) -> TrainProtocol:
+    """DINOv3 ViT-L/16 (SAT-493M) + UPerNet on red, green and blue, every layer trained.
+
+    learning_rate is the decoder's; the encoder's blocks get the layer-wise rates.
+    """
+    return replace(
+        swin_rgb_protocol(learning_rate),
+        run_id=f"dinov3-rgb-cs12-shared-{PROTOCOL_REVISION}",
+        architecture="dinov3",
+        pretrained_source="dinov3_sat493m",
+        layer_decay=DINOV3_LAYER_DECAY,
+        backbone_lr_ratio=DINOV3_BACKBONE_LR_RATIO,
     )
 
 

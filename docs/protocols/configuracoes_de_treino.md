@@ -232,6 +232,22 @@ perda Focal Tversky no lugar da entropia cruzada. Todo o resto é igual ao `l1c1
 
 Motivo e limites: DIVERGENCES D21.
 
+### 2.9 Experimento RGB com DINOv3 (13/12/2026)
+
+O experimento `rgb` treina o OCM (regnety e convnext), o Swin e o DINOv3 + UPerNet com B04, B03 e B02, só em L1C,
+recorte corrigido, o resto do protocolo igual **[código: `train/experiments.py`, `train/protocol.py`]**.
+
+- **Encoder:** `vit_large_patch16_dinov3.sat493m` do timm (ViT-L/16 do DINOv3 pré-treinado em imagens RGB da Maxar,
+  SAT-493M). Pesos de acesso restrito no Hugging Face. Normalização: o Z-score dinâmico do protocolo.
+- **Decodificador:** o UPerNet do Swin, alimentado pelos blocos 6, 12, 18 e 24 transformados numa pirâmide 1/4 a 1/32
+  **[código: `models/dinov3_upernet.py`]**.
+- **LR por camada, tudo descongelado:** a busca escolhe o LR do decodificador na grade comum; o último bloco do encoder
+  e a norma final recebem 0,1 × esse LR; cada bloco abaixo, 0,8 × o de cima; o patch embedding e os tokens, 0,8 × o do
+  primeiro bloco. Nas duas fases do `fine_tune` todas as camadas treinam.
+- **Micro-lote:** sondado à parte para o DINOv3 (candidatos 8, 4, 2 e 1).
+
+Motivo e limites: DIVERGENCES D22.
+
 ## 3. U-Net + RegNetZ-D8 (receita do repositório anterior)
 
 É a reprodução da rede proposta em `github.com/ArthurrCr/Cloud-Segmentation`, com a receita daquele repositório como

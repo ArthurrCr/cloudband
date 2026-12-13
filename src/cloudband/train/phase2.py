@@ -10,11 +10,9 @@ from dataclasses import dataclass, replace
 
 import torch
 from fastai.data.core import DataLoaders
-from fastai.learner import Learner
 
 from cloudband.provenance.manifest import Manifest
-from cloudband.train.loop import FitResult, checkpoint_name, fit_protocol
-from cloudband.train.loss import build_loss
+from cloudband.train.loop import FitResult, build_learner, checkpoint_name, fit_protocol
 from cloudband.train.lr_search import search_learning_rate
 from cloudband.train.manifest import build_training_manifest
 from cloudband.train.protocol import (
@@ -95,7 +93,7 @@ def train_phase2_run(
     checkpoint_suffix keeps apart models trained under the same run_id and
     seed, such as the backbones of an ensemble.
     """
-    learner = Learner(dls, model_builder(), loss_func=build_loss(winning_protocol.loss))
+    learner = build_learner(dls, model_builder(), winning_protocol)
     fit_result = fit_protocol(
         learner,
         winning_protocol,

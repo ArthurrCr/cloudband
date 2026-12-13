@@ -7,10 +7,13 @@ from dataclasses import replace
 
 import torch
 from fastai.data.core import DataLoaders
-from fastai.learner import Learner
 
-from cloudband.train.loop import TrainingDiverged, checkpoint_name, fit_protocol
-from cloudband.train.loss import build_loss
+from cloudband.train.loop import (
+    TrainingDiverged,
+    build_learner,
+    checkpoint_name,
+    fit_protocol,
+)
 from cloudband.train.protocol import (
     LR_SEARCH_GRID,
     PROXY_FROZEN_EPOCHS,
@@ -88,7 +91,7 @@ def search_learning_rate(
             busy.append(learning_rate)
             continue
         try:
-            learner = Learner(dls, model_builder(), loss_func=build_loss(protocol.loss))
+            learner = build_learner(dls, model_builder(), candidate)
             try:
                 result = fit_protocol(
                     learner, candidate, seed=seed, checkpoint_suffix=suffix,
