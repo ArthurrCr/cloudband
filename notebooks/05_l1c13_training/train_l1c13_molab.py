@@ -212,9 +212,27 @@ def _(
 
 @app.cell
 def _(mo):
-    hf_token_box = mo.ui.text(kind="password", label="Hugging Face token, type Read (optional)", full_width=True)
+    hf_token_box = mo.ui.text(
+        kind="password",
+        label="Hugging Face token, type Read (required for rgb: DINOv3 weights are gated)",
+        full_width=True,
+    )
     hf_token_box
     return (hf_token_box,)
+
+
+@app.cell
+def _(mo):
+    # Which experiment this session trains. Training starts only with the buttons further
+    # down, so choose here first. Two sessions can train two experiments at once.
+    # "l1c13-ft": 13 L1C bands, Focal Tversky (DIVERGENCES D21).
+    # "rgb": B04, B03, B02 on L1C, for OCM, Swin and DINOv3 + UPerNet (D22).
+    # "l1c13": 13 L1C bands, cross entropy (finished).
+    experiment_choice = mo.ui.dropdown(
+        options=["l1c13-ft", "rgb", "l1c13"], value="l1c13-ft", label="Experiment"
+    )
+    experiment_choice
+    return (experiment_choice,)
 
 
 @app.cell
@@ -275,7 +293,7 @@ def _(DriveMirror, DriveRunStore, PROJECT_DIR, WORK_DIR, drive, start):
 
 
 @app.cell
-def _(dataset, experiment, hf_checked, load_tables):
+def _(dataset, experiment, experiment_choice, hf_checked, load_tables, mo, os):
     assert hf_checked
 
     # All 13 bands of L1C (B01 to B12 with B8A and B10), trained on L1C only: L2A has
@@ -285,9 +303,30 @@ def _(dataset, experiment, hf_checked, load_tables):
     # "rgb": red, green and blue on L1C, for OCM, Swin and DINOv3 + UPerNet (D22). The
     # DINOv3 weights are gated: the Hugging Face token above must belong to an account
     # that accepted the license on the model page (timm/vit_large_patch16_dinov3.sat493m).
-    EXPERIMENT_NAME = "l1c13-ft"
+    EXPERIMENT_NAME = experiment_choice.value
     EXPERIMENT = experiment(EXPERIMENT_NAME)
     print(f"experiment {EXPERIMENT.name}: {EXPERIMENT.description}")
+
+    if EXPERIMENT.dinov3 is not None:
+        import requests as _requests
+
+        from cloudband.models.dinov3_upernet import DINOV3_SAT_MODEL
+
+        _repo = f"timm/{DINOV3_SAT_MODEL}"
+        _token = os.environ.get("HF_TOKEN", "")
+        _reply = _requests.head(
+            f"https://huggingface.co/{_repo}/resolve/main/config.json",
+            headers={"Authorization": f"Bearer {_token}"} if _token else {},
+            allow_redirects=True,
+            timeout=30,
+        )
+        mo.stop(
+            _reply.status_code != 200,
+            f"No access to the DINOv3 weights (HTTP {_reply.status_code}). Accept the license "
+            f"at https://huggingface.co/{_repo} with the account of the token above, paste "
+            "the token and run again.",
+        )
+        print(f"DINOv3 weights reachable: {_repo}")
 
     for _level, _source in EXPERIMENT.remote_sources(dataset).items():
         _differences = dataset.verify_split_sizes(dataset.load_remote(_source))

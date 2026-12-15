@@ -24,8 +24,11 @@ def test_the_notebook_is_a_marimo_app_without_colab_code():
 
 def test_it_trains_the_13_band_experiment_everywhere():
     text = source()
-    assert 'EXPERIMENT_NAME = "l1c13-ft"' in text
+    assert 'options=["l1c13-ft", "rgb", "l1c13"], value="l1c13-ft"' in text
+    assert "EXPERIMENT_NAME = experiment_choice.value" in text
     assert "EXPERIMENT = experiment(EXPERIMENT_NAME)" in text
+    # the DINOv3 weights are checked before anything is trained
+    assert text.index("resolve/main/config.json") < text.index("probe_micro_batch_size(")
     assert "FastReader(bands=EXPERIMENT.reader_bands)" in text
     assert "WORK_DIR / EXPERIMENT.cache_dir_name" in text
     assert "store.load_setting(EXPERIMENT.micro_batch_setting)" in text
