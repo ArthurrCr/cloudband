@@ -108,10 +108,13 @@ class FakeFiles:
 
 
 class _Reply:
+    retries: list = []
+
     def __init__(self, payload):
         self.payload = payload
 
-    def execute(self):
+    def execute(self, num_retries=0):
+        _Reply.retries.append(num_retries)
         return self.payload
 
 
@@ -159,3 +162,43 @@ def test_trash_marks_files_as_trashed_and_does_not_delete_them():
 def test_folder_parts_are_taken_from_the_mounted_path():
     assert drive_tidy.folder_parts("/content/drive/MyDrive/cloudband_treino/results/progress") == (
         "cloudband_treino", "results", "progress")
+
+
+def test_every_drive_request_is_retried_after_a_dropped_connection():
+    _Reply.retries.clear()
+    tree = {"root": [{"id": "f", "name": "results", "mimeType": drive_tidy.FOLDER}], "f": []}
+    service = FakeService(tree)
+    drive_tidy.resolve_folder(service, ("results",))
+    drive_tidy.trash(service, [copy("a")])
+    assert _Reply.retries and set(_Reply.retries) == {drive_tidy.DRIVE_RETRIES}
+    assert drive_tidy.DRIVE_RETRIES >= 5
+
+
+def test_the_mirror_retries_its_own_requests_too():
+    from cloudband.molab.drive_sync import DriveMirror
+
+    calls = []
+
+    class Request:
+        def __init__(self, payload):
+            self.payload = payload
+
+        def execute(self, num_retries=0):
+            calls.append(num_retries)
+            return self.payload
+
+    class Files:
+        def create(self, body, fields):
+            return Request({"id": "new"})
+
+        def update(self, fileId, body):
+            return Request({})
+
+    class Service:
+        def files(self):
+            return Files()
+
+    mirror = DriveMirror(Service(), "/tmp/unused-mirror", drive_folder=("x",))
+    assert mirror._create_folder("results", "parent") == "new"
+    mirror._trash("old")
+    assert calls == [drive_tidy.DRIVE_RETRIES] * 2

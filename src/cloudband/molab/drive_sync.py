@@ -36,7 +36,14 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 
-from cloudband.colab.drive_tidy import COMPLETE_SHARE, FOLDER, SHORTCUT, _pages, _quote
+from cloudband.colab.drive_tidy import (
+    COMPLETE_SHARE,
+    DRIVE_RETRIES,
+    FOLDER,
+    SHORTCUT,
+    _pages,
+    _quote,
+)
 from cloudband.train.store import RunStore
 
 DRIVE_SCOPE = "https://www.googleapis.com/auth/drive"
@@ -165,7 +172,8 @@ class DriveMirror:
 
     def _create_folder(self, name: str, parent_id: str) -> str:
         body = {"name": name, "mimeType": FOLDER, "parents": [parent_id]}
-        return self.service.files().create(body=body, fields="id").execute()["id"]
+        request = self.service.files().create(body=body, fields="id")
+        return request.execute(num_retries=DRIVE_RETRIES)["id"]
 
     def _download(self, file_id: str, dest: Path) -> None:
         from googleapiclient.http import MediaIoBaseDownload
@@ -177,7 +185,7 @@ class DriveMirror:
             downloader = MediaIoBaseDownload(handle, request, chunksize=64 * 1024 * 1024)
             done = False
             while not done:
-                _, done = downloader.next_chunk(num_retries=5)
+                _, done = downloader.next_chunk(num_retries=DRIVE_RETRIES)
         partial.replace(dest)
 
     def _upload(self, path: Path, name: str, parent_id: str, file_id: str | None) -> dict:
@@ -197,11 +205,12 @@ class DriveMirror:
             request = files.create(body=body, media_body=media, fields=fields)
         reply = None
         while reply is None:
-            _, reply = request.next_chunk(num_retries=5)
+            _, reply = request.next_chunk(num_retries=DRIVE_RETRIES)
         return reply
 
     def _trash(self, file_id: str) -> None:
-        self.service.files().update(fileId=file_id, body={"trashed": True}).execute()
+        request = self.service.files().update(fileId=file_id, body={"trashed": True})
+        request.execute(num_retries=DRIVE_RETRIES)
 
     # ---- listing the Drive ----
 
