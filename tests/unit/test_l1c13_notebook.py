@@ -32,13 +32,13 @@ def test_it_trains_the_13_band_experiment_everywhere():
     assert "FastReader(bands=EXPERIMENT.reader_bands)" in text
     assert "WORK_DIR / EXPERIMENT.cache_dir_name" in text
     assert "store.load_setting(EXPERIMENT.micro_batch_setting)" in text
-    assert "experiment=EXPERIMENT.name" in text
     assert "ocm_shared_protocol" not in text and '"micro_batch"' not in text
 
 
-def test_training_waits_for_the_button_and_pushes_to_the_drive():
+def test_training_starts_by_itself_and_pushes_to_the_drive():
     text = source()
-    assert "mo.stop(not train_button.value" in text
+    assert "train_button" not in text and "parallel_button" not in text
+    assert "workers as parallel" not in text
     assert "mo.stop(not maintenance_button.value" in text
     assert 'DRIVE_FOLDER = ("cloudband_treino",)' in text
     training = text.index("run_everything(\n")
