@@ -223,8 +223,9 @@ def _(mo):
 
 @app.cell
 def _(mo):
-    # Which experiment this session trains. Training starts only with the buttons further
-    # down, so choose here first. Two sessions can train two experiments at once.
+    # Which experiment this session trains. Training starts by itself once the cells
+    # above it are done, so choose here before running the notebook. Two sessions can
+    # train two experiments at once.
     # "l1c13-ft": 13 L1C bands, Focal Tversky (DIVERGENCES D21).
     # "rgb": B04, B03, B02 on L1C, for OCM, Swin and DINOv3 + UPerNet (D22).
     # "l1c13": 13 L1C bands, cross entropy (finished).
@@ -571,91 +572,11 @@ def _(
 
 
 @app.cell
-def _(mo):
-    from cloudband.molab import workers as parallel
-
-    # each worker brings its own loader processes, and molab has 4 cores
-    worker_count = mo.ui.slider(1, 4, value=1, label="parallel workers", show_value=True)
-    parallel_button = mo.ui.run_button(label="Start parallel workers", kind="success")
-    stop_workers_button = mo.ui.run_button(label="Stop workers", kind="danger")
-    mo.hstack([worker_count, parallel_button, stop_workers_button], justify="start")
-    return parallel, parallel_button, stop_workers_button, worker_count
-
-
-@app.cell
-def _(
-    EXPERIMENT,
-    NUM_WORKERS,
-    PROJECT_DIR,
-    TRAINING_DIR,
-    WORK_DIR,
-    drive_mirror,
-    google_credentials,
-    mo,
-    parallel,
-    parallel_button,
-    store,
-    worker_count,
-):
-    mo.stop(not parallel_button.value, "Parallel workers wait for the button above.")
-    assert store.load_setting(EXPERIMENT.micro_batch_setting) is not None, (
-        "run the micro-batch cell first"
-    )
-
-    WORKER_TOKEN_FILE = WORK_DIR / "gdrive_token.json"
-    WORKER_TOKEN_FILE.write_text(google_credentials.to_json())
-    drive_mirror.save_state()
-    started_workers = parallel.launch(
-        worker_count.value,
-        WORK_DIR,
-        PROJECT_DIR,
-        TRAINING_DIR,
-        WORKER_TOKEN_FILE,
-        num_workers=NUM_WORKERS,
-        experiment=EXPERIMENT.name,
-    )
-    print(f"{len(started_workers)} worker(s) started; logs in {WORK_DIR}/worker<k>.log")
-    return (started_workers,)
-
-
-@app.cell
-def _(mo, started_workers, stop_workers_button):
-    if stop_workers_button.value:
-        for _worker in started_workers:
-            _worker.stop()
-        print("workers asked to stop; each sends its files to the Drive before exiting")
-    worker_refresh = mo.ui.refresh(default_interval="30s", label="refresh")
-    worker_refresh
-    return (worker_refresh,)
-
-
-@app.cell
-def _(mo, parallel, started_workers, worker_refresh):
-    worker_refresh
-    mo.vstack(
-        [mo.plain_text(parallel.gpu_summary() + "\n" + parallel.cpu_summary())]
-        + [
-            mo.vstack([mo.plain_text(f"worker {_w.index}: {_w.state}"), mo.plain_text(_w.tail())])
-            for _w in started_workers
-        ]
-    )
-    return
-
-
-@app.cell
-def _(mo):
-    train_button = mo.ui.run_button(label="Train everything that is missing", kind="success")
-    train_button
-    return (train_button,)
-
-
-@app.cell
 def _(
     BREAK_LOCKS,
     dinov3_dls,
     dinov3_protocol,
     drive_mirror,
-    mo,
     ocm_dls,
     ocm_protocol,
     phase2_networks,
@@ -663,10 +584,10 @@ def _(
     store,
     swin_dls,
     swin_protocol,
-    train_button,
 ):
-    mo.stop(not train_button.value, "Training waits for the button above.")
-
+    # Starts as soon as the cells above are done: every search and run of the chosen
+    # experiment that is missing, one after another. Another session on the same
+    # experiment takes other units (each unit is locked on the Drive while trained).
     _networks = phase2_networks(
         ocm_protocol,
         swin_protocol,
