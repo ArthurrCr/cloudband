@@ -128,6 +128,12 @@ def drive_service():
     return build("drive", "v3", cache_discovery=False)
 
 
+# Retries of each Drive API request. googleapiclient retries, with exponential backoff,
+# the errors a connection left idle during a long training run tends to give (an SSL
+# EOF, a reset or timed-out socket) and HTTP 429 and 5xx; by default it tries once.
+DRIVE_RETRIES = 6
+
+
 def _quote(name: str) -> str:
     return name.replace("\\", "\\\\").replace("'", "\\'")
 
@@ -139,7 +145,7 @@ def _pages(service, query: str, fields: str):
             service.files()
             .list(q=query, fields=f"nextPageToken, files({fields})", pageSize=200,
                   pageToken=token)
-            .execute()
+            .execute(num_retries=DRIVE_RETRIES)
         )
         yield from reply.get("files", [])
         token = reply.get("nextPageToken")
@@ -193,7 +199,9 @@ def list_copies(service, folders: dict[str, str], prefixes: tuple[str, ...]) -> 
 def trash(service, copies: list[Copy]) -> int:
     """Send copies to the trash (reversible). Returns how many were trashed."""
     for copy in copies:
-        service.files().update(fileId=copy.id, body={"trashed": True}).execute()
+        service.files().update(fileId=copy.id, body={"trashed": True}).execute(
+            num_retries=DRIVE_RETRIES
+        )
     return len(copies)
 
 
