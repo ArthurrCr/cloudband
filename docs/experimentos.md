@@ -10,7 +10,7 @@ documentos citados em cada entrada, que trazem as fontes (CSVs no Drive, manifes
 - quando um resultado substituir outro, mover o antigo para a seção 4 e dizer por quê;
 - números aproximados levam "~" e a origem.
 
-Atualizado em 13/12/2026.
+Atualizado em 21/12/2026.
 
 ---
 
@@ -28,6 +28,7 @@ Atualizado em 13/12/2026.
 | E08 | 01/12/2026 | U-Net + RegNetZ-D8 com Focal Tversky (receita antiga) | Melhor BOA em sombra; empata ou perde pouco em clear e cloud |
 | E09 | 07/12/2026 | Cauda da distribuição do BOA por patch (13 bandas) | A mediana esconde falhas completas; a RegNetZ falha por completo em um pouco mais de cenas de sombra |
 | E10 | 10/12/2026 | Precisão, revocação, F1 e IoU por classe (13 bandas) | O ganho de BOA da RegNetZ em sombra é troca de precisão por revocação; F1 empatado |
+| E11 | 21/12/2026 | Focal Tversky × entropia cruzada no protocolo único (`l1c13-ft`) | Sombra +0,9 a +2,8 de BOA nas quatro redes, por troca de precisão por revocação; F1 igual ou menor; clear e cloud ~−0,5; o Swin passa o OCM em sombra |
 
 ---
 
@@ -396,6 +397,54 @@ sombra é melhor detecção ou só mais pixels marcados como sombra.
 **Fontes:** `eval/phase2.py` (`class_metrics`, `false_alarms`); `eval/plots.py` (`plot_precision_recall`,
 `plot_gallery`); PRs #42, #43; projeto, `claude/resultados-fase2.md`.
 
+### E11. Focal Tversky × entropia cruzada no protocolo único (`l1c13-ft`)
+
+**Data:** treino de 16/12 a 19/12/2026; avaliação lida em 21/12/2026.
+
+**Premissa:** o ganho da RegNetZ em sombra (E08) veio da perda? Se a Focal Tversky for a causa, ele deve aparecer nas
+redes da comparação treinadas com o mesmo protocolo, mudando só a perda (DIVERGENCES D21).
+
+**O que foi feito:**
+- regnety, convnext e Swin com a Focal Tversky (α 0,3, β 0,7, γ 0,75, preenchimento fora da perda), 13 bandas, L1C,
+  recorte corrigido, 5 seeds;
+- nova busca de LR: regnety 0,001 e convnext 0,0003, como na entropia cruzada; Swin 0,001 (era 0,0003);
+- avaliação no teste L1C com a das 13 bandas: BOA, comparação pareada por ROI, precisão e revocação, cauda e galeria.
+
+**Resultados (Focal Tversky − entropia cruzada, por ROI, pontos de BOA):**
+
+| Rede | clear | cloud | shadow |
+|---|---|---|---|
+| OCM | −0,50 | −0,51 | +0,93 (79% das ROIs) |
+| regnety | −0,50 | −0,49 | +2,01 (89%) |
+| convnext | −0,55 | −0,62 | +1,45 (84%) |
+| Swin | −0,14 (p 0,041, IC inclui 0) | −0,25 | +2,83 (94%) |
+
+Sombra, pixels do teste somados (média das seeds):
+
+| Rede | Revocação CE → FT | Precisão CE → FT | F1 CE → FT |
+|---|---|---|---|
+| regnety | 75,75 → 80,44 | 81,06 → 75,38 | 78,31 → 77,82 |
+| convnext | 76,66 → 80,03 | 80,85 → 74,69 | 78,69 → 77,27 |
+| OCM | 76,99 → 79,06 | 82,35 → 77,20 | 79,58 → 78,12 |
+| Swin | 75,69 → 82,19 | 82,90 → 76,05 | 79,13 → 79,00 |
+
+OCM − Swin com Focal Tversky, sombra: −1,12 [−1,60; −0,68] por ROI (p 0,004), diferença mediana −0,10, OCM vence em
+48% das ROIs.
+
+**Conclusão:**
+- O ganho em sombra é da perda: aparece nas quatro redes com o protocolo único.
+- Ele é troca de precisão por revocação. O F1 e o IoU de sombra ficam iguais ou caem, e clear e cloud perdem cerca de
+  0,5 ponto de BOA (menos no Swin).
+- O ranking entre arquiteturas em sombra depende da perda: com entropia cruzada o OCM vence o Swin; com Focal Tversky
+  o Swin fica à frente na média.
+- Com a mesma perda, o Swin (91,87) chega perto da RegNetZ (92,60) no BOA mediano de sombra; a diferença restante não
+  foi testada.
+
+**Ressalvas:** melhor época na 29ª ou 30ª em todas as runs; um conjunto de dados; L1C.
+
+**Fontes:** `results/fase2.md` seção 4; DIVERGENCES D21; PRs #47, #49; tabelas `phase2-v2-report-test-l1c13-*-focal-tversky-*`
+no Drive.
+
 ---
 
 ## 3. Decisões que mudam o que foi testado
@@ -435,7 +484,6 @@ O que já foi proposto e ainda não rodou. O desenho de cada item está em `arti
 | Inversão de ranking por seed | Uma seed por modelo inverte quantas comparações? | Não |
 | Concordância entre métricas | BOA mediano, F1, IoU e cauda ordenam os modelos igual? | Não |
 | Ponto de operação | Quanto o BOA de sombra muda só com um viés no logit, escolhido na validação? | Não, só inferência |
-| Focal Tversky no protocolo único (`l1c13-ft`, em treino desde 13/12/2026) | O efeito da perda depende da arquitetura? regnety, convnextv2 e Swin com Focal Tversky, 13 bandas (D21) | Sim, 15 runs e 18 candidatos de LR |
 | RGB com DINOv3 (`rgb`, pronto para treinar desde 13/12/2026) | O DINOv3 de satélite, todo treinado com LR por camada, supera OCM e Swin com as mesmas três bandas? (D22) | Sim, 20 runs e 24 candidatos de LR |
 | R-G-NIR só L1C com recorte corrigido | Isolar o efeito das bandas (LIMITATIONS L2) e o efeito do recorte (L1) | Sim |
 | Validação externa | As conclusões valem no PixBox S2, no PixBox L8 (só R-G-NIR) e no KappaSet? | Não, só inferência |
