@@ -256,6 +256,83 @@ Fonte: `phase2-v2-report-test-l1c13-regnetz-vs-{ocm,swin}-13-bands-per-roi.csv`.
   - Para isolar a arquitetura, seria preciso treinar a RegNetZ com o protocolo da ADR-0023, ou o OCM e o Swin com
     a Focal Tversky.
 
+## 4. Experimento de perda: Focal Tversky × entropia cruzada (13 bandas, L1C)
+
+Lido em 21/12/2026. As três redes do experimento de 13 bandas foram treinadas de novo com a Focal Tversky (α 0,3,
+β 0,7, γ 0,75, preenchimento fora da perda), com o resto do protocolo igual, nova busca de LR e 5 seeds (DIVERGENCES
+D21). LR escolhido: regnety 0,001 e convnext 0,0003, os mesmos da entropia cruzada; Swin 0,001 (era 0,0003). Em todas
+as 15 runs a melhor época foi a 29ª ou a 30ª, de 30.
+
+### BOA mediano por patch (%), teste L1C, média ± DP das 5 seeds
+
+| Modelo | clear | cloud | shadow |
+|---|---|---|---|
+| regnety, entropia cruzada | 91,26 ± 0,19 | 92,81 ± 0,16 | 89,43 ± 0,19 |
+| regnety, Focal Tversky | 90,37 ± 0,40 | 92,87 ± 0,09 | 91,72 ± 0,21 |
+| convnext, entropia cruzada | 90,57 ± 0,16 | 91,84 ± 0,17 | 89,04 ± 0,43 |
+| convnext, Focal Tversky | 89,34 ± 0,34 | 91,05 ± 0,51 | 90,99 ± 0,25 |
+| OCM (ensemble), entropia cruzada | 91,48 ± 0,10 | 92,73 ± 0,12 | 89,83 ± 0,19 |
+| OCM (ensemble), Focal Tversky | 90,56 ± 0,37 | 92,54 ± 0,14 | 91,54 ± 0,16 |
+| Swin-T + UPerNet, entropia cruzada | 91,65 ± 0,34 | 92,62 ± 0,36 | 89,17 ± 0,68 |
+| Swin-T + UPerNet, Focal Tversky | 91,09 ± 0,15 | 92,55 ± 0,17 | 91,87 ± 0,15 |
+
+### Focal Tversky − entropia cruzada, por rede, por ROI (pontos de BOA, IC 95%, % das ROIs em que a Focal Tversky vence, p de Holm)
+
+| Rede | clear | cloud | shadow |
+|---|---|---|---|
+| OCM | −0,50 [−0,70; −0,30], 37%, p < 0,0001 | −0,51 [−0,73; −0,32], 26%, p < 0,0001 | +0,93 [0,57; 1,27], 79%, p < 0,0001 |
+| regnety | −0,50 [−0,74; −0,26], 33%, p < 0,0001 | −0,49 [−0,71; −0,27], 28%, p < 0,0001 | +2,01 [1,72; 2,29], 89%, p < 0,0001 |
+| convnext | −0,55 [−0,80; −0,30], 36%, p < 0,0001 | −0,62 [−0,85; −0,39], 22%, p < 0,0001 | +1,45 [1,09; 1,82], 84%, p < 0,0001 |
+| Swin | −0,14 [−0,37; 0,09], 43%, p 0,041 | −0,25 [−0,45; −0,03], 26%, p < 0,0001 | +2,83 [2,47; 3,21], 94%, p < 0,0001 |
+
+### OCM − Swin, os dois com Focal Tversky, por ROI
+
+| clear | cloud | shadow |
+|---|---|---|
+| −0,12 [−0,30; 0,07], 50%, p 0,30 | +0,06 [−0,11; 0,24], 61%, p 0,08 | −1,12 [−1,60; −0,68], 48%, p 0,004 (diferença mediana −0,10) |
+
+### Revocação, precisão, F1 e IoU (pixels do teste somados, média das 5 seeds)
+
+Calculados das contagens por patch (`phase2-v2-crop2-counts-test-l1c13{,-ft,-regnetz}-seed*.csv`), com a mesma regra de
+`class_metrics`; tabela completa, com clear e cloud, em `docs/results/class-metrics-l1c13-ce-vs-ft.csv`. "% falha" é a fração dos
+patches com a classe e o complemento em que o modelo não prevê nenhum pixel da classe (BOA 50%).
+
+| Rede, perda | Revocação | Precisão | F1 | IoU | % falha |
+|---|---|---|---|---|---|
+| regnety, entropia cruzada | 75,75 | 81,06 | 78,31 | 64,36 | 1,10 |
+| regnety, Focal Tversky | 80,44 | 75,38 | 77,82 | 63,70 | 0,77 |
+| convnext, entropia cruzada | 76,66 | 80,85 | 78,69 | 64,86 | 1,13 |
+| convnext, Focal Tversky | 80,03 | 74,69 | 77,27 | 62,96 | 1,46 |
+| OCM, entropia cruzada | 76,99 | 82,35 | 79,58 | 66,08 | 1,28 |
+| OCM, Focal Tversky | 79,06 | 77,20 | 78,12 | 64,09 | 1,40 |
+| Swin, entropia cruzada | 75,69 | 82,90 | 79,13 | 65,47 | 0,80 |
+| Swin, Focal Tversky | 82,19 | 76,05 | 79,00 | 65,29 | 0,30 |
+| U-Net + RegNetZ-D8 (receita antiga) | 81,57 | 77,60 | 79,51 | 66,00 | 1,64 |
+
+Tabela de sombra. Em clear e cloud a Focal Tversky também baixa o F1, de 0,3 a 1,0 ponto em todas as redes.
+
+### Leitura
+
+- **O ganho em sombra se repete com o protocolo único, nas quatro redes:** +0,9 (OCM) a +2,8 pontos (Swin) de BOA por
+  ROI. Era o que a RegNetZ mostrava, agora sem as outras diferenças de receita.
+- **É troca de precisão por revocação, como se espera com β > α:** a revocação de sombra sobe 2 a 6,5 pontos e a
+  precisão cai 5 a 7. O F1 e o IoU de sombra ficam iguais (Swin) ou caem (as outras). O BOA mediano premia a troca;
+  o F1 não.
+- **Custo nas outras classes:** cerca de −0,5 ponto de BOA em clear e cloud no OCM e nas backbones; menor no Swin
+  (−0,14 em clear, sem diferença clara no intervalo, e −0,25 em cloud).
+- **O ranking entre arquiteturas depende da perda.** Com entropia cruzada, o OCM vence o Swin em sombra (+0,78 por ROI,
+  seção 2). Com Focal Tversky, o Swin fica à frente na média (−1,12 para o OCM), mas a diferença mediana por ROI é só
+  −0,10 e o OCM vence em 48% das ROIs: a vantagem do Swin vem de parte das ROIs, não de todas.
+- **O ensemble perde a vantagem em sombra:** o OCM com Focal Tversky (91,54) fica abaixo do regnety sozinho (91,72).
+- **A RegNetZ:** quase todo o seu ganho em sombra vem da perda. Com a mesma perda, o Swin chega a 91,87 de BOA mediano
+  contra 92,60 da RegNetZ. Essa diferença restante não foi testada por ROI e mistura arquitetura e receita.
+- **Cauda (`tail-shadow`):** o Swin com Focal Tversky tem a melhor cauda de sombra e a menor fração de falhas completas
+  (0,30%). Em clear, o OCM com Focal Tversky tem a pior cauda entre os modelos treinados.
+- **Galeria:** os modelos com Focal Tversky marcam mais sombra, inclusive em áreas escuras sob nuvem fina e em terreno
+  sombreado por relevo, onde a anotação não tem sombra.
+- **Ressalva:** a melhor época foi a 29ª ou 30ª em todas as runs, então mais épocas poderiam mudar os números das duas
+  perdas por igual ou não; não foi testado.
+
 ---
 
 ## Referências
