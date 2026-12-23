@@ -602,7 +602,8 @@ O que já foi proposto e ainda não rodou. O desenho de cada item está em `arti
 |---|---|---|
 | RGB com DINOv3 (`rgb`, pronto para treinar; ConvNeXt-L web incluído em 23/12/2026) | Com as mesmas três bandas, os DINOv3 (ViT-L satélite e ConvNeXt-L web), todos treinados com LR por camada, superam OCM e Swin? (D22) | Sim, 25 runs e 30 candidatos de LR |
 | R-G-NIR só L1C com recorte corrigido | Isolar o efeito das bandas (LIMITATIONS L2) e o efeito do recorte (L1) | Sim |
-| Validação externa | As conclusões valem no PixBox S2, no PixBox L8 (só R-G-NIR) e no KappaSet? | Não, só inferência |
+| Validação externa no KappaSet (notebook `kappaset_l1c13_molab.py` pronto em 23/12/2026) | O viés ainda sobe o BOA mediano e derruba o F1? O viés escolhido no CloudSEN12+ serve lá? O que sobra de OCM − Swin e de Focal Tversky − entropia cruzada na mesma revocação? (D23) | Não, só inferência |
+| Validação externa no PixBox | As conclusões valem no PixBox S2 e no PixBox L8 (só R-G-NIR)? | Não, só inferência |
 | Sobreposição da V4 com o nosso teste | Os patches scribble e 2k do treino da V4 compartilham ROIs com o teste? (D20, item 5) | Não |
 | n = 57 do projeto anterior | De onde vinha o n da faixa clear 0–10%? (E05) | Não |
 | Estudo de bandas e foundation model | Qual a melhor combinação de três bandas? Um modelo RGB grande compensa a falta do NIR? | Sim (dissertação) |

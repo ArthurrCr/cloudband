@@ -30,6 +30,7 @@ Status values: `open`, `resolved`.
 | D19 | U-Net + RegNetZ-D8 retrained with the recipe of the earlier repository, not ADR-0023 | resolved |
 | D21 | The loss experiment: Focal Tversky in place of cross entropy, nothing else changed | resolved |
 | D22 | The RGB experiment: DINOv3 (ViT-L/16 satellite, ConvNeXt-L web) + UPerNet against OCM and Swin, every layer trained | resolved |
+| D23 | KappaSet as an external test set: labels, resampling and what is left out | open |
 
 ## D1. STUPmask Sentinel-2 training set
 
@@ -642,3 +643,31 @@ What it does not: the effect of the bands (RGB against R-G-NIR or 13 bands mixes
 with the training data and crop, L2), and DINOv3 as its authors fine-tune it (they report
 dense results with frozen encoders or other decoders).
 
+## D23. KappaSet as an external test set: labels, resampling and what is left out
+
+Status: open until the notebook shows how the files are named. Code:
+`src/cloudband/datasets/kappaset.py` and `src/cloudband/pipelines/kappaset.py`; notebook
+`notebooks/05_l1c13_training/kappaset_l1c13_molab.py`. Facts from the record's page and
+README ([Zenodo 7100327](https://zenodo.org/records/7100327), CC BY 4.0).
+
+1. **Bands.** All 13 bands of L1C, in NetCDF, divided by 65,535; the reader multiplies back
+   and rounds. The dynamic Z-score is computed per image and band, so the scale itself does
+   not reach the models.
+2. **Resampling.** KappaSet brought the 20 m and 60 m bands to 10 m with a sinc filter. The
+   models learned from CloudSEN12+'s own resampling, so these bands may look smoother or
+   sharper than in training. It is part of the domain shift, the same for every model.
+3. **Labels.** 1 clear -> clear; 2 cloud shadow -> shadow; 3 semi-transparent -> thin cloud;
+   4 cloud -> thick cloud; 0 undefined and 5 missing are not scored. Thin and thick add up to
+   one cloud class, so only the border between clear and semi-transparent depends on this
+   mapping, and it was drawn by other annotators with other rules.
+4. **Tile size.** 512 x 512, all valid; CloudSEN12+ patches are 509 x 509.
+5. **Selection.** About five of the most challenging sub-tiles of each product were kept by the
+   authors: scores are not those of an average scene.
+6. **Overlap.** Sub-tiles of a product (grid square and sensing start) that CloudSEN12+ has in
+   its training or validation split are left out. The product is read from the file path. If
+   the paths do not give it, the notebook says that the overlap was not checked. The same
+   place on another date stays in; the notebook counts the products in shared grid squares.
+7. **Models left out.** OmniCloudMask 3.0 and 4.0, trained on KappaSet.
+8. **Statistics.** The product takes the place of the ROI in the intervals. "Equal recall" is set
+   with the labels of KappaSet itself, to compare models at one point; the biases meant for
+   use come from the CloudSEN12+ validation split only.

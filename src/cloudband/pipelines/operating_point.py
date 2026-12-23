@@ -274,25 +274,28 @@ def table_architecture_at_equal_recall(
     return pd.concat(tables, names=["point", "OCM - Swin"])
 
 
-def figure_curves(sweeps: Sweeps) -> Figure:
+def draw_curves(
+    curves: Mapping[tuple[str, str], pd.DataFrame],
+    recall_limits: tuple[float, float],
+    precision_limits: tuple[float, float],
+) -> Figure:
     """Shadow precision against recall along the bias, one panel per network, both losses.
 
-    Test split, mean over the seeds at each bias; the marker is the model as trained.
+    curves holds eval/operating_point.curve by (model, loss suffix); the marker is the
+    model as trained.
     """
-    biases = _biases(sweeps)
     figure, axes = plt.subplots(1, len(TRAINED), figsize=(17, 4.6), sharex=True, sharey=True)
     for ax, model in zip(axes, TRAINED, strict=True):
         for suffix, marker, style in (("", "o", "-"), (FT_SUFFIX, "s", "--")):
-            curves = [sweep.curve(test, biases) for _, test in _pairs(sweeps, model, suffix)]
-            mean = sum(curves) / len(curves)
-            ax.plot(mean["recall"], mean["precision"], style, color=LOSS_COLORS[suffix],
+            curve = curves[model, suffix]
+            ax.plot(curve["recall"], curve["precision"], style, color=LOSS_COLORS[suffix],
                     label=LOSS_NAMES[suffix])
-            ax.plot(*mean.loc[0.0, ["recall", "precision"]], marker, ms=8,
+            ax.plot(*curve.loc[0.0, ["recall", "precision"]], marker, ms=8,
                     color=LOSS_COLORS[suffix], mec="white")
         ax.set_title(LABELS[model], fontsize=10, loc="left")
         ax.set_xlabel("shadow recall (%)")
-        ax.set_xlim(50, 100)
-        ax.set_ylim(40, 100)
+        ax.set_xlim(*recall_limits)
+        ax.set_ylim(*precision_limits)
         for spine in ("top", "right"):
             ax.spines[spine].set_visible(False)
     axes[0].set_ylabel("shadow precision (%)")
@@ -300,3 +303,13 @@ def figure_curves(sweeps: Sweeps) -> Figure:
     figure.tight_layout()
     plt.close(figure)
     return figure
+
+
+def figure_curves(sweeps: Sweeps) -> Figure:
+    """draw_curves of the CloudSEN12+ test split, mean over the seeds at each bias."""
+    biases, curves = _biases(sweeps), {}
+    for model in TRAINED:
+        for suffix in LOSSES:
+            found = [sweep.curve(test, biases) for _, test in _pairs(sweeps, model, suffix)]
+            curves[model, suffix] = sum(found) / len(found)
+    return draw_curves(curves, recall_limits=(50, 100), precision_limits=(40, 100))
