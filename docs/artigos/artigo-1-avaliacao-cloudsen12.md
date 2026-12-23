@@ -56,7 +56,7 @@ Títulos alternativos:
 
 | # | O quê | Para quê | Custo |
 |---|---|---|---|
-| 1 | **Validação externa.** KappaSet primeiro, por ter máscaras densas: dá para ver se o efeito do viés no BOA mediano se repete e se o viés escolhido no CloudSEN12+ serve lá. PixBox S2 depois, como elo com os números publicados `[SUGESTÃO DE IA: ordem trocada depois do E13]` | Responde a "um conjunto só" | Inferência; conferir se o KappaSet traz as 13 bandas `[A VERIFICAR]` |
+| 1 | **Validação externa.** KappaSet primeiro, por ter máscaras densas: dá para ver se o efeito do viés no BOA mediano se repete e se o viés escolhido no CloudSEN12+ serve lá. PixBox S2 depois, como elo com os números publicados `[SUGESTÃO DE IA: ordem trocada depois do E13]` | Responde a "um conjunto só" | Só inferência; notebook do KappaSet pronto, falta rodar (tem as 13 bandas, conferido na página do Zenodo em 23/12/2026) |
 | 2 | Ler na íntegra as referências marcadas, começando por Bice 2021 e PANGAEA (Nordström 2023 e GEO-Bench-2 já lidos, em `docs/literatura/`); aprofundar a busca sobre limiar em máscaras de nuvem | Ver seção 2 | |
 | 3 | **Sensibilidade ao orçamento de épocas** `[SUGESTÃO DE IA]`. Uma seed de OCM (duas redes) e Swin, com cada perda, com o dobro de épocas | Responde a "subtreinado": a melhor época ficou no fim nas 15 runs com Focal Tversky | 6 treinos; recomendado, não bloqueia |
 
@@ -68,7 +68,7 @@ Complementos baratos, mantidos do plano de 10/12:
 Conjuntos externos (detalhes do plano de 10/12):
 - **PixBox S2:** 17.351 pixels de especialista em 29 produtos L1C, 28 disponíveis (D11). Tem 1.246 pixels de sombra, 361 deles também nuvem. Sobreamostra casos difíceis. É o elo com os números publicados do OCM. Limites: amostra pontual, sem BOA por patch nem cauda. `[A VERIFICAR]` se traz as 13 bandas.
 - **PixBox L8:** 18.830 pixels em 11 produtos; só os modelos R-G-NIR rodam.
-- **KappaSet:** 9.251 sub-tiles de 1.038 produtos S2 L1C, com máscaras densas. Não é georreferenciado, então a sobreposição com o CloudSEN12+ só pode ser checada pelo ID do produto `[A VERIFICAR]`. A 4.0 treinou nele.
+- **KappaSet:** 9.251 sub-tiles de 1.038 produtos S2 L1C, com máscaras densas. Não é georreferenciado, então a sobreposição com o CloudSEN12+ é checada pelo produto no nome do arquivo `[A VERIFICAR: se o nome traz o produto]`. Traz as 13 bandas, em NetCDF, licença CC BY 4.0. A 3.0 e a 4.0 treinaram nele e ficam fora. Diferenças de rótulo e reamostragem em D23.
 - **Reserva:** Sentinel-2 Cloud Mask Catalogue ([Zenodo](https://doi.org/10.5281/zenodo.4172870)).
 
 ---
@@ -239,7 +239,7 @@ ponto com 65% de precisão. Isso entra na introdução (P3) e na discussão (P1)
 | Contribuição | Pendente | Procurar trabalhos que já comparem modelos de nuvem no mesmo ponto de operação |
 | Evidência | Pendente | Item 1; ler na íntegra PANGAEA, Maier-Hein, Reinke, Bouthillier |
 | Viabilidade | OK | Nada obrigatório exige treino novo |
-| Ética e direitos | Pendente | CloudSEN12+ CC BY; licenças do PixBox e do KappaSet; pesos V1 do OCM não comerciais (só citar) `[A VERIFICAR]` |
+| Ética e direitos | Pendente | CloudSEN12+ CC BY; KappaSet CC BY 4.0; licença do PixBox; pesos V1 do OCM não comerciais (só citar) `[A VERIFICAR]` |
 | Formato | Pendente | Duas colunas, resumo de 150–250 palavras, ORCID; limite de páginas não consta na página do periódico `[A VERIFICAR]` |
 | Uso de IA | Pendente | O IEEE exige declarar, nos agradecimentos, o conteúdo gerado por IA, inclusive código, com o sistema e as seções |
 

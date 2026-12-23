@@ -2,6 +2,8 @@ import ast
 import json
 from pathlib import Path
 
+import pytest
+
 NOTEBOOK = (
     Path(__file__).resolve().parents[2] / "notebooks/05_l1c13_training/train_l1c13_molab.py"
 )
@@ -174,11 +176,13 @@ def test_the_molab_send_cell_runs_after_the_last_figures():
             "gallery_hardest_shadow", "precision_recall_figure"} <= inputs
 
 OPERATING_POINT = NOTEBOOK.with_name("operating_point_l1c13_molab.py")
+KAPPASET = NOTEBOOK.with_name("kappaset_l1c13_molab.py")
 
 
-def test_the_operating_point_notebook_defines_every_name_once_and_every_name_it_reads():
+@pytest.mark.parametrize("notebook", [OPERATING_POINT, KAPPASET], ids=lambda path: path.stem)
+def test_an_inference_notebook_defines_every_name_once_and_every_name_it_reads(notebook):
     """marimo refuses a name defined by two cells, and a cell reads others' by argument."""
-    tree = ast.parse(OPERATING_POINT.read_text())
+    tree = ast.parse(notebook.read_text())
     cells = [n for n in tree.body if isinstance(n, ast.FunctionDef)]
     defined = []
     for cell in cells:
@@ -201,3 +205,17 @@ def test_the_operating_point_notebook_sends_each_seed_and_checks_the_sweep():
     positions = [text.index(step) for step in steps]
     assert positions == sorted(positions)
     assert "google.colab" not in text and "session.device" not in text
+
+
+def test_the_kappaset_notebook_checks_the_files_before_the_long_run():
+    text = KAPPASET.read_text()
+    steps = [
+        "kappaset.cloudsen12_sweeps(RESULTS_DIR)", "kappaset.listing(", "kappaset.table_listing(",
+        "kappaset_files.check_tiles(fetch, tiles)", "assert len(checked_tiles)",
+        "kappaset.score(", "saved=lambda paths: drive_mirror.push(", "kappaset.load(tiles",
+        "kappaset.table_bias_transfer(", "kappaset.figure_bias(",
+    ]
+    positions = [text.index(step) for step in steps]
+    assert positions == sorted(positions)
+    assert "google.colab" not in text and "session.device" not in text
+    assert "mo.ui.button" not in text and "run_button" not in text
