@@ -1,20 +1,21 @@
 # Artigo 1: a perda e a métrica decidem o ranking de nuvem e sombra no CloudSEN12+
 
-Revisão de 23/12/2026. Substitui o plano de 10/12/2026: o experimento de perda (E11) trouxe o resultado central, e o
-artigo passou a girar em torno dele.
+Revisão de 23/12/2026, com o veículo decidido (IEEE JSTARS) e as análises de robustez (E12). Substitui o plano de
+10/12/2026: o experimento de perda (E11) trouxe o resultado central, e o artigo passou a girar em torno dele.
 
-**Veredito:** pronto com pendências. Nada bloqueia, e **o que falta não exige treino novo**: duas análises sobre contagens
-que já existem, uma rodada de inferência para o ponto de operação, a validação externa e a escrita. O experimento `rgb`
-(DINOv3) e as Fases 3 e 4 (bandas) ficam para o artigo 2 e podem treinar em paralelo.
+**Veredito:** pronto com pendências. Nada bloqueia, e as pendências obrigatórias não exigem treino novo: o ponto de operação
+(código pronto, falta rodar), a validação externa, a leitura das referências e a escrita. O experimento `rgb` (DINOv3) e as
+Fases 3 e 4 (bandas) ficam para o artigo 2.
 
 **Ideia central:** este artigo mostra a quem compara ou escolhe modelos de máscara de nuvem que, no CloudSEN12+, a ordem
 entre arquiteturas em sombra muda com a perda de treino, e que o ganho de BOA de sombra da Focal Tversky é uma troca de
 precisão por revocação que o BOA mediano premia e o F1 não. A base é uma comparação controlada (4 redes × 2 perdas × 5
 seeds, mesmo protocolo, testes pareados por ROI) com as versões 1.0 a 4.0 da biblioteca OmniCloudMask como referência.
-Isso importa porque as comparações publicadas usam uma rodada por modelo e uma métrica só.
+Isso importa porque quem lê uma tabela de modelos de nuvem atribui à arquitetura uma diferença que pode vir da perda ou da
+métrica.
 
 **Tipo, leitor e veículo:** comparação de modelos com foco em avaliação; leitores de sensoriamento remoto e de visão
-computacional aplicada. Recomendado: IEEE JSTARS. Alternativas: Remote Sensing (MDPI) ou, se o texto se limitar à perda e às métricas, IEEE GRSL (5 páginas).
+computacional aplicada. **Veículo: IEEE JSTARS** (justificativa na seção 6).
 
 **Extensão:** cerca de 7.000 palavras, formato de duas colunas do IEEE, resumo de 150 a 250 palavras.
 
@@ -42,20 +43,20 @@ Títulos alternativos:
 | O ranking muda com a perda | Com Focal Tversky, OCM − Swin em sombra = −1,12 [−1,60; −0,68], p 0,004; diferença mediana −0,10; OCM vence em 48% das ROIs | E11 |
 | Cauda e falhas completas | O Swin com Focal Tversky tem a melhor cauda de sombra e 0,30% de falhas completas, contra 0,80% com entropia cruzada | E09, E11 |
 | Referência externa ao protocolo | OmniCloudMask 1.0 a 4.0 no mesmo teste | E06 |
-| Variação entre seeds | 5 seeds de cada modelo, com contagens por patch | todas |
+| **Perda × arquitetura, testada diretamente** | A Focal Tversky muda OCM − Swin em sombra em −1,90 ponto de BOA por ROI, IC com ROIs e seeds [−2,63; −1,19]; em F1 agregado, −1,33 [−2,27; −0,38] | E12 |
+| **Inversão por seed** | Com uma seed por modelo, o vencedor OCM × Swin em sombra muda em 32% das escolhas (entropia cruzada) e 4% (Focal Tversky) | E12 |
+| **Concordância entre métricas** | Em sombra, τ entre BOA mediano e F1 = −0,21 nas 8 redes; o 1º em BOA (Swin, Focal Tversky) é o 3º em F1, e o 1º em F1 (OCM, entropia cruzada) é o 5º em BOA | E12 |
+| **Tabelas exatas** | Precisão, revocação, F1 e IoU dos 16 modelos | E12, `class-metrics-all-models-l1c-test.csv` |
 | Protocolo auditado | Divisão por ROI sem vazamento; LR e checkpoint escolhidos na validação; defeito do recorte corrigido | E02, E03, E05 |
 
-### Falta, em ordem (nenhum item exige treino)
+### Falta, em ordem (só o item 3, opcional, exige treino)
 
 | # | O quê | Para quê | Custo |
 |---|---|---|---|
-| 1 | **P2b, ponto de operação.** Salvar as probabilidades de teste e validação dos modelos com as duas perdas e varrer um viés no logit de sombra. A pergunta é se a entropia cruzada com viés chega ao ponto de precisão × revocação da Focal Tversky | Decide a afirmação mais forte do artigo: a Focal Tversky só desloca o limiar, ou aprende algo diferente? | Inferência: 30 checkpoints (15 por perda) em teste e validação |
-| 2 | **P1, seeds.** Probabilidade de inversão de ranking com uma seed por modelo; menor diferença detectável com 195 ROIs | Mede o problema das comparações de uma rodada só | Nenhum: contagens no Drive |
-| 3 | **P2a, métricas.** Concordância de rankings (Kendall τ) entre BOA mediano, BOA agregado, F1, IoU e % de falhas, para todos os modelos (redes com as duas perdas e versões da biblioteca) | Mostra se a métrica muda a ordem | Nenhum |
-| 4 | **Precisão e revocação exatas** das versões da biblioteca e dos modelos R-G-NIR (hoje lidas no gráfico) | Fechar as tabelas | Nenhum: contagens no Drive |
-| 5 | **P4, validação externa.** PixBox S2 (pipeline da Fase 0 pronta; falta inferência em cena inteira), depois KappaSet (opcional; a 4.0 sai, porque treinou nele) | Responde a "um conjunto só" | Inferência |
-| 6 | **Sensibilidade ao orçamento de épocas** `[SUGESTÃO DE IA]`. Uma seed de cada rede e perda com o dobro de épocas | Responde a "subtreinado": a melhor época ficou no fim em todas as runs | 8 treinos; recomendado, não bloqueia |
-| 7 | Escolher o veículo e escrever | | |
+| 1 | **Ponto de operação.** Rodar `notebooks/05_l1c13_training/operating_point_l1c13_molab.py` | Decide se a Focal Tversky só desloca o limiar ou aprende algo diferente | Inferência de 30 checkpoints em validação e teste |
+| 2 | **Validação externa.** PixBox S2 (pipeline da Fase 0 pronta; falta inferência em cena inteira), depois KappaSet (opcional; a 4.0 sai, porque treinou nele) | Responde a "um conjunto só" | Inferência |
+| 3 | **Sensibilidade ao orçamento de épocas** `[SUGESTÃO DE IA]`. Uma seed de OCM (duas redes) e Swin, com cada perda, com o dobro de épocas | Responde a "subtreinado": a melhor época ficou no fim nas 15 runs com Focal Tversky | 6 treinos; recomendado, não bloqueia |
+| 4 | Ler na íntegra as referências marcadas, começando pelo GEO-Bench-2 | Ver seção 2 | |
 
 Complementos baratos, mantidos do plano de 10/12:
 - **Tolerância de borda:** recalcular as métricas sem uma faixa de 1 a 2 pixels em volta das bordas do rótulo. Mostra que fração dos erros de sombra, e da troca da Focal Tversky, está em bordas ambíguas.
@@ -72,18 +73,21 @@ Conjuntos externos (detalhes do plano de 10/12):
 
 ## 2. Literatura (o que muda em relação ao plano de 10/12)
 
-- **Perda em nuvem.** Trabalhos que propõem perdas para nuvem e sombra comparam a perda dentro do próprio modelo, em
-  rodada única: a Filtered Jaccard Loss ([Mohajerani 2021](https://doi.org/10.1109/JSTARS.2021.3070786), não lido na
+- **Perda em nuvem.** Trabalhos que propõem perdas para nuvem e sombra comparam a perda dentro do próprio modelo
+  `[A VERIFICAR: se repetem com várias seeds]`: a Filtered Jaccard Loss ([Mohajerani 2021](https://doi.org/10.1109/JSTARS.2021.3070786), não lido na
   íntegra) e a Lovász no CLiSA ([arXiv 2311.17475](https://doi.org/10.48550/arXiv.2311.17475), preprint, não lido na
   íntegra). Não encontrei estudo que troque só a perda entre arquiteturas, com várias seeds, e mostre o ranking mudar.
   Busca feita na web e no OpenAlex em 10 e 23/12/2026; isso não prova ineditismo.
-- **Avaliação em observação da Terra.** O PANGAEA ([Marsocci 2024](https://doi.org/10.48550/arXiv.2412.04204), preprint,
-  não lido na íntegra) e o GEO-Bench-2 ([Simumba 2025](https://doi.org/10.48550/arXiv.2511.15658), preprint, não lido na
-  íntegra) propõem protocolos padronizados para modelos geoespaciais. São o enquadramento natural deste artigo, que
-  faz o mesmo para um benchmark de nuvem e mede o efeito de perda e métrica. Antes de escrever, verificar se eles usam
-  várias seeds e que métricas reportam `[A VERIFICAR]`.
-- **Comparações no CloudSEN12.** MSCloudCAM ([arXiv 2510.10802](https://doi.org/10.48550/arXiv.2510.10802), preprint) e
-  Cloud-Adapter ([Zou 2025](https://doi.org/10.1109/TGRS.2025.3597410)) usam uma rodada por modelo.
+- **O trabalho mais próximo é o GEO-Bench-2** ([Simumba 2025](https://doi.org/10.48550/arXiv.2511.15658), preprint). Ele inclui o
+  CloudSEN12+, com os mesmos 535 patches de validação e 975 de teste, busca o LR por modelo e retreina com várias seeds. O nosso
+  protocolo segue o dele (`train/protocol.py`). Portanto, o artigo **não pode** dizer que ninguém usa várias seeds no CloudSEN12+.
+  Conferido em 23/12/2026 por um resumo automático do PDF: 5 seeds, um índice de Jaccard multiclasse por conjunto, sem sombra à parte, e
+  ablações que não variam a perda nem a métrica. O que este artigo acrescenta é exatamente isso: o efeito da perda e da métrica
+  na ordem dos modelos, com sombra à parte. `[A VERIFICAR: ler na íntegra; publicado no TMLR em 2026]`
+- **PANGAEA** ([Marsocci 2024](https://doi.org/10.48550/arXiv.2412.04204), preprint, não lido na íntegra): protocolo padronizado para
+  modelos geoespaciais.
+- **Comparações específicas de nuvem no CloudSEN12.** MSCloudCAM ([arXiv 2510.10802](https://doi.org/10.48550/arXiv.2510.10802),
+  preprint) e Cloud-Adapter ([Zou 2025](https://doi.org/10.1109/TGRS.2025.3597410)) usam uma rodada por modelo.
 - **Métricas e variância em geral:** [Maier-Hein 2024](https://doi.org/10.1038/s41592-023-02151-z),
   [Reinke 2024](https://doi.org/10.1038/s41592-023-02150-0) e [Bouthillier 2021](https://doi.org/10.48550/arXiv.2103.03098),
   os três não lidos na íntegra. Em nuvem, [López-Puigdollers 2021](https://doi.org/10.3390/rs13050992) treinou 10 cópias
@@ -102,9 +106,9 @@ Função: o leitor entende que a ordem entre modelos de nuvem depende de escolha
 não controlam.
 
 - P1: sombra é a classe mais rara e mais difícil, e é onde os modelos mais diferem `[FONTE: CMIX, Skakun 2022, não lido na íntegra]` `[AUTOR: E07]`.
-- P2: as comparações no CloudSEN12 usam uma rodada por modelo e o BOA mediano ou o IoU `[FONTE: MSCloudCAM; Cloud-Adapter]`.
+- P2: comparações recentes de modelos de nuvem no CloudSEN12 usam uma rodada por modelo `[FONTE: MSCloudCAM; Cloud-Adapter]`.
   Portanto, uma diferença de 1 a 2 pontos não diz se vem da arquitetura, da seed, da perda ou da métrica.
-- P3: protocolos de avaliação para modelos geoespaciais existem, mas não medem o efeito da perda e da métrica numa classe rara `[FONTE: PANGAEA; GEO-Bench-2; A VERIFICAR]`.
+- P3: protocolos com várias seeds já existem e incluem o CloudSEN12+ (GEO-Bench-2), mas não medem o efeito da perda e da métrica numa classe rara `[FONTE: PANGAEA; GEO-Bench-2; A VERIFICAR]`.
 - P4: perguntas e contribuições:
   - Q1: quanto da diferença entre modelos é ruído de seed?
   - Q2: as métricas concordam?
@@ -132,24 +136,25 @@ Função: definir cada métrica e teste antes dos resultados.
 
 - P1: BOA por patch e a mediana (convenção do CloudSEN12); revocação, precisão, F1 e IoU agregados; % de falhas completas; cauda `[AUTOR]`.
 - P2: comparação pareada por ROI: bootstrap com 10.000 reamostragens, Wilcoxon, Holm `[AUTOR]`.
-- P3: inversão por seed e menor diferença detectável `[FALTA: item 2]`.
+- P3: inversão por seed, menor diferença detectável, e bootstrap que reamostra ROIs e seeds `[AUTOR: E12]`.
 - P4: varredura do viés de sombra, escolhido na validação e aplicado no teste `[FALTA: item 1]`.
 
 ### 4. Resultados (cerca de 2.300 palavras)
 Função: responder Q1 a Q4, cada uma com uma figura.
 
-- P1 (Q1, seeds): quantas comparações mudam de vencedor com uma seed só `[FALTA: item 2]`.
-- P2: com entropia cruzada, o OCM vence o Swin em sombra (+0,78 por ROI), em clear (+0,25) e em cloud (+0,32) `[AUTOR: E07]`.
+- P1 (Q1, seeds): com uma seed por modelo, o vencedor OCM × Swin em sombra muda em 32% das escolhas com entropia cruzada `[AUTOR: E12]`.
+- P2: com entropia cruzada, o OCM vence o Swin em sombra (+0,78 por ROI), em clear (+0,25) e em cloud (+0,32); em clear o BOA mediano dá o contrário (−0,16) `[AUTOR: E07, E12]`.
 - P3 (Q3): mas a Focal Tversky muda isso:
   - sobe o BOA de sombra de 0,93 a 2,83 pontos nas quatro redes, com custo de ~0,5 em clear e cloud;
-  - e deixa o Swin à frente do OCM em sombra (−1,12) `[AUTOR: E11]`.
+  - e muda OCM − Swin em sombra em −1,90 [−2,63; −1,19], já com a variação entre seeds;
+  - o Swin passa à frente na média (−1,12), mas na ROI típica há empate (mediana −0,10) `[AUTOR: E11, E12]`.
 - P4 (Q2): porque o ganho é revocação comprada com precisão:
   - a revocação sobe de 2 a 6,5 pontos e a precisão cai de 5 a 7;
-  - o F1 e o IoU de sombra ficam iguais ou caem;
+  - o F1 de sombra cai com clareza no OCM (−1,46) e no convnext (−1,42), e não muda com clareza no regnety e no Swin;
   - o BOA mediano premia a troca, o F1 não `[AUTOR: E11]`;
-  - concordância entre métricas `[FALTA: item 3]`.
+  - por isso BOA mediano e F1 não ordenam as redes igual em sombra (τ −0,21) `[AUTOR: E12]`. Figura: `sombra-seeds-e-metricas.png`.
 - P5 (Q3): a entropia cruzada com o viés ajustado reproduz o ponto da Focal Tversky? `[FALTA: item 1]`. Os dois resultados possíveis estão em "Objeção mais forte".
-- P6 (Q4): PixBox S2 e KappaSet `[FALTA: item 5]`.
+- P6 (Q4): PixBox S2 e KappaSet `[FALTA: item 2]`.
 
 ### 5. Discussão (cerca de 1.000 palavras)
 - P1: recomendações de relato:
@@ -179,7 +184,7 @@ Função: responder Q1 a Q4, cada uma com uma figura.
 Resposta: o artigo não reivindica a troca. Reivindica três medidas:
 1. o tamanho do efeito no benchmark, comparável às diferenças que os trabalhos publicados atribuem à arquitetura;
 2. que a métrica padrão do benchmark premia a troca;
-3. que ela inverte o ranking entre CNN e transformer.
+3. que ela muda a comparação entre CNN e transformer, testada como interação e com a variação entre seeds.
 
 A análise do ponto de operação (item 1) decide entre duas leituras:
 - se a entropia cruzada com viés chega ao mesmo ponto, a Focal Tversky é só um limiar, e qualquer comparação que não fixe o ponto de operação está comparando limiares;
@@ -188,8 +193,8 @@ A análise do ponto de operação (item 1) decide entre duas leituras:
 Isso entra na introdução (P3) e na seção 4 (P5).
 
 **Outras objeções:**
-- "Os modelos estão subtreinados", porque a melhor época ficou no fim. Resposta: o orçamento é igual para todos, e o item 6 testa a sensibilidade.
-- "Um conjunto só." Resposta: item 5, PixBox S2.
+- "Os modelos estão subtreinados", porque a melhor época ficou no fim. Resposta: o orçamento é igual para todos, e o item 3 testa a sensibilidade.
+- "Um conjunto só." Resposta: item 2, PixBox S2.
 
 ---
 
@@ -201,32 +206,47 @@ Isso entra na introdução (P3) e na seção 4 (P5).
   - separação de dados: OK (por ROI, auditada);
   - uso do teste: OK no treino; o viés do item 1 tem de ser escolhido só na validação;
   - comparação justa: OK (mesmo protocolo, LR buscado por rede e por perda);
-  - métrica: OK (BOA, F1, IoU, cauda), com o item 3 pendente;
-  - variação: OK (5 seeds);
+  - métrica: OK (BOA, F1, IoU, cauda, concordância em E12);
+  - variação: OK (5 seeds, nos intervalos de E12); 5 seeds ainda subestimam a variação;
   - causa do ganho: OK para a perda (E11); Pendente para limiar × aprendizado (item 1);
-  - generalização: Pendente (item 5);
+  - generalização: Pendente (item 2);
   - reprodução: OK se o repositório e as contagens forem publicados;
   - limitação L1: os modelos R-G-NIR treinaram com o recorte antigo, por isso ficam no material complementar.
 
 ---
 
-## 6. Condições de publicação
+## 6. Veículo e condições de publicação
+
+**Decisão: IEEE JSTARS.** Motivos, em ordem de peso:
+1. **Custo.** O acordo CAPES–IEEE cobre a taxa em periódicos híbridos e totalmente abertos do IEEE, para artigos aceitos entre
+   05/11/2024 e 30/10/2027 com autor correspondente de instituição participante. O JSTARS é totalmente aberto (APC de US$ 1.800
+   sem o acordo). `[A VERIFICAR: se a instituição do autor está na lista e se o JSTARS está na lista de títulos]`
+2. **Espaço.** O argumento precisa de seeds, métricas, perda, ponto de operação e validação externa. Não cabe nas 5 páginas do
+   GRSL.
+3. **Encaixe.** Já publicou a perda para nuvem e sombra mais próxima daqui (Mohajerani 2021).
+
+| Alternativa | Por que não agora |
+|---|---|
+| Remote Sensing (MDPI) | Publicou o precedente mais próximo (López-Puigdollers 2021), então é o plano B. Taxa de CHF 2.700, e não encontrei acordo da CAPES que a cubra |
+| IEEE GRSL | Máximo de 5 páginas; serve só se o artigo for reduzido à perda e às métricas |
+| IEEE TGRS | Coberto pelo acordo, mas espera contribuição de método, e aqui a contribuição é de avaliação `[SUGESTÃO DE IA]` |
 
 | Critério | Situação | O que fazer |
 |---|---|---|
-| Encaixe | Pendente | O JSTARS publica trabalho aplicado de sensoriamento remoto; confirmar com o editor ou com artigos de avaliação já publicados lá |
-| Contribuição | Pendente | Itens 1 a 3 (sem treino) |
-| Evidência | Pendente | Itens 4 e 5; ler na íntegra PANGAEA, GEO-Bench-2, Maier-Hein, Reinke, Bouthillier |
-| Viabilidade | OK | Nada exige treino novo; o item 6 tem 8 runs opcionais |
+| Encaixe | Pendente | O JSTARS publica trabalho aplicado de sensoriamento remoto; conferir com o orientador |
+| Contribuição | Pendente | Item 1, e ler o GEO-Bench-2 na íntegra para confirmar que não mede perda nem métrica |
+| Evidência | Pendente | Item 2; ler na íntegra GEO-Bench-2, PANGAEA, Maier-Hein, Reinke, Bouthillier |
+| Viabilidade | OK | Nada obrigatório exige treino novo |
 | Ética e direitos | Pendente | CloudSEN12+ CC BY; licenças do PixBox e do KappaSet; pesos V1 do OCM não comerciais (só citar) `[A VERIFICAR]` |
-| Formato | Pendente | JSTARS: duas colunas, resumo de 150–250 palavras, ORCID |
+| Formato | Pendente | Duas colunas, resumo de 150–250 palavras, ORCID; limite de páginas não consta na página do periódico `[A VERIFICAR]` |
 | Uso de IA | Pendente | O IEEE exige declarar, nos agradecimentos, o conteúdo gerado por IA, inclusive código, com o sistema e as seções |
 
 Regras consultadas em 23/12/2026:
-- [JSTARS, Information for Authors](https://www.grss-ieee.org/publications/jstars-information-for-authors/): APC de US$ 1.800;
-- [GRSL](https://www.grss-ieee.org/publications/geoscience-and-remote-sensing-letters/): no máximo 5 páginas, com cobrança nas páginas 4 e 5;
-- [Remote Sensing APC](https://www.mdpi.com/journal/remotesensing/apc): CHF 2.700;
-- [IEEE, AI-generated content](https://journals.ieeeauthorcenter.ieee.org/become-an-ieee-journal-author/publishing-ethics/guidelines-and-policies/submission-and-peer-review-policies/).
+- [JSTARS, Information for Authors](https://www.grss-ieee.org/publications/jstars-information-for-authors/);
+- [Acordo CAPES–IEEE](https://open.ieee.org/partners/capes-transformative-agreement/): não cobre páginas excedentes nem figuras em cor;
+- [GRSL](https://www.grss-ieee.org/publications/geoscience-and-remote-sensing-letters/);
+- [Remote Sensing, APC](https://www.mdpi.com/journal/remotesensing/apc);
+- [IEEE, conteúdo gerado por IA](https://journals.ieeeauthorcenter.ieee.org/become-an-ieee-journal-author/publishing-ethics/guidelines-and-policies/submission-and-peer-review-policies/).
 
 Uso de IA a declarar:
 - busca e triagem de literatura;
@@ -239,13 +259,12 @@ Uso de IA a declarar:
 
 ## 7. Antes de escrever (ordem)
 
-1. Escolher o veículo e o prazo.
-2. Item 2 (seeds) e item 3 (métricas): só contagens, posso fazer agora.
-3. Item 4 (precisão e revocação exatas das versões da biblioteca e dos R-G-NIR).
-4. Item 1 (ponto de operação): código para salvar probabilidades no notebook de avaliação, rodar no molab, depois a varredura.
-5. Item 5 (PixBox S2): inferência em cena inteira com a pontuação da Fase 0.
-6. Item 6 (épocas), se der tempo de GPU.
-7. Ler na íntegra as referências marcadas.
+1. Rodar o notebook do ponto de operação no molab (item 1).
+2. Confirmar a instituição na lista do acordo CAPES–IEEE e o veículo com o orientador.
+3. Ler o GEO-Bench-2 na íntegra, a parte do CloudSEN12+.
+4. PixBox S2: inferência em cena inteira com a pontuação da Fase 0 (item 2).
+5. Mais épocas, se der tempo de GPU (item 3).
+6. Ler as outras referências marcadas e escrever.
 
 ---
 
