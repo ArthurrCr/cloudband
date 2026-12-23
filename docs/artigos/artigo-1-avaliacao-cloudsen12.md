@@ -57,6 +57,17 @@ Títulos alternativos:
 | 6 | **Sensibilidade ao orçamento de épocas** `[SUGESTÃO DE IA]`. Uma seed de cada rede e perda com o dobro de épocas | Responde a "subtreinado": a melhor época ficou no fim em todas as runs | 8 treinos; recomendado, não bloqueia |
 | 7 | Escolher o veículo e escrever | | |
 
+Complementos baratos, mantidos do plano de 10/12:
+- **Tolerância de borda:** recalcular as métricas sem uma faixa de 1 a 2 pixels em volta das bordas do rótulo. Mostra que fração dos erros de sombra, e da troca da Focal Tversky, está em bordas ambíguas.
+- **Custo:** parâmetros, FLOPs e patches por segundo.
+- **Recurso aberto:** contagens de confusão por patch de todos os modelos, seeds e perdas, mais o código de avaliação.
+
+Conjuntos externos (detalhes do plano de 10/12):
+- **PixBox S2:** 17.351 pixels de especialista em 29 produtos L1C, 28 disponíveis (D11). Tem 1.246 pixels de sombra, 361 deles também nuvem. Sobreamostra casos difíceis. É o elo com os números publicados do OCM. Limites: amostra pontual, sem BOA por patch nem cauda. `[A VERIFICAR]` se traz as 13 bandas.
+- **PixBox L8:** 18.830 pixels em 11 produtos; só os modelos R-G-NIR rodam.
+- **KappaSet:** 9.251 sub-tiles de 1.038 produtos S2 L1C, com máscaras densas. Não é georreferenciado, então a sobreposição com o CloudSEN12+ só pode ser checada pelo ID do produto `[A VERIFICAR]`. A 4.0 treinou nele.
+- **Reserva:** Sentinel-2 Cloud Mask Catalogue ([Zenodo](https://doi.org/10.5281/zenodo.4172870)).
+
 ---
 
 ## 2. Literatura (o que muda em relação ao plano de 10/12)
@@ -77,8 +88,10 @@ Títulos alternativos:
   [Reinke 2024](https://doi.org/10.1038/s41592-023-02150-0) e [Bouthillier 2021](https://doi.org/10.48550/arXiv.2103.03098),
   os três não lidos na íntegra. Em nuvem, [López-Puigdollers 2021](https://doi.org/10.3390/rs13050992) treinou 10 cópias
   de cada modelo, mas não tratou sombra à parte nem a perda.
-- **Focal Tversky:** criada para dar mais peso à revocação ([Abraham 2019](https://doi.org/10.1109/ISBI.2019.8759329),
-  não lido na íntegra). O artigo não afirma que a troca é nova, e sim mede o que ela faz com o benchmark.
+- **Focal Tversky:**
+  - criada para dar mais peso à revocação ([Abraham 2019](https://doi.org/10.1109/ISBI.2019.8759329), não lido na íntegra; Tversky: [Salehi 2017](https://doi.org/10.1007/978-3-319-67389-9_44), não lido na íntegra);
+  - já usada no CloudSEN12+ sem ablação ([arXiv 2604.08956](https://doi.org/10.48550/arXiv.2604.08956), preprint), o que reforça a pergunta: quem a adota está comparando arquitetura ou perda?
+  - O artigo não afirma que a troca é nova, e sim mede o que ela faz com o benchmark.
 
 ---
 
@@ -256,8 +269,11 @@ Uso de IA a declarar:
 - Maier-Hein, L. et al. (2024). Metrics reloaded. Nature Methods. https://doi.org/10.1038/s41592-023-02151-z (não lido na íntegra)
 - Reinke, A. et al. (2024). Understanding metric-related pitfalls in image analysis validation. Nature Methods. https://doi.org/10.1038/s41592-023-02150-0 (não lido na íntegra)
 - Bouthillier, X. et al. (2021). Accounting for variance in machine learning benchmarks. arXiv 2103.03098. https://doi.org/10.48550/arXiv.2103.03098 (preprint, não lido na íntegra)
+- Salehi, S. S. M. et al. (2017). Tversky loss function for image segmentation using 3D fully convolutional deep networks. MLMI 2017. https://doi.org/10.1007/978-3-319-67389-9_44 (não lido na íntegra)
+- CLIPSeg com poucos dados no CloudSEN12+ (2026). arXiv 2604.08956. https://doi.org/10.48550/arXiv.2604.08956 (preprint)
+- Domnich, M. et al. (2021). KappaMask. Remote Sensing 13(20), 4100. https://doi.org/10.3390/rs13204100 (não lido na íntegra)
 - Abraham, N.; Khan, N. M. (2019). ISBI 2019. https://doi.org/10.1109/ISBI.2019.8759329 (não lido na íntegra)
 - Skakun, S. et al. (2022). CMIX. Remote Sensing of Environment. https://doi.org/10.1016/j.rse.2022.112990 (não lido na íntegra)
 - Wright, N. et al. (2025). OmniCloudMask. Remote Sensing of Environment, 114694. https://doi.org/10.1016/j.rse.2025.114694
 - Aybar, C. et al. (2022). CloudSEN12. Scientific Data. https://doi.org/10.1038/s41597-022-01878-2; Aybar, C. et al. (2024). CloudSEN12+. Data in Brief. https://doi.org/10.1016/j.dib.2024.110852
-- KappaSet (2022). Zenodo. https://zenodo.org/records/7100327; PixBox S2 (2021). Zenodo. https://zenodo.org/record/5036991
+- KappaSet (2022). Zenodo. https://zenodo.org/records/7100327; PixBox S2 (2021). Zenodo. https://zenodo.org/record/5036991; PixBox L8 (2021). Zenodo. https://zenodo.org/record/5040271
