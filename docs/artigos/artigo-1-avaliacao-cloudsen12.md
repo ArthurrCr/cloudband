@@ -57,7 +57,7 @@ Títulos alternativos:
 | # | O quê | Para quê | Custo |
 |---|---|---|---|
 | 1 | **Validação externa.** KappaSet primeiro, por ter máscaras densas: dá para ver se o efeito do viés no BOA mediano se repete e se o viés escolhido no CloudSEN12+ serve lá. PixBox S2 depois, como elo com os números publicados `[SUGESTÃO DE IA: ordem trocada depois do E13]` | Responde a "um conjunto só" | Inferência; conferir se o KappaSet traz as 13 bandas `[A VERIFICAR]` |
-| 2 | Ler na íntegra as referências marcadas, começando por Nordström 2023 e GEO-Bench-2; aprofundar a busca sobre limiar em máscaras de nuvem | Ver seção 2 | |
+| 2 | Ler na íntegra as referências marcadas, começando por Bice 2021 e PANGAEA (Nordström 2023 e GEO-Bench-2 já lidos, em `docs/literatura/`); aprofundar a busca sobre limiar em máscaras de nuvem | Ver seção 2 | |
 | 3 | **Sensibilidade ao orçamento de épocas** `[SUGESTÃO DE IA]`. Uma seed de OCM (duas redes) e Swin, com cada perda, com o dobro de épocas | Responde a "subtreinado": a melhor época ficou no fim nas 15 runs com Focal Tversky | 6 treinos; recomendado, não bloqueia |
 
 Complementos baratos, mantidos do plano de 10/12:
@@ -81,17 +81,18 @@ Conjuntos externos (detalhes do plano de 10/12):
   íntegra). Não encontrei estudo que troque só a perda entre arquiteturas, com várias seeds, e mostre o ranking mudar.
   Busca feita na web e no OpenAlex em 10 e 23/12/2026; isso não prova ineditismo.
 - **Limiar e perda já foram ligados na imagem médica, e o artigo precisa partir daí.** Nordström et al.
-  ([arXiv 2304.04116](https://doi.org/10.48550/arXiv.2304.04116), preprint, não lido na íntegra) mostram que a entropia cruzada com o
+  ([arXiv 2304.04116](https://doi.org/10.48550/arXiv.2304.04116), preprint; [ficha](../literatura/fichas/nordstrom-2023-limiar-marginal.md)) mostram que a entropia cruzada com o
   limiar certo iguala ou supera a soft-Dice. Bice et al. ([2021](https://doi.org/10.1002/acm2.13331), não lido na íntegra) mostram que o
   limiar de 0,5 costuma ser ruim e que somar uma perda Dice reduz a sensibilidade a ele. Portanto, **"a Focal Tversky só move o
   limiar" não é uma novidade geral**. O que não encontrei: isso em nuvem e sombra, com a Focal Tversky, e aplicado ao ranking
   entre arquiteturas e à métrica do benchmark. Busca na web em 23/12/2026; não prova ineditismo.
-- **O trabalho mais próximo é o GEO-Bench-2** ([Simumba 2025](https://doi.org/10.48550/arXiv.2511.15658), preprint). Ele inclui o
-  CloudSEN12+, com os mesmos 535 patches de validação e 975 de teste, busca o LR por modelo e retreina com várias seeds. O nosso
-  protocolo segue o dele (`train/protocol.py`). Portanto, o artigo **não pode** dizer que ninguém usa várias seeds no CloudSEN12+.
-  Conferido em 23/12/2026 por um resumo automático do PDF: 5 seeds, um índice de Jaccard multiclasse por conjunto, sem sombra à parte, e
-  ablações que não variam a perda nem a métrica. O que este artigo acrescenta é exatamente isso: o efeito da perda e da métrica
-  na ordem dos modelos, com sombra à parte. `[A VERIFICAR: ler na íntegra; publicado no TMLR em 2026]`
+- **O trabalho mais próximo é o GEO-Bench-2** ([Simumba 2025](https://doi.org/10.48550/arXiv.2511.15658), preprint;
+  [ficha](../literatura/fichas/simumba-2025-geo-bench-2.md), lido na íntegra). Ele inclui o CloudSEN12+ com os mesmos 535 patches de
+  validação e 975 de teste, mas só 4.000 de treino (nós usamos 8.490), busca hiperparâmetros por modelo e retreina com 5 seeds.
+  O nosso protocolo segue o dele. Portanto, o artigo **não pode** dizer que ninguém usa várias seeds no CloudSEN12+, nem que
+  ninguém mede como o ranking muda: eles medem isso para encoder congelado, decoder, bandas e LR.
+  O que este artigo acrescenta é o efeito da perda, da métrica e do ponto de operação, com sombra à parte. Eles usam um índice de
+  Jaccard só e não informam a perda.
 - **PANGAEA** ([Marsocci 2024](https://doi.org/10.48550/arXiv.2412.04204), preprint, não lido na íntegra): protocolo padronizado para
   modelos geoespaciais.
 - **Comparações específicas de nuvem no CloudSEN12.** MSCloudCAM ([arXiv 2510.10802](https://doi.org/10.48550/arXiv.2510.10802),
@@ -116,7 +117,7 @@ não controlam.
 - P1: sombra é a classe mais rara e mais difícil, e é onde os modelos mais diferem `[FONTE: CMIX, Skakun 2022, não lido na íntegra]` `[AUTOR: E07]`.
 - P2: comparações recentes de modelos de nuvem no CloudSEN12 usam uma rodada por modelo `[FONTE: MSCloudCAM; Cloud-Adapter]`.
   Portanto, uma diferença de 1 a 2 pontos não diz se vem da arquitetura, da seed, da perda ou da métrica.
-- P3: protocolos com várias seeds já existem e incluem o CloudSEN12+ (GEO-Bench-2), mas não medem o efeito da perda e da métrica numa classe rara `[FONTE: PANGAEA; GEO-Bench-2; A VERIFICAR]`.
+- P3: protocolos com várias seeds já existem e incluem o CloudSEN12+ (GEO-Bench-2) e já mostram que o ranking depende do protocolo, mas não medem a perda, a métrica nem o ponto de operação numa classe rara `[FONTE: GEO-Bench-2; PANGAEA, A VERIFICAR]`.
 - P4: perguntas e contribuições:
   - Q1: as diferenças entre modelos resistem à seed e à métrica?
   - Q2: a perda muda a separação ou só o ponto de operação?
@@ -235,8 +236,8 @@ ponto com 65% de precisão. Isso entra na introdução (P3) e na discussão (P1)
 | Critério | Situação | O que fazer |
 |---|---|---|
 | Encaixe | Pendente | O JSTARS publica trabalho aplicado de sensoriamento remoto; conferir com o orientador |
-| Contribuição | Pendente | Ler Nordström 2023 e GEO-Bench-2 na íntegra e procurar trabalhos que já comparem modelos de nuvem no mesmo ponto de operação |
-| Evidência | Pendente | Item 1; ler na íntegra GEO-Bench-2, PANGAEA, Maier-Hein, Reinke, Bouthillier |
+| Contribuição | Pendente | Procurar trabalhos que já comparem modelos de nuvem no mesmo ponto de operação |
+| Evidência | Pendente | Item 1; ler na íntegra PANGAEA, Maier-Hein, Reinke, Bouthillier |
 | Viabilidade | OK | Nada obrigatório exige treino novo |
 | Ética e direitos | Pendente | CloudSEN12+ CC BY; licenças do PixBox e do KappaSet; pesos V1 do OCM não comerciais (só citar) `[A VERIFICAR]` |
 | Formato | Pendente | Duas colunas, resumo de 150–250 palavras, ORCID; limite de páginas não consta na página do periódico `[A VERIFICAR]` |
@@ -261,7 +262,7 @@ Uso de IA a declarar:
 ## 7. Antes de escrever (ordem)
 
 1. Confirmar a instituição na lista do acordo CAPES–IEEE e o veículo com o orientador.
-2. Ler na íntegra Nordström 2023, Bice 2021 e GEO-Bench-2, e aprofundar a busca sobre ponto de operação em máscaras de nuvem.
+2. Ler na íntegra Bice 2021 e aprofundar a busca sobre ponto de operação em máscaras de nuvem.
 3. KappaSet e PixBox S2 (item 1).
 4. Mais épocas, se der tempo de GPU (item 3).
 5. Ler as outras referências marcadas e escrever.
@@ -271,18 +272,19 @@ Uso de IA a declarar:
 ## 8. Artigo 2 (dissertação): bandas e foundation models
 
 - **Experimento `rgb`:** OCM, Swin e DINOv3 ViT-L/16 de satélite em B04, B03 e B02 (pronto para treinar, D22). O DINOv3 foi publicado no TMLR em 04/2026 `[A VERIFICAR: referência final]`. Um trabalho do CVPRW 2026 relata que a versão de satélite não alcança a versão web no GEO-Bench `[A VERIFICAR: ler o original]`, por isso vale testar a versão web também `[SUGESTÃO DE IA]`.
+  **Alerta (23/12/2026):** no CloudSEN12 do GEO-Bench-2, o DINOv3 ViT-L SAT fica em ~0,61 de Jaccard e o DINOv3 ConvNeXt-L web em ~0,70 (lidos no gráfico). Decidir antes de treinar se o ConvNeXt web entra `[SUGESTÃO DE IA]`.
 - **Fase 3:** DOFA congelado, 286 combinações de três bandas, classificador linear e kNN, reflectância × embedding, LOBO.
 - **Fase 4:** retreinar as combinações vencedoras com o protocolo da Fase 2. A perda sai do artigo 1: entropia cruzada como principal, com F1 reportado.
 
 ---
 
 ## Fontes
-- Nordström, M.; Hult, H.; Maki, A. (2023). Marginal thresholding in noisy image segmentation. arXiv 2304.04116. https://doi.org/10.48550/arXiv.2304.04116 (preprint, não lido na íntegra)
+- Nordström, M.; Hult, H.; Maki, A. (2023). Marginal thresholding in noisy image segmentation. arXiv 2304.04116. https://doi.org/10.48550/arXiv.2304.04116 (preprint)
 - Bice, N. et al. (2021). A sensitivity analysis of probability maps in deep-learning-based anatomical segmentation. J Appl Clin Med Phys 22(8), 105–119. https://doi.org/10.1002/acm2.13331 (não lido na íntegra)
 - Mohajerani, S.; Saeedi, P. (2021). Cloud and cloud shadow segmentation for remote sensing imagery via filtered Jaccard loss function and parametric augmentation. IEEE JSTARS. https://doi.org/10.1109/JSTARS.2021.3070786 (não lido na íntegra)
 - CLiSA (2023). arXiv 2311.17475. https://doi.org/10.48550/arXiv.2311.17475 (preprint, não lido na íntegra)
 - Marsocci, V. et al. (2024). PANGAEA: a global and inclusive benchmark for geospatial foundation models. arXiv 2412.04204. https://doi.org/10.48550/arXiv.2412.04204 (preprint, não lido na íntegra)
-- Simumba, N. et al. (2025). GEO-Bench-2. arXiv 2511.15658. https://doi.org/10.48550/arXiv.2511.15658 (preprint, não lido na íntegra)
+- Simumba, N. et al. (2025). GEO-Bench-2. arXiv 2511.15658. https://doi.org/10.48550/arXiv.2511.15658 (preprint; também no TMLR, 2026)
 - Siméoni, O. et al. (2025). DINOv3. arXiv 2508.10104. https://doi.org/10.48550/arXiv.2508.10104 (preprint; versão no TMLR 04/2026, não lido na íntegra)
 - Zou, X. et al. (2025). Adapting vision foundation models for robust cloud segmentation in remote sensing images. IEEE TGRS. https://doi.org/10.1109/TGRS.2025.3597410
 - MSCloudCAM (2025). arXiv 2510.10802. https://doi.org/10.48550/arXiv.2510.10802 (preprint)

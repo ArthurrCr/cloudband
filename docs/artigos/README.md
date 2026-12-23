@@ -12,6 +12,6 @@ Marcas usadas nos planos:
 
 | Arquivo | Artigo | Situação |
 |---|---|---|
-| [artigo-1-avaliacao-cloudsen12.md](artigo-1-avaliacao-cloudsen12.md) | Quanto de um benchmark de nuvem é sinal? Seeds, métricas e ponto de operação no CloudSEN12+ | Pronto com pendências |
+| [artigo-1-avaliacao-cloudsen12.md](artigo-1-avaliacao-cloudsen12.md) | Em sombra, o ponto de operação explica o ranking no CloudSEN12+ | Pronto com pendências |
 
 O estudo de combinações de bandas e o uso de foundation models estão descritos na seção "Plano da dissertação" do artigo 1 e devem virar o artigo 2.
