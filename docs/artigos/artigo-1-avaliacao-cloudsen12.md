@@ -1,204 +1,279 @@
-# Plano de artigo: quanto de um benchmark de nuvem é sinal?
+# Artigo 1: a perda e a métrica decidem o ranking de nuvem e sombra no CloudSEN12+
 
-**Veredito:** pronto com pendências. Nada bloqueia: os dados e os checkpoints existem, e as pendências são análises baratas e uma ablação de perda. O estudo completo de bandas e o foundation model ficam para a dissertação (última seção).
+Revisão de 23/12/2026. Substitui o plano de 10/12/2026: o experimento de perda (E11) trouxe o resultado central, e o
+artigo passou a girar em torno dele.
 
-**Ideia central:** este artigo mostra a quem compara ou escolhe modelos de máscara de nuvem [pergunta: quanto das diferenças reportadas no CloudSEN12+ sobrevive à variação entre seeds, à troca de métrica e ao ajuste do ponto de operação], com base em modelos treinados sob o mesmo protocolo (5 seeds), nas versões 1.0 a 4.0 da biblioteca OmniCloudMask, em testes pareados por ROI e em um conjunto externo. Isso importa porque as comparações publicadas usam uma rodada por modelo e o BOA mediano, e uma conclusão do tipo "o modelo A é melhor em sombra" pode refletir só a seed ou o limiar de decisão.
+**Veredito:** pronto com pendências. Nada bloqueia, e **o que falta não exige treino novo**: duas análises sobre contagens
+que já existem, uma rodada de inferência para o ponto de operação, a validação externa e a escrita. O experimento `rgb`
+(DINOv3) e as Fases 3 e 4 (bandas) ficam para o artigo 2 e podem treinar em paralelo.
 
-**Tipo, leitor e veículo:** comparação de modelos com foco em avaliação. Leitores: sensoriamento remoto e visão computacional aplicada. Veículo a definir: artigo completo no IEEE JSTARS ou no Remote Sensing (MDPI); se o texto for cortado para as perguntas 1 e 2, uma nota no IEEE GRSL `[A VERIFICAR: escopo, limite, taxas e política de IA]`.
+**Ideia central:** este artigo mostra a quem compara ou escolhe modelos de máscara de nuvem que, no CloudSEN12+, a ordem
+entre arquiteturas em sombra muda com a perda de treino, e que o ganho de BOA de sombra da Focal Tversky é uma troca de
+precisão por revocação que o BOA mediano premia e o F1 não. A base é uma comparação controlada (4 redes × 2 perdas × 5
+seeds, mesmo protocolo, testes pareados por ROI) com as versões 1.0 a 4.0 da biblioteca OmniCloudMask como referência.
+Isso importa porque as comparações publicadas usam uma rodada por modelo e uma métrica só.
 
-**Extensão:** cerca de 7.000 palavras em artigo completo.
+**Tipo, leitor e veículo:** comparação de modelos com foco em avaliação; leitores de sensoriamento remoto e de visão
+computacional aplicada. Recomendado: IEEE JSTARS. Alternativas: Remote Sensing (MDPI) ou, se o texto se limitar à perda e às métricas, IEEE GRSL (5 páginas).
+
+**Extensão:** cerca de 7.000 palavras, formato de duas colunas do IEEE, resumo de 150 a 250 palavras.
 
 **Suposições:**
 - artigo em inglês;
-- L1C como nível principal;
-- regnety U-Net como rede das ablações, por ser barata e por empatar com o Swin `[AUTOR]`.
+- resultado principal nas 13 bandas em L1C, que treinaram com o recorte corrigido;
+- R-G-NIR como material complementar, com a limitação L1 declarada.
 
 Títulos alternativos:
-- "How much of a cloud segmentation benchmark is signal? Seeds, metrics and operating points on CloudSEN12+"
-- "Controlled, multi-seed evaluation of cloud and cloud-shadow segmentation on CloudSEN12+"
+- "The loss decides the leaderboard: controlled, multi-seed evaluation of cloud and cloud-shadow segmentation on CloudSEN12+"
+- "What a cloud-shadow benchmark rewards: seeds, metrics and losses on CloudSEN12+"
 
-## Perguntas e o que fortalece cada uma
+---
 
-O texto anterior era simples porque só relatava resultados. A versão abaixo transforma cada resultado em uma pergunta com um teste que pode dar errado. Isso é o que um parecerista procura.
+## 1. O que já temos e o que falta
 
-| # | Pergunta | Análise | Custo |
+### Já temos
+
+| Resultado | Números | Onde |
+|---|---|---|
+| Comparação controlada com entropia cruzada, 13 bandas | OCM − Swin por ROI: sombra +0,78 [0,42; 1,15], p < 0,0001; clear +0,25; cloud +0,32 | E07 |
+| A mesma comparação em R-G-NIR (complementar) | OCM − Swin em sombra +1,73 por ROI | E06 (recorte antigo, L1) |
+| Ablação da perda nas 4 redes | Focal Tversky − entropia cruzada em sombra: +0,93 (OCM) a +2,83 (Swin) por ROI; clear e cloud ~−0,5 | E11 |
+| A troca precisão × revocação | Sombra: revocação +2 a +6,5; precisão −5 a −7; F1 igual (Swin, 79,13 → 79,00) ou menor (OCM, 79,58 → 78,12) | E11, `class-metrics-l1c13-ce-vs-ft.csv` |
+| O ranking muda com a perda | Com Focal Tversky, OCM − Swin em sombra = −1,12 [−1,60; −0,68], p 0,004; diferença mediana −0,10; OCM vence em 48% das ROIs | E11 |
+| Cauda e falhas completas | O Swin com Focal Tversky tem a melhor cauda de sombra e 0,30% de falhas completas, contra 0,80% com entropia cruzada | E09, E11 |
+| Referência externa ao protocolo | OmniCloudMask 1.0 a 4.0 no mesmo teste | E06 |
+| Variação entre seeds | 5 seeds de cada modelo, com contagens por patch | todas |
+| Protocolo auditado | Divisão por ROI sem vazamento; LR e checkpoint escolhidos na validação; defeito do recorte corrigido | E02, E03, E05 |
+
+### Falta, em ordem (nenhum item exige treino)
+
+| # | O quê | Para quê | Custo |
 |---|---|---|---|
-| P1 | A diferença entre modelos é maior que a variação entre seeds? | Probabilidade de inversão de ranking com uma seed por modelo; menor diferença detectável com 195 ROIs e 5 seeds | Nenhum treino: usa as métricas por seed que já existem |
-| P2a | O BOA mediano ordena os modelos como F1, IoU e a cauda? | Concordância de rankings (Kendall τ) entre métricas, com os modelos treinados e as quatro versões da biblioteca | Nenhum treino |
-| P2b | Quanto do BOA de sombra muda só com o ponto de operação? | Curva de varredura de um viés no logit de sombra: BOA, F1, precisão e revocação. Viés escolhido na validação e aplicado ao teste. Comparação dos modelos no mesmo ponto de operação | Só inferência, com as probabilidades salvas; a biblioteca exporta confiança |
-| P2c | A Focal Tversky aprende algo diferente ou só muda o ponto de operação, e isso depende da arquitetura? | Ablação arquitetura × perda nas 13 bandas: regnety, convnextv2 (e o ensemble OCM formado pelos dois) e Swin-T, cada um com Focal Tversky no protocolo único, 5 seeds. As versões com entropia cruzada já existem. Depois, a mesma comparação com o viés de P2b ajustado | 15 treinos (10 sem o convnextv2, perdendo o ensemble) |
-| P3 | Sob protocolo igual, CNN contra transformer e R-G-NIR contra 13 bandas: o que resiste aos testes? | Resultados atuais com bootstrap, Wilcoxon e Holm; acrescentar RGB no regnety | Já feito, mais 5 treinos para RGB (recomendado) |
-| P4 | As conclusões de P1 a P3 valem fora do CloudSEN12+? | PixBox Sentinel-2 (pixels de especialista; único lugar com números publicados do OCM); KappaSet (máscaras densas); PixBox Landsat 8 só para os modelos R-G-NIR (troca de sensor) | Só inferência. Pipelines do PixBox já existem (Fase 0); falta a inferência em cena inteira com os nossos modelos e o leitor do KappaSet |
+| 1 | **P2b, ponto de operação.** Salvar as probabilidades de teste e validação dos modelos com as duas perdas e varrer um viés no logit de sombra. A pergunta é se a entropia cruzada com viés chega ao ponto de precisão × revocação da Focal Tversky | Decide a afirmação mais forte do artigo: a Focal Tversky só desloca o limiar, ou aprende algo diferente? | Inferência: 30 checkpoints (15 por perda) em teste e validação |
+| 2 | **P1, seeds.** Probabilidade de inversão de ranking com uma seed por modelo; menor diferença detectável com 195 ROIs | Mede o problema das comparações de uma rodada só | Nenhum: contagens no Drive |
+| 3 | **P2a, métricas.** Concordância de rankings (Kendall τ) entre BOA mediano, BOA agregado, F1, IoU e % de falhas, para todos os modelos (redes com as duas perdas e versões da biblioteca) | Mostra se a métrica muda a ordem | Nenhum |
+| 4 | **Precisão e revocação exatas** das versões da biblioteca e dos modelos R-G-NIR (hoje lidas no gráfico) | Fechar as tabelas | Nenhum: contagens no Drive |
+| 5 | **P4, validação externa.** PixBox S2 (pipeline da Fase 0 pronta; falta inferência em cena inteira), depois KappaSet (opcional; a 4.0 sai, porque treinou nele) | Responde a "um conjunto só" | Inferência |
+| 6 | **Sensibilidade ao orçamento de épocas** `[SUGESTÃO DE IA]`. Uma seed de cada rede e perda com o dobro de épocas | Responde a "subtreinado": a melhor época ficou no fim em todas as runs | 8 treinos; recomendado, não bloqueia |
+| 7 | Escolher o veículo e escrever | | |
 
-Complementos baratos, que reforçam sem mudar o foco:
-- **Tolerância de borda:** recalcular as métricas ignorando uma faixa de 1 a 2 pixels em volta das bordas do rótulo e medir que fração dos erros de sombra está ali. Isso separa erro do modelo de ambiguidade da anotação.
-- **Custo:** parâmetros, FLOPs e patches por segundo de cada modelo.
-- **Recurso aberto:** publicar as contagens de confusão por patch de todos os modelos e seeds, junto com o código de avaliação. Assim, qualquer um recalcula qualquer métrica sem treinar nada. Isso também vira contribuição.
+Complementos baratos, mantidos do plano de 10/12:
+- **Tolerância de borda:** recalcular as métricas sem uma faixa de 1 a 2 pixels em volta das bordas do rótulo. Mostra que fração dos erros de sombra, e da troca da Focal Tversky, está em bordas ambíguas.
+- **Custo:** parâmetros, FLOPs e patches por segundo.
+- **Recurso aberto:** contagens de confusão por patch de todos os modelos, seeds e perdas, mais o código de avaliação.
 
-Total de treinos novos: de 15 a 20 rodadas (Focal Tversky em três redes, mais RGB). O resto é inferência e análise.
+Conjuntos externos (detalhes do plano de 10/12):
+- **PixBox S2:** 17.351 pixels de especialista em 29 produtos L1C, 28 disponíveis (D11). Tem 1.246 pixels de sombra, 361 deles também nuvem. Sobreamostra casos difíceis. É o elo com os números publicados do OCM. Limites: amostra pontual, sem BOA por patch nem cauda. `[A VERIFICAR]` se traz as 13 bandas.
+- **PixBox L8:** 18.830 pixels em 11 produtos; só os modelos R-G-NIR rodam.
+- **KappaSet:** 9.251 sub-tiles de 1.038 produtos S2 L1C, com máscaras densas. Não é georreferenciado, então a sobreposição com o CloudSEN12+ só pode ser checada pelo ID do produto `[A VERIFICAR]`. A 4.0 treinou nele.
+- **Reserva:** Sentinel-2 Cloud Mask Catalogue ([Zenodo](https://doi.org/10.5281/zenodo.4172870)).
 
-## O que a literatura já cobre
+---
 
-**Variância e métricas em geral.**
-- Há recomendações gerais de escolha de métrica para análise de imagens ([Maier-Hein 2024](https://doi.org/10.1038/s41592-023-02151-z), não lido na íntegra) e um catálogo de armadilhas de métrica, como a dependência da prevalência da classe ([Reinke 2024](https://doi.org/10.1038/s41592-023-02150-0), não lido na íntegra).
-- A variância de treino em benchmarks de aprendizado de máquina também já foi estudada ([Bouthillier 2021](https://doi.org/10.48550/arXiv.2103.03098), preprint, não lido na íntegra).
-- O que falta é quantificar isso para máscaras de nuvem e sombra, que é o que este artigo faz.
+## 2. Literatura (o que muda em relação ao plano de 10/12)
 
-**Variância em nuvem.**
-- [López-Puigdollers 2021](https://doi.org/10.3390/rs13050992) treinou 10 cópias de cada modelo no Landsat-8 e observou que isso contrasta com a prática de reportar o melhor caso. É o precedente mais próximo.
-- Esse estudo não trata sombra como classe separada, nem ponto de operação ou concordância entre métricas.
+- **Perda em nuvem.** Trabalhos que propõem perdas para nuvem e sombra comparam a perda dentro do próprio modelo, em
+  rodada única: a Filtered Jaccard Loss ([Mohajerani 2021](https://doi.org/10.1109/JSTARS.2021.3070786), não lido na
+  íntegra) e a Lovász no CLiSA ([arXiv 2311.17475](https://doi.org/10.48550/arXiv.2311.17475), preprint, não lido na
+  íntegra). Não encontrei estudo que troque só a perda entre arquiteturas, com várias seeds, e mostre o ranking mudar.
+  Busca feita na web e no OpenAlex em 10 e 23/12/2026; isso não prova ineditismo.
+- **Avaliação em observação da Terra.** O PANGAEA ([Marsocci 2024](https://doi.org/10.48550/arXiv.2412.04204), preprint,
+  não lido na íntegra) e o GEO-Bench-2 ([Simumba 2025](https://doi.org/10.48550/arXiv.2511.15658), preprint, não lido na
+  íntegra) propõem protocolos padronizados para modelos geoespaciais. São o enquadramento natural deste artigo, que
+  faz o mesmo para um benchmark de nuvem e mede o efeito de perda e métrica. Antes de escrever, verificar se eles usam
+  várias seeds e que métricas reportam `[A VERIFICAR]`.
+- **Comparações no CloudSEN12.** MSCloudCAM ([arXiv 2510.10802](https://doi.org/10.48550/arXiv.2510.10802), preprint) e
+  Cloud-Adapter ([Zou 2025](https://doi.org/10.1109/TGRS.2025.3597410)) usam uma rodada por modelo.
+- **Métricas e variância em geral:** [Maier-Hein 2024](https://doi.org/10.1038/s41592-023-02151-z),
+  [Reinke 2024](https://doi.org/10.1038/s41592-023-02150-0) e [Bouthillier 2021](https://doi.org/10.48550/arXiv.2103.03098),
+  os três não lidos na íntegra. Em nuvem, [López-Puigdollers 2021](https://doi.org/10.3390/rs13050992) treinou 10 cópias
+  de cada modelo, mas não tratou sombra à parte nem a perda.
+- **Focal Tversky:**
+  - criada para dar mais peso à revocação ([Abraham 2019](https://doi.org/10.1109/ISBI.2019.8759329), não lido na íntegra; Tversky: [Salehi 2017](https://doi.org/10.1007/978-3-319-67389-9_44), não lido na íntegra);
+  - já usada no CloudSEN12+ sem ablação ([arXiv 2604.08956](https://doi.org/10.48550/arXiv.2604.08956), preprint), o que reforça a pergunta: quem a adota está comparando arquitetura ou perda?
+  - O artigo não afirma que a troca é nova, e sim mede o que ela faz com o benchmark.
 
-**Comparações no CloudSEN12.**
-- MSCloudCAM ([arXiv 2510.10802](https://doi.org/10.48550/arXiv.2510.10802), preprint) e Cloud-Adapter ([Zou 2025](https://doi.org/10.1109/TGRS.2025.3597410)) reportam uma rodada por modelo, sem variância ou testes.
-- O Cloud-Adapter fixa a semente em 42.
+---
 
-**Focal Tversky.**
-- Foi criada para desbalanceamento ([Abraham 2019](https://doi.org/10.1109/ISBI.2019.8759329), não lido na íntegra; [Salehi 2017](https://doi.org/10.1007/978-3-319-67389-9_44), não lido na íntegra).
-- Já é usada no CloudSEN12+ sem ablação ([arXiv 2604.08956](https://doi.org/10.48550/arXiv.2604.08956), preprint).
-- Aqui ela é o caso de estudo de P2c, não a contribuição.
-
-**Conjuntos externos.**
-- **PixBox Sentinel-2:** 17.351 pixels classificados por especialista em 29 produtos L1C ([Zenodo](https://zenodo.org/record/5036991)); 28 cenas estão disponíveis (DIVERGENCES D11).
-  - Sombra é um atributo independente da nuvem: 1.246 pixels de sombra, 361 deles também nuvem `[AUTOR: pixbox_classes.md]`.
-  - O PixBox sobreamostra casos difíceis de propósito `[AUTOR: cmix_protocol.md]`.
-  - O artigo do OCM reporta resultados no PixBox, então ele é o elo com os números publicados. A Fase 0 já pontuou a biblioteca nele `[AUTOR]`.
-  - Limites: amostra pontual (sem BOA por patch, cauda ou borda), só 28 cenas para testes pareados e poucos pixels de sombra.
-  - `[A VERIFICAR]` se o arquivo do Zenodo traz as 13 bandas ou só as usadas na Fase 0.
-- **PixBox Landsat 8:** 18.830 pixels em 11 produtos ([Zenodo](https://zenodo.org/record/5040271)), com pipeline já pronta. Só os modelos R-G-NIR rodam em Landsat, o que testa a portabilidade, que é o argumento a favor de R-G-NIR.
-- **KappaSet:** 9.251 sub-tiles rotulados de 1.038 produtos Sentinel-2 L1C, em várias regiões do mundo ([Zenodo](https://zenodo.org/records/7100327)), do grupo do KappaMask ([Domnich 2021](https://doi.org/10.3390/rs13204100), não lido na íntegra).
-  - Máscaras densas, então dá para repetir a análise por patch.
-  - Os sub-tiles não têm georreferência, então a sobreposição com o CloudSEN12+ só pode ser checada pelos IDs dos produtos `[A VERIFICAR]`.
-  - Os pesos V4 do OCM foram treinados com o KappaSet `[AUTOR: notas_tecnicas_implementacao.md]`, então a versão 4.0 sai da comparação nele.
-- **Reserva:** o Sentinel-2 Cloud Mask Catalogue (513 subcenas a 20 m, classes clear, nuvem e sombra) ([Zenodo](https://doi.org/10.5281/zenodo.4172870)).
-
-Busca feita no OpenAlex e na web em 10/12/2026. Não encontrei estudo que quantifique a variação entre seeds e o efeito do ponto de operação em sombra no CloudSEN12+, o que não prova ineditismo.
-
-## Roteiro
+## 3. Roteiro
 
 ### 1. Introdução (cerca de 900 palavras)
-Função: o leitor entende que as comparações atuais podem não sustentar o que afirmam.
-- P1: sombra é a classe mais difícil e mais rara, e é onde os modelos mais diferem `[FONTE: CMIX, Skakun 2022, não lido na íntegra]` `[AUTOR]`.
-- P2: os trabalhos no CloudSEN12 comparam uma rodada por modelo pelo BOA mediano ou pelo IoU `[FONTE: MSCloudCAM; Cloud-Adapter]`.
-- P3: em visão computacional, já se sabe que seed e métrica mudam conclusões `[FONTE: Bouthillier 2021; Reinke 2024]`, mas isso não foi medido para nuvem e sombra no Sentinel-2.
-- P4: perguntas P1 a P4 e contribuições:
-  - medição da variância e do efeito do ponto de operação;
-  - comparação controlada entre CNN e transformer e entre conjuntos de bandas;
-  - teste externo;
-  - protocolo de relato e dados abertos.
+Função: o leitor entende que a ordem entre modelos de nuvem depende de escolhas de treino e avaliação que os trabalhos
+não controlam.
 
-### 2. Dados, modelos e protocolo (cerca de 1.300 palavras)
+- P1: sombra é a classe mais rara e mais difícil, e é onde os modelos mais diferem `[FONTE: CMIX, Skakun 2022, não lido na íntegra]` `[AUTOR: E07]`.
+- P2: as comparações no CloudSEN12 usam uma rodada por modelo e o BOA mediano ou o IoU `[FONTE: MSCloudCAM; Cloud-Adapter]`.
+  Portanto, uma diferença de 1 a 2 pontos não diz se vem da arquitetura, da seed, da perda ou da métrica.
+- P3: protocolos de avaliação para modelos geoespaciais existem, mas não medem o efeito da perda e da métrica numa classe rara `[FONTE: PANGAEA; GEO-Bench-2; A VERIFICAR]`.
+- P4: perguntas e contribuições:
+  - Q1: quanto da diferença entre modelos é ruído de seed?
+  - Q2: as métricas concordam?
+  - Q3: o que a perda muda, e se isso é só ponto de operação;
+  - Q4: as conclusões valem fora do CloudSEN12+?
+  - mais o protocolo de relato e as contagens por patch abertas.
+
+### 2. Dados e protocolo (cerca de 1.200 palavras)
 Função: mostrar que a comparação é justa e reprodutível.
-- P1: CloudSEN12+ com p509 de alta qualidade (8.490 / 535 / 975); divisão por ROI auditada; correção do recorte `[AUTOR: DIVERGENCES D17]`.
-- P2: KappaSet como teste externo e o mapeamento de classes (semitransparente para nuvem fina) `[FALTA]`.
-- P3: modelos:
-  - OCM (ensemble), regnety U-Net e Swin-T + UPerNet, todos com a mesma receita;
-  - RegNetZ com Focal Tversky;
-  - versões 1.0 a 4.0 da biblioteca como referência externa, sem controle de receita `[AUTOR]`.
-- P4: protocolo único: fine-tune em 15 + 15 épocas, busca de LR, lote efetivo de 128, 5 seeds; LR e checkpoint escolhidos na validação `[AUTOR: configuracoes_de_treino.md]`.
+
+- P1: CloudSEN12+ p509 de alta qualidade (8.490 / 535 / 975 patches; 195 ROIs no teste). Divisão por ROI auditada, sem vazamento. Recorte de 509 corrigido `[AUTOR: E02, E05]`.
+- P2: redes:
+  - regnety_004 e convnextv2_nano em U-Net, e o ensemble dos dois (OCM);
+  - Swin-T + UPerNet;
+  - 13 bandas L1C, primeira camada adaptada pelo timm `[AUTOR: E07, D18]`.
+- P3: protocolo único (ADR-0023 rev. 2):
+  - fine_tune 15 + 15 épocas, lote efetivo 128, aumentos do OCM;
+  - LR buscado por rede e por perda, na validação; checkpoint pela menor perda de validação;
+  - 5 seeds `[AUTOR: E03, E04, E11]`.
+- P4: as duas perdas: entropia cruzada e Focal Tversky (α 0,3, β 0,7, γ 0,75), as duas com os pixels sem dado fora da soma `[AUTOR: D21]`.
+- P5: referência externa: OmniCloudMask 1.0 a 4.0 rodados no mesmo teste. Não fazem parte da comparação controlada `[AUTOR: E06, D20]`.
 
 ### 3. Avaliação (cerca de 900 palavras)
 Função: definir cada métrica e teste antes dos resultados.
-- P1: BOA por patch e mediana (convenção CloudSEN12); precisão, revocação, F1 e IoU agregados e por patch; cauda e falhas completas; falsos alarmes `[AUTOR: código pronto]`.
-- P2: testes pareados por ROI: bootstrap com 10.000 reamostragens, Wilcoxon e correção de Holm `[AUTOR]`.
-- P3: probabilidade de inversão por seed e menor diferença detectável `[FALTA]`.
-- P4: varredura do ponto de operação e regra de escolha na validação `[FALTA]`.
 
-### 4. Resultados (cerca de 2.200 palavras)
-Função: responder P1 a P4, cada pergunta com uma figura.
-- P1 (seeds): quantas comparações mudam de vencedor com uma seed só `[FALTA]`.
-- P2a (métricas): o quanto os rankings por BOA, F1, IoU e cauda concordam `[FALTA]`.
-- P2b (ponto de operação):
-  - o quanto o BOA de sombra varia sem retreino, e como os modelos se comparam no mesmo ponto de operação `[FALTA]`;
-  - já sabemos que o ganho de BOA da RegNetZ vem com F1 empatado `[AUTOR]`.
-- P2c (perda): o que a Focal Tversky muda depois de ajustado o ponto de operação `[FALTA]`.
-- P3 (comparação controlada):
-  - CNN contra transformer e R-G-NIR contra 13 bandas, com intervalos e testes `[AUTOR]`;
-  - RGB `[FALTA]`.
-- P4 (externo): as ordens e conclusões se repetem no KappaSet? `[FALTA]`
+- P1: BOA por patch e a mediana (convenção do CloudSEN12); revocação, precisão, F1 e IoU agregados; % de falhas completas; cauda `[AUTOR]`.
+- P2: comparação pareada por ROI: bootstrap com 10.000 reamostragens, Wilcoxon, Holm `[AUTOR]`.
+- P3: inversão por seed e menor diferença detectável `[FALTA: item 2]`.
+- P4: varredura do viés de sombra, escolhido na validação e aplicado no teste `[FALTA: item 1]`.
+
+### 4. Resultados (cerca de 2.300 palavras)
+Função: responder Q1 a Q4, cada uma com uma figura.
+
+- P1 (Q1, seeds): quantas comparações mudam de vencedor com uma seed só `[FALTA: item 2]`.
+- P2: com entropia cruzada, o OCM vence o Swin em sombra (+0,78 por ROI), em clear (+0,25) e em cloud (+0,32) `[AUTOR: E07]`.
+- P3 (Q3): mas a Focal Tversky muda isso:
+  - sobe o BOA de sombra de 0,93 a 2,83 pontos nas quatro redes, com custo de ~0,5 em clear e cloud;
+  - e deixa o Swin à frente do OCM em sombra (−1,12) `[AUTOR: E11]`.
+- P4 (Q2): porque o ganho é revocação comprada com precisão:
+  - a revocação sobe de 2 a 6,5 pontos e a precisão cai de 5 a 7;
+  - o F1 e o IoU de sombra ficam iguais ou caem;
+  - o BOA mediano premia a troca, o F1 não `[AUTOR: E11]`;
+  - concordância entre métricas `[FALTA: item 3]`.
+- P5 (Q3): a entropia cruzada com o viés ajustado reproduz o ponto da Focal Tversky? `[FALTA: item 1]`. Os dois resultados possíveis estão em "Objeção mais forte".
+- P6 (Q4): PixBox S2 e KappaSet `[FALTA: item 5]`.
 
 ### 5. Discussão (cerca de 1.000 palavras)
 - P1: recomendações de relato:
   - várias seeds;
   - testes pareados por região;
-  - precisão e revocação por classe;
-  - ponto de operação fixado na validação;
-  - cauda junto com a mediana.
-- P2: o que muda para quem escolhe um modelo, com o custo da tabela de custo como critério extra.
+  - precisão e revocação por classe junto do BOA;
+  - perda e ponto de operação declarados;
+  - cauda junto da mediana `[SUGESTÃO DE IA]`.
+- P2: para quem escolhe um modelo, a perda pesa mais que a arquitetura na sombra, e o custo de cada erro decide a perda.
+  Um mascaramento conservador quer revocação, uma análise de séries quer precisão `[SUGESTÃO DE IA]`.
 - P3: limites:
+  - um conjunto de treino;
   - L1C;
-  - dois conjuntos de dados;
-  - modelos de tamanho pequeno a médio;
+  - redes pequenas a médias;
+  - melhor época no fim do orçamento;
   - versões da biblioteca sem receita controlada.
 
 ### 6. Conclusão (cerca de 300 palavras)
-- P1: a resposta curta a P1 a P4 e o protocolo de relato recomendado.
+- P1: respostas curtas a Q1–Q4 e o protocolo de relato.
 
-## Objeção mais forte
-"Isso é crítica de métrica genérica; a literatura de métricas já diz isso."
+---
 
-Resposta: o artigo mede o tamanho do efeito em um benchmark de nuvem específico, contra as diferenças que os trabalhos publicados reportam. Ele também testa fora do domínio e entrega um protocolo e dados reutilizáveis. A comparação controlada entre CNN e transformer é um resultado de domínio, não de método. Isso entra na introdução (P3) e na discussão (P1).
+## 4. Objeção mais forte
 
-Segunda objeção: "ajustar o limiar é trivial". Resposta: é trivial de fazer, mas ninguém fixa o ponto de operação ao comparar modelos de nuvem, então diferenças de BOA misturam qualidade do modelo com calibração. O artigo mede o tamanho dessa mistura.
+**"A Focal Tversky com β > α foi feita para trocar precisão por revocação; isso não é novidade."**
 
-## Verificações de IA
-- **Contribuição principal:** comparação de modelos com foco em avaliação. Com isso, sabemos quanto das diferenças no CloudSEN12+ é sinal, e como relatar para que a próxima comparação seja confiável.
-- **O que continua válido com novos modelos:** o protocolo, as medidas de variância e de ponto de operação, e os dados por patch publicados. Valem para qualquer modelo novo.
+Resposta: o artigo não reivindica a troca. Reivindica três medidas:
+1. o tamanho do efeito no benchmark, comparável às diferenças que os trabalhos publicados atribuem à arquitetura;
+2. que a métrica padrão do benchmark premia a troca;
+3. que ela inverte o ranking entre CNN e transformer.
+
+A análise do ponto de operação (item 1) decide entre duas leituras:
+- se a entropia cruzada com viés chega ao mesmo ponto, a Focal Tversky é só um limiar, e qualquer comparação que não fixe o ponto de operação está comparando limiares;
+- se não chega, a perda muda o que o modelo aprende, e isso também é resultado.
+
+Isso entra na introdução (P3) e na seção 4 (P5).
+
+**Outras objeções:**
+- "Os modelos estão subtreinados", porque a melhor época ficou no fim. Resposta: o orçamento é igual para todos, e o item 6 testa a sensibilidade.
+- "Um conjunto só." Resposta: item 5, PixBox S2.
+
+---
+
+## 5. Verificações de IA
+
+- **Contribuição principal:** comparação de modelos com foco em avaliação. Com isso, agora sabemos que no CloudSEN12+ a perda e a métrica mudam a ordem entre arquiteturas em sombra, e quanto.
+- **O que continua válido com novos modelos:** o protocolo de relato, a análise de ponto de operação e as contagens por patch abertas, que servem para reavaliar qualquer modelo novo.
 - **Riscos de evidência:**
-  - separação de dados: OK (divisão por ROI auditada);
-  - uso do teste: OK no treino; Pendente na varredura de P2b, porque o viés precisa ser escolhido só na validação;
-  - comparação justa: OK no protocolo; a RegNetZ usa outra receita, e P2c resolve isso;
+  - separação de dados: OK (por ROI, auditada);
+  - uso do teste: OK no treino; o viés do item 1 tem de ser escolhido só na validação;
+  - comparação justa: OK (mesmo protocolo, LR buscado por rede e por perda);
+  - métrica: OK (BOA, F1, IoU, cauda), com o item 3 pendente;
   - variação: OK (5 seeds);
-  - causa do ganho: Pendente (P2c). A RegNetZ difere em arquitetura, receita (sem aumento de dados, Adam, lote 4) e perda, por isso a ablação usa o protocolo único;
-  - generalização: Pendente (P4);
-  - reprodução: OK, se o repositório e os dados por patch forem publicados.
+  - causa do ganho: OK para a perda (E11); Pendente para limiar × aprendizado (item 1);
+  - generalização: Pendente (item 5);
+  - reprodução: OK se o repositório e as contagens forem publicados;
+  - limitação L1: os modelos R-G-NIR treinaram com o recorte antigo, por isso ficam no material complementar.
 
-## Condições de publicação
+---
+
+## 6. Condições de publicação
 
 | Critério | Situação | O que fazer |
 |---|---|---|
-| Encaixe | Pendente | Escolher o veículo e ler escopo e normas |
-| Contribuição | Pendente | Rodar P1, P2a e P2b, que não precisam de treino, antes de escrever |
-| Evidência | Pendente | P2c, P4, RGB; tabelas exatas |
-| Viabilidade | OK | De 15 a 20 treinos novos; o resto é inferência |
-| Ética e direitos | Pendente | CloudSEN12+ CC BY; checar a licença do KappaSet e dos pesos V1 do OCM (não comercial) `[A VERIFICAR]` |
-| Formato | Pendente | Depende do veículo |
-| Uso de IA | Pendente | Ver a política do veículo |
+| Encaixe | Pendente | O JSTARS publica trabalho aplicado de sensoriamento remoto; confirmar com o editor ou com artigos de avaliação já publicados lá |
+| Contribuição | Pendente | Itens 1 a 3 (sem treino) |
+| Evidência | Pendente | Itens 4 e 5; ler na íntegra PANGAEA, GEO-Bench-2, Maier-Hein, Reinke, Bouthillier |
+| Viabilidade | OK | Nada exige treino novo; o item 6 tem 8 runs opcionais |
+| Ética e direitos | Pendente | CloudSEN12+ CC BY; licenças do PixBox e do KappaSet; pesos V1 do OCM não comerciais (só citar) `[A VERIFICAR]` |
+| Formato | Pendente | JSTARS: duas colunas, resumo de 150–250 palavras, ORCID |
+| Uso de IA | Pendente | O IEEE exige declarar, nos agradecimentos, o conteúdo gerado por IA, inclusive código, com o sistema e as seções |
 
-Uso de IA a declarar: busca e triagem de literatura; desenho sugerido das análises; código de avaliação e treino escrito com assistência de IA (Claude), revisado e executado pelo autor; este roteiro.
+Regras consultadas em 23/12/2026:
+- [JSTARS, Information for Authors](https://www.grss-ieee.org/publications/jstars-information-for-authors/): APC de US$ 1.800;
+- [GRSL](https://www.grss-ieee.org/publications/geoscience-and-remote-sensing-letters/): no máximo 5 páginas, com cobrança nas páginas 4 e 5;
+- [Remote Sensing APC](https://www.mdpi.com/journal/remotesensing/apc): CHF 2.700;
+- [IEEE, AI-generated content](https://journals.ieeeauthorcenter.ieee.org/become-an-ieee-journal-author/publishing-ethics/guidelines-and-policies/submission-and-peer-review-policies/).
 
-## Antes de escrever (ordem sugerida)
-1. P1 e P2a, sem treino: tabela de inversões por seed e concordância de métricas. Se nada mudar entre seeds, isso também é resultado e reforça P3.
-2. P2b: salvar as probabilidades de teste e de validação dos modelos e da biblioteca, depois varrer o viés de sombra.
-3. P2c: Focal Tversky no protocolo único, 13 bandas, 5 seeds, primeiro no Swin e no regnety, depois no convnextv2.
-   - Mesmos α 0,3, β 0,7 e γ 0,75 da RegNetZ, mas com o preenchimento fora da perda, como na entropia cruzada (a RegNetZ incluía o preenchimento).
-   - Busca de LR própria, porque a escala da perda muda o LR ótimo.
-   - Checkpoint pela menor perda de validação, como no protocolo.
-4. P4:
-   - inferência em cena inteira (janela deslizante) dos nossos modelos no PixBox S2 e, para os R-G-NIR, no PixBox L8, com a pontuação pela pipeline da Fase 0;
-   - depois o KappaSet: mapear as classes, checar a sobreposição e rodar a inferência.
-5. RGB no regnety, 5 seeds.
-6. Tolerância de borda e tabela de custo.
-7. Escolher o veículo e ler as normas.
-8. Ler na íntegra Maier-Hein 2024, Reinke 2024, Bouthillier 2021 e Abraham 2019.
+Uso de IA a declarar:
+- busca e triagem de literatura;
+- desenho sugerido das análises;
+- código de treino e avaliação escrito com assistência de IA (Claude), revisado e executado pelo autor;
+- cálculo das tabelas de precisão e revocação a partir das contagens;
+- este roteiro.
 
-## Plano da dissertação (fora deste artigo)
-- **Estudo de bandas:** triagem de 10 a 15 combinações de três bandas, com motivo físico, usando o protocolo e o código deste artigo. As finalistas seguem com 5 seeds no OCM e no Swin. O RGB deste artigo já serve de ponto de partida.
-- **Foundation model:** o DINOv3 de satélite foi pré-treinado em imagens RGB da Maxar a 0,6 m (página do modelo no Hugging Face, `facebook/dinov3-vitl16-pretrain-sat493m`; [Siméoni 2025](https://doi.org/10.48550/arXiv.2508.10104), preprint, não lido na íntegra). Isso traz duas incompatibilidades com o Sentinel-2: resolução (10 m) e bandas (sem NIR). A pergunta da dissertação seria se um modelo RGB grande compensa a falta do NIR. Vale testar junto o DINOv3 web, porque um preprint recente encontrou a variante de satélite atrás da web em classificação de cenas com o modelo congelado (arXiv 2611.13849, preprint, não lido na íntegra).
-- **Artigos:** este artigo é o primeiro; o estudo de bandas, com ou sem foundation model, é o segundo.
+---
+
+## 7. Antes de escrever (ordem)
+
+1. Escolher o veículo e o prazo.
+2. Item 2 (seeds) e item 3 (métricas): só contagens, posso fazer agora.
+3. Item 4 (precisão e revocação exatas das versões da biblioteca e dos R-G-NIR).
+4. Item 1 (ponto de operação): código para salvar probabilidades no notebook de avaliação, rodar no molab, depois a varredura.
+5. Item 5 (PixBox S2): inferência em cena inteira com a pontuação da Fase 0.
+6. Item 6 (épocas), se der tempo de GPU.
+7. Ler na íntegra as referências marcadas.
+
+---
+
+## 8. Artigo 2 (dissertação): bandas e foundation models
+
+- **Experimento `rgb`:** OCM, Swin e DINOv3 ViT-L/16 de satélite em B04, B03 e B02 (pronto para treinar, D22). O DINOv3 foi publicado no TMLR em 04/2026 `[A VERIFICAR: referência final]`. Um trabalho do CVPRW 2026 relata que a versão de satélite não alcança a versão web no GEO-Bench `[A VERIFICAR: ler o original]`, por isso vale testar a versão web também `[SUGESTÃO DE IA]`.
+- **Fase 3:** DOFA congelado, 286 combinações de três bandas, classificador linear e kNN, reflectância × embedding, LOBO.
+- **Fase 4:** retreinar as combinações vencedoras com o protocolo da Fase 2. A perda sai do artigo 1: entropia cruzada como principal, com F1 reportado.
+
+---
 
 ## Fontes
-- Maier-Hein, L. et al. (2024). Metrics reloaded: recommendations for image analysis validation. Nature Methods. https://doi.org/10.1038/s41592-023-02151-z (não lido na íntegra)
-- Reinke, A. et al. (2024). Understanding metric-related pitfalls in image analysis validation. Nature Methods. https://doi.org/10.1038/s41592-023-02150-0 (não lido na íntegra)
-- Bouthillier, X. et al. (2021). Accounting for variance in machine learning benchmarks. arXiv 2103.03098. https://doi.org/10.48550/arXiv.2103.03098 (preprint, não lido na íntegra)
-- López-Puigdollers, D.; Mateo-García, G.; Gómez-Chova, L. (2021). Benchmarking deep learning models for cloud detection in Landsat-8 and Sentinel-2 images. Remote Sensing 13(5), 992. https://doi.org/10.3390/rs13050992
+- Mohajerani, S.; Saeedi, P. (2021). Cloud and cloud shadow segmentation for remote sensing imagery via filtered Jaccard loss function and parametric augmentation. IEEE JSTARS. https://doi.org/10.1109/JSTARS.2021.3070786 (não lido na íntegra)
+- CLiSA (2023). arXiv 2311.17475. https://doi.org/10.48550/arXiv.2311.17475 (preprint, não lido na íntegra)
+- Marsocci, V. et al. (2024). PANGAEA: a global and inclusive benchmark for geospatial foundation models. arXiv 2412.04204. https://doi.org/10.48550/arXiv.2412.04204 (preprint, não lido na íntegra)
+- Simumba, N. et al. (2025). GEO-Bench-2. arXiv 2511.15658. https://doi.org/10.48550/arXiv.2511.15658 (preprint, não lido na íntegra)
+- Siméoni, O. et al. (2025). DINOv3. arXiv 2508.10104. https://doi.org/10.48550/arXiv.2508.10104 (preprint; versão no TMLR 04/2026, não lido na íntegra)
 - Zou, X. et al. (2025). Adapting vision foundation models for robust cloud segmentation in remote sensing images. IEEE TGRS. https://doi.org/10.1109/TGRS.2025.3597410
 - MSCloudCAM (2025). arXiv 2510.10802. https://doi.org/10.48550/arXiv.2510.10802 (preprint)
-- CLIPSeg com poucos dados no CloudSEN12+ (2026). arXiv 2604.08956. https://doi.org/10.48550/arXiv.2604.08956 (preprint)
-- Abraham, N.; Khan, N. M. (2019). A novel focal Tversky loss function with improved attention U-Net for lesion segmentation. ISBI 2019. https://doi.org/10.1109/ISBI.2019.8759329 (não lido na íntegra)
+- López-Puigdollers, D.; Mateo-García, G.; Gómez-Chova, L. (2021). Remote Sensing 13(5), 992. https://doi.org/10.3390/rs13050992
+- Maier-Hein, L. et al. (2024). Metrics reloaded. Nature Methods. https://doi.org/10.1038/s41592-023-02151-z (não lido na íntegra)
+- Reinke, A. et al. (2024). Understanding metric-related pitfalls in image analysis validation. Nature Methods. https://doi.org/10.1038/s41592-023-02150-0 (não lido na íntegra)
+- Bouthillier, X. et al. (2021). Accounting for variance in machine learning benchmarks. arXiv 2103.03098. https://doi.org/10.48550/arXiv.2103.03098 (preprint, não lido na íntegra)
 - Salehi, S. S. M. et al. (2017). Tversky loss function for image segmentation using 3D fully convolutional deep networks. MLMI 2017. https://doi.org/10.1007/978-3-319-67389-9_44 (não lido na íntegra)
-- Domnich, M. et al. (2021). KappaMask: AI-based cloudmask processor for Sentinel-2. Remote Sensing 13(20), 4100. https://doi.org/10.3390/rs13204100 (não lido na íntegra)
-- KappaSet: Sentinel-2 KappaZeta Cloud and Cloud Shadow Masks (2022). Zenodo. https://zenodo.org/records/7100327
-- Wright, N. et al. (2025). Training sensor-agnostic deep learning models for remote sensing (OmniCloudMask). Remote Sensing of Environment, 114694. https://doi.org/10.1016/j.rse.2025.114694
-- Skakun, S. et al. (2022). Cloud Mask Intercomparison eXercise (CMIX). Remote Sensing of Environment. https://doi.org/10.1016/j.rse.2022.112990 (não lido na íntegra)
+- CLIPSeg com poucos dados no CloudSEN12+ (2026). arXiv 2604.08956. https://doi.org/10.48550/arXiv.2604.08956 (preprint)
+- Domnich, M. et al. (2021). KappaMask. Remote Sensing 13(20), 4100. https://doi.org/10.3390/rs13204100 (não lido na íntegra)
+- Abraham, N.; Khan, N. M. (2019). ISBI 2019. https://doi.org/10.1109/ISBI.2019.8759329 (não lido na íntegra)
+- Skakun, S. et al. (2022). CMIX. Remote Sensing of Environment. https://doi.org/10.1016/j.rse.2022.112990 (não lido na íntegra)
+- Wright, N. et al. (2025). OmniCloudMask. Remote Sensing of Environment, 114694. https://doi.org/10.1016/j.rse.2025.114694
 - Aybar, C. et al. (2022). CloudSEN12. Scientific Data. https://doi.org/10.1038/s41597-022-01878-2; Aybar, C. et al. (2024). CloudSEN12+. Data in Brief. https://doi.org/10.1016/j.dib.2024.110852
-- Siméoni, O. et al. (2025). DINOv3. arXiv 2508.10104. https://doi.org/10.48550/arXiv.2508.10104 (preprint, não lido na íntegra)
+- KappaSet (2022). Zenodo. https://zenodo.org/records/7100327; PixBox S2 (2021). Zenodo. https://zenodo.org/record/5036991; PixBox L8 (2021). Zenodo. https://zenodo.org/record/5040271
