@@ -1,0 +1,25 @@
+classe,perda,par,BOA mediano dif,BOA mediano % inv,faixa 1 seed,BOA medio ROI dif,BOA medio ROI % inv,F1 dif,F1 % inv,signif. mesmo sentido %,signif. sentido oposto %
+clear,CE,ocm - swin,-0.162,44.0,-0.66 a +0.30,0.246,0.0,0.28,0.0,32,0
+clear,CE,regnety - convnext,0.695,0.0,+0.24 a +1.15,0.299,4.0,0.187,20.0,96,0
+clear,CE,regnety - swin,-0.383,12.0,-0.94 a +0.24,0.044,40.0,0.032,36.0,8,8
+clear,CE,convnext - swin,-1.078,0.0,-1.59 a -0.50,-0.255,0.0,-0.156,0.0,100,0
+clear,FT,ocm - swin,-0.527,0.0,-1.38 a -0.05,-0.117,20.0,-0.085,24.0,24,0
+clear,FT,regnety - convnext,1.036,0.0,+0.01 a +1.92,0.349,4.0,0.207,24.0,84,0
+clear,FT,regnety - swin,-0.713,0.0,-1.55 a -0.14,-0.32,4.0,-0.434,4.0,84,0
+clear,FT,convnext - swin,-1.749,0.0,-2.46 a -1.16,-0.67,0.0,-0.64,0.0,100,0
+cloud,CE,ocm - swin,0.108,52.0,-0.36 a +0.80,0.32,0.0,0.502,0.0,64,0
+cloud,CE,regnety - convnext,0.975,0.0,+0.58 a +1.37,0.454,0.0,0.339,8.0,100,0
+cloud,CE,regnety - swin,0.197,32.0,-0.31 a +0.94,0.205,8.0,0.233,20.0,20,4
+cloud,CE,convnext - swin,-0.778,0.0,-1.29 a -0.03,-0.249,4.0,-0.106,24.0,96,4
+cloud,FT,ocm - swin,-0.017,44.0,-0.34 a +0.38,0.063,32.0,-0.005,48.0,52,4
+cloud,FT,regnety - convnext,1.819,0.0,+1.18 a +2.73,0.582,0.0,0.488,4.0,100,0
+cloud,FT,regnety - swin,0.317,0.0,+0.02 a +0.63,-0.033,40.0,-0.27,8.0,8,8
+cloud,FT,convnext - swin,-1.502,0.0,-2.49 a -0.77,-0.616,0.0,-0.758,0.0,100,0
+shadow,CE,ocm - swin,0.656,32.0,-0.25 a +1.74,0.783,8.0,0.444,20.0,68,0
+shadow,CE,regnety - convnext,0.387,20.0,-0.40 a +1.11,-0.089,56.0,-0.373,16.0,20,16
+shadow,CE,regnety - swin,0.258,40.0,-0.76 a +1.17,0.244,36.0,-0.818,8.0,44,20
+shadow,CE,convnext - swin,-0.129,48.0,-1.46 a +1.17,0.333,28.0,-0.445,24.0,52,16
+shadow,FT,ocm - swin,-0.336,4.0,-0.82 a +0.00,-1.118,0.0,-0.882,4.0,76,0
+shadow,FT,regnety - convnext,0.736,0.0,+0.09 a +1.27,0.467,8.0,0.553,16.0,84,0
+shadow,FT,regnety - swin,-0.152,32.0,-0.71 a +0.19,-0.581,0.0,-1.176,0.0,28,0
+shadow,FT,convnext - swin,-0.889,0.0,-1.46 a -0.42,-1.048,0.0,-1.728,0.0,96,0

@@ -1,0 +1,227 @@
+"""Operating point of the 13-band models, with cross entropy and with Focal Tversky.
+
+Question P2b of the article plan (docs/artigos/artigo-1-avaliacao-cloudsen12.md): does a
+bias on the shadow score, chosen on the validation split, take a cross-entropy model to
+the recall and precision of the Focal Tversky one? eval/operating_point.py explains the
+sweep. No training: the 30 checkpoints of l1c13 and l1c13-ft are run once on the L1C
+validation and test patches, and each seed's counts are saved as soon as it is done, so a
+session that ends goes on from the next seed.
+"""
+
+from __future__ import annotations
+
+import gc
+from collections.abc import Callable, Mapping
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import torch
+from matplotlib import pyplot as plt
+from matplotlib.figure import Figure
+
+from cloudband.eval import operating_point as sweep
+from cloudband.pipelines import l1c13_eval
+from cloudband.pipelines.l1c13_eval import (
+    EXPERIMENT,
+    FT_SUFFIX,
+    LABELS,
+    LOSS_EXPERIMENT,
+    TRAINED,
+)
+from cloudband.pipelines.phase2_eval import ENSEMBLES, check_fast_reader
+from cloudband.train.cache import LocalCache, bytes_per_sample
+from cloudband.train.experiments import Experiment
+from cloudband.train.protocol import PROTOCOL_REVISION
+
+SPLITS = ("validation", "test")
+LOSSES = {"": EXPERIMENT, FT_SUFFIX: LOSS_EXPERIMENT}
+LOSS_COLORS = {"": "#1c5cab", FT_SUFFIX: "#a8431b"}
+LOSS_NAMES = {"": "cross entropy", FT_SUFFIX: "Focal Tversky"}
+SELECTED_BY = ("median BOA", "F1")
+
+Log = Callable[[str], None]
+Sweeps = dict[tuple[str, int, str], sweep.Sweep]
+
+
+def load_tables() -> dict[str, pd.DataFrame]:
+    """The L1C validation and test splits, after checking the split sizes."""
+    from cloudband.datasets import cloudsen12 as dataset
+
+    table = dataset.load_remote(dataset.REMOTE_L1C)
+    differences = dataset.verify_split_sizes(table)
+    if differences:
+        raise ValueError(f"split sizes differ from the documented ones: {differences}")
+    return {split: dataset.select(table, split=split) for split in SPLITS}
+
+
+def build_cache(
+    directory: Path, tables: Mapping[str, pd.DataFrame], workers: int = 32, log: Log = print
+) -> LocalCache:
+    """Every band of both splits, in the cache of the 13-band evaluation."""
+    from cloudband.datasets.cloudsen12 import CROP_REVISION
+    from cloudband.datasets.fast_read import FastReader
+
+    reader = FastReader(bands=EXPERIMENT.reader_bands)
+    checked = check_fast_reader(reader, tables, EXPERIMENT.reader_bands)
+    log(f"fast reader matches GDAL on {checked} samples, {EXPERIMENT.band_count} bands")
+    cache = LocalCache(Path(directory) / f"{EXPERIMENT.name}-crop{CROP_REVISION}")
+    for split, table in tables.items():
+        cache.build(
+            split, table, read_sample=reader, workers=workers, bands_selected=True,
+            sample_bytes=bytes_per_sample(EXPERIMENT.band_count),
+        )
+    return cache
+
+
+def sweep_path(results_dir: Path, chosen: Experiment, seed: int, split: str) -> Path:
+    from cloudband.datasets.cloudsen12 import CROP_REVISION
+
+    name = f"{PROTOCOL_REVISION}-crop{CROP_REVISION}-{split}-{chosen.name}-seed{seed}.npz"
+    return Path(results_dir) / "operating_point" / name
+
+
+def run(
+    cache: LocalCache,
+    tables: Mapping[str, pd.DataFrame],
+    store,
+    results_dir: Path,
+    device: str,
+    fetch: Callable[[list[Path]], None] = lambda paths: None,
+    saved: Callable[[list[Path]], None] = lambda paths: None,
+    load: Callable[[int, Experiment], Mapping[str, torch.nn.Module]] | None = None,
+    log: Log = print,
+) -> Sweeps:
+    """The sweep of every seed, loss and split, keyed (loss suffix, seed, split).
+
+    fetch receives the checkpoints a seed needs, before they are read; saved receives the
+    files just written, to send them to the shared folder. A seed already saved is read
+    back and needs neither.
+    """
+    load = load or (lambda seed, chosen: l1c13_eval.load_members(store, seed, device, chosen))
+    sweeps: Sweeps = {}
+    for suffix, chosen in LOSSES.items():
+        for seed in chosen.protocols()[0].seeds:
+            paths = {split: sweep_path(results_dir, chosen, seed, split) for split in SPLITS}
+            missing = [split for split, path in paths.items() if not path.exists()]
+            if missing:
+                names = l1c13_eval.checkpoint_names(seed, chosen).values()
+                fetch([store.checkpoint_path(name) for name in names])
+                members = load(seed, chosen)
+                for split in missing:
+                    samples = cache.samples(split, tables[split])
+                    sweep.sweep_models(samples, members, ENSEMBLES, device).save(paths[split])
+                saved([paths[split] for split in missing])
+                del members
+                gc.collect()
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+                log(f"{chosen.name} seed {seed}: {' and '.join(missing)} swept and saved")
+            for split, path in paths.items():
+                sweeps[suffix, seed, split] = sweep.Sweep.load(path)
+    return sweeps
+
+
+def check_against_counts(sweeps: Sweeps, results_dir: Path, tolerance: float = 1e-4) -> float:
+    """Largest share of a patch whose class differs between the sweep at bias 0 and the
+    saved test counts of the evaluation. The two must agree, or the sweep read other
+    checkpoints or other patches. GPU arithmetic may move a few tied pixels."""
+    worst = 0.0
+    for suffix, chosen in LOSSES.items():
+        for seed in chosen.protocols()[0].seeds:
+            path = l1c13_eval.seed_counts_path(results_dir, seed, chosen)
+            counts = l1c13_eval.evaluation.load_counts(path)
+            found = sweeps[suffix, seed, "test"]
+            zero = int(np.flatnonzero(found.biases == 0)[0])
+            for model in found.models:
+                expected = counts[(counts["model"] == model) & (counts["experiment"] == "shadow")]
+                expected = expected.set_index("scene").loc[list(found.scenes)]
+                got = sweep.binary_counts(found.of(model)[:, zero], "shadow")
+                pixels = sum(got.values())
+                for name, values in got.items():
+                    gap = np.abs(values - expected[name].to_numpy()) / pixels
+                    worst = max(worst, float(gap.max()))
+    if worst > tolerance:
+        raise AssertionError(f"the sweep at bias 0 differs from the saved counts by {worst:.2%}")
+    return worst
+
+
+def _pairs(sweeps: Sweeps, model: str, suffix: str) -> list[tuple[np.ndarray, np.ndarray]]:
+    """(validation, test) counts of each seed of one model and loss."""
+    seeds = LOSSES[suffix].protocols()[0].seeds
+    return [
+        tuple(sweeps[suffix, seed, split].of(model) for split in SPLITS) for seed in seeds
+    ]
+
+
+def _biases(sweeps: Sweeps) -> np.ndarray:
+    return next(iter(sweeps.values())).biases
+
+
+def table_matched_recall(sweeps: Sweeps) -> pd.DataFrame:
+    """Cross entropy moved to the shadow recall of Focal Tversky, per network, on the test.
+
+    Mean over the seeds, in %. Compare "cross entropy, moved" with "Focal Tversky": equal
+    precision at equal recall means that the loss only moved the operating point.
+    """
+    names = {"base": "cross entropy", "base, moved": "cross entropy, moved",
+             "target": "Focal Tversky"}
+    tables = {}
+    for model in TRAINED:
+        table = sweep.matched_recall(
+            _pairs(sweeps, model, ""), _pairs(sweeps, model, FT_SUFFIX), _biases(sweeps)
+        )
+        tables[LABELS[model]] = table.groupby(level="model").mean().rename(index=names)
+    return pd.concat(tables, names=["network"])
+
+
+def table_best_bias(sweeps: Sweeps) -> pd.DataFrame:
+    """Every model at the bias that is best on the validation, read on the test (%).
+
+    Once for each metric it can be chosen by, next to the model as trained. Ranking models
+    each at its own best point compares the networks and not their thresholds.
+    """
+    biases, rows = _biases(sweeps), []
+    for suffix in LOSSES:
+        for model in TRAINED:
+            for seed, (validation, test) in enumerate(_pairs(sweeps, model, suffix)):
+                on_validation = sweep.curve(validation, biases)
+                on_test = sweep.curve(test, biases)
+                points = {"as trained": 0.0}
+                points |= {f"best {m}": sweep.best_bias(on_validation, m) for m in SELECTED_BY}
+                for point, bias in points.items():
+                    rows.append({
+                        "point": point, "model": LABELS[model + suffix], "seed": seed,
+                        "bias": bias, **on_test.loc[bias],
+                    })
+    table = pd.DataFrame(rows)
+    keys = ["point", "model"]
+    return table.groupby(keys, sort=False).mean(numeric_only=True).drop(columns="seed")
+
+
+def figure_curves(sweeps: Sweeps) -> Figure:
+    """Shadow precision against recall along the bias, one panel per network, both losses.
+
+    Test split, mean over the seeds at each bias; the marker is the model as trained.
+    """
+    biases = _biases(sweeps)
+    figure, axes = plt.subplots(1, len(TRAINED), figsize=(17, 4.6), sharex=True, sharey=True)
+    for ax, model in zip(axes, TRAINED, strict=True):
+        for suffix, marker, style in (("", "o", "-"), (FT_SUFFIX, "s", "--")):
+            curves = [sweep.curve(test, biases) for _, test in _pairs(sweeps, model, suffix)]
+            mean = sum(curves) / len(curves)
+            ax.plot(mean["recall"], mean["precision"], style, color=LOSS_COLORS[suffix],
+                    label=LOSS_NAMES[suffix])
+            ax.plot(*mean.loc[0.0, ["recall", "precision"]], marker, ms=8,
+                    color=LOSS_COLORS[suffix], mec="white")
+        ax.set_title(LABELS[model], fontsize=10, loc="left")
+        ax.set_xlabel("shadow recall (%)")
+        ax.set_xlim(50, 100)
+        ax.set_ylim(40, 100)
+        for spine in ("top", "right"):
+            ax.spines[spine].set_visible(False)
+    axes[0].set_ylabel("shadow precision (%)")
+    axes[0].legend(frameon=False, loc="lower left")
+    figure.tight_layout()
+    plt.close(figure)
+    return figure

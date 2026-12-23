@@ -171,3 +171,32 @@ def test_the_molab_send_cell_runs_after_the_last_figures():
     inputs = {arg.arg for arg in send.args.args}
     assert {"gallery_worst_shadow", "gallery_worst_cloud", "gallery_worst_clear",
             "gallery_hardest_shadow", "precision_recall_figure"} <= inputs
+
+OPERATING_POINT = NOTEBOOK.with_name("operating_point_l1c13_molab.py")
+
+
+def test_the_operating_point_notebook_defines_every_name_once_and_every_name_it_reads():
+    """marimo refuses a name defined by two cells, and a cell reads others' by argument."""
+    tree = ast.parse(OPERATING_POINT.read_text())
+    cells = [n for n in tree.body if isinstance(n, ast.FunctionDef)]
+    defined = []
+    for cell in cells:
+        last = cell.body[-1]
+        if isinstance(last, ast.Return) and last.value is not None:
+            defined += [name.id for name in last.value.elts]
+    assert len(defined) == len(set(defined))
+    for cell in cells:
+        assert {a.arg for a in cell.args.args} <= set(defined)
+
+
+def test_the_operating_point_notebook_sends_each_seed_and_checks_the_sweep():
+    text = OPERATING_POINT.read_text()
+    steps = [
+        "operating_point.load_tables()", "operating_point.build_cache(", "operating_point.run(",
+        "saved=lambda paths: drive_mirror.push(", "operating_point.check_against_counts(",
+        "operating_point.table_matched_recall(sweeps)", "operating_point.table_best_bias(sweeps)",
+        "operating_point.figure_curves(sweeps)", "drive_mirror.push_all()",
+    ]
+    positions = [text.index(step) for step in steps]
+    assert positions == sorted(positions)
+    assert "google.colab" not in text and "session.device" not in text

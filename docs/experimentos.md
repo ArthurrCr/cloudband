@@ -10,7 +10,7 @@ documentos citados em cada entrada, que trazem as fontes (CSVs no Drive, manifes
 - quando um resultado substituir outro, mover o antigo para a seção 4 e dizer por quê;
 - números aproximados levam "~" e a origem.
 
-Atualizado em 21/12/2026.
+Atualizado em 23/12/2026.
 
 ---
 
@@ -29,6 +29,7 @@ Atualizado em 21/12/2026.
 | E09 | 07/12/2026 | Cauda da distribuição do BOA por patch (13 bandas) | A mediana esconde falhas completas; a RegNetZ falha por completo em um pouco mais de cenas de sombra |
 | E10 | 10/12/2026 | Precisão, revocação, F1 e IoU por classe (13 bandas) | O ganho de BOA da RegNetZ em sombra é troca de precisão por revocação; F1 empatado |
 | E11 | 21/12/2026 | Focal Tversky × entropia cruzada no protocolo único (`l1c13-ft`) | Sombra +0,9 a +2,8 de BOA nas quatro redes, por troca de precisão por revocação; F1 igual ou menor; clear e cloud ~−0,5; o Swin passa o OCM em sombra |
+| E12 | 23/12/2026 | Robustez: inversão por seed, concordância entre métricas e teste direto perda × arquitetura | A perda muda a diferença OCM − Swin em sombra em −1,90 ponto [−2,63; −1,19], já com a variação entre seeds; BOA e F1 não ordenam as redes igual em sombra (τ = −0,21); com uma seed, o vencedor OCM × Swin em sombra muda em 32% das escolhas |
 
 ---
 
@@ -445,6 +446,60 @@ OCM − Swin com Focal Tversky, sombra: −1,12 [−1,60; −0,68] por ROI (p 0,
 **Fontes:** `results/fase2.md` seção 4; DIVERGENCES D21; PRs #47, #49; tabelas `phase2-v2-report-test-l1c13-*-focal-tversky-*`
 no Drive.
 
+### E12. Robustez: seeds, métricas e perda × arquitetura
+
+**Data:** 23/12/2026. Sem treino nem inferência: só as contagens por patch já salvas.
+
+**Premissa:** as conclusões de E07 e E11 podem depender da seed e da métrica. E "o ranking muda com a perda" tinha sido
+lido de duas comparações separadas, não testado em si.
+
+**O que foi feito:**
+- inversão: as 25 escolhas de uma seed por modelo, contra o sinal da diferença entre as médias (ensemble fora dos pares
+  com os próprios membros, que dividem as seeds);
+- concordância: τ de Kendall entre os rankings das 8 redes de 13 bandas (4 redes × 2 perdas);
+- interação: (OCM − Swin com Focal Tversky) − (OCM − Swin com entropia cruzada), por ROI, com bootstrap que reamostra as
+  ROIs e também as seeds. O intervalo de E07 e E11 reamostra só as ROIs;
+- precisão, revocação, F1 e IoU exatos dos 16 modelos (13 bandas, R-G-NIR e biblioteca).
+
+**Resultados, OCM − Swin em sombra por ROI (pontos de BOA, n = 194):**
+
+| | Média | IC 95%, ROIs | IC 95%, ROIs e seeds | Mediana | ROIs acima de 0 |
+|---|---|---|---|---|---|
+| Entropia cruzada | +0,78 | [0,42; 1,16] | [0,17; 1,40] | +0,72 | 73% |
+| Focal Tversky | −1,12 | [−1,58; −0,68] | [−1,65; −0,63] | −0,10 | 48% |
+| Mudança com a perda | −1,90 | [−2,38; −1,45] | [−2,63; −1,19] | −0,95 | 19% |
+
+No F1 agregado de sombra a mudança também aparece: −1,33 [−2,27; −0,38], com ROIs e seeds. Separados, OCM − Swin em F1 é
++0,44 [−0,34; 1,17] com entropia cruzada (inconclusivo) e −0,88 [−1,72; −0,11] com Focal Tversky.
+
+**Inversão com uma seed por modelo (BOA mediano):**
+- OCM × Swin com entropia cruzada: 32% em sombra, 44% em clear, 52% em cloud;
+- OCM × Swin com Focal Tversky: 4% em sombra, 0% em clear, 44% em cloud;
+- 11 dos 24 pares (4 pares × 2 perdas × 3 classes) têm alguma inversão. Média em sombra: 22%.
+- Menor diferença detectável em sombra, OCM × Swin, por ROI (80% de poder, 5%): 1,8 ponto com uma seed e 0,9 com cinco
+  (entropia cruzada); 1,1 e 0,7 (Focal Tversky).
+
+**Concordância em sombra:** τ entre BOA mediano e F1 = −0,21 (8 redes) e 0,03 (os 16 modelos). O Swin com Focal Tversky é o
+1º em BOA e o 3º em F1; o OCM com entropia cruzada é o 1º em F1 e o 5º em BOA. Em clear as duas métricas concordam (τ 0,79);
+em cloud, pouco (0,36).
+
+**F1 agregado de sombra, Focal Tversky − entropia cruzada (IC com ROIs e seeds):** OCM −1,46 [−2,15; −0,81]; convnext −1,42
+[−2,19; −0,64]; regnety −0,49 [−1,21; 0,15]; Swin −0,13 [−1,09; 0,73]. A queda é clara só no OCM e no convnext.
+
+**Conclusão:**
+- a perda muda a comparação entre arquiteturas em sombra, e isso resiste à variação entre seeds e à troca de BOA por F1;
+- com Focal Tversky a vantagem do Swin é da média: na ROI típica os dois empatam;
+- a escolha entre BOA e F1 decide qual rede é "a melhor" em sombra;
+- em clear, OCM × Swin troca de sinal entre a média por ROI (+0,25) e o BOA mediano (−0,16): não dá para dizer que o OCM
+  vence em clear sem citar a métrica.
+
+**Ressalvas:** 5 seeds, e o bootstrap de 5 seeds tende a subestimar a variação entre elas; τ com 8 modelos é grosseiro e não é
+um teste; as redes não são independentes (o OCM é feito de duas delas).
+
+**Fontes:** `results/seed-flips-l1c13.csv`, `results/metric-agreement-l1c13.csv`, `results/class-metrics-all-models-l1c-test.csv`,
+figura `results/sombra-seeds-e-metricas.png`; código em `src/cloudband/eval/robustness.py`.
+Os intervalos de F1 e a menor diferença detectável foram calculados à parte e ainda não têm função no repositório.
+
 ---
 
 ## 3. Decisões que mudam o que foi testado
@@ -481,9 +536,7 @@ O que já foi proposto e ainda não rodou. O desenho de cada item está em `arti
 
 | Item | Pergunta | Precisa de treino? |
 |---|---|---|
-| Inversão de ranking por seed | Uma seed por modelo inverte quantas comparações? | Não |
-| Concordância entre métricas | BOA mediano, F1, IoU e cauda ordenam os modelos igual? | Não |
-| Ponto de operação | Quanto o BOA de sombra muda só com um viés no logit, escolhido na validação? | Não, só inferência |
+| Ponto de operação | Quanto o BOA de sombra muda só com um viés no logit, escolhido na validação? Código pronto desde 23/12/2026 (`operating_point_l1c13_molab.py`) | Não, só inferência |
 | RGB com DINOv3 (`rgb`, pronto para treinar desde 13/12/2026) | O DINOv3 de satélite, todo treinado com LR por camada, supera OCM e Swin com as mesmas três bandas? (D22) | Sim, 20 runs e 24 candidatos de LR |
 | R-G-NIR só L1C com recorte corrigido | Isolar o efeito das bandas (LIMITATIONS L2) e o efeito do recorte (L1) | Sim |
 | Validação externa | As conclusões valem no PixBox S2, no PixBox L8 (só R-G-NIR) e no KappaSet? | Não, só inferência |

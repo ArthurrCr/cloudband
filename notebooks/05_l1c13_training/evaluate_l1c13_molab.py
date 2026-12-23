@@ -389,6 +389,29 @@ def _(combined, l1c13_eval):
 
 
 @app.cell
+def _(combined, l1c13_eval):
+    # One seed per model instead of five: how often the winner of the median BOA changes.
+    l1c13_eval.table_seed_flips(combined)
+    return
+
+
+@app.cell
+def _(combined, l1c13_eval):
+    # Do the metrics rank the networks alike in shadow? Kendall's tau: 1 the same order,
+    # 0 no relation, -1 the opposite order.
+    l1c13_eval.table_metric_agreement(combined, "shadow")
+    return
+
+
+@app.cell
+def _(combined, l1c13_eval):
+    # OCM minus Swin with each loss and how much the loss changes it, per ROI, in BOA
+    # points; the second interval also resamples the seeds. Needs l1c13-ft scored.
+    l1c13_eval.table_loss_by_architecture(combined)
+    return
+
+
+@app.cell
 def _(DEVICE, combined, drive_mirror, l1c13_eval, store):
     # Gallery models: OCM (ensemble) and Swin at 13 bands, seed 0, and the same two with
     # Focal Tversky once that experiment is scored. Only their checkpoints are downloaded.

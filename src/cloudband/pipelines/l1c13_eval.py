@@ -37,7 +37,7 @@ import torch
 from matplotlib.figure import Figure
 
 from cloudband.eval import phase2 as evaluation
-from cloudband.eval import plots
+from cloudband.eval import plots, robustness
 from cloudband.eval.plots import EXPERIMENT_ORDER
 from cloudband.pipelines import phase0
 from cloudband.pipelines.phase2_eval import (
@@ -568,6 +568,47 @@ def figure_precision_recall(combined, models: Sequence[str] | None = None) -> Fi
         evaluation.class_metrics_per_seed(combined), models, LABELS,
         "Recall and precision of each class, L1C test, R-G-NIR and 13 bands", colors=COLORS,
     )
+
+
+# Networks trained apart from each other: the ensemble is never paired with its members,
+# which share its seeds.
+SEED_PAIRS = (
+    ("ocm", "swin"), ("regnety", "swin"), ("convnext", "swin"), ("regnety", "convnext"),
+)
+
+
+def table_seed_flips(combined, metric: str = "median BOA") -> pd.DataFrame:
+    """How often one seed per model gives another winner than the five seeds, per loss."""
+    pairs = list(SEED_PAIRS)
+    if has_loss_experiment(combined):
+        pairs += [(a + FT_SUFFIX, b + FT_SUFFIX) for a, b in SEED_PAIRS]
+    return robustness.seed_flips(robustness.metrics_per_seed(combined), pairs, metric)
+
+
+def table_metric_agreement(combined, experiment_name: str) -> pd.DataFrame:
+    """Kendall's tau between the rankings of the 13-band networks by each pair of metrics."""
+    models = [*TRAINED, *(FT if has_loss_experiment(combined) else ())]
+    return robustness.metric_agreement(
+        robustness.metrics_per_seed(combined), models, experiment_name
+    )
+
+
+def table_loss_by_architecture(combined) -> pd.DataFrame:
+    """OCM minus Swin with each loss, and how much the loss changes it, per ROI.
+
+    The last row is the test of "the ranking depends on the loss"; its interval with
+    seeds also covers training the networks again.
+    """
+    contrasts = {
+        "OCM - Swin, cross entropy": {"ocm": 1, "swin": -1},
+        "OCM - Swin, Focal Tversky": {"ocm ft": 1, "swin ft": -1},
+        "change with the loss": {"ocm ft": 1, "swin ft": -1, "ocm": -1, "swin": 1},
+    }
+    return pd.DataFrame({
+        (name, experiment_name): robustness.paired_contrast(combined, terms, experiment_name)
+        for name, terms in contrasts.items()
+        for experiment_name in EXPERIMENT_ORDER
+    }).T
 
 
 def table_false_alarms(combined, models: Sequence[str] | None = None) -> pd.DataFrame:
