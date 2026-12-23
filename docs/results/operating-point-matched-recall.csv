@@ -1,0 +1,13 @@
+network,model,bias,recall,precision,F1,median BOA
+regnety 13 bands,cross entropy,0.0,75.752,81.061,78.314,89.428
+regnety 13 bands,"cross entropy, moved",0.42,80.715,76.244,78.404,91.312
+regnety 13 bands,Focal Tversky,0.0,80.436,75.384,77.822,91.723
+convnext 13 bands,cross entropy,0.0,76.664,80.847,78.687,89.041
+convnext 13 bands,"cross entropy, moved",0.38,80.935,76.657,78.736,90.694
+convnext 13 bands,Focal Tversky,0.0,80.031,74.693,77.269,90.986
+OCM 13 bands (ensemble),cross entropy,0.0,76.987,82.351,79.577,89.826
+OCM 13 bands (ensemble),"cross entropy, moved",0.22,79.862,79.735,79.793,90.922
+OCM 13 bands (ensemble),Focal Tversky,0.0,79.062,77.199,78.115,91.539
+Swin-T + UPerNet 13 bands,cross entropy,0.0,75.691,82.904,79.132,89.17
+Swin-T + UPerNet 13 bands,"cross entropy, moved",0.48,81.56,77.212,79.306,91.467
+Swin-T + UPerNet 13 bands,Focal Tversky,0.0,82.194,76.045,78.998,91.875

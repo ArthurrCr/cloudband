@@ -155,3 +155,49 @@ def test_the_tables_and_the_figure_cover_every_network_and_loss(swept):
     assert (best.loc["as trained", "bias"] == 0).all()
     figure = pipeline.figure_curves(swept.sweeps)
     assert isinstance(figure, Figure) and len(figure.axes) == 4
+
+
+def shadow_counts(rng, seeds=3, patches=20):
+    return rng.integers(1, 50, (seeds, patches, 4)).astype(float)
+
+
+def test_a_contrast_is_the_difference_of_the_metrics_and_zero_with_itself():
+    rng = np.random.default_rng(0)
+    a, b = shadow_counts(rng), shadow_counts(rng)
+    rois = [str(i // 5) for i in range(20)]
+    table = op.contrast([(1, a), (-1, b)], rois, draws=200)
+
+    def f1(counts):
+        tp, _, fp, fn = counts.sum(axis=1).T
+        return (200 * tp / (2 * tp + fp + fn)).mean()
+
+    assert table.loc["F1", "diff"] == pytest.approx(f1(a) - f1(b))
+    assert (table["ci95 low"] <= table["ci95 high"]).all()
+    same = op.contrast([(1, a[:1]), (-1, a[:1])], rois, draws=50)
+    assert np.allclose(same, 0)
+
+
+def test_the_contrast_agrees_with_the_paired_comparison_of_the_evaluation():
+    data = samples(count=20)
+    members = {"a": models(3.0)["swin"], "b": models(1.0, seed=7)["swin"]}
+    found = op.sweep_models(data, members, {})
+    zero = list(op.BIASES).index(0.0)
+    terms = [(sign, op.shadow_at([found.of(m)], [zero])) for m, sign in (("a", 1), ("b", -1))]
+    table = op.contrast(terms, found.rois, draws=50)
+    counts = {0: phase2.score_models(data, members, {})}
+    paired = phase2.paired_comparison(counts, "a", "b", "roi").loc["shadow"]
+    assert table.loc["BOA per ROI", "diff"] == pytest.approx(100 * paired["mean diff"])
+
+
+def test_the_tables_at_equal_recall_bring_the_recalls_together(swept, monkeypatch):
+    monkeypatch.setattr(op.contrast, "__defaults__", (20, 0))
+    loss = pipeline.table_loss_at_equal_recall(swept.sweeps)["diff"].unstack("metric")
+    assert len(loss) == 8
+    trained = loss.xs("as trained", level="cross entropy")["recall"].abs()
+    moved = loss.xs("equal recall", level="cross entropy")["recall"].abs()
+    assert moved.mean() <= trained.mean()
+    networks = pipeline.table_architecture_at_equal_recall(swept.sweeps, recall=60)["diff"]
+    table = networks.unstack("metric")
+    for point in ("as trained", "recall 60%"):
+        difference = table.loc[(point, "Focal Tversky")] - table.loc[(point, "cross entropy")]
+        assert np.allclose(table.loc[(point, "change with the loss")], difference)
