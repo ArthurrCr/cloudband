@@ -12,9 +12,10 @@ seeds, is the shared one of ADR-0023, so the experiments differ only in their in
 - "l1c13-ft": the "l1c13" experiment with the Focal Tversky loss in place of cross
   entropy (DIVERGENCES D21). Same input, so it shares that experiment's cache and
   micro-batch.
-- "rgb": red, green and blue (B04, B03, B02), L1C only, for OCM, Swin+UPerNet and a
-  third network, DINOv3 ViT-L/16 pretrained on satellite RGB + UPerNet, every layer
-  trained with layer-wise learning rates (DIVERGENCES D22).
+- "rgb": red, green and blue (B04, B03, B02), L1C only, for OCM, Swin+UPerNet and two
+  DINOv3 encoders + UPerNet, the ViT-L/16 pretrained on satellite RGB and the ConvNeXt-L
+  pretrained on web images, every layer trained with layer-wise learning rates
+  (DIVERGENCES D22).
 
 The molab notebook and its parallel workers read the same entry, so a worker always
 trains what the notebook set up.
@@ -32,6 +33,7 @@ from cloudband.train.cache import bytes_per_sample
 from cloudband.train.protocol import (
     RGB_INDICES,
     TrainProtocol,
+    dinov3_convnext_rgb_protocol,
     dinov3_rgb_protocol,
     ocm_l1c13_ft_protocol,
     ocm_l1c13_protocol,
@@ -57,8 +59,9 @@ class Experiment:
     reader_bands: tuple[int, ...] | None
     cache_dir_name: str
     micro_batch_setting: str
-    # A third network trained on the same input, when the experiment has one.
-    dinov3: Callable[[float], TrainProtocol] | None = None
+    # Further networks trained on the same input (the DINOv3 ones), each with its own
+    # micro-batch, saved in the setting under the protocol's architecture.
+    extra: tuple[Callable[[float], TrainProtocol], ...] = ()
 
     def protocols(
         self, learning_rate: float = PLACEHOLDER_LEARNING_RATE
@@ -66,11 +69,11 @@ class Experiment:
         """The OCM and the Swin+UPerNet protocol, in that order."""
         return self.ocm(learning_rate), self.swin(learning_rate)
 
-    def dinov3_protocol(
+    def extra_protocols(
         self, learning_rate: float = PLACEHOLDER_LEARNING_RATE
-    ) -> TrainProtocol | None:
-        """The DINOv3 protocol, or None when the experiment has no DINOv3 network."""
-        return self.dinov3(learning_rate) if self.dinov3 is not None else None
+    ) -> tuple[TrainProtocol, ...]:
+        """The protocols of the further networks, in training order; empty for most."""
+        return tuple(build(learning_rate) for build in self.extra)
 
     @property
     def levels(self) -> tuple[str, ...]:
@@ -136,7 +139,7 @@ EXPERIMENTS: dict[str, Experiment] = {
         reader_bands=RGB_INDICES,
         cache_dir_name="cloudband_cache_rgb",
         micro_batch_setting="micro_batch_rgb",
-        dinov3=dinov3_rgb_protocol,
+        extra=(dinov3_rgb_protocol, dinov3_convnext_rgb_protocol),
     ),
 }
 

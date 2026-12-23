@@ -9,10 +9,10 @@ Os artigos lidos, com ficha de leitura, estão em [`docs/literatura/`](docs/lite
 
 | Notebook | Para quê | Abrir |
 |---|---|---|
-| `notebooks/05_l1c13_training/train_l1c13_molab.py` | Treina um experimento, escolhido no seletor "Experiment": `l1c13-ft` (13 bandas, Focal Tversky), `rgb` (RGB com DINOv3) ou `l1c13` | [![Open in molab](https://marimo.io/molab-shield.svg)](https://molab.marimo.io/github/ArthurrCr/cloudband/blob/main/notebooks/05_l1c13_training/train_l1c13_molab.py) |
+| `notebooks/05_l1c13_training/train_l1c13_molab.py` | Treina um experimento, escolhido no seletor "Experiment": `rgb` (RGB com os dois DINOv3), `l1c13-ft` (13 bandas, Focal Tversky) ou `l1c13` | [![Open in molab](https://marimo.io/molab-shield.svg)](https://molab.marimo.io/github/ArthurrCr/cloudband/blob/main/notebooks/05_l1c13_training/train_l1c13_molab.py) |
 | `notebooks/05_l1c13_training/evaluate_l1c13_molab.py` | Avalia as 13 bandas no teste L1C (com Focal Tversky quando as 5 seeds terminarem) | [![Open in molab](https://marimo.io/molab-shield.svg)](https://molab.marimo.io/github/ArthurrCr/cloudband/blob/main/notebooks/05_l1c13_training/evaluate_l1c13_molab.py) |
 | `notebooks/05_l1c13_training/operating_point_l1c13_molab.py` | Ponto de operação em sombra: varre um viés nos modelos já treinados, com as duas perdas (só inferência) | [![Open in molab](https://marimo.io/molab-shield.svg)](https://molab.marimo.io/github/ArthurrCr/cloudband/blob/main/notebooks/05_l1c13_training/operating_point_l1c13_molab.py) |
 
 O notebook de treino clona a `main` ao abrir. Para o `rgb`, o token do Hugging Face precisa ser de uma conta que aceitou
-a licença do DINOv3 em [timm/vit_large_patch16_dinov3.sat493m](https://huggingface.co/timm/vit_large_patch16_dinov3.sat493m);
-o notebook confere o acesso antes de treinar.
+a licença nas páginas dos dois modelos: [ViT-L satélite](https://huggingface.co/timm/vit_large_patch16_dinov3.sat493m) e
+[ConvNeXt-L web](https://huggingface.co/timm/convnext_large.dinov3_lvd1689m). O notebook confere o acesso antes de treinar.

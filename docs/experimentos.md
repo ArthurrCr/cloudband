@@ -579,6 +579,7 @@ foram calculados à parte.
 | 13/12/2026 | Experimento de perda `l1c13-ft`: Focal Tversky no lugar da entropia cruzada, o resto igual ao `l1c13` | Medir o efeito só da perda, que a RegNetZ misturava com a receita | D21 |
 | 13/12/2026 | Remover a U-Net + RegNetZ-D8 do código e da avaliação | A receita dela mistura perda, arquitetura e treino; o `l1c13-ft` isola a perda | D19, D21 |
 | 13/12/2026 | Experimento `rgb`: OCM, Swin e DINOv3 ViT-L/16 (satélite) + UPerNet em B04, B03 e B02, só L1C | Comparar o DINOv3 com as mesmas bandas; ele só lê RGB | D22 |
+| 23/12/2026 | Incluir o DINOv3 ConvNeXt-L web no `rgb`, ao lado do ViT-L de satélite | No CloudSEN12 do GEO-Bench-2 o ViT-L satélite está entre os piores e o ConvNeXt-L web é o melhor (`literatura/fichas/simumba-2025-geo-bench-2.md`) | D22 |
 
 ---
 
@@ -599,7 +600,7 @@ O que já foi proposto e ainda não rodou. O desenho de cada item está em `arti
 
 | Item | Pergunta | Precisa de treino? |
 |---|---|---|
-| RGB com DINOv3 (`rgb`, pronto para treinar desde 13/12/2026) | O DINOv3 de satélite, todo treinado com LR por camada, supera OCM e Swin com as mesmas três bandas? (D22) | Sim, 20 runs e 24 candidatos de LR |
+| RGB com DINOv3 (`rgb`, pronto para treinar; ConvNeXt-L web incluído em 23/12/2026) | Com as mesmas três bandas, os DINOv3 (ViT-L satélite e ConvNeXt-L web), todos treinados com LR por camada, superam OCM e Swin? (D22) | Sim, 25 runs e 30 candidatos de LR |
 | R-G-NIR só L1C com recorte corrigido | Isolar o efeito das bandas (LIMITATIONS L2) e o efeito do recorte (L1) | Sim |
 | Validação externa | As conclusões valem no PixBox S2, no PixBox L8 (só R-G-NIR) e no KappaSet? | Não, só inferência |
 | Sobreposição da V4 com o nosso teste | Os patches scribble e 2k do treino da V4 compartilham ROIs com o teste? (D20, item 5) | Não |

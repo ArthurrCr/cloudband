@@ -29,7 +29,7 @@ Status values: `open`, `resolved`.
 | D18 | The 13-band experiment: L1C only, and a pretrained stem adapted from 3 to 13 bands | resolved |
 | D19 | U-Net + RegNetZ-D8 retrained with the recipe of the earlier repository, not ADR-0023 | resolved |
 | D21 | The loss experiment: Focal Tversky in place of cross entropy, nothing else changed | resolved |
-| D22 | The RGB experiment: DINOv3 ViT-L/16 (satellite) + UPerNet against OCM and Swin, every layer trained | resolved |
+| D22 | The RGB experiment: DINOv3 (ViT-L/16 satellite, ConvNeXt-L web) + UPerNet against OCM and Swin, every layer trained | resolved |
 
 ## D1. STUPmask Sentinel-2 training set
 
@@ -585,7 +585,7 @@ models with the suffix " ft", and reports Focal Tversky minus cross entropy per 
 and OCM minus Swin with Focal Tversky, per ROI (`table_loss`). What it does not: the
 effect at R-G-NIR, whose models trained on L1C and L2A with the old crop (L1).
 
-## D22. The RGB experiment: DINOv3 ViT-L/16 (satellite) + UPerNet against OCM and Swin, every layer trained
+## D22. The RGB experiment: DINOv3 (ViT-L/16 satellite, ConvNeXt-L web) + UPerNet against OCM and Swin, every layer trained
 
 Status: resolved (decision of 13/12/2026; code in `models/dinov3_upernet.py`,
 `train/protocol.py`, `train/experiments.py`, `train/loop.py`).
@@ -624,6 +624,18 @@ Decided:
    instead, and each group gets its multiplier times the phase's peak (base_lr, then
    base_lr / 2) in place of the slices fine_tune passes. Weight decay 0.01 on every
    parameter, as for the other networks.
+
+5. **A second DINOv3 encoder (decision of 23/12/2026).** ConvNeXt-L distilled on LVD-1689M,
+   web images (timm `convnext_large.dinov3_lvd1689m`, also gated), + the same UPerNet. Reason:
+   in GEO-Bench-2 (Figure 25, read off the plot) the ViT-L satellite encoder is among the
+   worst on CloudSEN12, about 0.61 of Jaccard, and this one the best, about 0.70. That was with
+   another decoder, protocol and training size, so both are trained here. It has scales of
+   its own, so its four stages feed the decoder through one new LayerNorm each, with no
+   pyramid. The layer-wise rule is the same, over the 12 groups ConvNeXt's authors decay over
+   (`get_num_layer_layer_wise` in facebookresearch/ConvNeXt) and not its 36 blocks, which
+   would leave the first ones at 0.0004 of the top one's rate; the stem gets 0.1 x 0.8^12 of the
+   decoder's. The two encoders differ in architecture and in pretraining images at once, so
+   their difference is not the effect of either alone.
 
 What this allows: DINOv3 against OCM and Swin at the same three bands, data and protocol.
 What it does not: the effect of the bands (RGB against R-G-NIR or 13 bands mixes the bands

@@ -29,6 +29,12 @@ from cloudband.train.protocol import (
 from cloudband.train.store import RunStore
 
 
+EXTRA_LABELS = {
+    "dinov3": "DINOv3 ViT-L satellite+UPerNet",
+    "dinov3_convnext": "DINOv3 ConvNeXt-L web+UPerNet",
+}
+
+
 @dataclass(frozen=True)
 class Network:
     """One model trained on its own: an OCM backbone, or Swin+UPerNet."""
@@ -47,13 +53,12 @@ def phase2_networks(
     ocm_dls,
     swin_dls,
     pretrained=True,
-    dinov3_protocol=None,
-    dinov3_dls=None,
+    extra=(),
 ):
     """The networks of the comparison, in the order their work is taken.
 
-    The two OCM backbones and Swin+UPerNet, and DINOv3 + UPerNet when its protocol is
-    given (the "rgb" experiment).
+    The two OCM backbones and Swin+UPerNet, then the further networks of the experiment
+    (DINOv3, "rgb"), given as pairs of a protocol and its own dataloaders.
     """
     from cloudband.models.ocm import PAPER_BACKBONES, build_unet, ocm_search_protocol
     from cloudband.models.swin_upernet import build_swin_upernet
@@ -82,23 +87,16 @@ def phase2_networks(
             dls=swin_dls,
         )
     )
-    if dinov3_protocol is not None:
-        from cloudband.models.dinov3_upernet import build_dinov3_upernet
+    for protocol, dls in extra:
+        from cloudband.models.dinov3_upernet import build_from_protocol
 
-        if dinov3_dls is None:
-            raise ValueError("DINOv3 needs its own dataloaders (its own micro-batch)")
         networks.append(
             Network(
-                label="DINOv3+UPerNet",
-                search_protocol=dinov3_protocol,
-                base_protocol=dinov3_protocol,
-                builder=lambda: build_dinov3_upernet(
-                    pretrained=pretrained,
-                    in_chans=len(dinov3_protocol.bands),
-                    layer_decay=dinov3_protocol.layer_decay,
-                    backbone_lr_ratio=dinov3_protocol.backbone_lr_ratio,
-                ),
-                dls=dinov3_dls,
+                label=EXTRA_LABELS[protocol.architecture],
+                search_protocol=protocol,
+                base_protocol=protocol,
+                builder=lambda protocol=protocol: build_from_protocol(protocol, pretrained),
+                dls=dls,
             )
         )
     return networks
