@@ -73,7 +73,7 @@ def _(os):
     reload_package("cloudband")
 
     from cloudband.datasets import cloudsen12 as dataset
-    from cloudband.models.dinov3_upernet import build_dinov3_upernet
+    from cloudband.models.dinov3_upernet import DINOV3_NETWORKS, build_from_protocol
     from cloudband.models.ocm import PAPER_BACKBONES, build_unet, ocm_search_protocol
     from cloudband.models.swin_upernet import build_swin_upernet
     from cloudband.colab import drive_tidy
@@ -91,7 +91,7 @@ def _(os):
     from cloudband.train.data import build_dataloaders
     from cloudband.train.experiments import experiment, load_tables
     from cloudband.train.loop import checkpoint_name
-    from cloudband.train.schedule import phase2_networks, run_everything
+    from cloudband.train.schedule import EXTRA_LABELS, phase2_networks, run_everything
     from cloudband.train.smoke import loader_samples_per_second, probe_micro_batch_size
     from cloudband.train.status import Plan, status_report
 
@@ -102,7 +102,9 @@ def _(os):
         PAPER_BACKBONES,
         Plan,
         build_dataloaders,
-        build_dinov3_upernet,
+        DINOV3_NETWORKS,
+        EXTRA_LABELS,
+        build_from_protocol,
         build_swin_upernet,
         build_unet,
         checkpoint_name,
@@ -226,11 +228,12 @@ def _(mo):
     # Which experiment this session trains. Training starts by itself once the cells
     # above it are done, so choose here before running the notebook. Two sessions can
     # train two experiments at once.
-    # "l1c13-ft": 13 L1C bands, Focal Tversky (DIVERGENCES D21).
-    # "rgb": B04, B03, B02 on L1C, for OCM, Swin and DINOv3 + UPerNet (D22).
+    # "rgb": B04, B03, B02 on L1C, for OCM, Swin and two DINOv3 encoders + UPerNet, the
+    # ViT-L satellite and the ConvNeXt-L web (DIVERGENCES D22).
+    # "l1c13-ft": 13 L1C bands, Focal Tversky (D21; finished).
     # "l1c13": 13 L1C bands, cross entropy (finished).
     experiment_choice = mo.ui.dropdown(
-        options=["l1c13-ft", "rgb", "l1c13"], value="l1c13-ft", label="Experiment"
+        options=["rgb", "l1c13-ft", "l1c13"], value="rgb", label="Experiment"
     )
     experiment_choice
     return (experiment_choice,)
@@ -294,40 +297,52 @@ def _(DriveMirror, DriveRunStore, PROJECT_DIR, WORK_DIR, drive, start):
 
 
 @app.cell
-def _(dataset, experiment, experiment_choice, hf_checked, load_tables, mo, os):
+def _(
+    DINOV3_NETWORKS,
+    dataset,
+    experiment,
+    experiment_choice,
+    hf_checked,
+    load_tables,
+    mo,
+    os,
+):
     assert hf_checked
 
     # All 13 bands of L1C (B01 to B12 with B8A and B10), trained on L1C only: L2A has
     # no B10 (DIVERGENCES D18). Same protocol, grid and seeds as the R-G-NIR models.
     # "l1c13": cross entropy (finished). "l1c13-ft": the same with the Focal Tversky
     # loss (DIVERGENCES D21); it reuses the cache and micro-batch of "l1c13".
-    # "rgb": red, green and blue on L1C, for OCM, Swin and DINOv3 + UPerNet (D22). The
-    # DINOv3 weights are gated: the Hugging Face token above must belong to an account
-    # that accepted the license on the model page (timm/vit_large_patch16_dinov3.sat493m).
+    # "rgb": red, green and blue on L1C, for OCM, Swin and two DINOv3 encoders + UPerNet
+    # (D22). The DINOv3 weights are gated: the Hugging Face token above must belong to an
+    # account that accepted the license on the page of each model.
     EXPERIMENT_NAME = experiment_choice.value
     EXPERIMENT = experiment(EXPERIMENT_NAME)
     print(f"experiment {EXPERIMENT.name}: {EXPERIMENT.description}")
 
-    if EXPERIMENT.dinov3 is not None:
+    if EXPERIMENT.extra:
         import requests as _requests
 
-        from cloudband.models.dinov3_upernet import DINOV3_SAT_MODEL
-
-        _repo = f"timm/{DINOV3_SAT_MODEL}"
         _token = os.environ.get("HF_TOKEN", "")
-        _reply = _requests.head(
-            f"https://huggingface.co/{_repo}/resolve/main/config.json",
-            headers={"Authorization": f"Bearer {_token}"} if _token else {},
-            allow_redirects=True,
-            timeout=30,
-        )
+        _refused = []
+        for _protocol in EXPERIMENT.extra_protocols():
+            _repo = f"timm/{DINOV3_NETWORKS[_protocol.architecture][0]}"
+            _reply = _requests.head(
+                f"https://huggingface.co/{_repo}/resolve/main/config.json",
+                headers={"Authorization": f"Bearer {_token}"} if _token else {},
+                allow_redirects=True,
+                timeout=30,
+            )
+            if _reply.status_code == 200:
+                print(f"DINOv3 weights reachable: {_repo}")
+            else:
+                _refused.append(f"https://huggingface.co/{_repo} (HTTP {_reply.status_code})")
         mo.stop(
-            _reply.status_code != 200,
-            f"No access to the DINOv3 weights (HTTP {_reply.status_code}). Accept the license "
-            f"at https://huggingface.co/{_repo} with the account of the token above, paste "
-            "the token and run again.",
+            bool(_refused),
+            "No access to these DINOv3 weights: " + ", ".join(_refused) + ". Accept the "
+            "license on each page with the account of the token above, paste the token and "
+            "run again.",
         )
-        print(f"DINOv3 weights reachable: {_repo}")
 
     for _level, _source in EXPERIMENT.remote_sources(dataset).items():
         _differences = dataset.verify_split_sizes(dataset.load_remote(_source))
@@ -419,7 +434,7 @@ def _(
     EXPERIMENT,
     PAPER_BACKBONES,
     build_dataloaders,
-    build_dinov3_upernet,
+    build_from_protocol,
     build_swin_upernet,
     build_unet,
     cache,
@@ -431,7 +446,7 @@ def _(
     valid_table,
 ):
     ocm_protocol, swin_protocol = EXPERIMENT.protocols()
-    dinov3_protocol = EXPERIMENT.dinov3_protocol()
+    extra_protocols = EXPERIMENT.extra_protocols()
     BANDS = EXPERIMENT.band_count
 
     MICRO_BATCH_CANDIDATES = (8, 4, 2)
@@ -447,16 +462,14 @@ def _(
         return build_swin_upernet(in_chans=BANDS)
 
 
-    def dinov3_builder():
-        return build_dinov3_upernet(
-            in_chans=BANDS,
-            layer_decay=dinov3_protocol.layer_decay,
-            backbone_lr_ratio=dinov3_protocol.backbone_lr_ratio,
+    def probe_extra(protocol, candidates):
+        return probe_micro_batch_size(
+            lambda: build_from_protocol(protocol), protocol, candidates
         )
 
 
-    # ViT-L takes more memory than the others: a micro-batch of 1 is allowed for it
-    DINOV3_MICRO_BATCH_CANDIDATES = (8, 4, 2, 1)
+    # the DINOv3 encoders take more memory than the others: a micro-batch of 1 is allowed
+    EXTRA_MICRO_BATCH_CANDIDATES = (8, 4, 2, 1)
 
 
     _decided = store.load_setting(EXPERIMENT.micro_batch_setting)
@@ -473,9 +486,9 @@ def _(
             "swin": swin_micro_batch,
             "decided_on": torch.cuda.get_device_name(0),
         }
-        if dinov3_protocol is not None:
-            _setting["dinov3"] = probe_micro_batch_size(
-                dinov3_builder, dinov3_protocol, DINOV3_MICRO_BATCH_CANDIDATES
+        for _protocol in extra_protocols:
+            _setting[_protocol.architecture] = probe_extra(
+                _protocol, EXTRA_MICRO_BATCH_CANDIDATES
             )
         store.save_setting(EXPERIMENT.micro_batch_setting, _setting)
         print("micro-batch decided and saved:", store.load_setting(EXPERIMENT.micro_batch_setting))
@@ -484,8 +497,13 @@ def _(
         for _backbone in PAPER_BACKBONES:
             probe_micro_batch_size(ocm_builder(_backbone), ocm_protocol, (ocm_micro_batch,))
         probe_micro_batch_size(swin_builder, swin_protocol, (swin_micro_batch,))
-        if dinov3_protocol is not None:
-            probe_micro_batch_size(dinov3_builder, dinov3_protocol, (_decided["dinov3"],))
+        for _protocol in extra_protocols:
+            _name = _protocol.architecture
+            if _name in _decided:
+                probe_extra(_protocol, (_decided[_name],))
+            else:
+                _decided[_name] = probe_extra(_protocol, EXTRA_MICRO_BATCH_CANDIDATES)
+                store.save_setting(EXPERIMENT.micro_batch_setting, _decided)
         print(f"micro-batch from the shared folder (decided on {_decided['decided_on']}): "
               f"OCM {ocm_micro_batch}, Swin {swin_micro_batch}; it fits this GPU")
 
@@ -508,13 +526,11 @@ def _(
 
     ocm_dls = make_dataloaders(ocm_micro_batch, ocm_protocol)
     swin_dls = make_dataloaders(swin_micro_batch, swin_protocol)
-    dinov3_dls = (
-        make_dataloaders(
-            store.load_setting(EXPERIMENT.micro_batch_setting)["dinov3"], dinov3_protocol
-        )
-        if dinov3_protocol is not None
-        else None
-    )
+    _decided = store.load_setting(EXPERIMENT.micro_batch_setting)
+    extra_networks = [
+        (_protocol, make_dataloaders(_decided[_protocol.architecture], _protocol))
+        for _protocol in extra_protocols
+    ]
 
     _batch = next(iter(ocm_dls.train))[0]
     assert _batch.shape[1] == BANDS, f"batches carry {_batch.shape[1]} bands, not {BANDS}"
@@ -522,8 +538,8 @@ def _(
           f"{loader_samples_per_second(ocm_dls):.0f} training samples/s")
     return (
         NUM_WORKERS,
-        dinov3_dls,
-        dinov3_protocol,
+        extra_networks,
+        extra_protocols,
         ocm_dls,
         ocm_protocol,
         swin_dls,
@@ -534,8 +550,9 @@ def _(
 @app.cell
 def _(
     PAPER_BACKBONES,
+    EXTRA_LABELS,
     Plan,
-    dinov3_protocol,
+    extra_protocols,
     mo,
     ocm_protocol,
     ocm_search_protocol,
@@ -554,8 +571,7 @@ def _(
         for backbone in PAPER_BACKBONES
     ]
     plans.append(Plan("Swin+UPerNet", swin_protocol))
-    if dinov3_protocol is not None:
-        plans.append(Plan("DINOv3+UPerNet", dinov3_protocol))
+    plans += [Plan(EXTRA_LABELS[p.architecture], p) for p in extra_protocols]
     _report = status_report(store, plans)
 
     print(_report.summary)
@@ -574,9 +590,8 @@ def _(
 @app.cell
 def _(
     BREAK_LOCKS,
-    dinov3_dls,
-    dinov3_protocol,
     drive_mirror,
+    extra_networks,
     ocm_dls,
     ocm_protocol,
     phase2_networks,
@@ -593,8 +608,7 @@ def _(
         swin_protocol,
         ocm_dls,
         swin_dls,
-        dinov3_protocol=dinov3_protocol,
-        dinov3_dls=dinov3_dls,
+        extra=extra_networks,
     )
     try:
         outcome = run_everything(
@@ -612,7 +626,7 @@ def _(
 def _(
     PAPER_BACKBONES,
     checkpoint_name,
-    dinov3_protocol,
+    extra_protocols,
     ocm_protocol,
     pd,
     store,
@@ -623,8 +637,7 @@ def _(
         for seed in ocm_protocol.seeds
         for backbone in PAPER_BACKBONES
     ] + [checkpoint_name(swin_protocol, seed) for seed in swin_protocol.seeds]
-    if dinov3_protocol is not None:
-        _names += [checkpoint_name(dinov3_protocol, seed) for seed in dinov3_protocol.seeds]
+    _names += [checkpoint_name(p, seed) for p in extra_protocols for seed in p.seeds]
 
     _convergence = pd.DataFrame(
         [summary for summary in (store.convergence(name) for name in _names) if summary]
@@ -666,10 +679,10 @@ def _(
     DRIVE_FOLDER,
     DRIVE_TIDY,
     TRAINING_DIR,
-    dinov3_protocol,
     drive,
     drive_mirror,
     drive_tidy,
+    extra_protocols,
     maintenance_button,
     mo,
     ocm_protocol,
@@ -724,9 +737,7 @@ def _(
         store,
         plans,
         tidy_directories(DRIVE_FOLDER, ("results", "checkpoints", "results/progress")),
-        tuple(
-            p.run_id for p in (ocm_protocol, swin_protocol, dinov3_protocol) if p is not None
-        ),
+        tuple(p.run_id for p in (ocm_protocol, swin_protocol, *extra_protocols)),
         service=drive,
         accept_partial=ACCEPT_PARTIAL_CURVES,
     )

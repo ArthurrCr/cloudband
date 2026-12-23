@@ -244,7 +244,11 @@ recorte corrigido, o resto do protocolo igual **[código: `train/experiments.py`
 - **LR por camada, tudo descongelado:** a busca escolhe o LR do decodificador na grade comum; o último bloco do encoder
   e a norma final recebem 0,1 × esse LR; cada bloco abaixo, 0,8 × o de cima; o patch embedding e os tokens, 0,8 × o do
   primeiro bloco. Nas duas fases do `fine_tune` todas as camadas treinam.
-- **Micro-lote:** sondado à parte para o DINOv3 (candidatos 8, 4, 2 e 1).
+- **Segundo encoder DINOv3 (23/12/2026):** `convnext_large.dinov3_lvd1689m` do timm (ConvNeXt-L pré-treinado em imagens da
+  web), também de acesso restrito. Os quatro estágios vão direto ao UPerNet, com uma LayerNorm nova em cada um. Mesma regra
+  de LR, sobre os 12 grupos de camadas dos autores do ConvNeXt: o último recebe 0,1 × o LR do decodificador e cada um abaixo
+  0,8 × o de cima.
+- **Micro-lote:** sondado à parte para cada DINOv3 (candidatos 8, 4, 2 e 1).
 
 Motivo e limites: DIVERGENCES D22.
 

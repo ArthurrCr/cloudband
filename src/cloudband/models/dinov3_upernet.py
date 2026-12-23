@@ -1,6 +1,6 @@
-"""DINOv3 ViT-L/16 (satellite pretraining) + UPerNet, every layer trained.
+"""DINOv3 encoders + UPerNet, every layer trained: ViT-L/16 satellite and ConvNeXt-L web.
 
-The encoder is the DINOv3 ViT-L/16 distilled on SAT-493M, Maxar RGB imagery at 0.6 m
+The first encoder is the DINOv3 ViT-L/16 distilled on SAT-493M, Maxar RGB imagery at 0.6 m
 (timm `vit_large_patch16_dinov3.sat493m`, the weights Meta publishes under the DINOv3
 license). It reads three bands, red, green and blue, in that order.
 
@@ -18,6 +18,14 @@ searches, which is the decoder's (DIVERGENCES D22):
 - the encoder's last block and its final norm: `backbone_lr_ratio` (0.1);
 - each block below: the rate of the block above times `layer_decay` (0.8);
 - the patch embedding and the class and register tokens: the rate below the first block.
+
+The second encoder is the DINOv3 ConvNeXt-L distilled on LVD-1689M, web images (timm
+`convnext_large.dinov3_lvd1689m`). It has four scales of its own, 1/4 to 1/32, so there is
+no pyramid: each stage goes to the same decoder through a new LayerNorm, as in ConvNeXt's
+own UPerNet. Its rates fall by the same rule over the 12 groups that ConvNeXt's authors
+decay over (`get_num_layer_layer_wise` in their repository) instead of its 36 blocks:
+the first stage, the second, the 27 blocks of the third in threes, and the fourth; each
+downsampling layer goes with the first group of its stage, and the stem comes below.
 """
 
 from __future__ import annotations
@@ -30,6 +38,9 @@ from transformers.models.upernet.modeling_upernet import UperNetHead
 
 DINOV3_SAT_MODEL = "vit_large_patch16_dinov3.sat493m"
 DINOV3_LAYERS = (5, 11, 17, 23)
+DINOV3_CONVNEXT_WEB_MODEL = "convnext_large.dinov3_lvd1689m"
+# Blocks of the third ConvNeXt stage that share a learning rate.
+CONVNEXT_BLOCKS_PER_GROUP = 3
 INPUT_CHANNELS = 3
 OUTPUT_CLASSES = 4
 UPERNET_POOL_SCALES = (1, 2, 3, 6)
@@ -50,6 +61,28 @@ def build_dinov3_encoder(pretrained: bool = True, model_name: str = DINOV3_SAT_M
         num_classes=0,
         dynamic_img_size=True,
     )
+
+
+def _upernet_head(channels: list[int], num_classes: int) -> UperNetHead:
+    config = UperNetConfig(
+        pool_scales=list(UPERNET_POOL_SCALES),
+        use_auxiliary_head=False,
+        num_labels=num_classes,
+    )
+    return UperNetHead(config, in_channels=channels)
+
+
+def _pad(x: torch.Tensor) -> torch.Tensor:
+    """Pad right and bottom to a multiple of 32 with zero, the mean after the dynamic
+    Z-score and the value no-data gets."""
+    pad_h = -x.shape[-2] % INPUT_MULTIPLE
+    pad_w = -x.shape[-1] % INPUT_MULTIPLE
+    return F.pad(x, (0, pad_w, 0, pad_h)) if pad_h or pad_w else x
+
+
+def _to_size(logits: torch.Tensor, padded: torch.Size, original: torch.Size) -> torch.Tensor:
+    logits = F.interpolate(logits, size=padded[-2:], mode="bilinear", align_corners=False)
+    return logits[..., : original[-2], : original[-1]]
 
 
 def _pyramid(dim: int) -> nn.ModuleList:
@@ -85,33 +118,19 @@ class Dinov3UperNet(nn.Module):
         self.backbone_lr_ratio = backbone_lr_ratio
         dim = encoder.embed_dim
         self.pyramid = _pyramid(dim)
-        config = UperNetConfig(
-            pool_scales=list(UPERNET_POOL_SCALES),
-            use_auxiliary_head=False,
-            num_labels=num_classes,
-        )
-        self.head = UperNetHead(config, in_channels=[dim] * 4)
+        self.head = _upernet_head([dim] * 4, num_classes)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        height, width = x.shape[-2:]
-        pad_h = -height % INPUT_MULTIPLE
-        pad_w = -width % INPUT_MULTIPLE
-        if pad_h or pad_w:
-            # zero is the mean after the dynamic Z-score, the same value no-data gets
-            x = F.pad(x, (0, pad_w, 0, pad_h))
+        padded = _pad(x)
         features = self.encoder.forward_intermediates(
-            x,
+            padded,
             indices=list(self.layers),
             norm=True,
             output_fmt="NCHW",
             intermediates_only=True,
         )
         levels = [step(feature) for step, feature in zip(self.pyramid, features)]
-        logits = self.head(levels)
-        logits = F.interpolate(
-            logits, size=x.shape[-2:], mode="bilinear", align_corners=False
-        )
-        return logits[..., :height, :width]
+        return _to_size(self.head(levels), padded.shape, x.shape)
 
     def parameter_groups(self) -> list[list[nn.Parameter]]:
         """Embedding, the blocks from first to last, final norm, decoder: in that order."""
@@ -138,7 +157,60 @@ class Dinov3UperNet(nn.Module):
         return [embedding, *blocks, top, 1.0]
 
 
-def dinov3_splitter(model: Dinov3UperNet) -> list[list[nn.Parameter]]:
+class Dinov3ConvNextUperNet(nn.Module):
+    """A ConvNeXt with DINOv3 weights and the UPerNet decoder on its four stages."""
+
+    def __init__(
+        self,
+        encoder: nn.Module,
+        num_classes: int = OUTPUT_CLASSES,
+        layer_decay: float = LAYER_DECAY,
+        backbone_lr_ratio: float = BACKBONE_LR_RATIO,
+    ) -> None:
+        super().__init__()
+        from timm.layers import LayerNorm2d
+
+        encoder.head = nn.Identity()  # pooling and final norm of the classifier, unused here
+        self.encoder = encoder
+        self.layer_decay = layer_decay
+        self.backbone_lr_ratio = backbone_lr_ratio
+        channels = [stage["num_chs"] for stage in encoder.feature_info]
+        if len(channels) != 4:
+            raise ValueError("the UPerNet decoder takes four levels")
+        self.norms = nn.ModuleList([LayerNorm2d(width) for width in channels])
+        self.head = _upernet_head(channels, num_classes)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        padded = _pad(x)
+        features = self.encoder.forward_intermediates(padded, intermediates_only=True)
+        levels = [norm(feature) for norm, feature in zip(self.norms, features, strict=True)]
+        return _to_size(self.head(levels), padded.shape, x.shape)
+
+    def parameter_groups(self) -> list[list[nn.Parameter]]:
+        """Stem, the encoder's groups from first to last, decoder: in that order."""
+        first, second, third, fourth = self.encoder.stages
+        groups = [list(self.encoder.stem.parameters())]
+        groups += [list(first.parameters()), list(second.parameters())]
+        for start in range(0, len(third.blocks), CONVNEXT_BLOCKS_PER_GROUP):
+            blocks = third.blocks[start : start + CONVNEXT_BLOCKS_PER_GROUP]
+            groups.append([p for block in blocks for p in block.parameters()])
+            if start == 0:
+                groups[-1] += list(third.downsample.parameters())
+        groups.append(list(fourth.parameters()))
+        groups.append(list(self.norms.parameters()) + list(self.head.parameters()))
+        return groups
+
+    @property
+    def lr_multipliers(self) -> list[float]:
+        """The learning rate of each group of parameter_groups, relative to the decoder's."""
+        depth = len(self.parameter_groups()) - 1
+        encoder = [
+            self.backbone_lr_ratio * self.layer_decay ** (depth - 1 - i) for i in range(depth)
+        ]
+        return [*encoder, 1.0]
+
+
+def dinov3_splitter(model: nn.Module) -> list[list[nn.Parameter]]:
     """fastai splitter: one optimiser group per entry of the model's lr_multipliers."""
     return model.parameter_groups()
 
@@ -151,9 +223,45 @@ def build_dinov3_upernet(
 ) -> Dinov3UperNet:
     """DINOv3 ViT-L/16 (SAT-493M) + UPerNet over red, green and blue."""
     if in_chans != INPUT_CHANNELS:
-        raise ValueError("the DINOv3 satellite encoder reads three bands: red, green, blue")
+        raise ValueError("the DINOv3 encoders read three bands: red, green, blue")
     return Dinov3UperNet(
         build_dinov3_encoder(pretrained=pretrained),
         layer_decay=layer_decay,
         backbone_lr_ratio=backbone_lr_ratio,
+    )
+
+
+def build_dinov3_convnext_upernet(
+    pretrained: bool = True,
+    in_chans: int = INPUT_CHANNELS,
+    layer_decay: float = LAYER_DECAY,
+    backbone_lr_ratio: float = BACKBONE_LR_RATIO,
+) -> Dinov3ConvNextUperNet:
+    """DINOv3 ConvNeXt-L (LVD-1689M, web images) + UPerNet over red, green and blue."""
+    import timm
+
+    if in_chans != INPUT_CHANNELS:
+        raise ValueError("the DINOv3 encoders read three bands: red, green, blue")
+    return Dinov3ConvNextUperNet(
+        timm.create_model(DINOV3_CONVNEXT_WEB_MODEL, pretrained=pretrained, num_classes=0),
+        layer_decay=layer_decay,
+        backbone_lr_ratio=backbone_lr_ratio,
+    )
+
+
+# By TrainProtocol.architecture: the timm weights and the function that builds the model.
+DINOV3_NETWORKS = {
+    "dinov3": (DINOV3_SAT_MODEL, build_dinov3_upernet),
+    "dinov3_convnext": (DINOV3_CONVNEXT_WEB_MODEL, build_dinov3_convnext_upernet),
+}
+
+
+def build_from_protocol(protocol, pretrained: bool = True) -> nn.Module:
+    """The DINOv3 network of a protocol, with the protocol's layer-wise rates."""
+    _, build = DINOV3_NETWORKS[protocol.architecture]
+    return build(
+        pretrained=pretrained,
+        in_chans=len(protocol.bands),
+        layer_decay=protocol.layer_decay,
+        backbone_lr_ratio=protocol.backbone_lr_ratio,
     )

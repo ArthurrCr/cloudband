@@ -256,6 +256,16 @@ def dinov3_rgb_protocol(learning_rate: float) -> TrainProtocol:
     )
 
 
+def dinov3_convnext_rgb_protocol(learning_rate: float) -> TrainProtocol:
+    """DINOv3 ConvNeXt-L (LVD-1689M) + UPerNet, otherwise as dinov3_rgb_protocol."""
+    return replace(
+        dinov3_rgb_protocol(learning_rate),
+        run_id=f"dinov3-convnext-rgb-cs12-shared-{PROTOCOL_REVISION}",
+        architecture="dinov3_convnext",
+        pretrained_source="dinov3_lvd1689m",
+    )
+
+
 def ocm_native_protocol() -> TrainProtocol:
     return TrainProtocol(
         run_id=f"ocm-rgn-cs12-native-{PROTOCOL_REVISION}",
