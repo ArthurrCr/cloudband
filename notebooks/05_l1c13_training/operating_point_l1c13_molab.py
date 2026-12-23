@@ -252,11 +252,26 @@ def _(operating_point, sweeps):
 
 
 @app.cell
+def _(operating_point, sweeps):
+    # Focal Tversky minus cross entropy, per network: as trained, and with cross entropy
+    # moved to the same shadow recall. Points, with a 95% interval over ROIs and seeds.
+    operating_point.table_loss_at_equal_recall(sweeps)
+    return
+
+
+@app.cell
+def _(operating_point, sweeps):
+    # OCM minus Swin with each loss: as trained, and both at 80% of shadow recall.
+    operating_point.table_architecture_at_equal_recall(sweeps)
+    return
+
+
+@app.cell
 def _(FIGURES_DIR, operating_point, show, sweeps):
     # Shadow precision against recall along the bias, test split, mean of the seeds; the
     # marker is the model as trained. Curves on top of each other: same separation.
     _figure = operating_point.figure_curves(sweeps)
-    show(_figure, FIGURES_DIR, "phase2-v2-operating-point-shadow", lambda _f: None)
+    show(_figure, FIGURES_DIR, "operating-point-shadow", lambda _f: None)
     curves_figure = _figure
     curves_figure
     return (curves_figure,)
@@ -269,6 +284,8 @@ def _(RESULTS_DIR, curves_figure, drive_mirror, operating_point, sweeps):
     for _name, _table in (
         ("matched-recall", operating_point.table_matched_recall(sweeps)),
         ("best-bias", operating_point.table_best_bias(sweeps)),
+        ("loss-at-equal-recall", operating_point.table_loss_at_equal_recall(sweeps)),
+        ("architecture-at-equal-recall", operating_point.table_architecture_at_equal_recall(sweeps)),
     ):
         _table.to_csv(RESULTS_DIR / f"phase2-v2-operating-point-{_name}.csv")
     _report = drive_mirror.push_all()

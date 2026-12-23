@@ -30,6 +30,7 @@ Atualizado em 23/12/2026.
 | E10 | 10/12/2026 | Precisão, revocação, F1 e IoU por classe (13 bandas) | O ganho de BOA da RegNetZ em sombra é troca de precisão por revocação; F1 empatado |
 | E11 | 21/12/2026 | Focal Tversky × entropia cruzada no protocolo único (`l1c13-ft`) | Sombra +0,9 a +2,8 de BOA nas quatro redes, por troca de precisão por revocação; F1 igual ou menor; clear e cloud ~−0,5; o Swin passa o OCM em sombra |
 | E12 | 23/12/2026 | Robustez: inversão por seed, concordância entre métricas e teste direto perda × arquitetura | A perda muda a diferença OCM − Swin em sombra em −1,90 ponto [−2,63; −1,19], já com a variação entre seeds; BOA e F1 não ordenam as redes igual em sombra (τ = −0,21); com uma seed, o vencedor OCM × Swin em sombra muda em 32% das escolhas |
+| E13 | 23/12/2026 | Ponto de operação em sombra: viés no escore dos modelos já treinados | No mesmo ponto de operação, a Focal Tversky não separa sombra melhor que a entropia cruzada, e a vantagem do OCM sobre o Swin some (0,00 [−0,49; 0,48]); um viés constante sobe o BOA mediano em ~4 pontos e derruba a precisão de 82% para 65% |
 
 ---
 
@@ -500,6 +501,68 @@ um teste; as redes não são independentes (o OCM é feito de duas delas).
 figura `results/sombra-seeds-e-metricas.png`; código em `src/cloudband/eval/robustness.py`.
 Os intervalos de F1 e a menor diferença detectável foram calculados à parte e ainda não têm função no repositório.
 
+### E13. Ponto de operação em sombra
+
+**Data:** 23/12/2026. Só inferência, no molab (`operating_point_l1c13_molab.py`).
+
+**Premissa:** a Focal Tversky (E11) aprende a separar sombra melhor, ou só prevê mais sombra? E a vantagem do OCM sobre o Swin
+(E07) vem da rede ou do ponto em que cada uma opera?
+
+**O que foi feito:**
+- um viés constante somado ao log da probabilidade de sombra, de −4 a 4 em passos de 0,1, nos 30 checkpoints de 13 bandas;
+- viés escolhido na validação e lido no teste; IC 95% com reamostragem de ROIs e de seeds;
+- conferência: sem viés, as contagens são idênticas às salvas na avaliação (diferença de 0 pixel).
+
+**Resultados, Focal Tversky − entropia cruzada movida para a mesma revocação (pontos, teste):**
+
+| Rede | Viés médio | Revocação | Precisão | F1 | BOA por ROI | BOA mediano |
+|---|---|---|---|---|---|---|
+| OCM | 0,22 | −0,80 [−2,10; 0,34] | −2,54 [−3,73; −1,30] | −1,68 [−2,44; −1,01] | −0,32 [−0,84; 0,16] | +0,62 [0,18; 1,00] |
+| convnext | 0,38 | −0,90 [−2,09; 0,19] | −1,96 [−3,01; −0,93] | −1,47 [−2,23; −0,72] | −0,38 [−0,87; 0,10] | +0,29 [−0,09; 0,70] |
+| regnety | 0,42 | −0,28 [−1,53; 1,00] | −0,86 [−2,23; 0,46] | −0,58 [−1,23; 0,05] | −0,10 [−0,58; 0,43] | +0,41 [0,03; 0,94] |
+| Swin | 0,48 | +0,63 [−0,89; 2,08] | −1,17 [−2,83; 0,49] | −0,31 [−1,13; 0,49] | +0,24 [−0,41; 0,81] | +0,41 [−0,07; 0,86] |
+
+**OCM − Swin em sombra (pontos, teste):**
+
+| | BOA por ROI, como treinados | BOA por ROI, revocação de 80% | F1, como treinados | F1, revocação de 80% |
+|---|---|---|---|---|
+| Entropia cruzada | +0,78 [0,20; 1,40] | **0,00 [−0,49; 0,48]** | +0,44 [−0,29; 1,19] | +0,34 [−0,39; 1,10] |
+| Focal Tversky | −1,12 [−1,66; −0,61] | −0,42 [−0,96; 0,11] | −0,88 [−1,75; −0,08] | −1,01 [−1,85; −0,22] |
+| Mudança com a perda | −1,90 [−2,64; −1,15] | −0,42 [−1,08; 0,19] | −1,33 [−2,32; −0,38] | −1,35 [−2,29; −0,46] |
+
+Com entropia cruzada a diferença também é inconclusiva a 75% (+0,27 [−0,34; 0,85]) e a 85% (−0,04 [−0,43; 0,34]) de revocação.
+
+**O BOA mediano premia prever sombra demais.** Com o viés de maior BOA mediano na validação (~1,3 a 1,7), sem treinar nada:
+
+| Rede, entropia cruzada | BOA mediano | Revocação | Precisão | F1 |
+|---|---|---|---|---|
+| OCM | 89,8 → 93,5 | 77,0 → 90,9 | 82,4 → 64,9 | 79,6 → 75,7 |
+| Swin | 89,2 → 93,4 | 75,7 → 91,6 | 82,9 → 62,3 | 79,1 → 74,1 |
+
+É mais que qualquer outra diferença do projeto em sombra, inclusive a RegNetZ (92,60, E08). O preço também aparece no F1 de cloud
+(OCM, 92,2 → 91,1).
+
+**Conclusão:**
+- a Focal Tversky desloca o ponto de operação; no mesmo ponto ela não separa sombra melhor em nenhuma rede, e perde precisão com
+  clareza no OCM e no convnext;
+- a vantagem do OCM em sombra com entropia cruzada (E07) era de ponto de operação: a conclusão "o OCM vence o Swin em sombra" não
+  vale mais como afirmação sobre a arquitetura;
+- a maior parte da mudança de ranking de E12 em BOA também era. O que sobra é em F1: a Focal Tversky prejudica mais o OCM que o Swin;
+- os escores da Focal Tversky são quase todos 0 ou 1: de −4 a 4 de viés, a revocação da regnety vai só de 79,8% a 81,1%
+  (entropia cruzada: 27% a 99%). Quem treina com ela perde o ajuste depois do treino.
+
+**Ressalvas:**
+- a revocação foi igualada na validação, então no teste ela difere um pouco; a 80%, o OCM com Focal Tversky fica 1,4 ponto abaixo
+  do Swin;
+- 80% foi escolhido depois de ver os modelos, por estar perto do ponto da Focal Tversky; 75% e 85% só foram vistos com entropia
+  cruzada;
+- no BOA mediano sobra uma vantagem pequena da Focal Tversky (0,3 a 0,6), com intervalo acima de 0 no OCM e na regnety;
+- só sombra, 13 bandas, um conjunto de dados.
+
+**Fontes:** `results/operating-point-*.csv`, figura `results/ponto-de-operacao-sombra.png`; varreduras no Drive em
+`results/operating_point/`; código em `src/cloudband/eval/operating_point.py`. Os valores a 75% e 85% e o F1 de cloud
+foram calculados à parte.
+
 ---
 
 ## 3. Decisões que mudam o que foi testado
@@ -536,7 +599,6 @@ O que já foi proposto e ainda não rodou. O desenho de cada item está em `arti
 
 | Item | Pergunta | Precisa de treino? |
 |---|---|---|
-| Ponto de operação | Quanto o BOA de sombra muda só com um viés no logit, escolhido na validação? Código pronto desde 23/12/2026 (`operating_point_l1c13_molab.py`) | Não, só inferência |
 | RGB com DINOv3 (`rgb`, pronto para treinar desde 13/12/2026) | O DINOv3 de satélite, todo treinado com LR por camada, supera OCM e Swin com as mesmas três bandas? (D22) | Sim, 20 runs e 24 candidatos de LR |
 | R-G-NIR só L1C com recorte corrigido | Isolar o efeito das bandas (LIMITATIONS L2) e o efeito do recorte (L1) | Sim |
 | Validação externa | As conclusões valem no PixBox S2, no PixBox L8 (só R-G-NIR) e no KappaSet? | Não, só inferência |

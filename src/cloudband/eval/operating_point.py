@@ -214,3 +214,77 @@ def matched_recall(
             {"seed": seed, "model": "target", "bias": 0.0, **target_test.loc[0.0]},
         ]
     return pd.DataFrame(rows).set_index(["model", "seed"])
+
+
+# ---- differences at chosen points --------------------------------------------------
+
+DRAWS = 2000
+
+
+def _pooled(counts: np.ndarray) -> dict[str, np.ndarray]:
+    tp, _, fp, fn = np.moveaxis(counts, -1, 0)
+    return {
+        "recall": 100 * tp / (tp + fn),
+        "precision": 100 * tp / (tp + fp),
+        "F1": 200 * tp / (2 * tp + fp + fn),
+    }
+
+
+def shadow_at(confusions: Sequence[np.ndarray], positions: Sequence[int]) -> np.ndarray:
+    """[seed, patch, (tp, tn, fp, fn)] of the shadow, each seed at its own bias position."""
+    rows = []
+    for confusion, position in zip(confusions, positions, strict=True):
+        found = binary_counts(confusion[:, position], "shadow")
+        rows.append(np.stack([found[name] for name in ("tp", "tn", "fp", "fn")], axis=-1))
+    return np.stack(rows).astype(float)
+
+
+def contrast(
+    terms: Sequence[tuple[int, np.ndarray]],
+    rois: Sequence[str],
+    draws: int = DRAWS,
+    seed: int = 0,
+) -> pd.DataFrame:
+    """A signed sum of models, each given by shadow_at, for every metric, in points.
+
+    ((1, a), (-1, b)) is a minus b; four terms give an interaction. "BOA per ROI" is the
+    mean over ROIs of the BOA of the ROI's summed pixels, the unit of eval/phase2. The 95%
+    interval resamples the ROIs, the same ones for every term, and the seeds of each term
+    apart.
+    """
+    codes, names = pd.factorize(np.asarray(rois))
+    count = len(names)
+    patches = [np.flatnonzero(codes == roi) for roi in range(count)]
+    rng = np.random.default_rng(seed)
+    picks = rng.integers(0, count, (draws, count))
+    weights = np.stack([np.bincount(pick, minlength=count) for pick in picks]).astype(float)
+
+    point: dict[str, float] = {}
+    sampled: dict[str, np.ndarray] = {}
+    for sign, counts in terms:
+        by_roi = np.stack([counts[:, index].sum(axis=1) for index in patches], axis=1)
+        per_patch = _boa(dict(zip(("tp", "tn", "fp", "fn"), np.moveaxis(counts, -1, 0))))
+        per_roi = _boa(dict(zip(("tp", "tn", "fp", "fn"), np.moveaxis(by_roi, -1, 0))))
+        defined = ~np.isnan(per_roi).any(axis=0)
+        values = _pooled(by_roi.sum(axis=1))
+        values["median BOA"] = np.nanmedian(per_patch, axis=1)
+        values["BOA per ROI"] = per_roi[:, defined].mean(axis=1)
+        resampled = _pooled(np.einsum("br,krq->bkq", weights, by_roi))
+        resampled["median BOA"] = np.stack([
+            np.nanmedian(per_patch[:, np.concatenate([patches[r] for r in pick])], axis=1)
+            for pick in picks
+        ])
+        kept = weights[:, defined]
+        resampled["BOA per ROI"] = (kept @ per_roi[:, defined].T) / kept.sum(1, keepdims=True)
+        seeds = rng.integers(0, len(counts), (draws, len(counts)))
+        for metric, value in values.items():
+            draw = np.take_along_axis(resampled[metric], seeds, axis=1).mean(axis=1)
+            point[metric] = point.get(metric, 0.0) + sign * float(value.mean())
+            sampled[metric] = sampled.get(metric, 0.0) + sign * draw
+    bounds = {metric: np.percentile(draw, [2.5, 97.5]) for metric, draw in sampled.items()}
+    table = pd.DataFrame({
+        "diff": point,
+        "ci95 low": {metric: low for metric, (low, _) in bounds.items()},
+        "ci95 high": {metric: high for metric, (_, high) in bounds.items()},
+    })
+    return table.rename_axis("metric")

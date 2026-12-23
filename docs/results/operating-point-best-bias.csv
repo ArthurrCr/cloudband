@@ -1,0 +1,25 @@
+point,model,bias,recall,precision,F1,median BOA
+as trained,regnety 13 bands,0.0,75.752,81.061,78.314,89.428
+best median BOA,regnety 13 bands,1.62,91.149,61.353,73.336,93.444
+best F1,regnety 13 bands,0.22,78.419,78.591,78.498,90.461
+as trained,convnext 13 bands,0.0,76.664,80.847,78.687,89.041
+best median BOA,convnext 13 bands,1.66,91.272,61.248,73.263,92.935
+best F1,convnext 13 bands,0.12,78.06,79.561,78.794,89.595
+as trained,OCM 13 bands (ensemble),0.0,76.987,82.351,79.577,89.826
+best median BOA,OCM 13 bands (ensemble),1.34,90.857,64.873,75.676,93.502
+best F1,OCM 13 bands (ensemble),0.18,79.358,80.22,79.786,90.708
+as trained,Swin-T + UPerNet 13 bands,0.0,75.691,82.904,79.132,89.17
+best median BOA,Swin-T + UPerNet 13 bands,1.62,91.575,62.315,74.144,93.403
+best F1,Swin-T + UPerNet 13 bands,0.28,79.22,79.707,79.459,90.6
+as trained,"regnety 13 bands, Focal Tversky",0.0,80.436,75.384,77.822,91.723
+best median BOA,"regnety 13 bands, Focal Tversky",3.58,81.024,74.706,77.731,91.946
+best F1,"regnety 13 bands, Focal Tversky",-4.0,79.771,76.087,77.88,91.44
+as trained,"convnext 13 bands, Focal Tversky",0.0,80.031,74.693,77.269,90.986
+best median BOA,"convnext 13 bands, Focal Tversky",3.9,82.539,71.436,76.585,91.688
+best F1,"convnext 13 bands, Focal Tversky",-3.54,77.541,77.253,77.396,90.018
+as trained,"OCM 13 bands (ensemble), Focal Tversky",0.0,79.062,77.199,78.115,91.539
+best median BOA,"OCM 13 bands (ensemble), Focal Tversky",3.52,86.462,68.725,76.575,92.969
+best F1,"OCM 13 bands (ensemble), Focal Tversky",-0.18,76.613,79.662,78.098,90.461
+as trained,"Swin-T + UPerNet 13 bands, Focal Tversky",0.0,82.194,76.045,78.998,91.875
+best median BOA,"Swin-T + UPerNet 13 bands, Focal Tversky",3.94,85.363,72.113,78.178,92.733
+best F1,"Swin-T + UPerNet 13 bands, Focal Tversky",-3.52,79.122,79.121,79.121,90.729

@@ -199,6 +199,81 @@ def table_best_bias(sweeps: Sweeps) -> pd.DataFrame:
     return table.groupby(keys, sort=False).mean(numeric_only=True).drop(columns="seed")
 
 
+COMMON_RECALL = 80.0
+
+
+def _placed(
+    sweeps: Sweeps, model: str, suffix: str, recall: float | str | None = None
+) -> np.ndarray:
+    """The test shadow counts of one model, per seed and patch, at a chosen point.
+
+    recall: None leaves the model as trained; a number moves every seed to that recall on
+    the validation; "Focal Tversky" moves it to the recall that the same seed of the same
+    network has there when trained with that loss.
+    """
+    biases = _biases(sweeps)
+    zero = int(np.flatnonzero(biases == 0)[0])
+    pairs = _pairs(sweeps, model, suffix)
+    others = _pairs(sweeps, model, FT_SUFFIX)
+    positions = []
+    for (validation, _), (other, _) in zip(pairs, others, strict=True):
+        if recall is None:
+            positions.append(zero)
+            continue
+        wanted = recall
+        if recall == "Focal Tversky":
+            wanted = sweep.curve(other, biases).loc[0.0, "recall"]
+        bias = sweep.bias_for_recall(sweep.curve(validation, biases), wanted)
+        positions.append(int(np.flatnonzero(biases == bias)[0]))
+    return sweep.shadow_at([test for _, test in pairs], positions)
+
+
+def _rois(sweeps: Sweeps) -> tuple[str, ...]:
+    return next(s for (_, _, split), s in sweeps.items() if split == "test").rois
+
+
+def table_loss_at_equal_recall(sweeps: Sweeps) -> pd.DataFrame:
+    """Focal Tversky minus cross entropy, as trained and at the same shadow recall.
+
+    What is left at equal recall is what the loss changed besides the operating point.
+    """
+    tables = {}
+    for model in TRAINED:
+        target = _placed(sweeps, model, FT_SUFFIX)
+        for name, recall in (("as trained", None), ("equal recall", "Focal Tversky")):
+            base = _placed(sweeps, model, "", recall)
+            tables[LABELS[model], name] = sweep.contrast(
+                [(1, target), (-1, base)], _rois(sweeps)
+            )
+    return pd.concat(tables, names=["network", "cross entropy"])
+
+
+def table_architecture_at_equal_recall(
+    sweeps: Sweeps, recall: float = COMMON_RECALL
+) -> pd.DataFrame:
+    """OCM minus Swin with each loss, and how much the loss changes it, both ways.
+
+    A Focal Tversky model moves little under the bias, since its scores are almost all 0
+    or 1, so its recall may stay short of the wanted one: read the recall row first.
+    """
+    tables = {}
+    for name, wanted in (("as trained", None), (f"recall {recall:g}%", recall)):
+        placed = {
+            (model, suffix): _placed(sweeps, model, suffix, wanted)
+            for model in ("ocm", "swin")
+            for suffix in LOSSES
+        }
+        differences = {
+            suffix: [(1, placed["ocm", suffix]), (-1, placed["swin", suffix])]
+            for suffix in LOSSES
+        }
+        for suffix, terms in differences.items():
+            tables[name, LOSS_NAMES[suffix]] = sweep.contrast(terms, _rois(sweeps))
+        change = differences[FT_SUFFIX] + [(-sign, c) for sign, c in differences[""]]
+        tables[name, "change with the loss"] = sweep.contrast(change, _rois(sweeps))
+    return pd.concat(tables, names=["point", "OCM - Swin"])
+
+
 def figure_curves(sweeps: Sweeps) -> Figure:
     """Shadow precision against recall along the bias, one panel per network, both losses.
 

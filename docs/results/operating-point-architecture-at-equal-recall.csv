@@ -1,0 +1,31 @@
+point,OCM - Swin,metric,diff,ci95 low,ci95 high
+as trained,cross entropy,recall,1.296,0.134,2.452
+as trained,cross entropy,precision,-0.553,-1.557,0.375
+as trained,cross entropy,F1,0.444,-0.295,1.189
+as trained,cross entropy,median BOA,0.656,-0.035,1.315
+as trained,cross entropy,BOA per ROI,0.783,0.196,1.403
+as trained,Focal Tversky,recall,-3.132,-4.536,-1.879
+as trained,Focal Tversky,precision,1.153,-0.007,2.257
+as trained,Focal Tversky,F1,-0.882,-1.75,-0.084
+as trained,Focal Tversky,median BOA,-0.336,-0.716,0.086
+as trained,Focal Tversky,BOA per ROI,-1.118,-1.665,-0.61
+as trained,change with the loss,recall,-4.429,-5.969,-2.944
+as trained,change with the loss,precision,1.707,0.441,3.063
+as trained,change with the loss,F1,-1.326,-2.322,-0.385
+as trained,change with the loss,median BOA,-0.992,-1.731,-0.222
+as trained,change with the loss,BOA per ROI,-1.902,-2.64,-1.153
+recall 80%,cross entropy,recall,-0.35,-1.497,0.813
+recall 80%,cross entropy,precision,1.023,-0.234,2.278
+recall 80%,cross entropy,F1,0.343,-0.393,1.103
+recall 80%,cross entropy,median BOA,-0.077,-0.502,0.42
+recall 80%,cross entropy,BOA per ROI,0.005,-0.487,0.478
+recall 80%,Focal Tversky,recall,-1.423,-2.791,-0.211
+recall 80%,Focal Tversky,precision,-0.618,-1.847,0.645
+recall 80%,Focal Tversky,F1,-1.008,-1.848,-0.221
+recall 80%,Focal Tversky,median BOA,0.277,-0.174,0.705
+recall 80%,Focal Tversky,BOA per ROI,-0.415,-0.962,0.108
+recall 80%,change with the loss,recall,-1.073,-2.559,0.341
+recall 80%,change with the loss,precision,-1.64,-3.247,0.02
+recall 80%,change with the loss,F1,-1.351,-2.289,-0.463
+recall 80%,change with the loss,median BOA,0.354,-0.229,0.881
+recall 80%,change with the loss,BOA per ROI,-0.42,-1.084,0.187
