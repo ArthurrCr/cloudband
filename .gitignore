@@ -24,3 +24,5 @@ __pycache__/
 .venv/
 .env
 papers.txt
+# PDFs que a licença não deixa redistribuir
+docs/literatura/pdf-local/

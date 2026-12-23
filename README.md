@@ -3,6 +3,8 @@
 Segmentação de nuvem e sombra no CloudSEN12+: comparação controlada entre arquiteturas (OCM, Swin-T + UPerNet, DINOv3),
 perdas e conjuntos de bandas. O que já foi testado está em [`docs/experimentos.md`](docs/experimentos.md).
 
+Os artigos lidos, com ficha de leitura, estão em [`docs/literatura/`](docs/literatura/README.md).
+
 ## Notebooks no molab
 
 | Notebook | Para quê | Abrir |
