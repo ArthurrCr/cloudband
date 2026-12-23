@@ -14,7 +14,7 @@ seeds, mesmo protocolo, testes pareados por ROI) com as versões 1.0 a 4.0 da bi
 Isso importa porque as comparações publicadas usam uma rodada por modelo e uma métrica só.
 
 **Tipo, leitor e veículo:** comparação de modelos com foco em avaliação; leitores de sensoriamento remoto e de visão
-computacional aplicada. Recomendado: IEEE JSTARS. Alternativas: Remote Sensing (MDPI) ou, com só P1 e P2, IEEE GRSL.
+computacional aplicada. Recomendado: IEEE JSTARS. Alternativas: Remote Sensing (MDPI) ou, se o texto se limitar à perda e às métricas, IEEE GRSL (5 páginas).
 
 **Extensão:** cerca de 7.000 palavras, formato de duas colunas do IEEE, resumo de 150 a 250 palavras.
 
@@ -51,7 +51,7 @@ Títulos alternativos:
 |---|---|---|---|
 | 1 | **P2b, ponto de operação.** Salvar as probabilidades de teste e validação dos modelos com as duas perdas e varrer um viés no logit de sombra. A pergunta é se a entropia cruzada com viés chega ao ponto de precisão × revocação da Focal Tversky | Decide a afirmação mais forte do artigo: a Focal Tversky só desloca o limiar, ou aprende algo diferente? | Inferência: 30 checkpoints (15 por perda) em teste e validação |
 | 2 | **P1, seeds.** Probabilidade de inversão de ranking com uma seed por modelo; menor diferença detectável com 195 ROIs | Mede o problema das comparações de uma rodada só | Nenhum: contagens no Drive |
-| 3 | **P2a, métricas.** Concordância de rankings (Kendall τ) entre BOA mediano, BOA agregado, F1, IoU e % de falhas, para os 13 modelos | Mostra se a métrica muda a ordem | Nenhum |
+| 3 | **P2a, métricas.** Concordância de rankings (Kendall τ) entre BOA mediano, BOA agregado, F1, IoU e % de falhas, para todos os modelos (redes com as duas perdas e versões da biblioteca) | Mostra se a métrica muda a ordem | Nenhum |
 | 4 | **Precisão e revocação exatas** das versões da biblioteca e dos modelos R-G-NIR (hoje lidas no gráfico) | Fechar as tabelas | Nenhum: contagens no Drive |
 | 5 | **P4, validação externa.** PixBox S2 (pipeline da Fase 0 pronta; falta inferência em cena inteira), depois KappaSet (opcional; a 4.0 sai, porque treinou nele) | Responde a "um conjunto só" | Inferência |
 | 6 | **Sensibilidade ao orçamento de épocas** `[SUGESTÃO DE IA]`. Uma seed de cada rede e perda com o dobro de épocas | Responde a "subtreinado": a melhor época ficou no fim em todas as runs | 8 treinos; recomendado, não bloqueia |
