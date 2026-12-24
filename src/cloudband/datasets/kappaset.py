@@ -89,10 +89,17 @@ def tiles_of(entries: Sequence[Entry]) -> list[Tile]:
 
 
 def cloudsen12_products(scenes: pd.Series) -> set[str]:
-    """The s2_id column of CloudSEN12+ in the form of product_of: grid square and the
-    sensing start, from `20190212T142031_20190212T143214_T19FDF`."""
-    parts = scenes.str.split("_", expand=True)
-    return set(parts[2] + "_" + parts[0])
+    """The s2_id column of CloudSEN12+ in the form of product_of.
+
+    s2_id is the whole product name, S2A_MSIL1C_20190812T050701_N0208_R019_T45UVP_..., whose
+    first time is the sensing start. A name that cannot be read is refused: an unread one
+    would look like a product that KappaSet does not share.
+    """
+    read = scenes.map(product_of)
+    unread = scenes[[not identified for _, identified in read]]
+    if len(unread):
+        raise ValueError(f"no grid square and time in {len(unread)} s2_id, as {unread.iloc[0]!r}")
+    return {product for product, _ in read}
 
 
 def read_tile(tile: Tile, content: bytes) -> Sample:

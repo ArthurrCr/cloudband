@@ -211,7 +211,7 @@ def _(
     KAPPASET_DIR = TRAINING_DIR / kappaset.FOLDER
     FIGURES_DIR = RESULTS_DIR / "figures"
 
-    session = start(PROJECT_DIR, require_accelerator=True)
+    session = start(PROJECT_DIR)
     drive_mirror = DriveMirror(
         drive, TRAINING_DIR, drive_folder=DRIVE_FOLDER,
         mirrored=("results", "checkpoints", kappaset.FOLDER),
@@ -288,11 +288,13 @@ def _(
     # The 30 networks on every sub-tile, read from Zenodo as they are needed. Each shard of
     # 128 goes to the Drive as soon as it is done: if the session ends, run the notebook
     # again and it goes on from the next shard. The first shard stops the run if the models
-    # do not even find clouds.
+    # do not even find clouds. With every shard saved, nothing here needs the GPU.
     assert len(checked_tiles)
     DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
     def _load():
+        if DEVICE == "cpu":
+            raise RuntimeError("shards are left to score: turn the GPU on and run again")
         drive_mirror.pull(relative(kappaset.checkpoint_paths(store)))
         return kappaset.load_all(store, DEVICE)
 

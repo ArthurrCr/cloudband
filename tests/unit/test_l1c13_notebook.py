@@ -219,3 +219,5 @@ def test_the_kappaset_notebook_checks_the_files_before_the_long_run():
     assert positions == sorted(positions)
     assert "google.colab" not in text and "session.device" not in text
     assert "mo.ui.button" not in text and "run_button" not in text
+    # the GPU is asked for only when there is something left to score
+    assert "require_accelerator" not in text and "turn the GPU on" in text

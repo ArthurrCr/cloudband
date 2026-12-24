@@ -73,8 +73,17 @@ def test_the_product_comes_from_the_path(path, product, identified):
 
 
 def test_products_of_cloudsen12_are_written_the_same_way():
-    scenes = pd.Series(["20190212T142031_20190212T143214_T19FDF"])
-    assert files.cloudsen12_products(scenes) == {"T19FDF_20190212T142031"}
+    """The names are rows of the published table."""
+    name = "S2A_MSIL1C_20190812T050701_N0208_R019_T45UVP_20190812T084926"
+    assert files.cloudsen12_products(pd.Series([name])) == {"T45UVP_20190812T050701"}
+    assert files.product_of("kappaset/May/T45UVP_20190812T050701_tile_4_7.nc")[0] in (
+        files.cloudsen12_products(pd.Series([name]))
+    )
+
+
+def test_a_cloudsen12_name_that_cannot_be_read_is_refused():
+    with pytest.raises(ValueError, match="s2_id"):
+        files.cloudsen12_products(pd.Series(["S2A_MSIL1C_20190812"]))
 
 
 def test_repeated_sub_tiles_and_other_files_are_left_out():

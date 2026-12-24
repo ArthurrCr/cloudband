@@ -645,7 +645,7 @@ dense results with frozen encoders or other decoders).
 
 ## D23. KappaSet as an external test set: labels, resampling and what is left out
 
-Status: open until the notebook shows how the files are named. Code:
+Status: open until the tables are made again without the shared products. Code:
 `src/cloudband/datasets/kappaset.py` and `src/cloudband/pipelines/kappaset.py`; notebook
 `notebooks/05_l1c13_training/kappaset_l1c13_molab.py`. Facts from the record's page and
 README ([Zenodo 7100327](https://zenodo.org/records/7100327), CC BY 4.0).
@@ -664,9 +664,12 @@ README ([Zenodo 7100327](https://zenodo.org/records/7100327), CC BY 4.0).
 5. **Selection.** About five of the most challenging sub-tiles of each product were kept by the
    authors: scores are not those of an average scene.
 6. **Overlap.** Sub-tiles of a product (grid square and sensing start) that CloudSEN12+ has in
-   its training or validation split are left out. The product is read from the file path. If
-   the paths do not give it, the notebook says that the overlap was not checked. The same
-   place on another date stays in; the notebook counts the products in shared grid squares.
+   its training or validation split are left out. The product is read from the file path,
+   which names it in all 9,251 files (`T52JGR_20200806T011729_tile_4_8.nc`; 1,079 products by
+   name, against 1,038 on the page), and from the `s2_id` of CloudSEN12+. The same place on
+   another date stays in; the notebook counts the products in shared grid squares. The tables
+   of 23/12/2026 left nothing out: `s2_id` was read in the wrong format, so no product ever
+   matched. Corrected on 24/12/2026.
 7. **Models left out.** OmniCloudMask 3.0 and 4.0, trained on KappaSet.
 8. **Statistics.** The product takes the place of the ROI in the intervals. "Equal recall" is set
    with the labels of KappaSet itself, to compare models at one point; the biases meant for
