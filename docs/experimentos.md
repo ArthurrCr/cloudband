@@ -10,7 +10,7 @@ documentos citados em cada entrada, que trazem as fontes (CSVs no Drive, manifes
 - quando um resultado substituir outro, mover o antigo para a seção 4 e dizer por quê;
 - números aproximados levam "~" e a origem.
 
-Atualizado em 23/12/2026.
+Atualizado em 24/12/2026.
 
 ---
 
@@ -31,6 +31,7 @@ Atualizado em 23/12/2026.
 | E11 | 21/12/2026 | Focal Tversky × entropia cruzada no protocolo único (`l1c13-ft`) | Sombra +0,9 a +2,8 de BOA nas quatro redes, por troca de precisão por revocação; F1 igual ou menor; clear e cloud ~−0,5; o Swin passa o OCM em sombra |
 | E12 | 23/12/2026 | Robustez: inversão por seed, concordância entre métricas e teste direto perda × arquitetura | A perda muda a diferença OCM − Swin em sombra em −1,90 ponto [−2,63; −1,19], já com a variação entre seeds; BOA e F1 não ordenam as redes igual em sombra (τ = −0,21); com uma seed, o vencedor OCM × Swin em sombra muda em 32% das escolhas |
 | E13 | 23/12/2026 | Ponto de operação em sombra: viés no escore dos modelos já treinados | No mesmo ponto de operação, a Focal Tversky não separa sombra melhor que a entropia cruzada, e a vantagem do OCM sobre o Swin some (0,00 [−0,49; 0,48]); um viés constante sobe o BOA mediano em ~4 pontos e derruba a precisão de 82% para 65% |
+| E14 | 24/12/2026 | Validação externa no KappaSet: os mesmos 30 modelos de 13 bandas, sem treino | O BOA mediano também premia sombra demais lá (OCM: BOA 90,6 → 92,1, precisão 59 → 43%, F1 66,0 → 56,9); a Focal Tversky não separa sombra melhor em nenhuma rede; a vantagem do OCM sobre o Swin em sombra não se confirma (+0,29 [−0,14; 0,73]) |
 
 ---
 
@@ -563,6 +564,78 @@ Com entropia cruzada a diferença também é inconclusiva a 75% (+0,27 [−0,34;
 `results/operating_point/`; código em `src/cloudband/eval/operating_point.py`. Os valores a 75% e 85% e o F1 de cloud
 foram calculados à parte.
 
+### E14. Validação externa no KappaSet
+
+**Data:** 24/12/2026. Só inferência, no molab (`kappaset_l1c13_molab.py`); diferenças de rótulo, reamostragem e seleção em D23.
+
+**Premissa:** as conclusões de E12 e E13 valem em outro conjunto, com outros anotadores?
+
+**O que foi feito:**
+- os 30 checkpoints de 13 bandas (5 seeds × 2 perdas × 3 redes) e o ensemble do OCM em 9.237 sub-tiles de 1.077 produtos;
+- 14 sub-tiles de 2 produtos ficaram fora, por estarem também no treino ou na validação do CloudSEN12+;
+- a mesma varredura de viés de E13; IC 95% com reamostragem de produtos e de seeds;
+- OmniCloudMask 3.0 e 4.0 não entram: treinaram no KappaSet.
+
+**1. O BOA mediano premia sombra demais aqui também.** Viés de maior BOA mediano escolhido na validação do CloudSEN12+:
+
+| Rede, entropia cruzada | BOA mediano | Revocação | Precisão | F1 |
+|---|---|---|---|---|
+| OCM | 90,6 → 92,1 | 74,4 → 85,2 | 59,3 → 42,7 | 66,0 → 56,9 |
+| Swin | 90,7 → 92,0 | 74,6 → 85,8 | 60,3 → 40,9 | 66,7 → 55,4 |
+| convnext | 89,4 → 91,1 | 73,3 → 84,6 | 58,9 → 41,3 | 65,3 → 55,5 |
+| regnety | 90,9 → 91,9 | 74,1 → 85,9 | 57,1 → 38,5 | 64,5 → 53,2 |
+
+O ganho de BOA é menor que no CloudSEN12+ (0,9 a 1,7 ponto, contra 3,7 a 4,2) e o preço em F1 é maior (9,1 a 11,3 pontos, contra
+3,9 a 5,4).
+
+**2. O viés escolhido no CloudSEN12+ serve para o BOA mediano, não para o F1.** Para o BOA ele fica a 0,3 ponto ou menos do melhor
+possível aqui. Para o F1 ele piora o modelo (OCM, 66,0 → 65,2): o melhor viés no KappaSet é negativo (−0,8 a −0,9), isto é, prever
+menos sombra.
+
+**3. BOA mediano e F1 discordam em sombra** (τ = −0,36 nas 8 redes; −0,21 no CloudSEN12+). A regnety com Focal Tversky é a 1ª em
+BOA mediano e a última em F1.
+
+**4. Focal Tversky − entropia cruzada (pontos):**
+
+| Rede | F1, como treinados | Precisão, mesma revocação | F1, mesma revocação |
+|---|---|---|---|
+| OCM | −1,90 [−2,68; −1,12] | −1,94 [−3,15; −0,72] | −1,26 [−2,09; −0,48] |
+| convnext | −2,05 [−2,84; −1,19] | −1,73 [−3,05; −0,25] | −1,15 [−1,98; −0,26] |
+| regnety | −2,22 [−2,85; −1,57] | +0,78 [−0,36; 1,86] | +0,58 [−0,18; 1,30] |
+| Swin | −2,14 [−2,99; −1,41] | −0,85 [−2,39; 0,83] | −0,53 [−1,50; 0,39] |
+
+**5. OCM − Swin em sombra (pontos):**
+
+| | BOA por produto, como treinados | F1, como treinados | F1, revocação de 80% |
+|---|---|---|---|
+| Entropia cruzada | +0,29 [−0,14; 0,73] | −0,67 [−1,62; 0,14] | −0,29 [−1,42; 0,75] |
+| Focal Tversky | −0,58 [−1,01; −0,13] | −0,42 [−1,07; 0,13] | −1,86 [−2,53; −1,20] |
+| Mudança com a perda | −0,87 [−1,45; −0,31] | +0,25 [−0,68; 1,26] | −1,57 [−2,64; −0,35] |
+
+**Conclusão:**
+- as três conclusões de E13 se repetem: o BOA mediano premia excesso de sombra, a Focal Tversky não separa melhor, e OCM e Swin
+  com entropia cruzada não se distinguem;
+- a vantagem do OCM em sombra com entropia cruzada (E07) não se confirma nem como treinados;
+- a perda ainda muda OCM − Swin em BOA, na mesma direção, com cerca de metade do tamanho de E12 (−1,90);
+- um viés ajustado num conjunto não é o melhor em outro quando o critério é o F1.
+
+**Ressalvas:**
+- a precisão em sombra cai de 82% para 59% (OCM). Rótulos de outros anotadores, cenas escolhidas por serem difíceis e outra
+  reamostragem entram nessa diferença, e este experimento não separa as causas;
+- a "mesma revocação" foi fixada com os rótulos do próprio KappaSet, só para comparar modelos;
+- a 80%, o OCM com Focal Tversky fica 1,2 ponto de revocação acima do Swin, porque os escores dela quase não se movem. Parte do
+  −1,86 de F1 vem disso;
+- na mesma revocação sobra uma vantagem pequena da Focal Tversky em BOA mediano (0,3 a 0,8), como em E13;
+- 154 dos 1.079 produtos (14%) caem num quadrado da grade (110 km) que o CloudSEN12+ tem no treino ou na validação, em outra data.
+  Continuam nas tabelas;
+- a página do KappaSet fala em 1.038 produtos, e os nomes dos arquivos trazem 1.079. O motivo não foi verificado.
+
+**Substitui** a leitura de 23/12/2026, que não tirava os 2 produtos repetidos (defeito na leitura do `s2_id`, D23). Nenhuma
+estimativa citada aqui mudou mais que 0,1 ponto.
+
+**Fontes:** `results/kappaset-*.csv`, figuras `results/kappaset-vies-ocm.png` e `results/kappaset-ponto-de-operacao-sombra.png`;
+varreduras no Drive em `kappaset/sweeps/`. O τ foi calculado à parte, a partir de `kappaset-as-trained.csv`.
+
 ---
 
 ## 3. Decisões que mudam o que foi testado
@@ -602,7 +675,7 @@ O que já foi proposto e ainda não rodou. O desenho de cada item está em `arti
 |---|---|---|
 | RGB com DINOv3 (`rgb`, pronto para treinar; ConvNeXt-L web incluído em 23/12/2026) | Com as mesmas três bandas, os DINOv3 (ViT-L satélite e ConvNeXt-L web), todos treinados com LR por camada, superam OCM e Swin? (D22) | Sim, 25 runs e 30 candidatos de LR |
 | R-G-NIR só L1C com recorte corrigido | Isolar o efeito das bandas (LIMITATIONS L2) e o efeito do recorte (L1) | Sim |
-| Validação externa no KappaSet (notebook `kappaset_l1c13_molab.py` pronto em 23/12/2026) | O viés ainda sobe o BOA mediano e derruba o F1? O viés escolhido no CloudSEN12+ serve lá? O que sobra de OCM − Swin e de Focal Tversky − entropia cruzada na mesma revocação? (D23) | Não, só inferência |
+| Sobreposição por lugar no KappaSet | As conclusões de E14 mudam sem os 154 produtos que caem num quadrado da grade do treino ou da validação? | Não |
 | Validação externa no PixBox | As conclusões valem no PixBox S2 e no PixBox L8 (só R-G-NIR)? | Não, só inferência |
 | Sobreposição da V4 com o nosso teste | Os patches scribble e 2k do treino da V4 compartilham ROIs com o teste? (D20, item 5) | Não |
 | n = 57 do projeto anterior | De onde vinha o n da faixa clear 0–10%? (E05) | Não |
