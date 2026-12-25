@@ -1,4 +1,4 @@
-"""What a bias on the shadow score alone does to a trained model.
+"""What a bias on the score of one class alone does to a trained model.
 
 A loss that weighs false negatives more (Focal Tversky, beta > alpha) predicts more of a
 rare class. So does adding a constant b to that class's log-probability before the arg
@@ -12,11 +12,20 @@ b. So each patch keeps a histogram of the margins, and its confusion matrix at e
 a cumulative sum. At b = 0 the counts are those of the ordinary arg max.
 
 The bias is a hyperparameter: it is chosen on the validation split and read on the test.
+
+Cloud can be swept as well: the bias then goes on both of its scores, thick and thin.
+
+What bias a patch asks for follows from how rare the class is in it. The BOA averages the
+recall of the class and that of the rest, so with a share p of the patch a missed pixel
+costs as much as (1 - p) / p false ones, and with calibrated probabilities the BOA is
+highest at a bias of log((1 - p) / p) (Menon et al., 2021, "Long-tail learning via logit
+adjustment", arXiv 2007.07314). expected_bias gives it and by_share compares it with the
+bias that is in fact the best.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -34,10 +43,15 @@ from cloudband.eval.experiments import (
 from cloudband.labels import cloudsen12 as labels
 from cloudband.train.normalize import dynamic_z_score
 
-# Added to the shadow log-probability; 0 is the arg max.
+# Added to the log-probability of the swept class; 0 is the arg max.
 BIASES = np.round(np.arange(-40, 41) / 10, 1)
 CLEAR, CLOUD, SHADOW = range(len(EXPERIMENTS))
 CLASSES = len(EXPERIMENTS)
+# The outputs of the networks that make up each class that can be swept.
+OUTPUTS = {
+    "cloud": (PREDICTED_THICK_CLOUD, PREDICTED_THIN_CLOUD),
+    "shadow": (PREDICTED_SHADOW,),
+}
 
 
 @dataclass(frozen=True)
@@ -85,20 +99,27 @@ def annotated_classes(annotation: np.ndarray) -> np.ndarray:
 
 
 def sweep_patch(
-    log_probabilities: torch.Tensor, annotated: torch.Tensor, biases: torch.Tensor
+    log_probabilities: torch.Tensor,
+    annotated: torch.Tensor,
+    biases: torch.Tensor,
+    experiment: str = "shadow",
 ) -> np.ndarray:
     """counts[bias, annotated, predicted] of one patch, from its (4, H, W) scores."""
+    swept, outputs = EXPERIMENTS.index(experiment), list(OUTPUTS[experiment])
+    # without a bias on it, a pixel of another class is clear or the one left of cloud
+    # and shadow
+    left = CLOUD if swept == SHADOW else SHADOW
     others = log_probabilities.clone()
-    others[PREDICTED_SHADOW] = -torch.inf
+    others[outputs] = -torch.inf
     best, winner = others.max(dim=0)
-    cloud = (winner == PREDICTED_THICK_CLOUD) | (winner == PREDICTED_THIN_CLOUD)
-    margin = best - log_probabilities[PREDICTED_SHADOW]
+    is_left = torch.isin(winner, torch.tensor(OUTPUTS[EXPERIMENTS[left]], device=winner.device))
+    margin = best - log_probabilities[outputs].amax(dim=0)
     # index of the first bias above the margin; len(biases) when none is
     first = torch.searchsorted(biases, margin.contiguous(), right=True)
 
     steps = len(biases) + 1
     keep = annotated >= 0
-    key = (annotated[keep] * 2 + cloud[keep].long()) * steps + first[keep]
+    key = (annotated[keep] * 2 + is_left[keep].long()) * steps + first[keep]
     histogram = torch.bincount(key, minlength=CLASSES * 2 * steps).reshape(CLASSES, 2, steps)
     histogram = histogram.cpu().numpy()
 
@@ -106,9 +127,35 @@ def sweep_patch(
     stays = histogram.sum(axis=2, keepdims=True) - turned
     counts = np.empty((len(biases), CLASSES, CLASSES), dtype=np.int32)
     counts[:, :, CLEAR] = stays[:, 0].T
-    counts[:, :, CLOUD] = stays[:, 1].T
-    counts[:, :, SHADOW] = turned.sum(axis=1).T
+    counts[:, :, left] = stays[:, 1].T
+    counts[:, :, swept] = turned.sum(axis=1).T
     return counts
+
+
+def sweep_scores(
+    samples: Iterable[Sample],
+    score: Callable[[np.ndarray], Mapping[str, torch.Tensor]],
+    names: Sequence[str],
+    device: str = "cpu",
+    biases: np.ndarray = BIASES,
+    experiment: str = "shadow",
+) -> Sweep:
+    """The sweep of any models, given what turns a patch into their log-probabilities."""
+    grid = torch.as_tensor(biases, dtype=torch.float32, device=device)
+    scenes, rois, counts = [], [], []
+    for sample in samples:
+        annotated = torch.from_numpy(annotated_classes(sample.annotation)).to(device)
+        scores = score(sample.image)
+        counts.append(
+            np.stack([sweep_patch(scores[n], annotated, grid, experiment) for n in names])
+        )
+        scenes.append(sample.identifier)
+        rois.append(sample.roi_id)
+    if not counts:
+        raise ValueError("no samples were scored")
+    return Sweep(
+        tuple(names), tuple(scenes), tuple(rois), np.asarray(biases), np.stack(counts, axis=1)
+    )
 
 
 def sweep_models(
@@ -117,6 +164,7 @@ def sweep_models(
     ensembles: Mapping[str, tuple[str, ...]],
     device: str = "cpu",
     biases: np.ndarray = BIASES,
+    experiment: str = "shadow",
 ) -> Sweep:
     """The sweep of every member and ensemble, with the scoring of eval/phase2.score_models.
 
@@ -124,24 +172,18 @@ def sweep_models(
     """
     for model in members.values():
         model.to(device).eval()
-    names = (*members, *ensembles)
-    grid = torch.as_tensor(biases, dtype=torch.float32, device=device)
-    scenes, rois, counts = [], [], []
-    for sample in samples:
-        annotated = torch.from_numpy(annotated_classes(sample.annotation)).to(device)
-        image = torch.from_numpy(dynamic_z_score(sample.image.astype(np.float32)))
+
+    def score(image: np.ndarray) -> dict[str, torch.Tensor]:
+        batch = torch.from_numpy(dynamic_z_score(image.astype(np.float32))).unsqueeze(0)
         with torch.no_grad():
-            logits = {n: m(image.unsqueeze(0).to(device))[0].float() for n, m in members.items()}
+            logits = {n: m(batch.to(device))[0].float() for n, m in members.items()}
             scores = {n: torch.log_softmax(v, dim=0) for n, v in logits.items()}
             for name, parts in ensembles.items():
                 mean = torch.stack([torch.softmax(logits[p], dim=0) for p in parts]).mean(0)
                 scores[name] = mean.log()
-        counts.append(np.stack([sweep_patch(scores[n], annotated, grid) for n in names]))
-        scenes.append(sample.identifier)
-        rois.append(sample.roi_id)
-    if not counts:
-        raise ValueError("no samples were scored")
-    return Sweep(names, tuple(scenes), tuple(rois), np.asarray(biases), np.stack(counts, axis=1))
+        return scores
+
+    return sweep_scores(samples, score, (*members, *ensembles), device, biases, experiment)
 
 
 # ---- metrics along the sweep -----------------------------------------------------
@@ -214,6 +256,73 @@ def matched_recall(
             {"seed": seed, "model": "target", "bias": 0.0, **target_test.loc[0.0]},
         ]
     return pd.DataFrame(rows).set_index(["model", "seed"])
+
+
+def largest_gap(found: Sweep, model: str, counts: pd.DataFrame, experiment: str) -> float:
+    """Largest share of a patch that the model's sweep at bias 0 counts otherwise than
+    counts, the saved rows of that model (scene, experiment, tp, tn, fp, fn)."""
+    expected = counts[counts["experiment"] == experiment].set_index("scene")
+    expected = expected.loc[list(found.scenes)]
+    zero = int(np.flatnonzero(found.biases == 0)[0])
+    got = binary_counts(found.of(model)[:, zero], experiment)
+    pixels = sum(got.values())
+    return max(
+        float((np.abs(values - expected[name].to_numpy()) / pixels).max())
+        for name, values in got.items()
+    )
+
+
+# ---- the bias that the share of the class asks for ----------------------------------
+
+SHARE_GROUPS = 5
+
+
+def shares(confusion: np.ndarray, experiment: str) -> np.ndarray:
+    """Share of each patch annotated as the class, from counts[patch, bias, ...]; nan
+    where the class or the rest is absent, as these patches have no BOA."""
+    annotated = confusion[:, 0].sum(axis=-1, dtype=np.int64)
+    with np.errstate(invalid="ignore"):
+        share = annotated[:, EXPERIMENTS.index(experiment)] / annotated.sum(axis=1)
+    return np.where((share > 0) & (share < 1), share, np.nan)
+
+
+def expected_bias(share: np.ndarray) -> np.ndarray:
+    """log((1 - p) / p), the bias of highest BOA under calibrated probabilities."""
+    return np.log((1 - share) / share)
+
+
+def by_share(
+    seeds: Sequence[np.ndarray],
+    biases: np.ndarray,
+    experiment: str,
+    groups: int = SHARE_GROUPS,
+) -> pd.DataFrame:
+    """The expected and the best bias in groups of patches, from the rarest to the most
+    common share of the class.
+
+    seeds are counts[patch, bias, ...] of one network, one per seed. The best bias is the
+    one of highest median BOA in the group, read on those same patches: it shows what the
+    metric rewards and is no estimate of how a chosen bias would do.
+    """
+    share = shares(seeds[0], experiment)
+    group = pd.qcut(share, groups, labels=False, duplicates="drop")
+    rows = []
+    for number in np.unique(group[~np.isnan(group)]):
+        inside = group == number
+        curves = [curve(counts[inside], biases, experiment) for counts in seeds]
+        best = [best_bias(c, "median BOA") for c in curves]
+        gains = [c.loc[b, "median BOA"] - c.loc[0.0, "median BOA"]
+                 for c, b in zip(curves, best, strict=True)]
+        rows.append({
+            "patches": int(inside.sum()),
+            "class share (%)": 100 * float(np.median(share[inside])),
+            "expected bias": float(np.median(expected_bias(share[inside]))),
+            "best bias": float(np.mean(best)),
+            "lowest seed": min(best),
+            "highest seed": max(best),
+            "median BOA gain": float(np.mean(gains)),
+        })
+    return pd.DataFrame(rows).rename_axis("group")
 
 
 # ---- differences at chosen points --------------------------------------------------

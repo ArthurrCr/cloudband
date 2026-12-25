@@ -27,7 +27,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import torch
-from matplotlib import pyplot as plt
 from matplotlib.figure import Figure
 
 from cloudband.acquisition.remote_zip import Entry, Fetch, list_entries
@@ -70,12 +69,20 @@ def development_products(table: pd.DataFrame) -> set[str]:
     return kappaset.cloudsen12_products(pd.concat(chosen)[SCENE_COLUMN])
 
 
+def neighbour_products(tiles: Sequence[Tile], development: set[str]) -> set[str]:
+    """Products here whose grid square also holds a development product, on any date.
+
+    The same ground on another day: not the same image, but not new ground either.
+    """
+    squares = {product.split("_")[0] for product in development}
+    return {t.product for t in tiles if t.identified and t.product.split("_")[0] in squares}
+
+
 def table_listing(tiles: Sequence[Tile], development: set[str]) -> pd.Series:
     """What the archive holds against what its page says, and the overlap with training."""
     products = {tile.product for tile in tiles}
     identified = {tile.product for tile in tiles if tile.identified}
     shared = products & development
-    squares = {product.split("_")[0] for product in development}
     return pd.Series({
         "sub-tiles": len(tiles),
         "sub-tiles on the dataset page": kappaset.EXPECTED_TILES,
@@ -84,8 +91,8 @@ def table_listing(tiles: Sequence[Tile], development: set[str]) -> pd.Series:
         "products named in the files": len(identified),
         "products also in CloudSEN12+ train or validation": len(shared),
         "sub-tiles of those products, left out": sum(t.product in shared for t in tiles),
-        "products in a grid square of CloudSEN12+ train or validation": sum(
-            product.split("_")[0] in squares for product in identified
+        "products in a grid square of CloudSEN12+ train or validation": len(
+            neighbour_products(tiles, development)
         ),
     }, name="KappaSet")
 
@@ -416,20 +423,4 @@ def figure_bias(external: External, cloudsen12: Sweeps, model: str = "ocm") -> F
         ),
     }
     styles = {"CloudSEN12+ test": ("#1c5cab", "-"), "KappaSet": ("#a8431b", "--")}
-    metrics = ("median BOA", "F1", "precision")
-    figure, axes = plt.subplots(1, len(metrics), figsize=(13, 4.2), sharex=True, sharey=True)
-    for ax, metric in zip(axes, metrics, strict=True):
-        for name, curve in curves.items():
-            color, style = styles[name]
-            ax.plot(curve.index, curve[metric], style, color=color, label=name)
-        ax.axvline(0, color="0.8", lw=0.8, zorder=0)
-        ax.set_title(f"Shadow {metric}", fontsize=10, loc="left")
-        ax.set_xlabel("bias added to the shadow score")
-        ax.set_ylim(0, 100)
-        for spine in ("top", "right"):
-            ax.spines[spine].set_visible(False)
-    axes[0].set_ylabel("%")
-    axes[0].legend(frameon=False, loc="lower left")
-    figure.tight_layout()
-    plt.close(figure)
-    return figure
+    return operating_point.draw_bias(curves, styles)

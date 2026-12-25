@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import inspect
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -115,6 +115,17 @@ def prediction_directory(root: Path, version: str | None = None) -> Path:
     return root / f"ocm_preds_v{version or package_version()}"
 
 
+def _predict(stack: NDArray[Any], settings: InferenceConfig) -> NDArray[Any]:
+    from omnicloudmask import predict_from_array
+
+    if stack.ndim != 3 or stack.shape[0] != EXPECTED_CHANNELS:
+        raise ValueError(
+            f"expected a ({EXPECTED_CHANNELS}, height, width) red-green-NIR stack, "
+            f"got {stack.shape}"
+        )
+    return predict_from_array(stack, **validate_kwargs(predict_from_array, settings.as_kwargs()))
+
+
 def predict_array(
     stack: NDArray[np.floating] | NDArray[np.integer],
     config: InferenceConfig | None = None,
@@ -124,18 +135,29 @@ def predict_array(
     The stack must hold exactly three channels in that order. The returned mask
     carries the four class codes the package emits.
     """
-    from omnicloudmask import predict_from_array
+    return np.asarray(_predict(stack, config or InferenceConfig())).squeeze()
 
-    if stack.ndim != 3 or stack.shape[0] != EXPECTED_CHANNELS:
-        raise ValueError(
-            f"expected a ({EXPECTED_CHANNELS}, height, width) red-green-NIR stack, "
-            f"got {stack.shape}"
-        )
 
+def log_probabilities(
+    stack: NDArray[np.floating] | NDArray[np.integer],
+    config: InferenceConfig | None = None,
+) -> NDArray[np.float32]:
+    """The (4, height, width) log-probabilities behind predict_array's mask.
+
+    They come from the package's raw outputs, the mean over its models. Its own softmax
+    option clips the probabilities at 0.001 and 0.999, which would lose the ranking of
+    the confident pixels. Where every band is 0 the package answers clear whatever the
+    models say, and so do these scores: clear has probability 1.
+    """
     settings = config or InferenceConfig()
-    kwargs = validate_kwargs(predict_from_array, settings.as_kwargs())
-    mask = predict_from_array(stack, **kwargs)
-    return np.asarray(mask).squeeze()
+    extra = {**settings.extra, "export_confidence": True, "softmax_output": False}
+    outputs = np.asarray(_predict(stack, replace(settings, extra=extra)), dtype=np.float64)
+    highest = outputs.max(axis=0, keepdims=True)
+    scores = outputs - highest - np.log(np.exp(outputs - highest).sum(axis=0, keepdims=True))
+    empty = (stack == 0).all(axis=0)
+    scores[:, empty] = -np.inf
+    scores[0, empty] = 0.0
+    return scores.astype(np.float32)
 
 
 def predict_scenes(

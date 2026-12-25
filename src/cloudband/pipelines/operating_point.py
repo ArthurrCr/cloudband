@@ -132,15 +132,9 @@ def check_against_counts(sweeps: Sweeps, results_dir: Path, tolerance: float = 1
             path = l1c13_eval.seed_counts_path(results_dir, seed, chosen)
             counts = l1c13_eval.evaluation.load_counts(path)
             found = sweeps[suffix, seed, "test"]
-            zero = int(np.flatnonzero(found.biases == 0)[0])
             for model in found.models:
-                expected = counts[(counts["model"] == model) & (counts["experiment"] == "shadow")]
-                expected = expected.set_index("scene").loc[list(found.scenes)]
-                got = sweep.binary_counts(found.of(model)[:, zero], "shadow")
-                pixels = sum(got.values())
-                for name, values in got.items():
-                    gap = np.abs(values - expected[name].to_numpy()) / pixels
-                    worst = max(worst, float(gap.max()))
+                rows = counts[counts["model"] == model]
+                worst = max(worst, sweep.largest_gap(found, model, rows, "shadow"))
     if worst > tolerance:
         raise AssertionError(f"the sweep at bias 0 differs from the saved counts by {worst:.2%}")
     return worst
@@ -313,3 +307,29 @@ def figure_curves(sweeps: Sweeps) -> Figure:
             found = [sweep.curve(test, biases) for _, test in _pairs(sweeps, model, suffix)]
             curves[model, suffix] = sum(found) / len(found)
     return draw_curves(curves, recall_limits=(50, 100), precision_limits=(40, 100))
+
+
+def draw_bias(
+    curves: Mapping[str, pd.DataFrame],
+    styles: Mapping[str, tuple[str, str]],
+    experiment: str = "shadow",
+) -> Figure:
+    """Median BOA, F1 and precision (%) against the bias, one panel per metric and one line
+    per curve; styles gives the color and the dash of each."""
+    metrics = ("median BOA", "F1", "precision")
+    figure, axes = plt.subplots(1, len(metrics), figsize=(13, 4.2), sharex=True, sharey=True)
+    for ax, metric in zip(axes, metrics, strict=True):
+        for name, curve in curves.items():
+            color, dash = styles[name]
+            ax.plot(curve.index, curve[metric], linestyle=dash, color=color, label=name)
+        ax.axvline(0, color="0.8", lw=0.8, zorder=0)
+        ax.set_title(f"{experiment.capitalize()} {metric}", fontsize=10, loc="left")
+        ax.set_xlabel(f"bias added to the {experiment} score")
+        ax.set_ylim(0, 100)
+        for spine in ("top", "right"):
+            ax.spines[spine].set_visible(False)
+    axes[0].set_ylabel("%")
+    axes[0].legend(frameon=False, loc="lower left")
+    figure.tight_layout()
+    plt.close(figure)
+    return figure

@@ -4,6 +4,8 @@ from pathlib import Path
 
 import pytest
 
+from cloudband.baselines.ocm import PINNED_VERSION
+
 NOTEBOOK = (
     Path(__file__).resolve().parents[2] / "notebooks/05_l1c13_training/train_l1c13_molab.py"
 )
@@ -177,9 +179,12 @@ def test_the_molab_send_cell_runs_after_the_last_figures():
 
 OPERATING_POINT = NOTEBOOK.with_name("operating_point_l1c13_molab.py")
 KAPPASET = NOTEBOOK.with_name("kappaset_l1c13_molab.py")
+BOA_PRICE = NOTEBOOK.with_name("boa_price_molab.py")
 
 
-@pytest.mark.parametrize("notebook", [OPERATING_POINT, KAPPASET], ids=lambda path: path.stem)
+@pytest.mark.parametrize(
+    "notebook", [OPERATING_POINT, KAPPASET, BOA_PRICE], ids=lambda path: path.stem
+)
 def test_an_inference_notebook_defines_every_name_once_and_every_name_it_reads(notebook):
     """marimo refuses a name defined by two cells, and a cell reads others' by argument."""
     tree = ast.parse(notebook.read_text())
@@ -220,4 +225,22 @@ def test_the_kappaset_notebook_checks_the_files_before_the_long_run():
     assert "google.colab" not in text and "session.device" not in text
     assert "mo.ui.button" not in text and "run_button" not in text
     # the GPU is asked for only when there is something left to score
+    assert "require_accelerator" not in text and "turn the GPU on" in text
+
+
+def test_the_boa_price_notebook_checks_its_sweeps_before_any_table():
+    text = BOA_PRICE.read_text()
+    steps = [
+        "kappaset.cloudsen12_sweeps(RESULTS_DIR)", "kappaset.load(tiles, KAPPASET_DIR, development)",
+        "boa_price.pending(RESULTS_DIR)", "boa_price.run_published(", "boa_price.run_cloud(",
+        "boa_price.check_against_counts(", "boa_price.table_published(published)",
+        "boa_price.figure_published(", "boa_price.table_control(", "boa_price.figure_by_share(",
+        "kappaset.load(tiles, KAPPASET_DIR, development | near)", "drive_mirror.push_all()",
+    ]
+    positions = [text.index(step) for step in steps]
+    assert positions == sorted(positions)
+    assert f"omnicloudmask[legacy]=={PINNED_VERSION}" in text and "ocm.check_version()" in text
+    assert "google.colab" not in text and "session.device" not in text
+    assert "mo.ui.button" not in text and "run_button" not in text
+    # the GPU and the patches are asked for only when a sweep is left to make
     assert "require_accelerator" not in text and "turn the GPU on" in text
