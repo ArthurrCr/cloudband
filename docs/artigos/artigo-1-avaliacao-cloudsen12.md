@@ -76,12 +76,16 @@ O título anterior ("Operating points, not architectures") prometia demais: test
 | 4 | **Uma segunda perda, a Dice** `[SUGESTÃO DE IA]`, a que o CloudS2Mask usa | "Só testaram uma perda" | 15 treinos e a busca de LR; opcional |
 | 5 | **PixBox S2** | "Como isso se compara ao OCM publicado?" | Só inferência; opcional |
 
-A biblioteca do OmniCloudMask exporta os escores (`export_confidence`), então o item 1a é viável. Um cuidado: a 3.0 e a 4.0 podem ter visto
-patches vizinhos do nosso teste (D20).
+O item 1 está pronto para rodar no molab: [`boa_price_molab.py`](../../notebooks/05_l1c13_training/boa_price_molab.py). Um cuidado na leitura: a 3.0 e
+a 4.0 podem ter visto patches vizinhos do nosso teste (D20).
 
-Previsões do item 1, escritas antes de rodar `[SUGESTÃO DE IA]`: em nuvem o viés de maior BOA mediano fica perto de 0,2 e o ganho é menor que 1 ponto; no
-KappaSet a raridade prevê um viés maior que o medido (1,1 a 1,4), porque os modelos já preveem sombra demais lá. Se a previsão para nuvem falhar,
-a explicação do item "Por quê" sai do artigo e ficam só os resultados 2 e 3.
+Previsões do item 1, escritas em 25/12/2026, antes de rodar `[SUGESTÃO DE IA]`:
+- **Nuvem, todos os patches:** o viés de maior BOA mediano fica perto de 0,2 e o ganho é menor que 1 ponto.
+- **Grupos de patches por fração da classe:** o melhor viés cai do grupo em que a classe é mais rara para o grupo em que ela é mais
+  comum, em sombra e em nuvem. Em nuvem ele fica negativo onde ela cobre quase todo o patch.
+- **KappaSet:** a raridade prevê um viés maior que o medido (1,1 a 1,4), porque os modelos já preveem sombra demais lá.
+
+Se as duas primeiras falharem, a explicação do item "Por quê" sai do artigo e ficam só os resultados 2 e 3.
 
 Complementos baratos, mantidos do plano de 10/12:
 - **Tolerância de borda:** recalcular as métricas sem uma faixa de 1 a 2 pixels em volta das bordas do rótulo. Mostra que fração dos erros de sombra, e da troca da Focal Tversky, está em bordas ambíguas.

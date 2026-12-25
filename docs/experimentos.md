@@ -710,8 +710,8 @@ O que já foi proposto e ainda não rodou. O desenho de cada item está em `arti
 |---|---|---|
 | RGB com DINOv3 (`rgb`, pronto para treinar; ConvNeXt-L web incluído em 23/12/2026) | Com as mesmas três bandas, os DINOv3 (ViT-L satélite e ConvNeXt-L web), todos treinados com LR por camada, superam OCM e Swin? (D22) | Sim, 25 runs e 30 candidatos de LR |
 | R-G-NIR só L1C com recorte corrigido | Isolar o efeito das bandas (LIMITATIONS L2) e o efeito do recorte (L1) | Sim |
-| Sobreposição por lugar no KappaSet | As conclusões de E14 mudam sem os 154 produtos que caem num quadrado da grade do treino ou da validação? | Não |
-| Preço do BOA: controle e modelos publicados | Em nuvem o viés quase não rende? As versões 1.0 a 4.0 do OmniCloudMask diferem em sombra na mesma revocação? (plano do artigo 1, item 1) | Não, só inferência |
+| Sobreposição por lugar no KappaSet | As conclusões de E14 mudam sem os 154 produtos que caem num quadrado da grade do treino ou da validação? Notebook pronto: `boa_price_molab.py`. | Não |
+| Preço do BOA: controle e modelos publicados | Em nuvem o viés quase não rende? As versões 1.0 a 4.0 do OmniCloudMask diferem em sombra na mesma revocação? (plano do artigo 1, item 1) Notebook pronto: `boa_price_molab.py`. | Não, só inferência |
 | Validação externa no PixBox | As conclusões valem no PixBox S2 e no PixBox L8 (só R-G-NIR)? | Não, só inferência |
 | Sobreposição da V4 com o nosso teste | Os patches scribble e 2k do treino da V4 compartilham ROIs com o teste? (D20, item 5) | Não |
 | n = 57 do projeto anterior | De onde vinha o n da faixa clear 0–10%? (E05) | Não |
