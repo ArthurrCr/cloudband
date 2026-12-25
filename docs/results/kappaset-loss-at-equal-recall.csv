@@ -1,0 +1,41 @@
+network,cross entropy,metric,diff,ci95 low,ci95 high
+regnety 13 bands,as trained,recall,4.353,3.56,5.273
+regnety 13 bands,as trained,precision,-5.459,-6.239,-4.55
+regnety 13 bands,as trained,F1,-2.216,-2.849,-1.566
+regnety 13 bands,as trained,median BOA,1.167,0.968,1.522
+regnety 13 bands,as trained,BOA per product,1.783,1.396,2.159
+regnety 13 bands,equal recall,recall,0.01,-1.033,0.856
+regnety 13 bands,equal recall,precision,0.784,-0.355,1.86
+regnety 13 bands,equal recall,F1,0.577,-0.179,1.295
+regnety 13 bands,equal recall,median BOA,0.299,0.157,0.464
+regnety 13 bands,equal recall,BOA per product,0.023,-0.309,0.347
+convnext 13 bands,as trained,recall,1.779,0.73,2.696
+convnext 13 bands,as trained,precision,-4.251,-5.632,-2.584
+convnext 13 bands,as trained,F1,-2.045,-2.836,-1.185
+convnext 13 bands,as trained,median BOA,1.112,0.802,1.499
+convnext 13 bands,as trained,BOA per product,0.66,0.27,1.06
+convnext 13 bands,equal recall,recall,-0.047,-1.246,0.968
+convnext 13 bands,equal recall,precision,-1.729,-3.047,-0.248
+convnext 13 bands,equal recall,F1,-1.147,-1.978,-0.26
+convnext 13 bands,equal recall,median BOA,0.596,0.312,0.874
+convnext 13 bands,equal recall,BOA per product,-0.163,-0.612,0.24
+OCM 13 bands (ensemble),as trained,recall,1.426,0.44,2.209
+OCM 13 bands (ensemble),as trained,precision,-3.789,-4.887,-2.562
+OCM 13 bands (ensemble),as trained,F1,-1.899,-2.682,-1.12
+OCM 13 bands (ensemble),as trained,median BOA,1.147,0.855,1.363
+OCM 13 bands (ensemble),as trained,BOA per product,0.383,0.05,0.73
+OCM 13 bands (ensemble),equal recall,recall,0.04,-1.166,0.97
+OCM 13 bands (ensemble),equal recall,precision,-1.942,-3.15,-0.721
+OCM 13 bands (ensemble),equal recall,F1,-1.259,-2.089,-0.481
+OCM 13 bands (ensemble),equal recall,median BOA,0.76,0.462,0.986
+OCM 13 bands (ensemble),equal recall,BOA per product,-0.225,-0.59,0.126
+Swin-T + UPerNet 13 bands,as trained,recall,2.783,1.736,3.731
+Swin-T + UPerNet 13 bands,as trained,precision,-4.931,-6.036,-3.872
+Swin-T + UPerNet 13 bands,as trained,F1,-2.145,-2.992,-1.413
+Swin-T + UPerNet 13 bands,as trained,median BOA,1.085,0.827,1.474
+Swin-T + UPerNet 13 bands,as trained,BOA per product,1.251,0.742,1.765
+Swin-T + UPerNet 13 bands,equal recall,recall,0.068,-1.308,1.297
+Swin-T + UPerNet 13 bands,equal recall,precision,-0.847,-2.388,0.832
+Swin-T + UPerNet 13 bands,equal recall,F1,-0.534,-1.503,0.394
+Swin-T + UPerNet 13 bands,equal recall,median BOA,0.379,0.088,0.673
+Swin-T + UPerNet 13 bands,equal recall,BOA per product,0.056,-0.532,0.606

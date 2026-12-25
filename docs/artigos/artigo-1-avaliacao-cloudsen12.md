@@ -1,9 +1,10 @@
 # Artigo 1: em sombra, o ponto de operação explica o ranking no CloudSEN12+
 
-Revisão de 23/12/2026, depois do ponto de operação (E13). **A tese mudou.** A anterior era "a perda decide o ranking entre
+Revisão de 24/12/2026, depois da validação externa no KappaSet (E14), que confirma a tese. **A tese mudou em 23/12, com o
+E13.** A anterior era "a perda decide o ranking entre
 arquiteturas". O E13 mostrou que, em BOA, a perda e a arquitetura mudavam sobretudo o ponto de operação.
 
-**Veredito:** pronto com pendências. O resultado central está completo. Faltam a validação externa, a leitura das referências e a
+**Veredito:** pronto com pendências. O resultado central está completo e se repete no KappaSet. Faltam a leitura das referências e a
 escrita; nada obrigatório exige treino novo.
 
 **Ideia central:** este artigo mostra a quem compara ou escolhe modelos de máscara de nuvem que, no CloudSEN12+, as diferenças de
@@ -50,13 +51,14 @@ Títulos alternativos:
 | **Focal Tversky no mesmo ponto de operação** | Na mesma revocação, a precisão da Focal Tversky é menor no OCM (−2,54 [−3,73; −1,30]) e no convnext (−1,96), e inconclusiva na regnety e no Swin; nenhuma rede separa melhor com ela | E13 |
 | **OCM − Swin no mesmo ponto de operação** | Com entropia cruzada, +0,78 vira 0,00 [−0,49; 0,48] a 80% de revocação | E13 |
 | **O BOA mediano premia excesso de sombra** | Um viés constante leva o OCM de 89,8 a 93,5 de BOA mediano, com a precisão indo de 82% a 65% e o F1 de 79,6 a 75,7 | E13 |
+| **Validação externa, KappaSet** (9.237 sub-tiles, 1.077 produtos) | O viés do CloudSEN12+ sobe o BOA mediano do OCM de 90,6 para 92,1 e derruba o F1 de 66,0 para 56,9; OCM − Swin com entropia cruzada = +0,29 [−0,14; 0,73]; a Focal Tversky perde ~2 pontos de F1 nas quatro redes e não separa melhor em nenhuma; τ entre BOA mediano e F1 = −0,36 | E14 |
 | Protocolo auditado | Divisão por ROI sem vazamento; LR e checkpoint escolhidos na validação; defeito do recorte corrigido | E02, E03, E05 |
 
 ### Falta, em ordem (só o item 3, opcional, exige treino)
 
 | # | O quê | Para quê | Custo |
 |---|---|---|---|
-| 1 | **Validação externa.** KappaSet primeiro, por ter máscaras densas: dá para ver se o efeito do viés no BOA mediano se repete e se o viés escolhido no CloudSEN12+ serve lá. PixBox S2 depois, como elo com os números publicados `[SUGESTÃO DE IA: ordem trocada depois do E13]` | Responde a "um conjunto só" | Só inferência; notebook do KappaSet pronto, falta rodar (tem as 13 bandas, conferido na página do Zenodo em 23/12/2026) |
+| 1 | **PixBox S2.** Elo com os números publicados do OCM. Por ser amostra pontual, não testa o BOA por patch, que é o centro do argumento `[SUGESTÃO DE IA: passar a opcional depois do E14]` | Responde a "como isso se compara ao que já foi publicado" | Só inferência; recomendado, não bloqueia |
 | 2 | Ler na íntegra as referências marcadas, começando por Bice 2021 e PANGAEA (Nordström 2023 e GEO-Bench-2 já lidos, em `docs/literatura/`); aprofundar a busca sobre limiar em máscaras de nuvem | Ver seção 2 | |
 | 3 | **Sensibilidade ao orçamento de épocas** `[SUGESTÃO DE IA]`. Uma seed de OCM (duas redes) e Swin, com cada perda, com o dobro de épocas | Responde a "subtreinado": a melhor época ficou no fim nas 15 runs com Focal Tversky | 6 treinos; recomendado, não bloqueia |
 
@@ -68,7 +70,8 @@ Complementos baratos, mantidos do plano de 10/12:
 Conjuntos externos (detalhes do plano de 10/12):
 - **PixBox S2:** 17.351 pixels de especialista em 29 produtos L1C, 28 disponíveis (D11). Tem 1.246 pixels de sombra, 361 deles também nuvem. Sobreamostra casos difíceis. É o elo com os números publicados do OCM. Limites: amostra pontual, sem BOA por patch nem cauda. `[A VERIFICAR]` se traz as 13 bandas.
 - **PixBox L8:** 18.830 pixels em 11 produtos; só os modelos R-G-NIR rodam.
-- **KappaSet:** 9.251 sub-tiles de 1.038 produtos S2 L1C, com máscaras densas. Não é georreferenciado, então a sobreposição com o CloudSEN12+ é checada pelo produto no nome do arquivo `[A VERIFICAR: se o nome traz o produto]`. Traz as 13 bandas, em NetCDF, licença CC BY 4.0. A 3.0 e a 4.0 treinaram nele e ficam fora. Diferenças de rótulo e reamostragem em D23.
+- **KappaSet:** feito (E14). 9.251 sub-tiles S2 L1C com máscaras densas e as 13 bandas, licença CC BY 4.0. Dois produtos repetidos do
+  CloudSEN12+ ficaram fora. A 3.0 e a 4.0 treinaram nele e não entram. Diferenças de rótulo e reamostragem em D23.
 - **Reserva:** Sentinel-2 Cloud Mask Catalogue ([Zenodo](https://doi.org/10.5281/zenodo.4172870)).
 
 ---
@@ -162,7 +165,10 @@ Função: desmontar, passo a passo, uma diferença que parecia de arquitetura e 
 - P6 (Q1): porque o BOA mediano premia prever sombra demais: seu máximo está em vieses de ~1,3 a 1,7, onde a precisão cai a 61–65%
   `[AUTOR: E13]`.
 - P7: além disso, a Focal Tversky satura os escores, e o ponto de operação quase não pode mais ser ajustado `[AUTOR: E13]`.
-- P8 (Q4): KappaSet e PixBox S2 `[FALTA: item 1]`.
+- P8 (Q4): no KappaSet, o viés de maior BOA mediano repete o padrão: BOA +1,5 e F1 −9,1 no OCM. A vantagem do OCM não se confirma, e
+  a Focal Tversky não separa melhor `[AUTOR: E14]`. Figura 3: `kappaset-vies-ocm.png`.
+- P9 (Q4): mas o viés de maior F1 não se transfere: no KappaSet o melhor é negativo. Portanto, o ponto de operação precisa ser declarado e
+  ajustado no conjunto de uso `[AUTOR: E14]`.
 
 ### 5. Discussão (cerca de 1.000 palavras)
 - P1: recomendações de relato:
@@ -196,7 +202,8 @@ ponto com 65% de precisão. Isso entra na introdução (P3) e na discussão (P1)
 
 **Outras objeções:**
 - "Os modelos estão subtreinados", porque a melhor época ficou no fim. Resposta: o orçamento é igual para todos, e o item 3 testa a sensibilidade.
-- "Um conjunto só." Resposta: item 1, KappaSet e PixBox S2.
+- "Um conjunto só." Resposta: o KappaSet repete as três conclusões (E14). Limite: 14% dos produtos ficam num quadrado da grade que o
+  CloudSEN12+ também tem, em outra data.
 
 ---
 
@@ -211,7 +218,7 @@ ponto com 65% de precisão. Isso entra na introdução (P3) e na discussão (P1)
   - métrica: OK (BOA, F1, IoU, cauda, concordância em E12);
   - variação: OK (5 seeds, nos intervalos de E12); 5 seeds ainda subestimam a variação;
   - causa do ganho: OK (E11 isola a perda, E13 separa limiar de aprendizado);
-  - generalização: Pendente (item 1);
+  - generalização: OK para sombra em L1C (E14, um conjunto externo); os valores absolutos não são comparáveis entre os conjuntos;
   - reprodução: OK se o repositório e as contagens forem publicados;
   - limitação L1: os modelos R-G-NIR treinaram com o recorte antigo, por isso ficam no material complementar.
 
@@ -237,7 +244,7 @@ ponto com 65% de precisão. Isso entra na introdução (P3) e na discussão (P1)
 |---|---|---|
 | Encaixe | Pendente | O JSTARS publica trabalho aplicado de sensoriamento remoto; conferir com o orientador |
 | Contribuição | Pendente | Procurar trabalhos que já comparem modelos de nuvem no mesmo ponto de operação |
-| Evidência | Pendente | Item 1; ler na íntegra PANGAEA, Maier-Hein, Reinke, Bouthillier |
+| Evidência | Pendente | Ler na íntegra PANGAEA, Maier-Hein, Reinke, Bouthillier |
 | Viabilidade | OK | Nada obrigatório exige treino novo |
 | Ética e direitos | Pendente | CloudSEN12+ CC BY; KappaSet CC BY 4.0; licença do PixBox; pesos V1 do OCM não comerciais (só citar) `[A VERIFICAR]` |
 | Formato | Pendente | Duas colunas, resumo de 150–250 palavras, ORCID; limite de páginas não consta na página do periódico `[A VERIFICAR]` |
@@ -263,7 +270,7 @@ Uso de IA a declarar:
 
 1. Confirmar a instituição na lista do acordo CAPES–IEEE e o veículo com o orientador.
 2. Ler na íntegra Bice 2021 e aprofundar a busca sobre ponto de operação em máscaras de nuvem.
-3. KappaSet e PixBox S2 (item 1).
+3. PixBox S2, se o orientador pedir o elo com os números publicados (item 1).
 4. Mais épocas, se der tempo de GPU (item 3).
 5. Ler as outras referências marcadas e escrever.
 
