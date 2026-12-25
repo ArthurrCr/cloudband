@@ -1,0 +1,37 @@
+# O que já foi publicado perto do artigo 1
+
+Busca de 25/12/2026 em OpenAlex, SciSpace, Lacuna e web. Pergunta: alguém já mostrou que as diferenças de sombra entre modelos de
+nuvem são diferenças de ponto de operação, e que o BOA premia isso? **Não encontrei.** Isso não prova ineditismo. As peças
+separadas já existem, e o artigo precisa citá-las.
+
+## O que já é conhecido
+
+| Trabalho | O que já mostrou | O que não fez |
+|---|---|---|
+| [Choi et al., ML4H 2026](https://openreview.net/forum?id=0Rtj4OqLxf) (lido em trechos) | Em raio X de tórax, a vantagem de F1 de 10 perdas para desbalanceamento sobre a entropia cruzada cai de até 9,11 pontos para 1,21 quando o limiar é ajustado na validação; 3 seeds | Classificação de imagem, um modelo só; não compara arquiteturas nem trata de acurácia balanceada |
+| [Nordström et al., CVPR 2025](https://doi.org/10.1109/CVPR52734.2025.01939) (lido só o resumo; [preprint de 2023 lido na íntegra](fichas/nordstrom-2023-limiar-marginal.md)) | A entropia cruzada com o limiar certo recupera a solução da soft-Dice | Imagem médica; não trata de ranking entre redes nem da métrica do benchmark |
+| [Bice et al., 2021](https://doi.org/10.1002/acm2.13331) (não lido na íntegra) | O limiar de 0,5 costuma ser ruim com classe rara | Idem |
+| [Menon et al., 2021](https://arxiv.org/abs/2007.07314) (lidas as seções 2 a 4) | O ótimo do erro balanceado é a saída do modelo menos o log da frequência da classe, isto é, um viés constante | Teoria e classificação de cauda longa |
+| [Reinke et al., 2024](https://doi.org/10.1038/s41592-023-02150-0) (lido em trechos) | A acurácia balanceada pode ser alta com muitos falsos positivos quando a classe é rara | Exemplo ilustrativo; não mede o tamanho disso num benchmark |
+| [Cal e Tiscornia, 2026](https://doi.org/10.1080/01431161.2026.2747320) (lido só o resumo) | Limiares ótimos de Cloud Probability e Cloud Score+ no CloudSEN12, pelo IoU mediano | Produtos prontos; não compara redes, perdas nem o efeito da métrica na conclusão |
+| [Fugihara et al., workshop da ICLR 2026](https://openreview.net/forum?id=0X7yZncUk6) (lido em trechos) | O limiar que maximiza a métrica de pixel não é o melhor para a tarefa seguinte, no CloudSEN12+ | s2cloudless e Cloud Score+, que não detectam sombra |
+| [Garg et al., 2023](https://arxiv.org/abs/2302.08180) (lida a seção 5.2) | Em inundação, a Tversky focal dá IoU maior, mas satura as probabilidades | Não ajusta o limiar da entropia cruzada antes de comparar |
+| [Farhadpour et al., 2024](https://doi.org/10.3390/rs16030533) | Guia de métricas e perdas para classes desbalanceadas em sensoriamento remoto | Não trata de limiar nem de várias seeds |
+| [Simumba et al., 2025, GEO-Bench-2](fichas/simumba-2025-geo-bench-2.md) (lido na íntegra) | Protocolo com 5 seeds que inclui o CloudSEN12+ | Um Jaccard só; não informa a perda nem separa sombra |
+
+## Por que o assunto importa na área
+
+- O artigo do CloudSEN12 ([Aybar 2022](https://doi.org/10.1038/s41597-022-01878-2)) resume cada modelo pelo BOA mediano por imagem e
+  justifica a métrica como um equilíbrio entre falsos positivos e falsos negativos. Ele também publica faixas de PA e UA.
+- Uma revisão de 2024 ([Anzalone et al.](https://doi.org/10.3390/app14072887), lida em trecho) indica BOA ou mIoU quando as classes são desbalanceadas.
+- O CloudS2Mask ([Wright 2024](https://doi.org/10.1016/j.rse.2024.114122)) anuncia +2,8% de BOA em sombra sobre o UNetMobV2, treina a
+  etapa final com perda Dice e escolhe o checkpoint pelo BOA. Na tabela dele, a fração de imagens com PA acima de 0,9 sobe de 24,0% para 35,5%, e a de UA
+  acima de 0,9 cai de 45,4% para 40,1%. As faixas baixas melhoram nas duas. Portanto há ganho real **e** sinal de mudança de
+  ponto de operação; sem os escores não dá para separar os dois. `[A VERIFICAR: conferir a tabela A.1 no PDF]`
+
+## Conclusão para o artigo
+
+- **Não pode ser vendido como novo:** limiar × perda; acurácia balanceada enganosa com classe rara; ajuste de limiar em máscara de
+  nuvem; várias seeds no CloudSEN12+.
+- **O que sobra e é nosso:** medir quanto a métrica-padrão do CloudSEN12 paga por prever sombra demais, explicar por que, e
+  mostrar que isso basta para criar e apagar as diferenças entre redes e entre perdas, em dois conjuntos.

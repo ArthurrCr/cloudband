@@ -1,20 +1,29 @@
-# Artigo 1: em sombra, o ponto de operação explica o ranking no CloudSEN12+
+# Artigo 1: o preço de uma sombra perdida
 
-Revisão de 24/12/2026, depois da validação externa no KappaSet (E14), que confirma a tese. **A tese mudou em 23/12, com o
-E13.** A anterior era "a perda decide o ranking entre
-arquiteturas". O E13 mostrou que, em BOA, a perda e a arquitetura mudavam sobretudo o ponto de operação.
+Revisão de 25/12/2026, depois de nova busca na literatura ([o que já foi publicado](../literatura/novidade-artigo-1.md)). Os
+resultados não mudaram; mudou o foco. As versões anteriores tinham quatro perguntas no mesmo nível. Agora há **uma contribuição**,
+e o resto a sustenta `[SUGESTÃO DE IA: novo foco, a avaliar pelo autor e pelo orientador]`.
 
-**Veredito:** pronto com pendências. O resultado central está completo e se repete no KappaSet. Faltam a leitura das referências e a
-escrita; nada obrigatório exige treino novo.
+**Veredito:** pronto com pendências. Os resultados 2 e 3 abaixo já estão medidos. A explicação (resultado 1) ainda precisa do teste
+em nuvem, e o alcance, do teste em modelos publicados: uma rodada de inferência, sem treino (item 1).
 
-**Ideia central:** este artigo mostra a quem compara ou escolhe modelos de máscara de nuvem que, no CloudSEN12+, as diferenças de
-BOA em sombra entre arquiteturas e entre perdas são em grande parte diferenças de ponto de operação, e que o BOA mediano por patch
-premia prever sombra demais. A base é uma comparação controlada (4 redes × 2 perdas × 5 seeds, mesmo protocolo) em que cada
-modelo é relido no mesmo ponto de operação, escolhido na validação. Isso importa porque um viés constante, sem treino, muda o BOA
-mediano em cerca de 4 pontos, mais que qualquer troca de rede ou de perda que testamos.
+**Contribuição, em uma frase:** medimos quanto a métrica-padrão do CloudSEN12 (BOA mediano) premia prever sombra demais, porque a
+sombra é rara, e mostramos que, na mesma revocação, somem a vantagem do OCM sobre o Swin e o ganho da Focal Tversky que essa métrica
+apontava.
 
-**Tipo, leitor e veículo:** comparação de modelos com foco em avaliação; leitores de sensoriamento remoto e de visão
-computacional aplicada. **Veículo: IEEE JSTARS** (justificativa na seção 6).
+**Os três resultados que a sustentam:**
+1. **Por quê.** A raridade da sombra prevê para onde a métrica empurra o modelo: viés previsto de 2,0 (quartis 1,4 a 2,7), medido
+   de 1,3 a 1,7 (E15, E13). Em nuvem, que ocupa ~46% do patch mediano, a mesma conta prevê quase nenhum efeito (0,2).
+2. **Quanto.** Somar uma constante ao escore de sombra, sem treinar, rende 3,7 a 4,2 pontos de BOA mediano e tira 17 a 21 pontos de
+   precisão. Na mesma revocação, a vantagem do OCM sobre o Swin (entropia
+   cruzada) some, e a Focal Tversky não separa sombra melhor em nenhuma rede; em duas, separa pior (E13).
+3. **Onde mais.** O padrão se repete no KappaSet, com outros anotadores (E14).
+
+**O que muda para o leitor:** quem propõe um modelo passa a relatar a comparação na mesma revocação; quem escolhe um modelo ajusta
+uma constante antes de trocar de rede.
+
+**Tipo, leitor e veículo:** comparação de modelos com foco em avaliação; leitores de sensoriamento remoto. **Veículo: IEEE JSTARS**
+(justificativa na seção 6).
 
 **Extensão:** cerca de 7.000 palavras, formato de duas colunas do IEEE, resumo de 150 a 250 palavras.
 
@@ -23,11 +32,13 @@ computacional aplicada. **Veículo: IEEE JSTARS** (justificativa na seção 6).
 - resultado principal nas 13 bandas em L1C, que treinaram com o recorte corrigido;
 - R-G-NIR como material complementar, com a limitação L1 declarada.
 
-Título provisório: "Operating points, not architectures: what shadow scores on CloudSEN12+ measure"
+Título provisório: "The price of a missed shadow: what balanced accuracy rewards in cloud-shadow segmentation"
 
 Títulos alternativos:
-- "What a cloud-shadow benchmark rewards: operating points, losses and metrics on CloudSEN12+"
-- "Same separation, different threshold: a controlled evaluation of cloud-shadow segmentation"
+- "What does a better cloud-shadow score mean? Operating points and balanced accuracy on CloudSEN12+"
+- "Operating points behind shadow scores: a controlled evaluation on CloudSEN12+ and KappaSet"
+
+O título anterior ("Operating points, not architectures") prometia demais: testamos duas famílias de rede, não arquiteturas em geral.
 
 ---
 
@@ -52,15 +63,25 @@ Títulos alternativos:
 | **OCM − Swin no mesmo ponto de operação** | Com entropia cruzada, +0,78 vira 0,00 [−0,49; 0,48] a 80% de revocação | E13 |
 | **O BOA mediano premia excesso de sombra** | Um viés constante leva o OCM de 89,8 a 93,5 de BOA mediano, com a precisão indo de 82% a 65% e o F1 de 79,6 a 75,7 | E13 |
 | **Validação externa, KappaSet** (9.237 sub-tiles, 1.077 produtos) | O viés do CloudSEN12+ sobe o BOA mediano do OCM de 90,6 para 92,1 e derruba o F1 de 66,0 para 56,9; OCM − Swin com entropia cruzada = +0,29 [−0,14; 0,73]; a Focal Tversky perde ~2 pontos de F1 nas quatro redes e não separa melhor em nenhuma; τ entre BOA mediano e F1 = −0,36 | E14 |
+| **O preço embutido no BOA** | No patch mediano com sombra (12,3% dos pixels), 1 pixel perdido pesa como 7,2 falsos; 304 dos 975 patches não têm sombra e ficam fora do BOA de sombra, com 13% dos falsos positivos do OCM | E15 |
 | Protocolo auditado | Divisão por ROI sem vazamento; LR e checkpoint escolhidos na validação; defeito do recorte corrigido | E02, E03, E05 |
 
-### Falta, em ordem (só o item 3, opcional, exige treino)
+### Falta, em ordem
 
-| # | O quê | Para quê | Custo |
+| # | O quê | Que crítica responde | Custo |
 |---|---|---|---|
-| 1 | **PixBox S2.** Elo com os números publicados do OCM. Por ser amostra pontual, não testa o BOA por patch, que é o centro do argumento `[SUGESTÃO DE IA: passar a opcional depois do E14]` | Responde a "como isso se compara ao que já foi publicado" | Só inferência; recomendado, não bloqueia |
-| 2 | Ler na íntegra as referências marcadas, começando por Bice 2021 e PANGAEA (Nordström 2023 e GEO-Bench-2 já lidos, em `docs/literatura/`); aprofundar a busca sobre limiar em máscaras de nuvem | Ver seção 2 | |
-| 3 | **Sensibilidade ao orçamento de épocas** `[SUGESTÃO DE IA]`. Uma seed de OCM (duas redes) e Swin, com cada perda, com o dobro de épocas | Responde a "subtreinado": a melhor época ficou no fim nas 15 runs com Focal Tversky | 6 treinos; recomendado, não bloqueia |
+| 1 | **Uma rodada de inferência** `[SUGESTÃO DE IA]`: (a) OmniCloudMask 1.0 a 4.0 com a mesma varredura de viés; (b) varredura em nuvem, como controle; (c) viés previsto pela raridade também no KappaSet; (d) KappaSet sem os 154 produtos em quadrados da grade compartilhados | (a) "Isso só vale nos seus modelos"; (b) e (c) "a explicação não foi testada"; (d) "o conjunto externo não é independente" | Sem treino, um notebook. **Recomendo não submeter sem (a) e (b)** |
+| 2 | Ler na íntegra: Nordström 2025, Choi 2026, Cal e Tiscornia 2026, Bice 2021. Conferir no código do CloudSEN12 se o BOA de sombra também ignora patches sem sombra | A contribuição pode encolher | Leitura |
+| 3 | **Dobro de épocas**, uma seed: OCM (duas redes) e Swin, com cada perda | "Estão subtreinados": a melhor época ficou no fim nas 15 runs com Focal Tversky | 6 treinos; recomendado |
+| 4 | **Uma segunda perda, a Dice** `[SUGESTÃO DE IA]`, a que o CloudS2Mask usa | "Só testaram uma perda" | 15 treinos e a busca de LR; opcional |
+| 5 | **PixBox S2** | "Como isso se compara ao OCM publicado?" | Só inferência; opcional |
+
+A biblioteca do OmniCloudMask exporta os escores (`export_confidence`), então o item 1a é viável. Um cuidado: a 3.0 e a 4.0 podem ter visto
+patches vizinhos do nosso teste (D20).
+
+Previsões do item 1, escritas antes de rodar `[SUGESTÃO DE IA]`: em nuvem o viés de maior BOA mediano fica perto de 0,2 e o ganho é menor que 1 ponto; no
+KappaSet a raridade prevê um viés maior que o medido (1,1 a 1,4), porque os modelos já preveem sombra demais lá. Se a previsão para nuvem falhar,
+a explicação do item "Por quê" sai do artigo e ficam só os resultados 2 e 3.
 
 Complementos baratos, mantidos do plano de 10/12:
 - **Tolerância de borda:** recalcular as métricas sem uma faixa de 1 a 2 pixels em volta das bordas do rótulo. Mostra que fração dos erros de sombra, e da troca da Focal Tversky, está em bordas ambíguas.
@@ -76,57 +97,47 @@ Conjuntos externos (detalhes do plano de 10/12):
 
 ---
 
-## 2. Literatura (o que muda em relação ao plano de 10/12)
+## 2. Literatura
 
-- **Perda em nuvem.** Trabalhos que propõem perdas para nuvem e sombra comparam a perda dentro do próprio modelo
-  `[A VERIFICAR: se repetem com várias seeds]`: a Filtered Jaccard Loss ([Mohajerani 2021](https://doi.org/10.1109/JSTARS.2021.3070786), não lido na
-  íntegra) e a Lovász no CLiSA ([arXiv 2311.17475](https://doi.org/10.48550/arXiv.2311.17475), preprint, não lido na
-  íntegra). Não encontrei estudo que troque só a perda entre arquiteturas, com várias seeds, e mostre o ranking mudar.
-  Busca feita na web e no OpenAlex em 10 e 23/12/2026; isso não prova ineditismo.
-- **Limiar e perda já foram ligados na imagem médica, e o artigo precisa partir daí.** Nordström et al.
-  ([arXiv 2304.04116](https://doi.org/10.48550/arXiv.2304.04116), preprint; [ficha](../literatura/fichas/nordstrom-2023-limiar-marginal.md)) mostram que a entropia cruzada com o
-  limiar certo iguala ou supera a soft-Dice. Bice et al. ([2021](https://doi.org/10.1002/acm2.13331), não lido na íntegra) mostram que o
-  limiar de 0,5 costuma ser ruim e que somar uma perda Dice reduz a sensibilidade a ele. Portanto, **"a Focal Tversky só move o
-  limiar" não é uma novidade geral**. O que não encontrei: isso em nuvem e sombra, com a Focal Tversky, e aplicado ao ranking
-  entre arquiteturas e à métrica do benchmark. Busca na web em 23/12/2026; não prova ineditismo.
-- **O trabalho mais próximo é o GEO-Bench-2** ([Simumba 2025](https://doi.org/10.48550/arXiv.2511.15658), preprint;
-  [ficha](../literatura/fichas/simumba-2025-geo-bench-2.md), lido na íntegra). Ele inclui o CloudSEN12+ com os mesmos 535 patches de
-  validação e 975 de teste, mas só 4.000 de treino (nós usamos 8.490), busca hiperparâmetros por modelo e retreina com 5 seeds.
-  O nosso protocolo segue o dele. Portanto, o artigo **não pode** dizer que ninguém usa várias seeds no CloudSEN12+, nem que
-  ninguém mede como o ranking muda: eles medem isso para encoder congelado, decoder, bandas e LR.
-  O que este artigo acrescenta é o efeito da perda, da métrica e do ponto de operação, com sombra à parte. Eles usam um índice de
-  Jaccard só e não informam a perda.
-- **PANGAEA** ([Marsocci 2024](https://doi.org/10.48550/arXiv.2412.04204), preprint, não lido na íntegra): protocolo padronizado para
-  modelos geoespaciais.
-- **Comparações específicas de nuvem no CloudSEN12.** MSCloudCAM ([arXiv 2510.10802](https://doi.org/10.48550/arXiv.2510.10802),
-  preprint) e Cloud-Adapter ([Zou 2025](https://doi.org/10.1109/TGRS.2025.3597410)) usam uma rodada por modelo.
-- **Métricas e variância em geral:** [Maier-Hein 2024](https://doi.org/10.1038/s41592-023-02151-z),
-  [Reinke 2024](https://doi.org/10.1038/s41592-023-02150-0) e [Bouthillier 2021](https://doi.org/10.48550/arXiv.2103.03098),
-  os três não lidos na íntegra. Em nuvem, [López-Puigdollers 2021](https://doi.org/10.3390/rs13050992) treinou 10 cópias
-  de cada modelo, mas não tratou sombra à parte nem a perda.
-- **Focal Tversky:**
-  - criada para dar mais peso à revocação ([Abraham 2019](https://doi.org/10.1109/ISBI.2019.8759329), não lido na íntegra; Tversky: [Salehi 2017](https://doi.org/10.1007/978-3-319-67389-9_44), não lido na íntegra);
-  - já usada no CloudSEN12+ sem ablação ([arXiv 2604.08956](https://doi.org/10.48550/arXiv.2604.08956), preprint), o que reforça a pergunta: quem a adota está comparando arquitetura ou perda?
-  - O artigo não afirma que a troca é nova. Ele mostra que, no mesmo ponto de operação, ela não traz separação melhor.
+Tabela completa em [novidade-artigo-1.md](../literatura/novidade-artigo-1.md). Em resumo:
+
+- **Já é conhecido e será citado como ponto de partida, não como achado:**
+  - limiar e perda se confundem: [Nordström 2025](https://doi.org/10.1109/CVPR52734.2025.01939) em segmentação médica e
+    [Choi 2026](https://openreview.net/forum?id=0Rtj4OqLxf) em raio X, com 10 perdas e 3 seeds;
+  - o ótimo do erro balanceado é um viés constante: [Menon 2021](https://arxiv.org/abs/2007.07314);
+  - a acurácia balanceada esconde falsos positivos em classe rara: [Reinke 2024](https://doi.org/10.1038/s41592-023-02150-0);
+  - ajustar limiar de produtos de nuvem no CloudSEN12: [Cal e Tiscornia 2026](https://doi.org/10.1080/01431161.2026.2747320),
+    [Fugihara 2026](https://openreview.net/forum?id=0X7yZncUk6);
+  - várias seeds no CloudSEN12+: [GEO-Bench-2](https://doi.org/10.48550/arXiv.2511.15658). O nosso protocolo segue o dele.
+- **O que não encontrei** (OpenAlex, SciSpace, Lacuna e web, 25/12/2026; não prova ineditismo): quanto o BOA do CloudSEN12 paga por
+  prever sombra demais, por que, e o efeito disso no ranking de redes e perdas em sombra.
+- **Por que importa:** o CloudSEN12 ([Aybar 2022](https://doi.org/10.1038/s41597-022-01878-2)) justifica o BOA como equilíbrio entre os dois
+  erros, uma revisão recente indica BOA ou mIoU para classes desbalanceadas ([Anzalone 2024](https://doi.org/10.3390/app14072887)), e o avanço
+  publicado em sombra é dado em BOA: +2,8% no CloudS2Mask ([Wright 2024](https://doi.org/10.1016/j.rse.2024.114122)), menos que o que
+  uma constante rende aqui. São rótulos e modelos diferentes, então a comparação dá a escala; não diz que aquele ganho é falso.
+- **Comparações de nuvem com uma rodada por modelo:** MSCloudCAM ([arXiv 2510.10802](https://doi.org/10.48550/arXiv.2510.10802)) e
+  Cloud-Adapter ([Zou 2025](https://doi.org/10.1109/TGRS.2025.3597410)). [López-Puigdollers 2021](https://doi.org/10.3390/rs13050992)
+  treinou 10 cópias de cada modelo, mas não tratou sombra à parte.
+- **Focal Tversky:** [Abraham 2019](https://doi.org/10.1109/ISBI.2019.8759329) e [Salehi 2017](https://doi.org/10.1007/978-3-319-67389-9_44), não lidos na
+  íntegra. Já usada no CloudSEN12+ sem ablação ([arXiv 2604.08956](https://doi.org/10.48550/arXiv.2604.08956)). Em inundação,
+  [Garg 2023](https://arxiv.org/abs/2302.08180) também viu as probabilidades saturarem.
+- **Outras, a citar:** PANGAEA ([Marsocci 2024](https://doi.org/10.48550/arXiv.2412.04204)), Metrics reloaded
+  ([Maier-Hein 2024](https://doi.org/10.1038/s41592-023-02151-z)) e variância em benchmarks
+  ([Bouthillier 2021](https://doi.org/10.48550/arXiv.2103.03098)), lidos em trechos.
 
 ---
 
 ## 3. Roteiro
 
 ### 1. Introdução (cerca de 900 palavras)
-Função: o leitor entende que a ordem entre modelos de nuvem depende de escolhas de treino e avaliação que os trabalhos
-não controlam.
+Função: o leitor entende que um BOA maior em sombra pode não ser um modelo melhor.
 
 - P1: sombra é a classe mais rara e mais difícil, e é onde os modelos mais diferem `[FONTE: CMIX, Skakun 2022, não lido na íntegra]` `[AUTOR: E07]`.
-- P2: comparações recentes de modelos de nuvem no CloudSEN12 usam uma rodada por modelo `[FONTE: MSCloudCAM; Cloud-Adapter]`.
-  Portanto, uma diferença de 1 a 2 pontos não diz se vem da arquitetura, da seed, da perda ou da métrica.
-- P3: protocolos com várias seeds já existem e incluem o CloudSEN12+ (GEO-Bench-2) e já mostram que o ranking depende do protocolo, mas não medem a perda, a métrica nem o ponto de operação numa classe rara `[FONTE: GEO-Bench-2; PANGAEA, A VERIFICAR]`.
-- P4: perguntas e contribuições:
-  - Q1: as diferenças entre modelos resistem à seed e à métrica?
-  - Q2: a perda muda a separação ou só o ponto de operação?
-  - Q3: a diferença entre arquiteturas resiste ao mesmo ponto de operação?
-  - Q4: isso vale fora do CloudSEN12+?
-  - mais o protocolo de relato e as contagens por patch e por viés abertas.
+- P2: o avanço em sombra é medido em BOA mediano, adotado por equilibrar os dois erros `[FONTE: Aybar 2022; Wright 2024]`.
+- P3: mas acurácia balanceada e classe rara não equilibram: a teoria diz que o ótimo é prever a classe rara a mais `[FONTE: Menon 2021; Reinke 2024]`. Quanto isso pesa
+  num benchmark de nuvem não foi medido `[A VERIFICAR: leituras do item 2]`.
+- P4: portanto, perguntamos quanto do que o BOA de sombra chama de melhora é só ponto de operação. Contribuição, os três
+  resultados e o recurso aberto (contagens por patch e por viés).
 
 ### 2. Dados e protocolo (cerca de 1.200 palavras)
 Função: mostrar que a comparação é justa e reprodutível.
@@ -146,70 +157,69 @@ Função: mostrar que a comparação é justa e reprodutível.
 ### 3. Avaliação (cerca de 900 palavras)
 Função: definir cada métrica e teste antes dos resultados.
 
-- P1: BOA por patch e a mediana (convenção do CloudSEN12); revocação, precisão, F1 e IoU agregados; % de falhas completas; cauda `[AUTOR]`.
+- P1: BOA por patch e a mediana (convenção do CloudSEN12), e o preço que ele embute: um pixel perdido vale (1 − π)/π falsos, com π a fração de sombra do patch `[AUTOR: E15]`; revocação, precisão, F1 e IoU agregados; % de falhas completas; cauda `[AUTOR]`.
 - P2: comparação pareada por ROI: bootstrap com 10.000 reamostragens, Wilcoxon, Holm `[AUTOR]`.
 - P3: inversão por seed, menor diferença detectável, e bootstrap que reamostra ROIs e seeds `[AUTOR: E12]`.
 - P4: varredura do viés de sombra, escolhido na validação e aplicado no teste; comparação à mesma revocação `[AUTOR: E13]`.
 
 ### 4. Resultados (cerca de 2.300 palavras)
-Função: desmontar, passo a passo, uma diferença que parecia de arquitetura e de perda.
+Função: ir do preço da métrica ao que sobra quando ele é descontado.
 
-- P1 (Q1): como treinados, o OCM vence o Swin em sombra com entropia cruzada (+0,78 de BOA por ROI) e perde na média com Focal
-  Tversky (−1,12); a perda muda a diferença em −1,90 `[AUTOR: E07, E11, E12]`.
-- P2 (Q1): mas esse ranking já é frágil: com uma seed por modelo o vencedor muda em 32% das escolhas, e BOA mediano e F1 não
-  ordenam as redes igual (τ −0,21) `[AUTOR: E12]`. Figura 1: `sombra-seeds-e-metricas.png`.
-- P3 (Q2): portanto, relemos os modelos no mesmo ponto de operação. Um viés de 0,2 a 0,5 leva a entropia cruzada à revocação da
-  Focal Tversky com precisão igual ou maior `[AUTOR: E13]`. Figura 2: `ponto-de-operacao-sombra.png`.
-- P4 (Q3): e a vantagem do OCM sobre o Swin com entropia cruzada desaparece (0,00 [−0,49; 0,48]) `[AUTOR: E13]`.
-- P5 (Q3): o que sobra é em F1: a Focal Tversky prejudica mais o OCM que o Swin (−1,35 [−2,29; −0,46]) `[AUTOR: E13]`.
-- P6 (Q1): porque o BOA mediano premia prever sombra demais: seu máximo está em vieses de ~1,3 a 1,7, onde a precisão cai a 61–65%
-  `[AUTOR: E13]`.
-- P7: além disso, a Focal Tversky satura os escores, e o ponto de operação quase não pode mais ser ajustado `[AUTOR: E13]`.
-- P8 (Q4): no KappaSet, o viés de maior BOA mediano repete o padrão: BOA +1,5 e F1 −9,1 no OCM. A vantagem do OCM não se confirma, e
-  a Focal Tversky não separa melhor `[AUTOR: E14]`. Figura 3: `kappaset-vies-ocm.png`.
-- P9 (Q4): mas o viés de maior F1 não se transfere: no KappaSet o melhor é negativo. Portanto, o ponto de operação precisa ser declarado e
-  ajustado no conjunto de uso `[AUTOR: E14]`.
+- P1: o preço: no patch mediano, 1 pixel de sombra perdido pesa como 7,2 falsos, e a raridade prevê um viés de 2,0 (1,4 a 2,7) `[AUTOR: E15]`.
+- P2: portanto, um viés constante deve render BOA, e rende: OCM de 89,8 para 93,5, com precisão de 82% para 65% e F1 de 79,6 para
+  75,7 `[AUTOR: E13]`. Figura 1: BOA, F1 e precisão contra o viés, com o viés previsto marcado.
+- P3: em nuvem, que não é rara, a previsão é de quase nenhum efeito `[FALTA: item 1b]`.
+- P4: mas os modelos são comparados sem dizer onde operam. Como treinados, o OCM vence o Swin com entropia cruzada (+0,78) e perde com
+  Focal Tversky (−1,12) `[AUTOR: E07, E11, E12]`.
+- P5: na mesma revocação, a vantagem com entropia cruzada desaparece (0,00 [−0,49; 0,48]) `[AUTOR: E13]`.
+- P6: e a Focal Tversky não separa melhor em nenhuma rede; ela perde precisão no OCM (−2,54) e no convnext (−1,96) e satura os escores
+  `[AUTOR: E13]`. Figura 2: `ponto-de-operacao-sombra.png`.
+- P7: pergunta em aberto: as versões publicadas do OmniCloudMask ainda diferem em sombra na mesma revocação? `[FALTA: item 1a]`.
+- P8: no KappaSet o padrão se repete: BOA +1,5 e F1 −9,1 no OCM, e a vantagem do OCM não se confirma (+0,29 [−0,14; 0,73]) `[AUTOR: E14]`. Figura 3:
+  `kappaset-vies-ocm.png`.
+- P9: mas o viés de maior F1 não se transfere entre os conjuntos. Portanto, o ponto de operação precisa ser ajustado e declarado no conjunto de
+  uso `[AUTOR: E14]`.
+- Material complementar: inversão por seed (32%), τ entre métricas (−0,21 e −0,36), cauda e R-G-NIR `[AUTOR: E06, E09, E12, E14]`.
 
 ### 5. Discussão (cerca de 1.000 palavras)
-- P1: recomendações de relato:
-  - várias seeds;
-  - testes pareados por região;
-  - precisão e revocação por classe junto do BOA;
-  - perda e ponto de operação declarados;
-  - cauda junto da mediana `[SUGESTÃO DE IA]`.
-- P2: para quem escolhe um modelo, vale treinar com entropia cruzada e ajustar o viés ao custo de cada erro, em vez de trocar de
-  perda `[SUGESTÃO DE IA]`. Um mascaramento conservador quer revocação; uma análise de séries quer precisão.
-- P3: limites:
-  - um conjunto de treino;
-  - L1C;
-  - redes pequenas a médias;
-  - melhor época no fim do orçamento;
-  - versões da biblioteca sem receita controlada.
+- P1: três recomendações, uma por resultado `[SUGESTÃO DE IA]`:
+  - relatar precisão e revocação de sombra junto do BOA, contando os patches sem sombra;
+  - comparar modelos na mesma revocação, com várias seeds;
+  - declarar a perda e o ponto de operação.
+- P2: quando o BOA é a métrica certa: se perder sombra custa muito mais que descartar pixel limpo. O preço de 7 para 1 precisa ser uma
+  escolha, não um acidente da raridade `[SUGESTÃO DE IA]`.
+- P3: para quem usa, treinar com entropia cruzada e ajustar a constante ao custo de cada erro `[SUGESTÃO DE IA]`.
+- P4: limites:
+  - um conjunto de treino e duas famílias de rede;
+  - uma perda alternativa;
+  - a conta do preço supõe probabilidades calibradas e uma decisão entre duas classes;
+  - 14% dos produtos do KappaSet em quadrados da grade compartilhados;
+  - melhor época no fim do orçamento.
 
 ### 6. Conclusão (cerca de 300 palavras)
-- P1: respostas curtas a Q1–Q4 e o protocolo de relato.
+- P1: a contribuição em uma frase, os três números que a sustentam e as três recomendações.
 
 ---
 
-## 4. Objeção mais forte
+## 4. Objeções mais fortes
 
-**"É óbvio que mudar o limiar troca precisão por revocação."**
+**"Isso já se sabe: limiar troca precisão por revocação, e acurácia balanceada engana com classe rara."**
 
-Resposta: a troca é óbvia, e a relação entre perda e limiar já é conhecida na imagem médica (Nordström 2023). O tamanho do efeito
-neste benchmark, não. O artigo mostra que ela basta para criar e apagar o ranking entre duas
-arquiteturas, que reproduz o ganho de uma perda proposta para classes raras, e que a métrica padrão do benchmark tem o máximo num
-ponto com 65% de precisão. Isso entra na introdução (P3) e na discussão (P1).
+Resposta: sim, e o artigo cita quem mostrou. O que não encontramos medido é o tamanho disso no benchmark que a área usa: 3,7 a 4,2 pontos de BOA
+mediano, mais que qualquer diferença de rede ou de perda que testamos. Entra na introdução (P3) e na discussão (P1). Se um parecerista
+achar que isso é só aplicar um resultado conhecido, a defesa é o item 1a: mostrar que muda a leitura de modelos publicados.
 
-**Outras objeções:**
-- "Os modelos estão subtreinados", porque a melhor época ficou no fim. Resposta: o orçamento é igual para todos, e o item 3 testa a sensibilidade.
-- "Um conjunto só." Resposta: o KappaSet repete as três conclusões (E14). Limite: 14% dos produtos ficam num quadrado da grade que o
-  CloudSEN12+ também tem, em outra data.
+**"Só vale para os seus modelos."** Resposta: KappaSet já cobre o conjunto; o item 1a cobre modelos de terceiros.
+
+**"Então o BOA está errado?"** Não. Ele responde a uma pergunta em que perder sombra custa ~7 vezes mais. O problema é não dizer isso.
+
+**"Estão subtreinados."** O orçamento é igual para todos; o item 3 testa a sensibilidade.
 
 ---
 
 ## 5. Verificações de IA
 
-- **Contribuição principal:** comparação de modelos com foco em avaliação. Com isso, agora sabemos que no CloudSEN12+ o ponto de operação explica a maior parte das diferenças de BOA em sombra entre as arquiteturas e as perdas testadas.
+- **Contribuição principal:** comparação de modelos com foco em avaliação. Com isso, agora sabemos quanto o BOA mediano paga por prever sombra demais, e que, na mesma revocação, a vantagem do OCM sobre o Swin some e a da Focal Tversky some ou se inverte.
 - **O que continua válido com novos modelos:** o protocolo de relato, a análise de ponto de operação e as contagens por patch abertas, que servem para reavaliar qualquer modelo novo.
 - **Riscos de evidência:**
   - separação de dados: OK (por ROI, auditada);
@@ -243,8 +253,8 @@ ponto com 65% de precisão. Isso entra na introdução (P3) e na discussão (P1)
 | Critério | Situação | O que fazer |
 |---|---|---|
 | Encaixe | Pendente | O JSTARS publica trabalho aplicado de sensoriamento remoto; conferir com o orientador |
-| Contribuição | Pendente | Procurar trabalhos que já comparem modelos de nuvem no mesmo ponto de operação |
-| Evidência | Pendente | Ler na íntegra PANGAEA, Maier-Hein, Reinke, Bouthillier |
+| Contribuição | Pendente | Busca feita em 25/12/2026, sem trabalho igual; ler na íntegra os quatro do item 2 e rodar o item 1a |
+| Evidência | Pendente | Itens 1 e 2 |
 | Viabilidade | OK | Nada obrigatório exige treino novo |
 | Ética e direitos | Pendente | CloudSEN12+ CC BY; KappaSet CC BY 4.0; licença do PixBox; pesos V1 do OCM não comerciais (só citar) `[A VERIFICAR]` |
 | Formato | Pendente | Duas colunas, resumo de 150–250 palavras, ORCID; limite de páginas não consta na página do periódico `[A VERIFICAR]` |
@@ -268,11 +278,10 @@ Uso de IA a declarar:
 
 ## 7. Antes de escrever (ordem)
 
-1. Confirmar a instituição na lista do acordo CAPES–IEEE e o veículo com o orientador.
-2. Ler na íntegra Bice 2021 e aprofundar a busca sobre ponto de operação em máscaras de nuvem.
-3. PixBox S2, se o orientador pedir o elo com os números publicados (item 1).
-4. Mais épocas, se der tempo de GPU (item 3).
-5. Ler as outras referências marcadas e escrever.
+1. Mostrar a frase da contribuição ao orientador e confirmar o veículo e o acordo CAPES–IEEE.
+2. Rodar o item 1 (inferência) e ler as quatro referências do item 2.
+3. Dobro de épocas (item 3), se houver GPU.
+4. Escrever.
 
 ---
 
@@ -286,6 +295,15 @@ Uso de IA a declarar:
 ---
 
 ## Fontes
+- Nordström, M.; Maki, A.; Hult, H. (2025). The impact label noise and choice of threshold has on cross-entropy and soft-Dice in image segmentation. CVPR 2025, 20820–20829. https://doi.org/10.1109/CVPR52734.2025.01939 (só o resumo)
+- Choi, S. et al. (2026). Hardly better than binary cross-entropy: imbalance-aware losses under tuned thresholds in long-tailed chest X-ray classification. ML4H 2026, Findings. https://openreview.net/forum?id=0Rtj4OqLxf (lido em trechos)
+- Menon, A. K. et al. (2021). Long-tail learning via logit adjustment. ICLR 2021. https://arxiv.org/abs/2007.07314 (seções 2 a 4)
+- Cal, A.; Tiscornia, G. (2026). Beyond the SCL. International Journal of Remote Sensing. https://doi.org/10.1080/01431161.2026.2747320 (só o resumo)
+- Fugihara, F. et al. (2026). Assessing the impact of threshold on cloud masking algorithms for downstream tasks. ICLR 2026, workshop ML4RS. https://openreview.net/forum?id=0X7yZncUk6 (lido em trechos)
+- Wright, N. et al. (2024). CloudS2Mask. Remote Sensing of Environment 306, 114122. https://doi.org/10.1016/j.rse.2024.114122
+- Anzalone, A.; Pagliaro, A.; Tutone, A. (2024). An introduction to machine and deep learning methods for cloud masking applications. Applied Sciences 14(7), 2887. https://doi.org/10.3390/app14072887 (lido em trecho)
+- Farhadpour, S.; Warner, T. A.; Maxwell, A. E. (2024). Remote Sensing 16(3), 533. https://doi.org/10.3390/rs16030533
+- Garg, S. et al. (2023). Cross modal distillation for flood extent mapping. arXiv 2302.08180. https://arxiv.org/abs/2302.08180 (preprint, seção 5.2)
 - Nordström, M.; Hult, H.; Maki, A. (2023). Marginal thresholding in noisy image segmentation. arXiv 2304.04116. https://doi.org/10.48550/arXiv.2304.04116 (preprint)
 - Bice, N. et al. (2021). A sensitivity analysis of probability maps in deep-learning-based anatomical segmentation. J Appl Clin Med Phys 22(8), 105–119. https://doi.org/10.1002/acm2.13331 (não lido na íntegra)
 - Mohajerani, S.; Saeedi, P. (2021). Cloud and cloud shadow segmentation for remote sensing imagery via filtered Jaccard loss function and parametric augmentation. IEEE JSTARS. https://doi.org/10.1109/JSTARS.2021.3070786 (não lido na íntegra)

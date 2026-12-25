@@ -11,6 +11,8 @@ redistribuir, porque este repositório é público.
 **Sobre a cópia do GEO-Bench-2:** autores Naomi Simumba, Nils Lehmann, Paolo Fraccaro et al., versão 2 do arXiv (02/02/2026). As
 imagens foram recomprimidas para o arquivo cair de 40 para 10 MB; texto e páginas são os mesmos. A cópia segue sob CC BY-SA 4.0.
 
+Comparação do artigo 1 com o que já foi publicado: [novidade-artigo-1.md](novidade-artigo-1.md).
+
 ## Como acrescentar um artigo
 
 1. Conferir a licença na página do arXiv ou da revista ("view license").

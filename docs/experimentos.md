@@ -10,7 +10,7 @@ documentos citados em cada entrada, que trazem as fontes (CSVs no Drive, manifes
 - quando um resultado substituir outro, mover o antigo para a seção 4 e dizer por quê;
 - números aproximados levam "~" e a origem.
 
-Atualizado em 24/12/2026.
+Atualizado em 25/12/2026.
 
 ---
 
@@ -32,6 +32,7 @@ Atualizado em 24/12/2026.
 | E12 | 23/12/2026 | Robustez: inversão por seed, concordância entre métricas e teste direto perda × arquitetura | A perda muda a diferença OCM − Swin em sombra em −1,90 ponto [−2,63; −1,19], já com a variação entre seeds; BOA e F1 não ordenam as redes igual em sombra (τ = −0,21); com uma seed, o vencedor OCM × Swin em sombra muda em 32% das escolhas |
 | E13 | 23/12/2026 | Ponto de operação em sombra: viés no escore dos modelos já treinados | No mesmo ponto de operação, a Focal Tversky não separa sombra melhor que a entropia cruzada, e a vantagem do OCM sobre o Swin some (0,00 [−0,49; 0,48]); um viés constante sobe o BOA mediano em ~4 pontos e derruba a precisão de 82% para 65% |
 | E14 | 24/12/2026 | Validação externa no KappaSet: os mesmos 30 modelos de 13 bandas, sem treino | O BOA mediano também premia sombra demais lá (OCM: BOA 90,6 → 92,1, precisão 59 → 43%, F1 66,0 → 56,9); a Focal Tversky não separa sombra melhor em nenhuma rede; a vantagem do OCM sobre o Swin em sombra não se confirma (+0,29 [−0,14; 0,73]) |
+| E15 | 25/12/2026 | Por que o BOA mediano premia sombra demais: o preço por raridade | No patch mediano com sombra, 1 pixel perdido pesa como 7,2 falsos; a raridade prevê um viés de 2,0 (1,4 a 2,7), perto do medido (1,3 a 1,7); 304 dos 975 patches não têm sombra e não contam |
 
 ---
 
@@ -636,6 +637,40 @@ estimativa citada aqui mudou mais que 0,1 ponto.
 **Fontes:** `results/kappaset-*.csv`, figuras `results/kappaset-vies-ocm.png` e `results/kappaset-ponto-de-operacao-sombra.png`;
 varreduras no Drive em `kappaset/sweeps/`. O τ foi calculado à parte, a partir de `kappaset-as-trained.csv`.
 
+### E15. O preço de uma sombra perdida no BOA
+
+**Data:** 25/12/2026. Só contas sobre contagens já salvas (teste do CloudSEN12+, 13 bandas).
+
+**Premissa:** em E13 e E14 o BOA mediano sobe quando o modelo prevê sombra demais. A raridade da classe explica isso?
+
+**O que foi feito:** o BOA de um patch é a média da revocação de sombra e da revocação do resto. Com π a fração de sombra do patch, um
+pixel perdido custa 1/π e um falso custa 1/(1 − π). Portanto, um perdido vale (1 − π)/π falsos, e, com probabilidades calibradas, o
+melhor é somar ln[(1 − π)/π] ao escore de sombra (Menon et al., 2021).
+
+| Classe | Patches | Fração mediana da classe | Falsos por pixel perdido | Viés previsto (quartis) | Viés medido, entropia cruzada |
+|---|---|---|---|---|---|
+| Sombra | 671 | 12,3% | 7,2 | 2,0 (1,4 a 2,7) | 1,3 a 1,7 (E13) |
+| Nuvem | 772 | 46,1% | 1,2 | 0,2 | não medido |
+
+**Patches sem sombra não contam.** São 304 dos 975. O BOA de sombra não existe neles, então a sombra falsa ali não custa nada: 12,6% dos
+falsos positivos do OCM com entropia cruzada e 14,2% com Focal Tversky.
+
+**Faixas de PA e UA por patch, como o CloudSEN12 publica (% dos patches acima de 0,9, média das seeds):**
+
+| Modelo | BOA mediano | PA acima de 0,9 | UA acima de 0,9 |
+|---|---|---|---|
+| OCM, entropia cruzada → Focal Tversky | 89,8 → 91,5 | 25,8 → 40,8 | 47,3 → 31,6 |
+| Swin, entropia cruzada → Focal Tversky | 89,2 → 91,9 | 21,0 → 42,2 | 43,1 → 24,4 |
+
+**Conclusão:** a raridade explica a direção do efeito e, aproximadamente, o tamanho. O BOA não equilibra os dois erros numa classe rara.
+
+**Ressalvas:**
+- a conta supõe probabilidades calibradas e uma decisão entre duas classes; o viés medido fica abaixo do previsto;
+- falta o teste em nuvem, onde a conta prevê quase nenhum efeito (plano do artigo 1, item 1);
+- que o código oficial do CloudSEN12 também deixe de fora os patches sem sombra ainda precisa ser conferido `[A VERIFICAR]`.
+
+**Fontes:** `results/preco-do-boa-cloudsen12.csv` e `results/sombra-faixas-pa-ua.csv`.
+
 ---
 
 ## 3. Decisões que mudam o que foi testado
@@ -676,6 +711,7 @@ O que já foi proposto e ainda não rodou. O desenho de cada item está em `arti
 | RGB com DINOv3 (`rgb`, pronto para treinar; ConvNeXt-L web incluído em 23/12/2026) | Com as mesmas três bandas, os DINOv3 (ViT-L satélite e ConvNeXt-L web), todos treinados com LR por camada, superam OCM e Swin? (D22) | Sim, 25 runs e 30 candidatos de LR |
 | R-G-NIR só L1C com recorte corrigido | Isolar o efeito das bandas (LIMITATIONS L2) e o efeito do recorte (L1) | Sim |
 | Sobreposição por lugar no KappaSet | As conclusões de E14 mudam sem os 154 produtos que caem num quadrado da grade do treino ou da validação? | Não |
+| Preço do BOA: controle e modelos publicados | Em nuvem o viés quase não rende? As versões 1.0 a 4.0 do OmniCloudMask diferem em sombra na mesma revocação? (plano do artigo 1, item 1) | Não, só inferência |
 | Validação externa no PixBox | As conclusões valem no PixBox S2 e no PixBox L8 (só R-G-NIR)? | Não, só inferência |
 | Sobreposição da V4 com o nosso teste | Os patches scribble e 2k do treino da V4 compartilham ROIs com o teste? (D20, item 5) | Não |
 | n = 57 do projeto anterior | De onde vinha o n da faixa clear 0–10%? (E05) | Não |
