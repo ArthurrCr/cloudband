@@ -15,8 +15,8 @@ sombra demais, porque a sombra é rara, e não mostra ganho de precisão quando 
    e 3,5 a 4,5 no OmniCloudMask 1.0 a 4.0, e tira 17 a 23 pontos de precisão (E13, E16). O padrão se repete no KappaSet (E14).
 2. **Por quê.** A raridade da classe explica a direção. Em nuvem, que não é rara, a mesma constante não rende nada (−0,06 a +0,07), e o
    melhor viés cai da classe rara para a comum, como previsto antes de rodar (E15, E16).
-3. **Ela não mostra ganho de precisão.** Na mesma revocação, o OmniCloudMask 4.0 tem 3,9 pontos a mais de precisão que o 1.0 e o mesmo
-   BOA. A Focal Tversky, no OCM, tem 2,5 a menos e BOA mediano maior (E13, E16).
+3. **Ela não mostra ganho de precisão.** Na mesma revocação, o OmniCloudMask 3.0 tem 3,0 pontos a mais de precisão que o 2.0 (mesmas redes,
+   mais dados), e o BOA mediano não distingue os dois. A Focal Tversky, no OCM, tem 2,5 a menos e BOA mediano maior (E13, E16).
 
 **O que muda para o leitor:** quem propõe um modelo passa a relatar a precisão na mesma revocação, junto do BOA; quem escolhe um modelo
 ajusta uma constante antes de trocar de rede.
@@ -65,7 +65,7 @@ O título anterior ("Operating points, not architectures") prometia demais: test
 | **O preço embutido no BOA** | No patch mediano com sombra (12,3% dos pixels), 1 pixel perdido pesa como 7,2 falsos; 304 dos 975 patches não têm sombra e ficam fora do BOA de sombra, com 13% dos falsos positivos do OCM | E15 |
 | **Nuvem como controle** | O viés escolhido rende −0,06 a +0,07 de BOA mediano em nuvem, contra +3,7 a +4,2 em sombra | E16 |
 | **Viés por raridade** | O melhor viés cai da classe rara para a comum nos três casos; em nuvem vai de +1,5 a +2,2 no grupo mais raro a −1,4 a −1,6 no mais comum; em sombra varia menos que o previsto | E16, `vies-previsto-e-melhor.png` |
-| **OmniCloudMask 1.0 a 4.0** | O viés rende +3,5 a +4,5 de BOA e tira 17 a 23 de precisão. 4.0 − 1.0 na mesma revocação: BOA mediano −0,10 [−0,49; 0,47], precisão +3,88 [2,76; 5,02] | E16 |
+| **OmniCloudMask 1.0 a 4.0** | O viés rende +3,5 a +4,5 de BOA e tira 17 a 23 de precisão. Na mesma revocação, 3.0 − 2.0 (mesmas redes, mais dados): precisão +3,01 [1,86; 4,10], BOA mediano +0,17 [−0,37; 0,53]; 2.0 − 1.0 (outra rede, mesmos dados): +0,92 e −0,54; 4.0 − 3.0: −0,05 e +0,27 | E16 |
 | **KappaSet sem áreas repetidas** | Conclusões de E14 mantidas; OCM − Swin na mesma revocação passa a +0,48 [0,01; 0,93] de BOA por produto, com precisão inconclusiva | E16 |
 | Protocolo auditado | Divisão por ROI sem vazamento; LR e checkpoint escolhidos na validação; defeito do recorte corrigido | E02, E03, E05 |
 
@@ -155,7 +155,7 @@ Função: mostrar que a comparação é justa e reprodutível.
   - LR buscado por rede e por perda, na validação; checkpoint pela menor perda de validação;
   - 5 seeds `[AUTOR: E03, E04, E11]`.
 - P4: as duas perdas: entropia cruzada e Focal Tversky (α 0,3, β 0,7, γ 0,75), as duas com os pixels sem dado fora da soma `[AUTOR: D21]`.
-- P5: modelos de terceiros: OmniCloudMask 1.0 a 4.0, pesos publicados, com a mesma varredura. Não fazem parte da comparação controlada, e a 4.0 pode ter visto patches vizinhos do teste `[AUTOR: E06, E16, D20]`.
+- P5: modelos de terceiros: OmniCloudMask 1.0 a 4.0, pesos publicados, com a mesma varredura. Uma tabela diz o que mudou em cada versão: a 1.0 usa regnety_004 e convnextv2_nano, como o nosso OCM; da 2.0 em diante a segunda rede é edgenext_small; a 3.0 e a 4.0 somam dados. Elas são comparadas entre si e nunca com os nossos modelos. Só a 1.0 tem as mesmas redes que nós, e mesmo ela usa outras bandas e outra receita `[AUTOR: E06, E16, D20]`.
 
 ### 3. Avaliação (cerca de 900 palavras)
 Função: definir cada métrica e teste antes dos resultados.
@@ -177,8 +177,8 @@ Função: mostrar o que a métrica paga, por que paga e o que ela deixa de ver.
   varia menos do que a conta prevê `[AUTOR: E16]`. Figura 2: `vies-previsto-e-melhor.png`.
 - P5: portanto, comparar modelos como treinados mistura separação e ponto de operação. O OCM vence o Swin com entropia cruzada (+0,78 por
   ROI) e, na mesma revocação, a vantagem some (0,00 [−0,49; 0,48]) `[AUTOR: E07, E13]`.
-- P6: mas igualar a revocação não basta se a leitura continua em BOA. O OmniCloudMask 4.0 supera o 1.0 em 3,9 pontos de precisão, com o
-  mesmo BOA `[AUTOR: E16]`.
+- P6: mas igualar a revocação não basta se a leitura continua em BOA. O OmniCloudMask 3.0 supera o 2.0, que tem as mesmas redes e
+  menos dados, em 3,0 pontos de precisão, e o BOA mediano não mostra diferença (+0,17 [−0,37; 0,53]) `[AUTOR: E16]`.
 - P7: e a Focal Tversky mostra o inverso: no OCM, 2,5 pontos a menos de precisão e +0,62 [0,18; 1,00] de BOA mediano; nenhuma rede ganha
   precisão com ela `[AUTOR: E13, E16]`. Figura 3, a central:
   `boa-e-precisao-mesma-revocacao.png`.
@@ -201,7 +201,9 @@ Função: mostrar o que a métrica paga, por que paga e o que ela deixa de ver.
   - uma perda alternativa;
   - a conta do preço supõe probabilidades calibradas e uma decisão entre duas classes;
   - a raridade explica a direção do viés de sombra, não o tamanho;
-  - a 4.0 do OmniCloudMask pode ter visto patches vizinhos do teste, o que pode inflar a precisão dela;
+  - as versões do OmniCloudMask mudam mais de uma coisa por vez, e a receita da 4.0 não é documentada, então o artigo não diz por que uma
+    versão é mais precisa;
+  - a 4.0 pode ter visto patches vizinhos do teste; a dúvida é menor na 3.0 (D20);
   - a revocação igualada é a agregada, e o BOA mediano lê a de cada patch;
   - melhor época no fim do orçamento.
 
@@ -216,8 +218,8 @@ Função: mostrar o que a métrica paga, por que paga e o que ela deixa de ver.
 
 Resposta: sim, e o artigo cita quem mostrou. O que não encontramos medido é o tamanho disso no benchmark que a área usa: 3,7 a 4,2 pontos de BOA
 mediano, mais que qualquer diferença de rede ou de perda que testamos. Entra na introdução (P3) e na discussão (P1). Se um parecerista
-achar que isso é só aplicar um resultado conhecido, a defesa é o resultado 3: a métrica também esconde 3,9 pontos de precisão entre duas versões
-publicadas.
+achar que isso é só aplicar um resultado conhecido, a defesa é o resultado 3: a métrica também esconde 3 pontos de precisão entre duas versões
+publicadas, com as mesmas redes.
 
 **"Só vale para os seus modelos."** Resposta: o KappaSet cobre outro conjunto, e o OmniCloudMask 1.0 a 4.0 cobre modelos de terceiros (E14, E16).
 
@@ -225,8 +227,12 @@ publicadas.
 
 **"Estão subtreinados."** O orçamento é igual para todos; o item 2 testa a sensibilidade.
 
-**"A 4.0 é melhor porque viu dados do teste."** Pode ser em parte. O argumento não é que a 4.0 seja melhor, e sim que o BOA não mostra uma
-diferença de precisão desse tamanho, venha de onde vier.
+**"As versões novas são melhores porque têm mais dados, talvez até vizinhos do teste."** Mais dados, sim: é o que muda da 2.0 para a 3.0, e é
+nesse passo que a precisão sobe. O scribble e o 2k, de onde viria a vizinhança com o teste, o changelog só atribui à 4.0, que na mesma revocação
+não é mais precisa que a 3.0. O argumento também não depende da causa: o BOA não mostra uma diferença de precisão desse tamanho, venha de onde vier.
+
+**"O OCM de vocês não é o OmniCloudMask atual."** Certo. O nosso tem as redes da 1.0; a 2.0 já trocou uma delas. O artigo chama o nosso de
+"OCM (redes da 1.0), treinado aqui" e não o compara com as versões publicadas.
 
 ---
 
