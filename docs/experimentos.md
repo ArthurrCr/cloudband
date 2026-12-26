@@ -10,7 +10,7 @@ documentos citados em cada entrada, que trazem as fontes (CSVs no Drive, manifes
 - quando um resultado substituir outro, mover o antigo para a seção 4 e dizer por quê;
 - números aproximados levam "~" e a origem.
 
-Atualizado em 25/12/2026.
+Atualizado em 26/12/2026.
 
 ---
 
@@ -33,6 +33,7 @@ Atualizado em 25/12/2026.
 | E13 | 23/12/2026 | Ponto de operação em sombra: viés no escore dos modelos já treinados | No mesmo ponto de operação, a Focal Tversky não separa sombra melhor que a entropia cruzada, e a vantagem do OCM sobre o Swin some (0,00 [−0,49; 0,48]); um viés constante sobe o BOA mediano em ~4 pontos e derruba a precisão de 82% para 65% |
 | E14 | 24/12/2026 | Validação externa no KappaSet: os mesmos 30 modelos de 13 bandas, sem treino | O BOA mediano também premia sombra demais lá (OCM: BOA 90,6 → 92,1, precisão 59 → 43%, F1 66,0 → 56,9); a Focal Tversky não separa sombra melhor em nenhuma rede; a vantagem do OCM sobre o Swin em sombra não se confirma (+0,29 [−0,14; 0,73]) |
 | E15 | 25/12/2026 | Por que o BOA mediano premia sombra demais: o preço por raridade | No patch mediano com sombra, 1 pixel perdido pesa como 7,2 falsos; a raridade prevê um viés de 2,0 (1,4 a 2,7), perto do medido (1,3 a 1,7); 304 dos 975 patches não têm sombra e não contam |
+| E16 | 25/12/2026 | O preço do BOA testado: nuvem como controle, raridade por grupos, OmniCloudMask 1.0 a 4.0 e KappaSet sem áreas repetidas | Em nuvem o viés não rende (−0,06 a +0,07 de BOA); nas quatro versões publicadas rende 3,5 a 4,5 e tira 17 a 23 de precisão; na mesma revocação, a 4.0 tem 3,9 pontos a mais de precisão que a 1.0 e o mesmo BOA |
 
 ---
 
@@ -650,7 +651,7 @@ melhor é somar ln[(1 − π)/π] ao escore de sombra (Menon et al., 2021).
 | Classe | Patches | Fração mediana da classe | Falsos por pixel perdido | Viés previsto (quartis) | Viés medido, entropia cruzada |
 |---|---|---|---|---|---|
 | Sombra | 671 | 12,3% | 7,2 | 2,0 (1,4 a 2,7) | 1,3 a 1,7 (E13) |
-| Nuvem | 772 | 46,1% | 1,2 | 0,2 | não medido |
+| Nuvem | 772 | 46,1% | 1,2 | 0,2 | −0,3 a 0,1 (E16) |
 
 **Patches sem sombra não contam.** São 304 dos 975. O BOA de sombra não existe neles, então a sombra falsa ali não custa nada: 12,6% dos
 falsos positivos do OCM com entropia cruzada e 14,2% com Focal Tversky.
@@ -666,10 +667,63 @@ falsos positivos do OCM com entropia cruzada e 14,2% com Focal Tversky.
 
 **Ressalvas:**
 - a conta supõe probabilidades calibradas e uma decisão entre duas classes; o viés medido fica abaixo do previsto;
-- falta o teste em nuvem, onde a conta prevê quase nenhum efeito (plano do artigo 1, item 1);
+- o teste em nuvem, onde a conta prevê quase nenhum efeito, está em E16;
 - que o código oficial do CloudSEN12 também deixe de fora os patches sem sombra ainda precisa ser conferido `[A VERIFICAR]`.
 
 **Fontes:** `results/preco-do-boa-cloudsen12.csv` e `results/sombra-faixas-pa-ua.csv`.
+
+### E16. O preço do BOA, testado em nuvem, por raridade e em modelos publicados
+
+**Data:** 25/12/2026. Só inferência, com o notebook `boa_price_molab.py`. As previsões foram escritas no plano do artigo 1 antes de rodar.
+
+**Conferência:** sem viés, as varreduras repetem as contagens já salvas. A maior diferença num patch é 0,04% dos pixels.
+
+**1. Nuvem como controle (entropia cruzada, 13 bandas, média de 5 seeds; viés escolhido na validação, efeito no teste em pontos).**
+
+| Classe | Viés previsto | Viés escolhido | BOA mediano | Precisão | F1 |
+|---|---|---|---|---|---|
+| Sombra (12,3% do patch mediano) | 2,0 | 1,3 a 1,7 | +3,7 a +4,2 | −17,5 a −20,6 | −3,9 a −5,4 |
+| Nuvem (46,1%) | 0,2 | −0,3 a 0,1 | −0,06 a +0,07 | −0,3 a +1,5 | −0,1 a 0,0 |
+
+**2. Viés por raridade.** Patches em cinco grupos iguais, da classe mais rara à mais comum; o melhor viés é lido nos próprios patches do
+grupo, então mostra o que a métrica premia, não um resultado ajustado.
+- Em nuvem, o melhor viés vai de +1,5 a +2,2 no grupo mais raro (8,8% do patch) a −1,4 a −1,6 no mais comum (89%), nas quatro redes.
+- Em sombra ele também cai com a raridade, mas menos do que a conta prevê: no CloudSEN12+ de 2,2 a 2,7 para 1,4 a 1,6 (previsto: de 3,5
+  para 1,0); no KappaSet de 1,5 a 2,0 para 0,7 a 1,0 (previsto: de 4,9 para 0,9).
+- Portanto, a raridade explica a direção nos três casos. O tamanho ela só acerta bem em nuvem.
+
+Figura: `results/vies-previsto-e-melhor.png`.
+
+**3. OmniCloudMask 1.0 a 4.0, pesos publicados, sombra no teste.** O viés de maior BOA mediano na validação rende +4,5, +4,3, +3,5 e +4,0
+pontos de BOA (1.0 a 4.0) e tira 22,8, 22,0, 16,7 e 20,8 de precisão. Figura: `results/omnicloudmask-vies-sombra.png`.
+
+| 4.0 − 1.0 | BOA mediano | BOA por ROI | Precisão | F1 | Revocação |
+|---|---|---|---|---|---|
+| Como publicadas | +1,02 [0,27; 1,35] | +0,78 [0,09; 1,44] | +1,72 [0,69; 2,80] | +2,31 [1,44; 3,22] | +2,77 [1,35; 4,23] |
+| Na mesma revocação (80%) | −0,10 [−0,49; 0,47] | −0,15 [−0,84; 0,49] | +3,88 [2,76; 5,02] | +2,18 [1,34; 3,01] | +0,56 [−0,77; 1,95] |
+
+O ganho de BOA entre as versões vem do ponto de operação, mas **há** ganho de separação, que aparece na precisão e o BOA não mostra. A
+diferença entre 2.0 e 1.0 em BOA por ROI chega a trocar de sinal (+0,66 para −0,36).
+
+**4. O mesmo na troca de perda.** Relendo E13: na mesma revocação, a Focal Tversky no OCM tem 2,54 pontos a menos de precisão e +0,62
+[0,18; 1,00] de BOA mediano. No KappaSet, −1,94 e +0,76 [0,46; 0,99].
+
+**5. KappaSet sem os 154 produtos em quadrados da grade compartilhados.** As conclusões de E14 ficam. O viés do CloudSEN12+ leva o OCM de
+90,7 a 92,2 de BOA mediano e o F1 de 66,3 a 57,4. A Focal Tversky perde 1,9 a 2,2 de F1. Um ponto muda: na mesma revocação, OCM − Swin
+com entropia cruzada passa de +0,31 [−0,07; 0,69] para +0,48 [0,01; 0,93] de BOA por produto; em precisão continua inconclusivo (−0,91
+[−2,22; 0,32]).
+
+**Conclusão:** o BOA mediano erra nos dois sentidos em sombra. Ele paga por prever sombra demais e não mostra ganho de precisão na mesma
+revocação.
+
+**Ressalvas:**
+- a 4.0, e talvez a 3.0, pode ter treinado com patches próximos do teste (D20). Isso pode inflar a precisão delas, mas não muda o fato
+  de o BOA não mostrar a diferença;
+- cada versão publicada é um conjunto de pesos só, então o intervalo reamostra apenas as ROIs;
+- a revocação igualada é a agregada; o BOA mediano lê a revocação de cada patch;
+- por que o melhor viés de sombra varia menos que o previsto não foi testado.
+
+**Fontes:** `results/boa-price-*.csv`; figura dos itens 3 e 4 em `results/boa-e-precisao-mesma-revocacao.png`.
 
 ---
 
@@ -710,8 +764,6 @@ O que já foi proposto e ainda não rodou. O desenho de cada item está em `arti
 |---|---|---|
 | RGB com DINOv3 (`rgb`, pronto para treinar; ConvNeXt-L web incluído em 23/12/2026) | Com as mesmas três bandas, os DINOv3 (ViT-L satélite e ConvNeXt-L web), todos treinados com LR por camada, superam OCM e Swin? (D22) | Sim, 25 runs e 30 candidatos de LR |
 | R-G-NIR só L1C com recorte corrigido | Isolar o efeito das bandas (LIMITATIONS L2) e o efeito do recorte (L1) | Sim |
-| Sobreposição por lugar no KappaSet | As conclusões de E14 mudam sem os 154 produtos que caem num quadrado da grade do treino ou da validação? Notebook pronto: `boa_price_molab.py`. | Não |
-| Preço do BOA: controle e modelos publicados | Em nuvem o viés quase não rende? As versões 1.0 a 4.0 do OmniCloudMask diferem em sombra na mesma revocação? (plano do artigo 1, item 1) Notebook pronto: `boa_price_molab.py`. | Não, só inferência |
 | Validação externa no PixBox | As conclusões valem no PixBox S2 e no PixBox L8 (só R-G-NIR)? | Não, só inferência |
 | Sobreposição da V4 com o nosso teste | Os patches scribble e 2k do treino da V4 compartilham ROIs com o teste? (D20, item 5) | Não |
 | n = 57 do projeto anterior | De onde vinha o n da faixa clear 0–10%? (E05) | Não |
