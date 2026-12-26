@@ -33,7 +33,7 @@ Atualizado em 26/12/2026.
 | E13 | 23/12/2026 | Ponto de operação em sombra: viés no escore dos modelos já treinados | No mesmo ponto de operação, a Focal Tversky não separa sombra melhor que a entropia cruzada, e a vantagem do OCM sobre o Swin some (0,00 [−0,49; 0,48]); um viés constante sobe o BOA mediano em ~4 pontos e derruba a precisão de 82% para 65% |
 | E14 | 24/12/2026 | Validação externa no KappaSet: os mesmos 30 modelos de 13 bandas, sem treino | O BOA mediano também premia sombra demais lá (OCM: BOA 90,6 → 92,1, precisão 59 → 43%, F1 66,0 → 56,9); a Focal Tversky não separa sombra melhor em nenhuma rede; a vantagem do OCM sobre o Swin em sombra não se confirma (+0,29 [−0,14; 0,73]) |
 | E15 | 25/12/2026 | Por que o BOA mediano premia sombra demais: o preço por raridade | No patch mediano com sombra, 1 pixel perdido pesa como 7,2 falsos; a raridade prevê um viés de 2,0 (1,4 a 2,7), perto do medido (1,3 a 1,7); 304 dos 975 patches não têm sombra e não contam |
-| E16 | 25/12/2026 | O preço do BOA testado: nuvem como controle, raridade por grupos, OmniCloudMask 1.0 a 4.0 e KappaSet sem áreas repetidas | Em nuvem o viés não rende (−0,06 a +0,07 de BOA); nas quatro versões publicadas rende 3,5 a 4,5 e tira 17 a 23 de precisão; na mesma revocação, a 4.0 tem 3,9 pontos a mais de precisão que a 1.0 e o mesmo BOA |
+| E16 | 25/12/2026 | O preço do BOA testado: nuvem como controle, raridade por grupos, OmniCloudMask 1.0 a 4.0 e KappaSet sem áreas repetidas | Em nuvem o viés não rende (−0,06 a +0,07 de BOA); nas quatro versões publicadas rende 3,5 a 4,5 e tira 17 a 23 de precisão; na mesma revocação, a 3.0 tem 3,0 pontos a mais de precisão que a 2.0 (mesmas redes, mais dados) e BOA mediano indistinguível |
 
 ---
 
@@ -697,13 +697,19 @@ Figura: `results/vies-previsto-e-melhor.png`.
 **3. OmniCloudMask 1.0 a 4.0, pesos publicados, sombra no teste.** O viés de maior BOA mediano na validação rende +4,5, +4,3, +3,5 e +4,0
 pontos de BOA (1.0 a 4.0) e tira 22,8, 22,0, 16,7 e 20,8 de precisão. Figura: `results/omnicloudmask-vies-sombra.png`.
 
-| 4.0 − 1.0 | BOA mediano | BOA por ROI | Precisão | F1 | Revocação |
-|---|---|---|---|---|---|
-| Como publicadas | +1,02 [0,27; 1,35] | +0,78 [0,09; 1,44] | +1,72 [0,69; 2,80] | +2,31 [1,44; 3,22] | +2,77 [1,35; 4,23] |
-| Na mesma revocação (80%) | −0,10 [−0,49; 0,47] | −0,15 [−0,84; 0,49] | +3,88 [2,76; 5,02] | +2,18 [1,34; 3,01] | +0,56 [−0,77; 1,95] |
+Entre uma versão e a seguinte mudam coisas diferentes (`MODEL_CHANGELOG.md` da biblioteca; D14 e D20):
 
-O ganho de BOA entre as versões vem do ponto de operação, mas **há** ganho de separação, que aparece na precisão e o BOA não mostra. A
-diferença entre 2.0 e 1.0 em BOA por ROI chega a trocar de sinal (+0,66 para −0,36).
+| Passo | O que mudou | Precisão, na mesma revocação (80%) | BOA mediano, na mesma revocação | Precisão, como publicadas | BOA mediano, como publicadas |
+|---|---|---|---|---|---|
+| 2.0 − 1.0 | convnextv2_nano por edgenext_small e interpolação sorteada; mesmos dados (CloudSEN12 High) | +0,92 [0,03; 1,80] | −0,54 [−0,82; −0,08] | −1,13 [−1,99; −0,27] | +0,28 [−0,14; 0,82] |
+| 3.0 − 2.0 | mesmas redes; mais dados (KappaSet, Planetary Computer, super-resolução, negativos difíceis) | **+3,01 [1,86; 4,10]** | +0,17 [−0,37; 0,53] | +1,80 [0,70; 2,82] | +0,88 [0,15; 1,16] |
+| 4.0 − 3.0 | mesmas redes, em outra biblioteca; mais dados (scribble, 2k, OCM scribble) | −0,05 [−0,98; 1,03] | +0,27 [0,00; 0,76] | +1,05 [0,17; 2,10] | −0,14 [−0,55; 0,24] |
+| 4.0 − 1.0 | tudo acima | +3,88 [2,76; 5,02] | −0,10 [−0,49; 0,47] | +1,72 [0,69; 2,80] | +1,02 [0,27; 1,35] |
+
+- O passo mais claro é 3.0 − 2.0: mesmas redes, mais dados, 3 pontos a mais de precisão e nenhuma diferença de BOA que se possa afirmar.
+- O salto de precisão já está na 3.0. Na mesma revocação, a 4.0 não acrescenta precisão. Portanto, o scribble e o 2k, que o changelog só
+  atribui à 4.0, não explicam o salto.
+- Nenhum passo isola uma causa: a receita de treino da 4.0 não é documentada, e a da 2.0 e da 3.0 só se conhece por cadernos próximos.
 
 **4. O mesmo na troca de perda.** Relendo E13: na mesma revocação, a Focal Tversky no OCM tem 2,54 pontos a menos de precisão e +0,62
 [0,18; 1,00] de BOA mediano. No KappaSet, −1,94 e +0,76 [0,46; 0,99].
@@ -717,8 +723,11 @@ com entropia cruzada passa de +0,31 [−0,07; 0,69] para +0,48 [0,01; 0,93] de B
 revocação.
 
 **Ressalvas:**
-- a 4.0, e talvez a 3.0, pode ter treinado com patches próximos do teste (D20). Isso pode inflar a precisão delas, mas não muda o fato
-  de o BOA não mostrar a diferença;
+- a 4.0 pode ter treinado com patches próximos do teste, pelo scribble e pelo 2k. O changelog não os atribui à 3.0, mas o caderno publicado
+  com os pesos dela também os usa (D20, item 3), então a dúvida sobre a 3.0 é menor, não nula. Nada disso muda o fato de o BOA não mostrar a
+  diferença de precisão;
+- os modelos treinados aqui só têm as mesmas redes da 1.0. Nem com ela a comparação é controlada: a 1.0 lê R-G-NIR e usa a receita dos
+  autores. Por isso nenhuma conclusão deste experimento subtrai um modelo nosso de uma versão publicada;
 - cada versão publicada é um conjunto de pesos só, então o intervalo reamostra apenas as ROIs;
 - a revocação igualada é a agregada; o BOA mediano lê a revocação de cada patch;
 - por que o melhor viés de sombra varia menos que o previsto não foi testado.
