@@ -541,6 +541,8 @@ Hugging Face card of the V4 training data. The full table is in
    checked. An independent audit (`syre-ai/cloudmask-acceptance-audit`) reports no shared
    scene ids or spatial overlap on the 960 test scenes it screened. Until checked, a published
    V4 (and possibly V3) result on our test split carries this caveat.
+   `pipelines/training_overlap.py` checks it from the dataset index, for scribble, 2k and
+   KappaSet (notebook `double_epochs_molab.py`); not run yet.
 6. **Our checkpoint is the best epoch of the second phase.** fastai's `SaveModelCallback`
    resets its best value at every `fit` (`reset_on_fit=True`) and reloads the best weights at
    the end of each. `fine_tune`, as run here, is two fits. So the second phase starts from the

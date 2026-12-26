@@ -774,6 +774,7 @@ O que já foi proposto e ainda não rodou. O desenho de cada item está em `arti
 | RGB com DINOv3 (`rgb`, pronto para treinar; ConvNeXt-L web incluído em 23/12/2026) | Com as mesmas três bandas, os DINOv3 (ViT-L satélite e ConvNeXt-L web), todos treinados com LR por camada, superam OCM e Swin? (D22) | Sim, 25 runs e 30 candidatos de LR |
 | R-G-NIR só L1C com recorte corrigido | Isolar o efeito das bandas (LIMITATIONS L2) e o efeito do recorte (L1) | Sim |
 | Validação externa no PixBox | As conclusões valem no PixBox S2 e no PixBox L8 (só R-G-NIR)? | Não, só inferência |
-| Sobreposição da V4 com o nosso teste | Os patches scribble e 2k do treino da V4 compartilham ROIs com o teste? (D20, item 5) | Não |
+| Sobreposição da 3.0 e da 4.0 com o nosso teste | Os patches scribble e 2k e o KappaSet dividem lugar ou imagem com os 975 patches de teste? O ganho de 3.0 − 2.0 fica sem eles? (D20, item 5) Notebook pronto: `double_epochs_molab.py`. | Não |
+| Dobro de épocas | Com 60 épocas no lugar de 30, as conclusões do artigo 1 mudam? (plano do artigo 1, item 2) Notebook pronto: `double_epochs_molab.py`. | Sim, 6 runs, uma seed |
 | n = 57 do projeto anterior | De onde vinha o n da faixa clear 0–10%? (E05) | Não |
 | Estudo de bandas e foundation model | Qual a melhor combinação de três bandas? Um modelo RGB grande compensa a falta do NIR? | Sim (dissertação) |

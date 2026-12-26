@@ -91,16 +91,17 @@ def run(
     saved: Callable[[list[Path]], None] = lambda paths: None,
     load: Callable[[int, Experiment], Mapping[str, torch.nn.Module]] | None = None,
     log: Log = print,
+    experiments: Mapping[str, Experiment] = LOSSES,
 ) -> Sweeps:
     """The sweep of every seed, loss and split, keyed (loss suffix, seed, split).
 
     fetch receives the checkpoints a seed needs, before they are read; saved receives the
     files just written, to send them to the shared folder. A seed already saved is read
-    back and needs neither.
+    back and needs neither. experiments holds the experiment of each loss suffix.
     """
     load = load or (lambda seed, chosen: l1c13_eval.load_members(store, seed, device, chosen))
     sweeps: Sweeps = {}
-    for suffix, chosen in LOSSES.items():
+    for suffix, chosen in experiments.items():
         for seed in chosen.protocols()[0].seeds:
             paths = {split: sweep_path(results_dir, chosen, seed, split) for split in SPLITS}
             missing = [split for split, path in paths.items() if not path.exists()]
@@ -141,8 +142,8 @@ def check_against_counts(sweeps: Sweeps, results_dir: Path, tolerance: float = 1
 
 
 def _pairs(sweeps: Sweeps, model: str, suffix: str) -> list[tuple[np.ndarray, np.ndarray]]:
-    """(validation, test) counts of each seed of one model and loss."""
-    seeds = LOSSES[suffix].protocols()[0].seeds
+    """(validation, test) counts of each seed of one model and loss that sweeps holds."""
+    seeds = sorted({seed for loss, seed, _ in sweeps if loss == suffix})
     return [
         tuple(sweeps[suffix, seed, split].of(model) for split in SPLITS) for seed in seeds
     ]
