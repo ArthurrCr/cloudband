@@ -537,12 +537,14 @@ Hugging Face card of the V4 training data. The full table is in
 5. **Possible overlap of V4 with our test split.** The V4 card counts CloudSEN12 scribble
    (20,000) and 2k (1,694) from their train, validation and test splits as training data,
    while CloudSEN12 test itself (975 patches at two levels) is evaluation only. Whether those
-   scribble and 2k patches share ROIs with the high-quality test patches scored here was not
-   checked. An independent audit (`syre-ai/cloudmask-acceptance-audit`) reports no shared
-   scene ids or spatial overlap on the 960 test scenes it screened. Until checked, a published
-   V4 (and possibly V3) result on our test split carries this caveat.
-   `pipelines/training_overlap.py` checks it from the dataset index, for scribble, 2k and
-   KappaSet (notebook `double_epochs_molab.py`); not run yet.
+   scribble and 2k patches share ROIs with the high-quality test patches scored here was the
+   open question. An independent audit (`syre-ai/cloudmask-acceptance-audit`) reports no shared
+   scene ids or spatial overlap on the 960 test scenes it screened. Checked here
+   on 26/12/2026 from the dataset index (`pipelines/training_overlap.py`, E17 of
+   `docs/experimentos.md`): 5 of the 975 test patches share their ground with 2k and none with
+   scribble; 12 come from an image scribble also uses. V3 stays more precise than V2 at equal
+   recall without them. Not checked, for want of an index: the library's own hard negatives and
+   scribbles, and its other sources.
 6. **Our checkpoint is the best epoch of the second phase.** fastai's `SaveModelCallback`
    resets its best value at every `fit` (`reset_on_fit=True`) and reloads the best weights at
    the end of each. `fine_tune`, as run here, is two fits. So the second phase starts from the

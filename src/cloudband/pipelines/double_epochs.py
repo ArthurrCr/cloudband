@@ -55,6 +55,7 @@ NETWORKS = ("regnety", "convnext", "swin")
 # 70 minutes in all, past the hour after which an abandoned lock can be taken over.
 BUSY_WAIT_SECONDS = 600
 BUSY_WAITS = 7
+SAME_PACKAGES = ("fastai", "torch")
 BUDGET_COLORS = {SHORT: "#5f9ed1", LONG: "#a8431b"}
 
 
@@ -118,6 +119,33 @@ def pending_sweeps(results_dir: Path) -> list[Path]:
 # ---- training ------------------------------------------------------------------------
 
 
+def check_versions(store, installed: Mapping[str, str] | None = None) -> dict[str, str]:
+    """Refuse a fastai or a torch other than the one that trained the short runs.
+
+    The epochs must be the only difference between a long run and its short run, and each
+    short run recorded its versions.
+    """
+    from cloudband.train.manifest import package_versions
+
+    installed = package_versions() if installed is None else installed
+    wanted: dict[str, str] = {}
+    for chosen in LOSSES.values():
+        for name in l1c13_eval.checkpoint_names(SEED, chosen).values():
+            recorded = json.loads(store.manifest_path(name).read_text())["package_versions"]
+            for package in SAME_PACKAGES:
+                version = recorded[package].split("+")[0]
+                if wanted.setdefault(package, version) != version:
+                    raise RuntimeError(f"the short runs used more than one {package}: {name}")
+    found = {package: installed.get(package, "none").split("+")[0] for package in SAME_PACKAGES}
+    if found != wanted:
+        raise RuntimeError(
+            f"this session has {found} and the runs to compare with used {wanted}. Close this "
+            "copy of the notebook and open it again from its GitHub link: the notebook lists "
+            "the right versions, and they are installed when the session starts."
+        )
+    return wanted
+
+
 def build_training_cache(
     work_dir: Path, tables: Mapping[str, pd.DataFrame], workers: int = 32, log: Log = print
 ):
@@ -165,6 +193,7 @@ def build_loaders(store, cache, tables: Mapping[str, pd.DataFrame], num_workers:
     from cloudband.train.data import build_dataloaders
     from cloudband.train.smoke import probe_micro_batch_size
 
+    check_versions(store)
     chosen = LOSSES[""]
     sizes = store.load_setting(chosen.micro_batch_setting)
     if sizes is None:
