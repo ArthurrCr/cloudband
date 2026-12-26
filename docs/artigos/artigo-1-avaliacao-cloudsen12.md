@@ -78,6 +78,20 @@ O título anterior ("Operating points, not architectures") prometia demais: test
 | 3 | **Uma segunda perda, a Dice** `[SUGESTÃO DE IA]`, a que o CloudS2Mask usa | "Só testaram uma perda" | 15 treinos e a busca de LR; opcional |
 | 4 | **PixBox S2** | "Como isso se compara ao OCM publicado?" | Só inferência; opcional, ainda menos necessário depois do E16 |
 
+O item 2 está pronto para rodar no molab: [`double_epochs_molab.py`](../../notebooks/05_l1c13_training/double_epochs_molab.py). São as três redes com cada
+perda, seed 0, 30 + 30 épocas no lugar de 15 + 15, com o LR que a busca já escolheu. O mesmo notebook começa, sem GPU, pela sobreposição do nosso teste
+com os dados que o OmniCloudMask 3.0 e 4.0 somaram (D20, item 5).
+
+**Previsões do que falta rodar, registradas em 26/12/2026** `[SUGESTÃO DE IA]`:
+- **Sobreposição:** poucos ou nenhum patch de teste divide lugar com o scribble e o 2k. Sem os que dividirem, o ganho de precisão de
+  3.0 − 2.0 na mesma revocação continua acima de zero.
+- **Dobro de épocas, viés:** a constante ainda rende mais de 2 pontos de BOA mediano no OCM com entropia cruzada, e tira precisão.
+- **Dobro de épocas, perda:** no OCM e na mesma revocação, a Focal Tversky não ganha precisão.
+- **Dobro de épocas, redes:** na mesma revocação, a diferença OCM − Swin em BOA por ROI fica abaixo de 1 ponto.
+
+Uma seed só mostra se a conclusão é frágil. Se alguma dessas três últimas falhar, o artigo limita a afirmação ao orçamento de 30 épocas ou treina
+mais seeds com 60.
+
 **Previsões registradas em 25/12/2026, antes de rodar, e o que deu (E16):**
 
 | Previsão | Resultado |

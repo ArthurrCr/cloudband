@@ -26,7 +26,7 @@ that may lie near the ones scored here (DIVERGENCES D20).
 from __future__ import annotations
 
 import gc
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Collection, Mapping
 from pathlib import Path
 
 import numpy as np
@@ -240,21 +240,26 @@ def _published_at(
 
 
 def table_published_at_equal_recall(
-    published: PublishedSweeps, recall: float = COMMON_RECALL
+    published: PublishedSweeps,
+    recall: float = COMMON_RECALL,
+    leave_out: Collection[str] = (),
 ) -> pd.DataFrame:
     """A version minus an older one in shadow, in points: as published, and with both moved
     to the same recall on the validation.
 
     The 95% interval resamples the ROIs only, since each version is one set of weights.
-    Read the recall row first: it says how close the two are on the test.
+    Read the recall row first: it says how close the two are on the test. leave_out names
+    test patches to drop; the biases stay the ones chosen on the validation.
     """
-    rois = published[PUBLISHED_VERSIONS[0], "test"].rois
+    test = published[PUBLISHED_VERSIONS[0], "test"]
+    kept = np.flatnonzero(~np.isin(test.scenes, list(leave_out)))
+    rois = [test.rois[index] for index in kept]
     tables = {}
     for name, wanted in (("as published", None), (f"recall {recall:g}%", recall)):
         for newer, older in VERSION_PAIRS:
             tables[name, f"{newer:.1f} - {older:.1f}"] = sweep.contrast(
-                [(1, _published_at(published, newer, wanted)),
-                 (-1, _published_at(published, older, wanted))],
+                [(1, _published_at(published, newer, wanted)[:, kept]),
+                 (-1, _published_at(published, older, wanted)[:, kept])],
                 rois,
             )
     return pd.concat(tables, names=["point", "OmniCloudMask"])

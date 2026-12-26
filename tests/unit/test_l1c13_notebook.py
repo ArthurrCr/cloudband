@@ -180,10 +180,11 @@ def test_the_molab_send_cell_runs_after_the_last_figures():
 OPERATING_POINT = NOTEBOOK.with_name("operating_point_l1c13_molab.py")
 KAPPASET = NOTEBOOK.with_name("kappaset_l1c13_molab.py")
 BOA_PRICE = NOTEBOOK.with_name("boa_price_molab.py")
+DOUBLE_EPOCHS = NOTEBOOK.with_name("double_epochs_molab.py")
 
 
 @pytest.mark.parametrize(
-    "notebook", [OPERATING_POINT, KAPPASET, BOA_PRICE], ids=lambda path: path.stem
+    "notebook", [OPERATING_POINT, KAPPASET, BOA_PRICE, DOUBLE_EPOCHS], ids=lambda path: path.stem
 )
 def test_an_inference_notebook_defines_every_name_once_and_every_name_it_reads(notebook):
     """marimo refuses a name defined by two cells, and a cell reads others' by argument."""
@@ -244,3 +245,20 @@ def test_the_boa_price_notebook_checks_its_sweeps_before_any_table():
     assert "mo.ui.button" not in text and "run_button" not in text
     # the GPU and the patches are asked for only when a sweep is left to make
     assert "require_accelerator" not in text and "turn the GPU on" in text
+
+
+def test_the_double_epochs_notebook_checks_the_overlap_before_it_asks_for_a_gpu():
+    text = DOUBLE_EPOCHS.read_text()
+    steps = [
+        "training_overlap.marks(", "training_overlap.table_versions_without(",
+        "double_epochs.pending_runs(store)", "turn the GPU on",
+        "double_epochs.build_training_cache(", "double_epochs.train(pairs, store",
+        "double_epochs.table_convergence(", "double_epochs.figure_convergence(",
+        "operating_point.run(", "double_epochs.table_verdict(", "drive_mirror.push_all()\n    print",
+    ]
+    positions = [text.index(step) for step in steps]
+    assert positions == sorted(positions)
+    assert "wanted=lambda path: double_epochs.restored_at_start(path)" in text
+    assert "google.colab" not in text and "session.device" not in text
+    assert "mo.ui.button" not in text and "run_button" not in text
+    assert "BREAK_LOCKS = False" in text
