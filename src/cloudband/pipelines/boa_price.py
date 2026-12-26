@@ -338,7 +338,9 @@ def table_by_share(
 def figure_by_share(table: pd.DataFrame) -> Figure:
     """The best bias against the expected one, from table_by_share; the dashed line is where
     they are equal and the bars go from the lowest to the highest seed."""
-    limits = (float(sweep.BIASES[0]), float(sweep.BIASES[-1]))
+    # a very rare class asks for a bias past the end of the sweep
+    ends = [*sweep.BIASES[[0, -1]], *table["expected bias"]]
+    limits = (float(min(ends)), float(max(ends)))
     figure, axes = plt.subplots(1, len(SETTINGS), figsize=(13, 4.6), sharex=True, sharey=True)
     for ax, setting in zip(axes, SETTINGS, strict=True):
         ax.plot(limits, limits, "--", color="0.6", lw=1, zorder=0, label="equal")

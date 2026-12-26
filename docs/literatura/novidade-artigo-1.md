@@ -33,5 +33,6 @@ separadas já existem, e o artigo precisa citá-las.
 
 - **Não pode ser vendido como novo:** limiar × perda; acurácia balanceada enganosa com classe rara; ajuste de limiar em máscara de
   nuvem; várias seeds no CloudSEN12+.
-- **O que sobra e é nosso:** medir quanto a métrica-padrão do CloudSEN12 paga por prever sombra demais, explicar por que, e
-  mostrar que isso basta para criar e apagar as diferenças entre redes e entre perdas, em dois conjuntos.
+- **O que sobra e é nosso:** medir quanto a métrica-padrão do CloudSEN12 paga por prever sombra demais, testar por que
+  (com nuvem como controle), e mostrar que ela também não vê diferenças de precisão na mesma revocação, nas nossas redes e em quatro
+  versões publicadas (E16).

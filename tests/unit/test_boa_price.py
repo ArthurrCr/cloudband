@@ -223,3 +223,6 @@ def test_shadow_is_set_against_cloud_and_against_the_share_of_the_class(swept):
     pd.testing.assert_frame_equal(here, there)
     figure = pipeline.figure_by_share(table)
     assert isinstance(figure, Figure) and len(figure.axes) == 3
+    rare = table.assign(**{"expected bias": table["expected bias"] + 5})
+    low, high = pipeline.figure_by_share(rare).axes[0].get_xlim()
+    assert low < rare["expected bias"].min() and high > rare["expected bias"].max()
