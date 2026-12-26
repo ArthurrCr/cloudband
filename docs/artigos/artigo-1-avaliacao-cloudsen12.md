@@ -79,12 +79,13 @@ O título anterior ("Operating points, not architectures") prometia demais: test
 | 4 | **PixBox S2** | "Como isso se compara ao OCM publicado?" | Só inferência; opcional, ainda menos necessário depois do E16 |
 
 O item 2 está pronto para rodar no molab: [`double_epochs_molab.py`](../../notebooks/05_l1c13_training/double_epochs_molab.py). São as três redes com cada
-perda, seed 0, 30 + 30 épocas no lugar de 15 + 15, com o LR que a busca já escolheu. O mesmo notebook começa, sem GPU, pela sobreposição do nosso teste
-com os dados que o OmniCloudMask 3.0 e 4.0 somaram (D20, item 5).
+perda, seed 0, 30 + 30 épocas no lugar de 15 + 15, com o LR que a busca já escolheu e as versões de fastai e torch dos treinos de 30 épocas. O mesmo
+notebook já respondeu à sobreposição do nosso teste com os dados do OmniCloudMask 3.0 e 4.0 (E17).
 
 **Previsões do que falta rodar, registradas em 26/12/2026** `[SUGESTÃO DE IA]`:
 - **Sobreposição:** poucos ou nenhum patch de teste divide lugar com o scribble e o 2k. Sem os que dividirem, o ganho de precisão de
-  3.0 − 2.0 na mesma revocação continua acima de zero.
+  3.0 − 2.0 na mesma revocação continua acima de zero. **Confirmada em 26/12/2026 (E17):** são 5 dos 975, e o ganho vai de +3,01 a
+  +2,69 [1,43; 3,96] no corte mais severo.
 - **Dobro de épocas, viés:** a constante ainda rende mais de 2 pontos de BOA mediano no OCM com entropia cruzada, e tira precisão.
 - **Dobro de épocas, perda:** no OCM e na mesma revocação, a Focal Tversky não ganha precisão.
 - **Dobro de épocas, redes:** na mesma revocação, a diferença OCM − Swin em BOA por ROI fica abaixo de 1 ponto.
@@ -217,7 +218,8 @@ Função: mostrar o que a métrica paga, por que paga e o que ela deixa de ver.
   - a raridade explica a direção do viés de sombra, não o tamanho;
   - as versões do OmniCloudMask mudam mais de uma coisa por vez, e a receita da 4.0 não é documentada, então o artigo não diz por que uma
     versão é mais precisa;
-  - a 4.0 pode ter visto patches vizinhos do teste; a dúvida é menor na 3.0 (D20);
+  - parte dos dados do OmniCloudMask não tem índice público, então a sobreposição com o teste só foi conferida no scribble, no 2k e no
+    KappaSet (E17);
   - a revocação igualada é a agregada, e o BOA mediano lê a de cada patch;
   - melhor época no fim do orçamento.
 
@@ -242,8 +244,8 @@ publicadas, com as mesmas redes.
 **"Estão subtreinados."** O orçamento é igual para todos; o item 2 testa a sensibilidade.
 
 **"As versões novas são melhores porque têm mais dados, talvez até vizinhos do teste."** Mais dados, sim: é o que muda da 2.0 para a 3.0, e é
-nesse passo que a precisão sobe. O scribble e o 2k, de onde viria a vizinhança com o teste, o changelog só atribui à 4.0, que na mesma revocação
-não é mais precisa que a 3.0. O argumento também não depende da causa: o BOA não mostra uma diferença de precisão desse tamanho, venha de onde vier.
+nesse passo que a precisão sobe. Vizinhos do teste explicam pouco: 5 dos 975 patches dividem lugar com o scribble ou o 2k, e o ganho continua em
++2,69 [1,43; 3,96] mesmo sem os 158 que dividem lugar, imagem ou quadrado da grade (E17). O argumento também não depende da causa: o BOA não mostra uma diferença de precisão desse tamanho, venha de onde vier.
 
 **"O OCM de vocês não é o OmniCloudMask atual."** Certo. O nosso tem as redes da 1.0; a 2.0 já trocou uma delas. O artigo chama o nosso de
 "OCM (redes da 1.0), treinado aqui" e não o compara com as versões publicadas.

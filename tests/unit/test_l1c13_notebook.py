@@ -262,3 +262,14 @@ def test_the_double_epochs_notebook_checks_the_overlap_before_it_asks_for_a_gpu(
     assert "google.colab" not in text and "session.device" not in text
     assert "mo.ui.button" not in text and "run_button" not in text
     assert "BREAK_LOCKS = False" in text
+
+
+def test_every_molab_notebook_installs_the_versions_the_models_were_trained_with():
+    """fastai 2.9 dropped methods that train/progress.py calls, and a run is compared only
+    with runs of the same versions."""
+    notebooks = sorted(NOTEBOOK.parents[1].glob("*/*molab*.py"))
+    assert len(notebooks) >= 7
+    for path in notebooks:
+        header = path.read_text().split("# ///")[1]
+        for pin in ("fastai==2.8.12", "torch==2.11.0", "numpy==2.4.6", "timm==1.0.32"):
+            assert f'"{pin}"' in header, f"{path.name} does not pin {pin}"

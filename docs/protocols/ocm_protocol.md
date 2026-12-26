@@ -286,7 +286,7 @@ never for training. The counts confirm it: 1,070 validation is 535 patches at tw
 levels, and 1,950 test is 975 at two levels, matching the published splits. The high-quality test
 patches themselves are therefore not in the V4 training data. The card also counts CloudSEN12
 scribble and 2k patches from their train, validation and test splits as training data; whether
-those share ROIs with the high-quality test patches was not checked (DIVERGENCES D20).
+those share ROIs with the high-quality test patches was checked on 26/12/2026: five patches do (DIVERGENCES D20).
 
 ### Training protocol
 

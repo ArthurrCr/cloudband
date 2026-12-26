@@ -1,0 +1,4 @@
+source,patches of the source,expected,same ground,same image,same grid square,test patches
+CloudSEN12+ 2k,847,847,5,0,27,975
+CloudSEN12+ scribble,10000,10000,0,12,111,975
+KappaSet,,,,0,53,975

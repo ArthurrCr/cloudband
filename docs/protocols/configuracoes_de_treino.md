@@ -385,8 +385,8 @@ Consequências:
 - **Sobreposição com o nosso teste:** se os patches scribble e 2k dos splits de validação e teste do CloudSEN12, que
   a V4 usa no treino, compartilham ROIs com o teste de alta qualidade usado aqui. O cartão diz que o
   CloudSEN12 test (os 975 patches de alta qualidade) nunca entra no treino. Uma auditoria independente
-  (`syre-ai/cloudmask-acceptance-audit`) relata não ter achado sobreposição nos 960 patches que examinou. Isso não
-  foi conferido neste projeto (DIVERGENCES D20).
+  (`syre-ai/cloudmask-acceptance-audit`) relata não ter achado sobreposição nos 960 patches que examinou. Conferido
+  aqui em 26/12/2026: 5 dos 975 dividem lugar com o 2k e nenhum com o scribble (DIVERGENCES D20, item 5; E17).
 
 ---
 

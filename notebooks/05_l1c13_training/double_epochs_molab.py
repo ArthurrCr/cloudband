@@ -2,8 +2,10 @@
 # requires-python = ">=3.11"
 # dependencies = [
 #     "marimo",
-#     "fastai",
-#     "timm",
+#     "fastai==2.8.12",
+#     "torch==2.11.0",
+#     "numpy==2.4.6",
+#     "timm==1.0.32",
 #     "transformers",
 #     "scipy",
 #     "matplotlib",
@@ -342,6 +344,7 @@ def _(WORK_DIR, cloudsen12, double_epochs, load_tables, operating_point, store, 
         raise RuntimeError("runs are left to train: turn the GPU on and run again")
     pairs = None
     if runs_left:
+        print("same versions as the short runs:", double_epochs.check_versions(store))
         _by_level = load_tables(operating_point.EXPERIMENT, cloudsen12)
         _tables = {split: levels["L1C"] for split, levels in _by_level.items()}
         _cache = double_epochs.build_training_cache(WORK_DIR, _tables)

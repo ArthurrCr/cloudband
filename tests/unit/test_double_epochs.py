@@ -58,6 +58,19 @@ def test_the_long_run_trains_once_at_the_rate_of_the_short_search(tmp_path, monk
     assert pipeline.train([pair], store, log=lambda t: None) == {"long-seed0-a": "skipped"}
 
 
+def test_another_fastai_or_torch_is_refused_before_training(tmp_path):
+    store = types.SimpleNamespace(manifest_path=lambda name: tmp_path / f"{name}.json")
+    recorded = {"fastai": "2.8.12", "torch": "2.11.0", "timm": "1.0.31"}
+    for chosen in pipeline.LOSSES.values():
+        for name in l1c13_eval.checkpoint_names(0, chosen).values():
+            store.manifest_path(name).write_text(json.dumps({"package_versions": recorded}))
+    same = {"fastai": "2.8.12", "torch": "2.11.0+cu126", "timm": "1.0.32"}
+    assert pipeline.check_versions(store, same) == {"fastai": "2.8.12", "torch": "2.11.0"}
+    for other in ({"fastai": "2.9.9"}, {"torch": "2.16.0"}):
+        with pytest.raises(RuntimeError, match="open it again from its GitHub link"):
+            pipeline.check_versions(store, same | other)
+
+
 @pytest.mark.parametrize("free, compressed", [(1e15, False), (1e6, True)])
 def test_the_training_patches_are_copied_whole_with_room_for_the_test(
     tmp_path, monkeypatch, free, compressed

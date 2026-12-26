@@ -2,8 +2,10 @@
 # requires-python = ">=3.11"
 # dependencies = [
 #     "marimo",
-#     "fastai",
-#     "timm",
+#     "fastai==2.8.12",
+#     "torch==2.11.0",
+#     "numpy==2.4.6",
+#     "timm==1.0.32",
 #     "transformers",
 #     "scipy",
 #     "matplotlib",

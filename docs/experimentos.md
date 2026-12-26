@@ -34,6 +34,7 @@ Atualizado em 26/12/2026.
 | E14 | 24/12/2026 | Validação externa no KappaSet: os mesmos 30 modelos de 13 bandas, sem treino | O BOA mediano também premia sombra demais lá (OCM: BOA 90,6 → 92,1, precisão 59 → 43%, F1 66,0 → 56,9); a Focal Tversky não separa sombra melhor em nenhuma rede; a vantagem do OCM sobre o Swin em sombra não se confirma (+0,29 [−0,14; 0,73]) |
 | E15 | 25/12/2026 | Por que o BOA mediano premia sombra demais: o preço por raridade | No patch mediano com sombra, 1 pixel perdido pesa como 7,2 falsos; a raridade prevê um viés de 2,0 (1,4 a 2,7), perto do medido (1,3 a 1,7); 304 dos 975 patches não têm sombra e não contam |
 | E16 | 25/12/2026 | O preço do BOA testado: nuvem como controle, raridade por grupos, OmniCloudMask 1.0 a 4.0 e KappaSet sem áreas repetidas | Em nuvem o viés não rende (−0,06 a +0,07 de BOA); nas quatro versões publicadas rende 3,5 a 4,5 e tira 17 a 23 de precisão; na mesma revocação, a 3.0 tem 3,0 pontos a mais de precisão que a 2.0 (mesmas redes, mais dados) e BOA mediano indistinguível |
+| E17 | 26/12/2026 | Sobreposição do teste com os dados do OmniCloudMask 3.0 e 4.0 | 5 dos 975 patches dividem lugar com o 2k, nenhum com o scribble; sem os patches em comum, a 3.0 segue mais precisa que a 2.0 na mesma revocação (+2,69 [1,43; 3,96] no corte mais severo) |
 
 ---
 
@@ -723,9 +724,7 @@ com entropia cruzada passa de +0,31 [−0,07; 0,69] para +0,48 [0,01; 0,93] de B
 revocação.
 
 **Ressalvas:**
-- a 4.0 pode ter treinado com patches próximos do teste, pelo scribble e pelo 2k. O changelog não os atribui à 3.0, mas o caderno publicado
-  com os pesos dela também os usa (D20, item 3), então a dúvida sobre a 3.0 é menor, não nula. Nada disso muda o fato de o BOA não mostrar a
-  diferença de precisão;
+- a 3.0 e a 4.0 podem ter treinado com patches próximos do teste. Conferido em E17: poucos coincidem, e o ganho de precisão fica sem eles;
 - os modelos treinados aqui só têm as mesmas redes da 1.0. Nem com ela a comparação é controlada: a 1.0 lê R-G-NIR e usa a receita dos
   autores. Por isso nenhuma conclusão deste experimento subtrai um modelo nosso de uma versão publicada;
 - cada versão publicada é um conjunto de pesos só, então o intervalo reamostra apenas as ROIs;
@@ -733,6 +732,41 @@ revocação.
 - por que o melhor viés de sombra varia menos que o previsto não foi testado.
 
 **Fontes:** `results/boa-price-*.csv`; figura dos itens 3 e 4 em `results/boa-e-precisao-mesma-revocacao.png`.
+
+### E17. O nosso teste divide lugar com os dados do OmniCloudMask 3.0 e 4.0?
+
+**Data:** 26/12/2026. Só o índice dos conjuntos de dados e contagens já salvas; nenhum treino.
+
+**Premissa:** a 3.0 e a 4.0 somaram dados de treino. Se parte deles vem dos lugares do nosso teste, o ganho de precisão de 3.0 − 2.0 (E16)
+pode estar inflado.
+
+**O que foi feito:** os 975 patches de teste foram comparados com o scribble e o 2k do CloudSEN12+ e com o KappaSet, por lugar no chão, por
+imagem do satélite e por quadrado da grade do Sentinel-2. Depois as versões foram comparadas de novo sem os patches em comum.
+
+| Fonte | Patches da fonte | Teste: mesmo lugar | Teste: mesma imagem | Teste: mesmo quadrado da grade |
+|---|---|---|---|---|
+| CloudSEN12+ 2k | 847 | 5 | 0 | 27 |
+| CloudSEN12+ scribble | 10.000 | 0 | 12 | 111 |
+| KappaSet | não contado | não dá para saber | 0 | 53 |
+
+Diferenças em sombra na mesma revocação (80%), com intervalo de 95% por ROI:
+
+| Patches de teste | Precisão, 3.0 − 2.0 | BOA mediano, 3.0 − 2.0 | Precisão, 4.0 − 3.0 |
+|---|---|---|---|
+| Todos (975) | +3,01 [1,86; 4,10] | +0,17 [−0,37; 0,53] | −0,05 [−0,98; 1,03] |
+| Sem o mesmo lugar (970) | +3,02 [1,85; 4,21] | +0,17 [−0,37; 0,52] | −0,05 [−0,96; 1,01] |
+| Também sem a mesma imagem (958) | +3,00 [1,82; 4,20] | +0,19 [−0,37; 0,52] | −0,06 [−0,99; 1,01] |
+| Também sem o mesmo quadrado da grade (817) | +2,69 [1,43; 3,96] | +0,16 [−0,54; 0,42] | +0,04 [−1,05; 1,22] |
+
+**Conclusão:** a previsão registrada antes de rodar se confirmou. Cinco patches de teste dividem lugar com o treino, e o ganho de precisão de
+3.0 − 2.0 fica acima de zero em todos os cortes. O BOA mediano continua sem mostrar esse ganho.
+
+**Ressalvas:**
+- o quadrado da grade tem cerca de 110 km de lado: estar no mesmo não é estar no mesmo lugar. É o corte mais severo, não o mais correto;
+- não foram conferidos os exemplos difíceis e o scribble próprios do OmniCloudMask, nem as outras fontes que ele cita: não estão no índice;
+- o teste diz se o ganho depende dos patches em comum, não de onde ele vem.
+
+**Fontes:** `results/training-overlap.csv` e `results/training-overlap-versions.csv`; notebook `double_epochs_molab.py`.
 
 ---
 
@@ -774,7 +808,6 @@ O que já foi proposto e ainda não rodou. O desenho de cada item está em `arti
 | RGB com DINOv3 (`rgb`, pronto para treinar; ConvNeXt-L web incluído em 23/12/2026) | Com as mesmas três bandas, os DINOv3 (ViT-L satélite e ConvNeXt-L web), todos treinados com LR por camada, superam OCM e Swin? (D22) | Sim, 25 runs e 30 candidatos de LR |
 | R-G-NIR só L1C com recorte corrigido | Isolar o efeito das bandas (LIMITATIONS L2) e o efeito do recorte (L1) | Sim |
 | Validação externa no PixBox | As conclusões valem no PixBox S2 e no PixBox L8 (só R-G-NIR)? | Não, só inferência |
-| Sobreposição da 3.0 e da 4.0 com o nosso teste | Os patches scribble e 2k e o KappaSet dividem lugar ou imagem com os 975 patches de teste? O ganho de 3.0 − 2.0 fica sem eles? (D20, item 5) Notebook pronto: `double_epochs_molab.py`. | Não |
-| Dobro de épocas | Com 60 épocas no lugar de 30, as conclusões do artigo 1 mudam? (plano do artigo 1, item 2) Notebook pronto: `double_epochs_molab.py`. | Sim, 6 runs, uma seed |
+| Dobro de épocas | Com 60 épocas no lugar de 30, as conclusões do artigo 1 mudam? (plano do artigo 1, item 2) Notebook pronto: `double_epochs_molab.py`, com o fastai 2.8.12 e o torch 2.11.0 dos treinos de 30 épocas; ele para antes de treinar se a versão for outra. | Sim, 6 runs, uma seed |
 | n = 57 do projeto anterior | De onde vinha o n da faixa clear 0–10%? (E05) | Não |
 | Estudo de bandas e foundation model | Qual a melhor combinação de três bandas? Um modelo RGB grande compensa a falta do NIR? | Sim (dissertação) |
