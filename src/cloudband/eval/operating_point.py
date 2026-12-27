@@ -339,11 +339,14 @@ def _pooled(counts: np.ndarray) -> dict[str, np.ndarray]:
     }
 
 
-def shadow_at(confusions: Sequence[np.ndarray], positions: Sequence[int]) -> np.ndarray:
-    """[seed, patch, (tp, tn, fp, fn)] of the shadow, each seed at its own bias position."""
+def shadow_at(
+    confusions: Sequence[np.ndarray], positions: Sequence[int], experiment: str = "shadow"
+) -> np.ndarray:
+    """[seed, patch, (tp, tn, fp, fn)] of the class, shadow unless another is named, each
+    seed at its own bias position."""
     rows = []
     for confusion, position in zip(confusions, positions, strict=True):
-        found = binary_counts(confusion[:, position], "shadow")
+        found = binary_counts(confusion[:, position], experiment)
         rows.append(np.stack([found[name] for name in ("tp", "tn", "fp", "fn")], axis=-1))
     return np.stack(rows).astype(float)
 
@@ -353,13 +356,16 @@ def contrast(
     rois: Sequence[str],
     draws: int = DRAWS,
     seed: int = 0,
+    *,
+    share_seeds: bool = False,
 ) -> pd.DataFrame:
     """A signed sum of models, each given by shadow_at, for every metric, in points.
 
     ((1, a), (-1, b)) is a minus b; four terms give an interaction. "BOA per ROI" is the
     mean over ROIs of the BOA of the ROI's summed pixels, the unit of eval/phase2. The 95%
     interval resamples the ROIs, the same ones for every term, and the seeds of each term
-    apart.
+    apart. share_seeds draws the same seeds for every term, for terms that are the same
+    networks read at two points.
     """
     codes, names = pd.factorize(np.asarray(rois))
     count = len(names)
@@ -367,6 +373,7 @@ def contrast(
     rng = np.random.default_rng(seed)
     picks = rng.integers(0, count, (draws, count))
     weights = np.stack([np.bincount(pick, minlength=count) for pick in picks]).astype(float)
+    shared = rng.integers(0, len(terms[0][1]), (draws, len(terms[0][1]))) if share_seeds else None
 
     point: dict[str, float] = {}
     sampled: dict[str, np.ndarray] = {}
@@ -385,7 +392,7 @@ def contrast(
         ])
         kept = weights[:, defined]
         resampled["BOA per ROI"] = (kept @ per_roi[:, defined].T) / kept.sum(1, keepdims=True)
-        seeds = rng.integers(0, len(counts), (draws, len(counts)))
+        seeds = rng.integers(0, len(counts), (draws, len(counts))) if shared is None else shared
         for metric, value in values.items():
             draw = np.take_along_axis(resampled[metric], seeds, axis=1).mean(axis=1)
             point[metric] = point.get(metric, 0.0) + sign * float(value.mean())
@@ -397,3 +404,109 @@ def contrast(
         "ci95 high": {metric: high for metric, (_, high) in bounds.items()},
     })
     return table.rename_axis("metric")
+
+
+# ---- tests ---------------------------------------------------------------------------
+
+TEST_DRAWS = 10_000
+TESTED = ("median BOA", "precision", "F1")
+
+
+def swap_test(
+    a: np.ndarray, b: np.ndarray, rois: Sequence[str], draws: int = TEST_DRAWS, seed: int = 0
+) -> pd.Series:
+    """Two-sided p-value of a minus b for each metric in TESTED, a and b given by shadow_at.
+
+    If the two did not differ, swapping them inside a ROI would change nothing but chance:
+    each draw swaps them, all seeds together, in about half of the ROIs. It asks whether
+    the difference holds over other ROIs for these trained networks. How much it changes
+    with the seed is in the interval of contrast, so read both.
+    """
+    codes, names = pd.factorize(np.asarray(rois))
+    rng = np.random.default_rng(seed)
+    swaps = rng.random((draws, len(names))) < 0.5
+
+    def by_roi(counts):
+        return np.stack([counts[:, codes == r].sum(axis=1) for r in range(len(names))], axis=1)
+
+    def boa_of(counts):
+        return _boa(dict(zip(("tp", "tn", "fp", "fn"), np.moveaxis(counts, -1, 0))))
+
+    (roi_a, roi_b), (boa_a, boa_b) = map(by_roi, (a, b)), map(boa_of, (a, b))
+    defined = ~np.isnan(boa_a).any(axis=0) & ~np.isnan(boa_b).any(axis=0)
+    boa_a, boa_b, patch_roi = boa_a[:, defined], boa_b[:, defined], codes[defined]
+
+    def differences(swapped):
+        change = np.einsum("dr,srk->dsk", swapped.astype(float), roi_b - roi_a)
+        first = _pooled(roi_a.sum(axis=1) + change)
+        second = _pooled(roi_b.sum(axis=1) - change)
+        found = {m: (first[m] - second[m]).mean(axis=1) for m in TESTED if m != "median BOA"}
+        of_patch = swapped[:, patch_roi]
+        found["median BOA"] = np.mean([
+            np.median(np.where(of_patch, y, x), axis=1) - np.median(np.where(of_patch, x, y), axis=1)
+            for x, y in zip(boa_a, boa_b, strict=True)
+        ], axis=0)
+        return found
+
+    observed = differences(np.zeros((1, len(names)), dtype=bool))
+    blocks = [differences(swaps[i : i + 500]) for i in range(0, draws, 500)]
+    return pd.Series({
+        m: (1 + sum((np.abs(block[m]) >= abs(observed[m][0]) - 1e-9).sum() for block in blocks))
+        / (draws + 1)
+        for m in TESTED
+    }, name="p")
+
+
+def weighted_medians(values: np.ndarray, weights: np.ndarray) -> np.ndarray:
+    """Median of values with each one repeated weights[draw, value] times, for every draw;
+    nan where a draw holds none."""
+    present = ~np.isnan(values)
+    order = np.argsort(values[present])
+    values = values[present][order]
+    reached = np.cumsum(weights[:, present][:, order], axis=1)
+    total = reached[:, -1:]
+    low = (reached <= np.floor((total - 1) / 2)).sum(axis=1)
+    high = (reached <= np.floor(total / 2)).sum(axis=1)
+    last = len(values) - 1
+    medians = (values[np.minimum(low, last)] + values[np.minimum(high, last)]) / 2
+    return np.where(total[:, 0] > 0, medians, np.nan)
+
+
+def fall_with_share(
+    seeds: Sequence[np.ndarray],
+    rois: Sequence[str],
+    biases: np.ndarray,
+    experiment: str,
+    groups: int = SHARE_GROUPS,
+    draws: int = 1000,
+    seed: int = 0,
+) -> pd.Series:
+    """Best bias in the group of by_share where the class is rarest minus the one where it is
+    most common, with a 95% interval over ROIs and seeds. The groups are kept as they are."""
+    group = pd.qcut(shares(seeds[0], experiment), groups, labels=False, duplicates="drop")
+    codes, names = pd.factorize(np.asarray(rois))
+    rng = np.random.default_rng(seed)
+    picks = rng.integers(0, len(names), (draws, len(names)))
+    of_roi = np.stack([np.bincount(p, minlength=len(names)) for p in picks]).astype(np.float32)
+    chosen = rng.integers(0, len(seeds), (draws, len(seeds)))
+    closest = np.argsort(np.abs(biases), kind="stable")
+
+    def best(medians):
+        return biases[closest][np.argmax(medians[:, closest], axis=1)]
+
+    points, sampled = [], []
+    for number in (0, np.nanmax(group)):
+        inside = group == number
+        weights = of_roi[:, codes[inside]]
+        values = [_boa(binary_counts(counts[inside], experiment)) for counts in seeds]
+        points.append(np.mean([best(np.nanmedian(v, axis=0)[None])[0] for v in values]))
+        per_seed = np.stack([
+            best(np.stack([weighted_medians(v[:, i], weights) for i in range(len(biases))], axis=1))
+            for v in values
+        ], axis=1)
+        sampled.append(np.take_along_axis(per_seed, chosen, axis=1).mean(axis=1))
+    low, high = np.percentile(sampled[0] - sampled[1], [2.5, 97.5])
+    return pd.Series({
+        "rarest": points[0], "most common": points[1], "fall": points[0] - points[1],
+        "ci95 low": low, "ci95 high": high,
+    })

@@ -35,6 +35,7 @@ Atualizado em 26/12/2026.
 | E15 | 25/12/2026 | Por que o BOA mediano premia sombra demais: o preço por raridade | No patch mediano com sombra, 1 pixel perdido pesa como 7,2 falsos; a raridade prevê um viés de 2,0 (1,4 a 2,7), perto do medido (1,3 a 1,7); 304 dos 975 patches não têm sombra e não contam |
 | E16 | 25/12/2026 | O preço do BOA testado: nuvem como controle, raridade por grupos, OmniCloudMask 1.0 a 4.0 e KappaSet sem áreas repetidas | Em nuvem o viés não rende (−0,06 a +0,07 de BOA); nas quatro versões publicadas rende 3,5 a 4,5 e tira 17 a 23 de precisão; na mesma revocação, a 3.0 tem 3,0 pontos a mais de precisão que a 2.0 (mesmas redes, mais dados) e BOA mediano indistinguível |
 | E17 | 26/12/2026 | Sobreposição do teste com os dados do OmniCloudMask 3.0 e 4.0 | 5 dos 975 patches dividem lugar com o 2k, nenhum com o scribble; sem os patches em comum, a 3.0 segue mais precisa que a 2.0 na mesma revocação (+2,69 [1,43; 3,96] no corte mais severo) |
+| E18 | 27/12/2026 | Intervalos e testes para os resultados centrais | A constante rende BOA e tira precisão em sombra nas 4 redes, nas 4 versões publicadas e no KappaSet, com intervalos longe de 0; em nuvem o efeito cabe em ±0,25 ponto; 3.0 − 2.0 em precisão e Focal Tversky no OCM se sustentam; 2.0 − 1.0 em precisão, não |
 
 ---
 
@@ -767,6 +768,95 @@ Diferenças em sombra na mesma revocação (80%), com intervalo de 95% por ROI:
 - o teste diz se o ganho depende dos patches em comum, não de onde ele vem.
 
 **Fontes:** `results/training-overlap.csv` e `results/training-overlap-versions.csv`; notebook `double_epochs_molab.py`.
+
+### E18. Intervalos e testes para os resultados centrais
+
+**Data:** 27/12/2026. Só contas sobre contagens já salvas (teste do CloudSEN12+ e KappaSet); nenhum treino nem inferência.
+
+**Premissa:** o ganho de BOA com a constante, o resultado principal do artigo 1, estava só com a média das seeds. Ele resiste à troca de
+regiões e de seeds? E o que "não difere" quer dizer em cada comparação?
+
+**O que foi feito:**
+- intervalo de 95% com 10.000 reamostragens de ROIs (produtos, no KappaSet) e das 5 seeds. Com e sem a constante são as mesmas redes,
+  então as duas pontas usam as mesmas seeds em cada sorteio. As versões publicadas são um modelo só: o intervalo delas cobre só as ROIs;
+- teste por troca: 10.000 sorteios que trocam os dois modelos dentro de cada ROI, com correção de Holm em cada tabela. Ele não cobre a
+  variação entre seeds;
+- uma diferença conta como **sustentada** quando o intervalo não inclui 0 **e** o p corrigido fica abaixo de 0,05;
+- "sem efeito" só é afirmado quando o intervalo inteiro cabe em ±1 ponto. Para nuvem, esse limite foi registrado em 25/12/2026, antes de
+  rodar o E16; para as outras comparações, não;
+- conferência: as contagens reproduzem as tabelas de E13, E14 e E16.
+
+**1. O que a constante escolhida na validação muda no teste (pontos):**
+
+| Classe e modelos | Modelo | BOA mediano | Precisão |
+|---|---|---|---|
+| Sombra | regnety | +4,02 [3,36; 4,70] | −19,71 [−20,82; −18,64] |
+| Sombra | convnext | +3,89 [3,16; 4,65] | −19,60 [−22,16; −16,28] |
+| Sombra | OCM | +3,68 [3,13; 4,26] | −17,48 [−19,10; −16,01] |
+| Sombra | Swin | +4,23 [3,59; 4,89] | −20,59 [−22,18; −18,91] |
+| Sombra, publicadas | OmniCloudMask 1.0 | +4,51 [3,62; 5,14] | −22,78 [−24,05; −21,53] |
+| Sombra, publicadas | OmniCloudMask 2.0 | +4,28 [3,25; 4,80] | −22,04 [−23,28; −20,82] |
+| Sombra, publicadas | OmniCloudMask 3.0 | +3,46 [2,95; 4,31] | −16,71 [−17,84; −15,61] |
+| Sombra, publicadas | OmniCloudMask 4.0 | +4,00 [3,40; 4,93] | −20,76 [−21,91; −19,61] |
+| Sombra, KappaSet | regnety | +0,93 [0,55; 1,37] | −18,59 [−19,33; −17,29] |
+| Sombra, KappaSet | convnext | +1,69 [1,23; 2,31] | −17,51 [−19,43; −14,45] |
+| Sombra, KappaSet | OCM | +1,47 [1,05; 1,83] | −16,61 [−17,82; −15,25] |
+| Sombra, KappaSet | Swin | +1,34 [0,99; 1,76] | −19,38 [−20,52; −17,87] |
+| Nuvem | regnety | −0,03 [−0,22; 0,18] | +1,53 [0,89; 2,17] |
+| Nuvem | convnext | +0,07 [−0,11; 0,19] | −0,32 [−1,06; 0,46] |
+| Nuvem | OCM | −0,04 [−0,21; 0,11] | +0,38 [−0,71; 1,20] |
+| Nuvem | Swin | −0,06 [−0,20; 0,06] | +0,23 [−0,57; 1,00] |
+
+Em sombra, as 12 linhas são sustentadas nas duas métricas (p de Holm 0,005). Em nuvem, o BOA mediano não muda, e os quatro intervalos cabem
+em ±0,25 ponto.
+
+**2. Ganho em sombra menos ganho em nuvem**, nas mesmas redes e ROIs: de +3,72 a +4,30 pontos de BOA mediano; o menor limite inferior é 3,07.
+
+**3. Queda do melhor viés, dos patches em que a classe é mais rara para aqueles em que é mais comum:**
+
+| Rede | Sombra, CloudSEN12+ | Sombra, KappaSet | Nuvem, CloudSEN12+ |
+|---|---|---|---|
+| regnety | +0,80 [0,02; 1,60] | +0,66 [−0,08; 1,00] | +2,94 [2,50; 3,70] |
+| convnext | +1,14 [0,38; 1,98] | +1,02 [0,62; 1,68] | +3,78 [3,08; 4,50] |
+| OCM | +0,82 [0,34; 1,70] | +0,94 [0,38; 1,32] | +3,44 [2,44; 3,80] |
+| Swin | +0,88 [0,42; 1,80] | +0,98 [0,40; 1,42] | +3,48 [2,96; 4,22] |
+
+**4. Na mesma revocação de sombra (pontos):**
+
+| Comparação | Precisão | Sustentada? | BOA mediano | Sustentada? |
+|---|---|---|---|---|
+| OmniCloudMask 2.0 − 1.0 | +0,92 [0,07; 1,83] | não | −0,54 [−0,83; −0,06] | não |
+| OmniCloudMask 3.0 − 2.0 | +3,01 [1,87; 4,11] | sim | +0,17 [−0,37; 0,52] | não |
+| OmniCloudMask 4.0 − 3.0 | −0,05 [−0,96; 1,01] | não | +0,27 [−0,00; 0,75] | não |
+| OCM − Swin | +1,02 [−0,20; 2,24] | não | −0,08 [−0,50; 0,41] | não |
+| Focal Tversky − entropia cruzada, regnety | −0,86 [−2,21; 0,51] | não | +0,41 [0,04; 0,93] | sim |
+| Focal Tversky − entropia cruzada, convnext | −1,96 [−3,06; −0,89] | sim | +0,29 [−0,09; 0,72] | não |
+| Focal Tversky − entropia cruzada, OCM | −2,54 [−3,74; −1,28] | sim | +0,62 [0,19; 0,99] | sim |
+| Focal Tversky − entropia cruzada, Swin | −1,17 [−2,83; 0,41] | não | +0,41 [−0,08; 0,85] | não |
+| OCM − Swin, KappaSet | −0,39 [−1,87; 0,93] | não | −0,09 [−0,33; 0,22] | não |
+| Focal Tversky − entropia cruzada, regnety, KappaSet | +0,78 [−0,34; 1,88] | não | +0,30 [0,16; 0,46] | sim |
+| Focal Tversky − entropia cruzada, convnext, KappaSet | −1,73 [−3,02; −0,29] | sim | +0,60 [0,33; 0,88] | sim |
+| Focal Tversky − entropia cruzada, OCM, KappaSet | −1,94 [−3,22; −0,75] | sim | +0,76 [0,46; 0,98] | sim |
+| Focal Tversky − entropia cruzada, Swin, KappaSet | −0,85 [−2,44; 0,81] | não | +0,38 [0,09; 0,66] | sim |
+
+**Conclusão:**
+- os três resultados centrais do artigo se sustentam. No KappaSet o ganho de BOA é menor (0,9 a 1,7 ponto), e a precisão cai tanto quanto;
+- o OmniCloudMask 3.0 é mais preciso que o 2.0, e o BOA mediano deles difere em menos de 1 ponto;
+- no OCM, a Focal Tversky tem menos precisão e mais BOA mediano nos dois conjuntos.
+
+**O que não se sustenta, e o artigo não deve afirmar:**
+- que o OmniCloudMask 2.0 é mais preciso que o 1.0 na mesma revocação;
+- que a Focal Tversky muda a precisão da regnety ou do Swin;
+- que o melhor viés cai com a frequência da classe na regnety, no KappaSet. No CloudSEN12+ ela passa por pouco.
+
+**Ressalvas:**
+- o p sozinho engana: sem as seeds, a precisão de OCM − Swin teria p de 0,005 antes da correção, e o intervalo com as seeds inclui 0;
+- 5 seeds tendem a subestimar a variação entre treinos;
+- a constante escolhida e os grupos de raridade ficam fixos na reamostragem;
+- os intervalos de E13, E14 e E16 usam 2.000 reamostragens. Refeitos aqui com 10.000, os limites mudam no máximo 0,11 ponto;
+- a concordância entre métricas (τ, E12 e E14) compara só 8 modelos e segue como descrição, sem teste.
+
+**Fontes:** `results/significance-*.csv`; código em `src/cloudband/pipelines/significance.py`; tabelas também em `boa_price_molab.py`.
 
 ---
 
