@@ -1,11 +1,11 @@
 # Artigo 1: o preço de uma sombra perdida
 
-Revisão de 27/12/2026, com intervalos e testes para os resultados centrais (E18). Uma contribuição central, e o resto a sustenta
+Revisão de 27/12/2026, com intervalos e testes (E18) e o dobro de épocas (E19). Uma contribuição central, e o resto a sustenta
 `[SUGESTÃO DE IA: foco a avaliar pelo autor e pelo orientador]`. Comparação com a literatura:
 [o que já foi publicado](../literatura/novidade-artigo-1.md).
 
-**Veredito:** pronto com pendências. Os experimentos que o argumento exige estão feitos. Faltam as leituras do item 1 e a conversa com o
-orientador; o item 2 (mais épocas) é recomendado.
+**Veredito:** pronto com pendências. Os experimentos que o argumento exige estão feitos, inclusive o dobro de épocas. Faltam as leituras do item 1 e a
+conversa com o orientador.
 
 **Contribuição, em uma frase:** em sombra de nuvem, a métrica-padrão do CloudSEN12 (BOA mediano) erra nos dois sentidos: paga por prever
 sombra demais, porque a sombra é rara, e não mostra ganho de precisão quando os modelos têm a mesma revocação.
@@ -17,8 +17,8 @@ sombra demais, porque a sombra é rara, e não mostra ganho de precisão quando 
 2. **Por quê.** A raridade da classe explica a direção. Em nuvem, que não é rara, a mesma constante não rende nada: −0,06 a +0,07, com
    intervalos dentro de ±0,25. O melhor viés cai da classe rara para a comum, como previsto antes de rodar (E15, E16, E18).
 3. **Ela não mostra ganho de precisão.** Na mesma revocação, o OmniCloudMask 3.0 tem 3,0 pontos a mais de precisão que o 2.0 (mesmas redes,
-   mais dados), e o BOA mediano deles difere em menos de 1 ponto. A Focal Tversky, no OCM, tem 2,5 a menos e BOA mediano maior, nos dois
-   conjuntos (E13, E16, E18).
+   mais dados), e o BOA mediano deles difere em menos de 1 ponto. Exemplo secundário: com 30 épocas, a Focal Tversky no OCM tem 2,5 a
+   menos de precisão e BOA mediano maior, nos dois conjuntos. Com 60, a perda de precisão encolhe e o BOA maior fica (E13, E16, E18, E19).
 
 **O que muda para o leitor:** quem propõe um modelo passa a relatar a precisão na mesma revocação, junto do BOA; quem escolhe um modelo
 ajusta uma constante antes de trocar de rede.
@@ -53,14 +53,14 @@ O título anterior ("Operating points, not architectures") prometia demais: test
 | A mesma comparação em R-G-NIR (complementar) | OCM − Swin em sombra +1,73 por ROI | E06 (recorte antigo, L1) |
 | Ablação da perda nas 4 redes | Focal Tversky − entropia cruzada em sombra: +0,93 (OCM) a +2,83 (Swin) por ROI; clear e cloud ~−0,5 | E11 |
 | A troca precisão × revocação | Sombra: revocação +2 a +6,5; precisão −5 a −7; F1 igual (Swin, 79,13 → 79,00) ou menor (OCM, 79,58 → 78,12) | E11, `class-metrics-l1c13-ce-vs-ft.csv` |
-| O ranking muda com a perda | Com Focal Tversky, OCM − Swin em sombra = −1,12 [−1,60; −0,68], p 0,004; diferença mediana −0,10; OCM vence em 48% das ROIs | E11 |
+| O ranking muda com a perda | Com Focal Tversky, OCM − Swin em sombra = −1,12 [−1,60; −0,68], p 0,004; diferença mediana −0,10; OCM vence em 48% das ROIs. Só com 30 épocas: não se repete com 60 (E19) | E11 |
 | Cauda e falhas completas | O Swin com Focal Tversky tem a melhor cauda de sombra e 0,30% de falhas completas, contra 0,80% com entropia cruzada | E09, E11 |
 | Referência externa ao protocolo | OmniCloudMask 1.0 a 4.0 no mesmo teste | E06 |
-| **Perda × arquitetura, testada diretamente** | A Focal Tversky muda OCM − Swin em sombra em −1,90 ponto de BOA por ROI, IC com ROIs e seeds [−2,63; −1,19]; em F1 agregado, −1,33 [−2,27; −0,38] | E12 |
+| **Perda × arquitetura, testada diretamente** | A Focal Tversky muda OCM − Swin em sombra em −1,90 ponto de BOA por ROI, IC com ROIs e seeds [−2,63; −1,19]; em F1 agregado, −1,33 [−2,27; −0,38]. Com 60 épocas, seed 0: +0,45 [−0,17; 1,03] de BOA por ROI | E12, E19 |
 | **Inversão por seed** | Com uma seed por modelo, o vencedor OCM × Swin em sombra muda em 32% das escolhas (entropia cruzada) e 4% (Focal Tversky) | E12 |
 | **Concordância entre métricas** | Em sombra, τ entre BOA mediano e F1 = −0,21 nas 8 redes; o 1º em BOA (Swin, Focal Tversky) é o 3º em F1, e o 1º em F1 (OCM, entropia cruzada) é o 5º em BOA | E12 |
 | **Tabelas exatas** | Precisão, revocação, F1 e IoU dos 16 modelos | E12, `class-metrics-all-models-l1c-test.csv` |
-| **Focal Tversky no mesmo ponto de operação** | Na mesma revocação, a precisão da Focal Tversky é menor no OCM (−2,54 [−3,73; −1,30]) e no convnext (−1,96), e inconclusiva na regnety e no Swin; nenhuma rede separa melhor com ela | E13 |
+| **Focal Tversky no mesmo ponto de operação** | Na mesma revocação, a precisão da Focal Tversky é menor no OCM (−2,54 [−3,73; −1,30]) e no convnext (−1,96), e inconclusiva na regnety e no Swin. Vale para 30 épocas (E19) | E13 |
 | **OCM − Swin no mesmo ponto de operação** | Com entropia cruzada, +0,78 vira 0,00 [−0,49; 0,48] a 80% de revocação | E13 |
 | **O BOA mediano premia excesso de sombra** | Um viés constante leva o OCM de 89,8 a 93,5 de BOA mediano, com a precisão indo de 82% a 65% e o F1 de 79,6 a 75,7 | E13 |
 | **Validação externa, KappaSet** (9.237 sub-tiles, 1.077 produtos) | O viés do CloudSEN12+ sobe o BOA mediano do OCM de 90,6 para 92,1 e derruba o F1 de 66,0 para 56,9; OCM − Swin com entropia cruzada = +0,29 [−0,14; 0,73]; a Focal Tversky perde ~2 pontos de F1 nas quatro redes e não separa melhor em nenhuma; τ entre BOA mediano e F1 = −0,36 | E14 |
@@ -70,6 +70,7 @@ O título anterior ("Operating points, not architectures") prometia demais: test
 | **OmniCloudMask 1.0 a 4.0** | O viés rende +3,5 a +4,5 de BOA e tira 17 a 23 de precisão. Na mesma revocação, 3.0 − 2.0 (mesmas redes, mais dados): precisão +3,01 [1,86; 4,10], BOA mediano +0,17 [−0,37; 0,53]; 2.0 − 1.0 (outra rede, mesmos dados): +0,92 e −0,54, não sustentadas depois da correção (E18); 4.0 − 3.0: −0,05 e +0,27 | E16 |
 | **KappaSet sem áreas repetidas** | Conclusões de E14 mantidas; OCM − Swin na mesma revocação passa a +0,48 [0,01; 0,93] de BOA por produto, com precisão inconclusiva | E16 |
 | **Intervalos e testes** | Os três resultados centrais se sustentam com reamostragem de regiões e seeds e correção de Holm. Ganho em sombra menos ganho em nuvem, no OCM: +3,72 [3,14; 4,35] de BOA mediano | E18 |
+| **Dobro de épocas**, seed 0 | OCM com entropia cruzada: a constante rende +3,50 de BOA mediano (30 épocas: +3,74) e tira 15,94 de precisão. OCM − Swin na mesma revocação: −0,30 [−0,70; 0,15] de BOA por ROI. Focal Tversky − entropia cruzada no OCM: precisão −0,93 [−1,88; 0,08], contra −3,03 [−3,99; −2,08] com 30 épocas; F1 empatado em 80,08 | E19 |
 | Protocolo auditado | Divisão por ROI sem vazamento; LR e checkpoint escolhidos na validação; defeito do recorte corrigido | E02, E03, E05 |
 
 ### Falta, em ordem
@@ -77,24 +78,25 @@ O título anterior ("Operating points, not architectures") prometia demais: test
 | # | O quê | Que crítica responde | Custo |
 |---|---|---|---|
 | 1 | Ler na íntegra: Nordström 2025, Choi 2026, Cal e Tiscornia 2026, Bice 2021. Conferir no código do CloudSEN12 se o BOA de sombra também ignora patches sem sombra | A contribuição pode encolher | Leitura |
-| 2 | **Dobro de épocas**, uma seed: OCM (duas redes) e Swin, com cada perda | "Estão subtreinados": a melhor época ficou no fim nas 15 runs com Focal Tversky | 6 treinos; recomendado |
-| 3 | **Uma segunda perda, a Dice** `[SUGESTÃO DE IA]`, a que o CloudS2Mask usa | "Só testaram uma perda" | 15 treinos e a busca de LR; opcional |
-| 4 | **PixBox S2** | "Como isso se compara ao OCM publicado?" | Só inferência; opcional, ainda menos necessário depois do E16 |
+| 2 | **Uma segunda perda, a Dice** `[SUGESTÃO DE IA]`, a que o CloudS2Mask usa | "Só testaram uma perda" | 15 treinos e a busca de LR; opcional |
+| 3 | **PixBox S2** | "Como isso se compara ao OCM publicado?" | Só inferência; opcional, ainda menos necessário depois do E16 |
 
-O item 2 está pronto para rodar no molab: [`double_epochs_molab.py`](../../notebooks/05_l1c13_training/double_epochs_molab.py). São as três redes com cada
-perda, seed 0, 30 + 30 épocas no lugar de 15 + 15, com o LR que a busca já escolheu e as versões de fastai e torch dos treinos de 30 épocas. O mesmo
-notebook já respondeu à sobreposição do nosso teste com os dados do OmniCloudMask 3.0 e 4.0 (E17).
+O dobro de épocas e a sobreposição com os dados do OmniCloudMask 3.0 e 4.0 já rodaram, em
+[`double_epochs_molab.py`](../../notebooks/05_l1c13_training/double_epochs_molab.py) (E17 e E19).
 
-**Previsões do que falta rodar, registradas em 26/12/2026** `[SUGESTÃO DE IA]`:
+**Previsões registradas em 26/12/2026, antes de rodar, e o que deu (E17, E19)** `[SUGESTÃO DE IA]`:
 - **Sobreposição:** poucos ou nenhum patch de teste divide lugar com o scribble e o 2k. Sem os que dividirem, o ganho de precisão de
   3.0 − 2.0 na mesma revocação continua acima de zero. **Confirmada em 26/12/2026 (E17):** são 5 dos 975, e o ganho vai de +3,01 a
   +2,69 [1,43; 3,96] no corte mais severo.
 - **Dobro de épocas, viés:** a constante ainda rende mais de 2 pontos de BOA mediano no OCM com entropia cruzada, e tira precisão.
-- **Dobro de épocas, perda:** no OCM e na mesma revocação, a Focal Tversky não ganha precisão.
-- **Dobro de épocas, redes:** na mesma revocação, a diferença OCM − Swin em BOA por ROI fica abaixo de 1 ponto.
+  **Confirmada:** +3,50, com −15,94 de precisão.
+- **Dobro de épocas, perda:** no OCM e na mesma revocação, a Focal Tversky não ganha precisão. **Confirmada** (−0,93 [−1,88; 0,08]), mas a
+  perda de precisão deixa de ser clara. Na convnext, fora da previsão, ela ganha +1,20 [0,03; 2,45].
+- **Dobro de épocas, redes:** na mesma revocação, a diferença OCM − Swin em BOA por ROI fica abaixo de 1 ponto. **Confirmada:**
+  −0,30 [−0,70; 0,15].
 
-Uma seed só mostra se a conclusão é frágil. Se alguma dessas três últimas falhar, o artigo limita a afirmação ao orçamento de 30 épocas ou treina
-mais seeds com 60.
+Uma seed só mostra se a conclusão é frágil, e a da perda é. **Decisão (27/12/2026):** o artigo limita a afirmação sobre a Focal Tversky a 30 épocas
+e mostra o resultado de 60 como teste de sensibilidade, sem treinar mais seeds.
 
 **Previsões registradas em 25/12/2026, antes de rodar, e o que deu (E16):**
 
@@ -201,14 +203,15 @@ Função: mostrar o que a métrica paga, por que paga e o que ela deixa de ver.
   ROI) e, na mesma revocação, a vantagem some (0,00 [−0,49; 0,48]) `[AUTOR: E07, E13]`.
 - P6: mas igualar a revocação não basta se a leitura continua em BOA. O OmniCloudMask 3.0 supera o 2.0, que tem as mesmas redes e
   menos dados, em 3,0 pontos de precisão, e o BOA mediano não mostra diferença (+0,17 [−0,37; 0,53]) `[AUTOR: E16]`.
-- P7: e a Focal Tversky mostra o inverso: no OCM, 2,5 pontos a menos de precisão e +0,62 [0,18; 1,00] de BOA mediano; nenhuma rede ganha
-  precisão com ela `[AUTOR: E13, E16]`. Figura 3, a central:
+- P7: e a Focal Tversky mostra o inverso: no OCM, 2,5 pontos a menos de precisão e +0,62 [0,18; 1,00] de BOA mediano, com 30
+  épocas. Com 60 (uma seed), a precisão fica em −0,93 [−1,88; 0,08] e o BOA mediano em +1,03 [0,63; 1,37]: o BOA mostra um ganho que a
+  precisão não acompanha `[AUTOR: E13, E16, E19]`. Figura 3, a central:
   `boa-e-precisao-mesma-revocacao.png`.
 - P8: no KappaSet o padrão se repete, também sem as áreas repetidas: BOA +1,4 e F1 −9,0 no OCM, e ganho de 0,9 a 1,7 nas quatro redes; Focal Tversky com −2,2 de precisão e
   +0,8 de BOA mediano na mesma revocação `[AUTOR: E14, E16, E18]`.
 - P9: mas o viés de maior F1 não se transfere entre os conjuntos. Portanto, o ponto de operação precisa ser ajustado e declarado no conjunto de
   uso `[AUTOR: E14]`.
-- Material complementar: inversão por seed (32%), τ entre métricas (−0,21 e −0,36), cauda e R-G-NIR `[AUTOR: E06, E09, E12, E14]`.
+- Material complementar: dobro de épocas (E19), inversão por seed (32%), τ entre métricas (−0,21 e −0,36), cauda e R-G-NIR `[AUTOR: E06, E09, E12, E14]`.
 
 ### 5. Discussão (cerca de 1.000 palavras)
 - P1: três recomendações, uma por resultado `[SUGESTÃO DE IA]`:
@@ -229,7 +232,7 @@ Função: mostrar o que a métrica paga, por que paga e o que ela deixa de ver.
     KappaSet (E17);
   - a revocação igualada é a agregada, e o BOA mediano lê a de cada patch;
   - 5 seeds subestimam a variação entre treinos, e cada versão publicada é um modelo só;
-  - melhor época no fim do orçamento.
+  - a conclusão sobre a perda depende do orçamento: a Focal Tversky estava subtreinada com 30 épocas (E19).
 
 ### 6. Conclusão (cerca de 300 palavras)
 - P1: a contribuição em uma frase, os três números que a sustentam e as três recomendações.
@@ -249,7 +252,8 @@ publicadas, com as mesmas redes.
 
 **"Então o BOA está errado?"** Não. Ele responde a uma pergunta em que perder sombra custa ~7 vezes mais. O problema é não dizer isso.
 
-**"Estão subtreinados."** O orçamento é igual para todos; o item 2 testa a sensibilidade.
+**"Estão subtreinados."** Em parte, e o artigo mostra. Com 60 épocas, o ganho com a constante no OCM vai de +3,74 para +3,50, e
+OCM e Swin seguem sem diferença em BOA por ROI e em precisão na mesma revocação. O que muda é a comparação entre perdas, que o artigo limita a 30 épocas (E19).
 
 **"As versões novas são melhores porque têm mais dados, talvez até vizinhos do teste."** Mais dados, sim: é o que muda da 2.0 para a 3.0, e é
 nesse passo que a precisão sobe. Vizinhos do teste explicam pouco: 5 dos 975 patches dividem lugar com o scribble ou o 2k, e o ganho continua em
@@ -270,7 +274,7 @@ nesse passo que a precisão sobe. Vizinhos do teste explicam pouco: 5 dos 975 pa
   - comparação justa: OK (mesmo protocolo, LR buscado por rede e por perda);
   - métrica: OK (BOA, F1, IoU, cauda, concordância em E12);
   - variação: OK (5 seeds, nos intervalos de E12, E13, E14 e E18; Holm e equivalência em E18); 5 seeds ainda subestimam a variação;
-  - causa do ganho: OK (E11 isola a perda, E13 separa limiar de aprendizado);
+  - causa do ganho: OK para a constante; a comparação entre perdas depende do orçamento (E19);
   - generalização: OK para sombra em L1C (E14, um conjunto externo); os valores absolutos não são comparáveis entre os conjuntos;
   - reprodução: OK se o repositório e as contagens forem publicados;
   - limitação L1: os modelos R-G-NIR treinaram com o recorte antigo, por isso ficam no material complementar.
@@ -297,7 +301,7 @@ nesse passo que a precisão sobe. Vizinhos do teste explicam pouco: 5 dos 975 pa
 |---|---|---|
 | Encaixe | Pendente | O JSTARS publica trabalho aplicado de sensoriamento remoto; conferir com o orientador |
 | Contribuição | Pendente | Busca feita em 25/12/2026, sem trabalho igual; ler na íntegra os quatro do item 1 |
-| Evidência | Pendente | Experimentos obrigatórios feitos, com intervalos e testes (E16, E18); falta o item 1 |
+| Evidência | Pendente | Experimentos obrigatórios feitos, com intervalos, testes e o dobro de épocas (E16, E18, E19); falta o item 1 |
 | Viabilidade | OK | Nada obrigatório exige treino novo |
 | Ética e direitos | Pendente | CloudSEN12+ CC BY; KappaSet CC BY 4.0; licença do PixBox; pesos V1 do OCM não comerciais (só citar) `[A VERIFICAR]` |
 | Formato | Pendente | Duas colunas, resumo de 150–250 palavras, ORCID; limite de páginas não consta na página do periódico `[A VERIFICAR]` |
@@ -323,8 +327,7 @@ Uso de IA a declarar:
 
 1. Mostrar a frase da contribuição ao orientador e confirmar o veículo e o acordo CAPES–IEEE.
 2. Ler as quatro referências do item 1.
-3. Dobro de épocas (item 2), se houver GPU.
-4. Escrever.
+3. Escrever.
 
 ---
 

@@ -1,0 +1,13 @@
+loss,network,budget,learning rate,epochs,epoch kept,validation loss,kept in the last 3
+cross entropy,regnety 13 bands,"30 epochs, seed 0",0.001,30,29,0.2531411647796631,True
+cross entropy,regnety 13 bands,"60 epochs, seed 0",0.001,60,60,0.25303709506988525,True
+cross entropy,convnext 13 bands,"30 epochs, seed 0",0.0003,30,29,0.2656306028366089,True
+cross entropy,convnext 13 bands,"60 epochs, seed 0",0.0003,60,47,0.2628624439239502,False
+cross entropy,Swin-T + UPerNet 13 bands,"30 epochs, seed 0",0.0003,30,26,0.24907295405864716,False
+cross entropy,Swin-T + UPerNet 13 bands,"60 epochs, seed 0",0.0003,60,35,0.24228844046592712,False
+Focal Tversky,regnety 13 bands,"30 epochs, seed 0",0.001,30,29,0.27034372091293335,True
+Focal Tversky,regnety 13 bands,"60 epochs, seed 0",0.001,60,60,0.2593856453895569,True
+Focal Tversky,convnext 13 bands,"30 epochs, seed 0",0.0003,30,30,0.2772228717803955,True
+Focal Tversky,convnext 13 bands,"60 epochs, seed 0",0.0003,60,56,0.26411381363868713,False
+Focal Tversky,Swin-T + UPerNet 13 bands,"30 epochs, seed 0",0.001,30,29,0.26193782687187195,True
+Focal Tversky,Swin-T + UPerNet 13 bands,"60 epochs, seed 0",0.001,60,57,0.26017677783966064,False

@@ -1,0 +1,7 @@
+conclusion,"30 epochs, seed 0","60 epochs, seed 0","30 epochs, 5 seeds"
+"OCM, cross entropy: median BOA gained with the bias",+3.74,+3.50,+3.68
+"OCM, cross entropy: precision lost with the bias",-16.90,-15.94,-17.48
+"OCM - Swin, same recall: BOA per ROI",-0.47 [-0.94; 0.03],-0.30 [-0.70; 0.15],+0.00 [-0.49; 0.48]
+"OCM - Swin, same recall: precision",+0.75 [-0.16; 1.58],+0.71 [-0.56; 1.81],+1.02 [-0.23; 2.28]
+"Focal Tversky - cross entropy (OCM), same recall: precision",-3.03 [-3.99; -2.08],-0.93 [-1.88; 0.08],-2.54 [-3.73; -1.30]
+"Focal Tversky - cross entropy (OCM), same recall: median BOA",+0.25 [-0.18; 0.72],+1.03 [0.63; 1.37],+0.62 [0.18; 1.00]
