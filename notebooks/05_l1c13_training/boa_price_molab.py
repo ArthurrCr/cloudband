@@ -89,7 +89,13 @@ def _(os):
     from cloudband.baselines import ocm
     from cloudband.datasets import cloudsen12
     from cloudband.datasets import kappaset as kappaset_files
-    from cloudband.pipelines import boa_price, kappaset, l1c13_eval, operating_point
+    from cloudband.pipelines import (
+        boa_price,
+        kappaset,
+        l1c13_eval,
+        operating_point,
+        significance,
+    )
     from cloudband.pipelines.phase2_eval import show
     from cloudband.train.store import RunStore
 
@@ -111,6 +117,7 @@ def _(os):
         operating_point,
         range_fetcher,
         show,
+        significance,
         start,
         start_sign_in,
         torch,
@@ -377,6 +384,48 @@ def _(FIGURES_DIR, boa_price, share_table, show):
 
 
 @app.cell
+def _(cloud_sweeps, cloudsen12_sweeps, external, gaps_table, published, significance):
+    # How sure the gain of the bias is, on every model and on KappaSet. "supported": the 95%
+    # interval leaves out 0 and the test, adjusted with Holm, is under 5%. "under 1 point":
+    # the whole interval is within 1 point of 0. No GPU; this cell and the next three took
+    # 13 minutes on two CPU cores.
+    assert len(gaps_table)
+    gain_table = significance.table_gain(
+        cloudsen12_sweeps, cloud_sweeps, published, external
+    )
+    gain_table
+    return (gain_table,)
+
+
+@app.cell
+def _(cloud_sweeps, cloudsen12_sweeps, gaps_table, significance):
+    # The gain in shadow minus the gain in cloud, of the same networks on the same ROIs.
+    assert len(gaps_table)
+    minus_cloud_table = significance.table_shadow_minus_cloud(cloudsen12_sweeps, cloud_sweeps)
+    minus_cloud_table
+    return (minus_cloud_table,)
+
+
+@app.cell
+def _(cloudsen12_sweeps, external, gaps_table, published, significance):
+    # Two models at the same shadow recall: versions, networks and losses. Read recall first.
+    assert len(gaps_table)
+    equal_recall_table = significance.table_equal_recall(cloudsen12_sweeps, published, external)
+    equal_recall_table
+    return (equal_recall_table,)
+
+
+@app.cell
+def _(cloud_sweeps, cloudsen12_sweeps, external, gaps_table, significance):
+    # How much the best bias falls from the patches where the class is rarest to those where
+    # it is most common.
+    assert len(gaps_table)
+    fall_table = significance.table_fall_with_share(cloudsen12_sweeps, cloud_sweeps, external)
+    fall_table
+    return (fall_table,)
+
+
+@app.cell
 def _(KAPPASET_DIR, development, kappaset, near, tiles):
     # KappaSet again, without the products on ground that CloudSEN12+ also has.
     apart = kappaset.load(tiles, KAPPASET_DIR, development | near)
@@ -419,7 +468,11 @@ def _(
     apart_transfer_table,
     control_table,
     drive_mirror,
+    equal_recall_table,
+    fall_table,
+    gain_table,
     gaps_table,
+    minus_cloud_table,
     published_figure,
     published_table,
     share_figure,
@@ -440,6 +493,13 @@ def _(
         ("kappaset-apart-architecture-at-equal-recall", apart_architecture_table),
     ):
         _table.to_csv(RESULTS_DIR / f"phase2-v2-boa-price-{_name}.csv")
+    for _name, _table in (
+        ("gain", gain_table),
+        ("shadow-minus-cloud", minus_cloud_table),
+        ("equal-recall", equal_recall_table),
+        ("fall-with-share", fall_table),
+    ):
+        _table.to_csv(RESULTS_DIR / f"phase2-v2-significance-{_name}.csv")
     _report = drive_mirror.push_all()
     print(f"{len(_report.uploaded)} file(s) sent to the Drive")
     return

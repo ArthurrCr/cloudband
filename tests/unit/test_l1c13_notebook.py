@@ -236,6 +236,8 @@ def test_the_boa_price_notebook_checks_its_sweeps_before_any_table():
         "boa_price.pending(RESULTS_DIR)", "boa_price.run_published(", "boa_price.run_cloud(",
         "boa_price.check_against_counts(", "boa_price.table_published(published)",
         "boa_price.figure_published(", "boa_price.table_control(", "boa_price.figure_by_share(",
+        "significance.table_gain(", "significance.table_shadow_minus_cloud(",
+        "significance.table_equal_recall(", "significance.table_fall_with_share(",
         "kappaset.load(tiles, KAPPASET_DIR, development | near)", "drive_mirror.push_all()",
     ]
     positions = [text.index(step) for step in steps]

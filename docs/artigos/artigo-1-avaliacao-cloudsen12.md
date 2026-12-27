@@ -1,6 +1,6 @@
 # Artigo 1: o preço de uma sombra perdida
 
-Revisão de 26/12/2026, com o teste da explicação e dos modelos publicados (E16). Uma contribuição central, e o resto a sustenta
+Revisão de 27/12/2026, com intervalos e testes para os resultados centrais (E18). Uma contribuição central, e o resto a sustenta
 `[SUGESTÃO DE IA: foco a avaliar pelo autor e pelo orientador]`. Comparação com a literatura:
 [o que já foi publicado](../literatura/novidade-artigo-1.md).
 
@@ -12,11 +12,13 @@ sombra demais, porque a sombra é rara, e não mostra ganho de precisão quando 
 
 **Os três resultados que a sustentam:**
 1. **Ela paga pelo excesso.** Somar uma constante ao escore de sombra, sem treinar, rende 3,7 a 4,2 pontos de BOA mediano nas nossas redes
-   e 3,5 a 4,5 no OmniCloudMask 1.0 a 4.0, e tira 17 a 23 pontos de precisão (E13, E16). O padrão se repete no KappaSet (E14).
-2. **Por quê.** A raridade da classe explica a direção. Em nuvem, que não é rara, a mesma constante não rende nada (−0,06 a +0,07), e o
-   melhor viés cai da classe rara para a comum, como previsto antes de rodar (E15, E16).
+   e 3,5 a 4,5 no OmniCloudMask 1.0 a 4.0, e tira 17 a 23 pontos de precisão (E13, E16). Nenhum
+   intervalo de 95% do ganho desce de 2,9. No KappaSet o ganho é menor, 0,9 a 1,7, com a mesma perda de precisão (E14, E18).
+2. **Por quê.** A raridade da classe explica a direção. Em nuvem, que não é rara, a mesma constante não rende nada: −0,06 a +0,07, com
+   intervalos dentro de ±0,25. O melhor viés cai da classe rara para a comum, como previsto antes de rodar (E15, E16, E18).
 3. **Ela não mostra ganho de precisão.** Na mesma revocação, o OmniCloudMask 3.0 tem 3,0 pontos a mais de precisão que o 2.0 (mesmas redes,
-   mais dados), e o BOA mediano não distingue os dois. A Focal Tversky, no OCM, tem 2,5 a menos e BOA mediano maior (E13, E16).
+   mais dados), e o BOA mediano deles difere em menos de 1 ponto. A Focal Tversky, no OCM, tem 2,5 a menos e BOA mediano maior, nos dois
+   conjuntos (E13, E16, E18).
 
 **O que muda para o leitor:** quem propõe um modelo passa a relatar a precisão na mesma revocação, junto do BOA; quem escolhe um modelo
 ajusta uma constante antes de trocar de rede.
@@ -64,9 +66,10 @@ O título anterior ("Operating points, not architectures") prometia demais: test
 | **Validação externa, KappaSet** (9.237 sub-tiles, 1.077 produtos) | O viés do CloudSEN12+ sobe o BOA mediano do OCM de 90,6 para 92,1 e derruba o F1 de 66,0 para 56,9; OCM − Swin com entropia cruzada = +0,29 [−0,14; 0,73]; a Focal Tversky perde ~2 pontos de F1 nas quatro redes e não separa melhor em nenhuma; τ entre BOA mediano e F1 = −0,36 | E14 |
 | **O preço embutido no BOA** | No patch mediano com sombra (12,3% dos pixels), 1 pixel perdido pesa como 7,2 falsos; 304 dos 975 patches não têm sombra e ficam fora do BOA de sombra, com 13% dos falsos positivos do OCM | E15 |
 | **Nuvem como controle** | O viés escolhido rende −0,06 a +0,07 de BOA mediano em nuvem, contra +3,7 a +4,2 em sombra | E16 |
-| **Viés por raridade** | O melhor viés cai da classe rara para a comum nos três casos; em nuvem vai de +1,5 a +2,2 no grupo mais raro a −1,4 a −1,6 no mais comum; em sombra varia menos que o previsto | E16, `vies-previsto-e-melhor.png` |
-| **OmniCloudMask 1.0 a 4.0** | O viés rende +3,5 a +4,5 de BOA e tira 17 a 23 de precisão. Na mesma revocação, 3.0 − 2.0 (mesmas redes, mais dados): precisão +3,01 [1,86; 4,10], BOA mediano +0,17 [−0,37; 0,53]; 2.0 − 1.0 (outra rede, mesmos dados): +0,92 e −0,54; 4.0 − 3.0: −0,05 e +0,27 | E16 |
+| **Viés por raridade** | O melhor viés cai da classe rara para a comum nos três casos; em nuvem vai de +1,5 a +2,2 no grupo mais raro a −1,4 a −1,6 no mais comum; em sombra varia menos que o previsto. A queda tem intervalo acima de 0 em todas as redes, menos na regnety no KappaSet | E16, E18, `vies-previsto-e-melhor.png` |
+| **OmniCloudMask 1.0 a 4.0** | O viés rende +3,5 a +4,5 de BOA e tira 17 a 23 de precisão. Na mesma revocação, 3.0 − 2.0 (mesmas redes, mais dados): precisão +3,01 [1,86; 4,10], BOA mediano +0,17 [−0,37; 0,53]; 2.0 − 1.0 (outra rede, mesmos dados): +0,92 e −0,54, não sustentadas depois da correção (E18); 4.0 − 3.0: −0,05 e +0,27 | E16 |
 | **KappaSet sem áreas repetidas** | Conclusões de E14 mantidas; OCM − Swin na mesma revocação passa a +0,48 [0,01; 0,93] de BOA por produto, com precisão inconclusiva | E16 |
+| **Intervalos e testes** | Os três resultados centrais se sustentam com reamostragem de regiões e seeds e correção de Holm. Ganho em sombra menos ganho em nuvem, no OCM: +3,72 [3,14; 4,35] de BOA mediano | E18 |
 | Protocolo auditado | Divisão por ROI sem vazamento; LR e checkpoint escolhidos na validação; defeito do recorte corrigido | E02, E03, E05 |
 
 ### Falta, em ordem
@@ -176,8 +179,11 @@ Função: mostrar que a comparação é justa e reprodutível.
 Função: definir cada métrica e teste antes dos resultados.
 
 - P1: BOA por patch e a mediana (convenção do CloudSEN12), e o preço que ele embute: um pixel perdido vale (1 − π)/π falsos, com π a fração de sombra do patch `[AUTOR: E15]`; revocação, precisão, F1 e IoU agregados; % de falhas completas; cauda `[AUTOR]`.
-- P2: comparação pareada por ROI: bootstrap com 10.000 reamostragens, Wilcoxon, Holm `[AUTOR]`.
-- P3: inversão por seed, menor diferença detectável, e bootstrap que reamostra ROIs e seeds `[AUTOR: E12]`.
+- P2: incerteza: intervalo de 95% por bootstrap pareado, que reamostra ROIs e seeds; nas versões publicadas, só ROIs. Teste por troca dos
+  modelos dentro de cada ROI (Wilcoxon no BOA por ROI), com Holm em cada tabela `[AUTOR: E07, E12, E18]`.
+- P3: a regra do que se afirma: há diferença quando o intervalo não inclui 0 e o p corrigido fica abaixo de 0,05. "Sem efeito" só quando o
+  intervalo cabe em ±1 ponto, limite registrado antes de rodar para nuvem e só para ela. Inversão por seed e menor diferença
+  detectável `[AUTOR: E12, E18]`.
 - P4: varredura do viés de sombra, escolhido na validação e aplicado no teste; comparação à mesma revocação `[AUTOR: E13]`.
 
 ### 4. Resultados (cerca de 2.300 palavras)
@@ -187,9 +193,10 @@ Função: mostrar o que a métrica paga, por que paga e o que ela deixa de ver.
 - P2: portanto, um viés constante deve render BOA, e rende: OCM de 89,8 para 93,5, com precisão de 82% para 65% e F1 de 79,6 para
   75,7 `[AUTOR: E13]`.
 - P3: e isso não é particularidade das nossas redes: nas quatro versões do OmniCloudMask o viés rende 3,5 a 4,5 e tira 17 a 23 de
-  precisão `[AUTOR: E16]`. Figura 1: BOA, F1 e precisão contra o viés, nossas redes e as publicadas.
-- P4: a causa é a raridade, porque em nuvem o mesmo viés não rende nada e o melhor viés cai da classe rara para a comum. Mas em sombra ele
-  varia menos do que a conta prevê `[AUTOR: E16]`. Figura 2: `vies-previsto-e-melhor.png`.
+  precisão, e nenhum intervalo do ganho desce de 2,9 `[AUTOR: E16, E18]`. Figura 1: BOA, F1 e precisão contra o viés, nossas redes e as publicadas.
+- P4: a causa é a raridade, porque em nuvem o mesmo viés não rende nada (intervalos dentro de ±0,25; sombra menos nuvem, no
+  OCM, +3,72 [3,14; 4,35]) e o melhor viés cai da classe rara para a comum. Mas em sombra ele varia menos do que a conta prevê
+  `[AUTOR: E16, E18]`. Figura 2: `vies-previsto-e-melhor.png`.
 - P5: portanto, comparar modelos como treinados mistura separação e ponto de operação. O OCM vence o Swin com entropia cruzada (+0,78 por
   ROI) e, na mesma revocação, a vantagem some (0,00 [−0,49; 0,48]) `[AUTOR: E07, E13]`.
 - P6: mas igualar a revocação não basta se a leitura continua em BOA. O OmniCloudMask 3.0 supera o 2.0, que tem as mesmas redes e
@@ -197,8 +204,8 @@ Função: mostrar o que a métrica paga, por que paga e o que ela deixa de ver.
 - P7: e a Focal Tversky mostra o inverso: no OCM, 2,5 pontos a menos de precisão e +0,62 [0,18; 1,00] de BOA mediano; nenhuma rede ganha
   precisão com ela `[AUTOR: E13, E16]`. Figura 3, a central:
   `boa-e-precisao-mesma-revocacao.png`.
-- P8: no KappaSet o padrão se repete, também sem as áreas repetidas: BOA +1,4 e F1 −9,0 no OCM; Focal Tversky com −2,2 de precisão e
-  +0,8 de BOA mediano na mesma revocação `[AUTOR: E14, E16]`.
+- P8: no KappaSet o padrão se repete, também sem as áreas repetidas: BOA +1,4 e F1 −9,0 no OCM, e ganho de 0,9 a 1,7 nas quatro redes; Focal Tversky com −2,2 de precisão e
+  +0,8 de BOA mediano na mesma revocação `[AUTOR: E14, E16, E18]`.
 - P9: mas o viés de maior F1 não se transfere entre os conjuntos. Portanto, o ponto de operação precisa ser ajustado e declarado no conjunto de
   uso `[AUTOR: E14]`.
 - Material complementar: inversão por seed (32%), τ entre métricas (−0,21 e −0,36), cauda e R-G-NIR `[AUTOR: E06, E09, E12, E14]`.
@@ -221,6 +228,7 @@ Função: mostrar o que a métrica paga, por que paga e o que ela deixa de ver.
   - parte dos dados do OmniCloudMask não tem índice público, então a sobreposição com o teste só foi conferida no scribble, no 2k e no
     KappaSet (E17);
   - a revocação igualada é a agregada, e o BOA mediano lê a de cada patch;
+  - 5 seeds subestimam a variação entre treinos, e cada versão publicada é um modelo só;
   - melhor época no fim do orçamento.
 
 ### 6. Conclusão (cerca de 300 palavras)
@@ -261,7 +269,7 @@ nesse passo que a precisão sobe. Vizinhos do teste explicam pouco: 5 dos 975 pa
   - uso do teste: OK (viés escolhido só na validação); a revocação comum de 80% foi fixada depois de ver os modelos, e isso precisa ser dito;
   - comparação justa: OK (mesmo protocolo, LR buscado por rede e por perda);
   - métrica: OK (BOA, F1, IoU, cauda, concordância em E12);
-  - variação: OK (5 seeds, nos intervalos de E12); 5 seeds ainda subestimam a variação;
+  - variação: OK (5 seeds, nos intervalos de E12, E13, E14 e E18; Holm e equivalência em E18); 5 seeds ainda subestimam a variação;
   - causa do ganho: OK (E11 isola a perda, E13 separa limiar de aprendizado);
   - generalização: OK para sombra em L1C (E14, um conjunto externo); os valores absolutos não são comparáveis entre os conjuntos;
   - reprodução: OK se o repositório e as contagens forem publicados;
@@ -289,7 +297,7 @@ nesse passo que a precisão sobe. Vizinhos do teste explicam pouco: 5 dos 975 pa
 |---|---|---|
 | Encaixe | Pendente | O JSTARS publica trabalho aplicado de sensoriamento remoto; conferir com o orientador |
 | Contribuição | Pendente | Busca feita em 25/12/2026, sem trabalho igual; ler na íntegra os quatro do item 1 |
-| Evidência | Pendente | Experimentos obrigatórios feitos (E16); falta o item 1 |
+| Evidência | Pendente | Experimentos obrigatórios feitos, com intervalos e testes (E16, E18); falta o item 1 |
 | Viabilidade | OK | Nada obrigatório exige treino novo |
 | Ética e direitos | Pendente | CloudSEN12+ CC BY; KappaSet CC BY 4.0; licença do PixBox; pesos V1 do OCM não comerciais (só citar) `[A VERIFICAR]` |
 | Formato | Pendente | Duas colunas, resumo de 150–250 palavras, ORCID; limite de páginas não consta na página do periódico `[A VERIFICAR]` |
