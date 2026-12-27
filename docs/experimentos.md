@@ -36,6 +36,7 @@ Atualizado em 26/12/2026.
 | E16 | 25/12/2026 | O preço do BOA testado: nuvem como controle, raridade por grupos, OmniCloudMask 1.0 a 4.0 e KappaSet sem áreas repetidas | Em nuvem o viés não rende (−0,06 a +0,07 de BOA); nas quatro versões publicadas rende 3,5 a 4,5 e tira 17 a 23 de precisão; na mesma revocação, a 3.0 tem 3,0 pontos a mais de precisão que a 2.0 (mesmas redes, mais dados) e BOA mediano indistinguível |
 | E17 | 26/12/2026 | Sobreposição do teste com os dados do OmniCloudMask 3.0 e 4.0 | 5 dos 975 patches dividem lugar com o 2k, nenhum com o scribble; sem os patches em comum, a 3.0 segue mais precisa que a 2.0 na mesma revocação (+2,69 [1,43; 3,96] no corte mais severo) |
 | E18 | 27/12/2026 | Intervalos e testes para os resultados centrais | A constante rende BOA e tira precisão em sombra nas 4 redes, nas 4 versões publicadas e no KappaSet, com intervalos longe de 0; em nuvem o efeito cabe em ±0,25 ponto; 3.0 − 2.0 em precisão e Focal Tversky no OCM se sustentam; 2.0 − 1.0 em precisão, não |
+| E19 | 27/12/2026 | Dobro de épocas (60), seed 0, três redes e duas perdas | A constante ainda rende BOA e tira precisão, e OCM e Swin seguem sem diferença em BOA por ROI e em precisão na mesma revocação; a Focal Tversky estava subtreinada, e as conclusões sobre a perda ficam limitadas a 30 épocas |
 
 ---
 
@@ -562,6 +563,7 @@ Com entropia cruzada a diferença também é inconclusiva a 75% (+0,27 [−0,34;
 - 80% foi escolhido depois de ver os modelos, por estar perto do ponto da Focal Tversky; 75% e 85% só foram vistos com entropia
   cruzada;
 - no BOA mediano sobra uma vantagem pequena da Focal Tversky (0,3 a 0,6), com intervalo acima de 0 no OCM e na regnety;
+- com 60 épocas (seed 0) isto não se repete: a conclusão sobre a perda vale para o orçamento de 30 épocas (E19);
 - só sombra, 13 bandas, um conjunto de dados.
 
 **Fontes:** `results/operating-point-*.csv`, figura `results/ponto-de-operacao-sombra.png`; varreduras no Drive em
@@ -852,11 +854,83 @@ em ±0,25 ponto.
 **Ressalvas:**
 - o p sozinho engana: sem as seeds, a precisão de OCM − Swin teria p de 0,005 antes da correção, e o intervalo com as seeds inclui 0;
 - 5 seeds tendem a subestimar a variação entre treinos;
+- as linhas sobre a Focal Tversky valem para 30 épocas (E19);
 - a constante escolhida e os grupos de raridade ficam fixos na reamostragem;
 - os intervalos de E13, E14 e E16 usam 2.000 reamostragens. Refeitos aqui com 10.000, os limites mudam no máximo 0,11 ponto;
 - a concordância entre métricas (τ, E12 e E14) compara só 8 modelos e segue como descrição, sem teste.
 
 **Fontes:** `results/significance-*.csv`; código em `src/cloudband/pipelines/significance.py`; tabelas também em `boa_price_molab.py`.
+
+### E19. O dobro de épocas muda as conclusões?
+
+**Data:** treinos em 26 e 27/12/2026; leitura em 27/12/2026.
+
+**Premissa:** a melhor época ficou no fim do orçamento em muitos treinos de 30 épocas. Se as redes estavam subtreinadas, as conclusões do
+artigo 1 podem depender do orçamento.
+
+**O que foi feito:** regnety, convnext e Swin com cada perda, seed 0, 30 + 30 épocas no lugar de 15 + 15. LR, dados, aumentos e versões do
+fastai e do torch iguais aos dos treinos de 30 épocas. Comparação com a seed 0 de 30 épocas. As previsões foram registradas em 26/12/2026,
+antes de rodar.
+
+**1. Constante e redes (pontos; teste do CloudSEN12+, sombra):**
+
+| Conclusão | 30 épocas | 60 épocas |
+|---|---|---|
+| OCM: BOA mediano ganho com a constante | +3,74 | +3,50 |
+| OCM: precisão perdida com a constante | −16,90 | −15,94 |
+| Swin: BOA mediano ganho com a constante | +3,84 | +3,01 |
+| OCM − Swin, entropia cruzada, mesma revocação: BOA por ROI | −0,47 [−0,94; 0,03] | −0,30 [−0,70; 0,15] |
+| OCM − Swin, Focal Tversky, como treinados: BOA por ROI | −1,31 [−1,84; −0,78] | +0,04 [−0,49; 0,54] |
+| Mudança de OCM − Swin com a perda, como treinados: BOA por ROI | −1,29 [−1,97; −0,66] | +0,45 [−0,17; 1,03] |
+
+**2. Focal Tversky − entropia cruzada, na mesma revocação:**
+
+| Rede | Precisão, 30 épocas | Precisão, 60 épocas | BOA mediano, 30 épocas | BOA mediano, 60 épocas |
+|---|---|---|---|---|
+| regnety | −1,03 [−1,93; −0,17] | −0,36 [−1,07; 0,40] | +0,00 [−0,34; 0,34] | +0,47 [0,16; 0,93] |
+| convnext | −2,85 [−4,06; −1,72] | +1,20 [0,03; 2,45] | +0,25 [−0,22; 0,73] | +0,65 [0,27; 0,97] |
+| OCM | −3,03 [−3,99; −2,08] | −0,93 [−1,88; 0,08] | +0,25 [−0,18; 0,72] | +1,03 [0,63; 1,37] |
+| Swin | −0,69 [−1,61; 0,24] | +0,60 [−0,13; 1,37] | −0,08 [−0,48; 0,15] | +0,02 [−0,33; 0,38] |
+
+**3. F1 em sombra, de 30 para 60 épocas, sem constante:**
+
+| Rede | Entropia cruzada | Focal Tversky |
+|---|---|---|
+| regnety | 78,76 → 79,74 | 77,65 → 79,56 |
+| convnext | 78,51 → 78,27 | 76,88 → 79,15 |
+| OCM | 79,72 → 80,08 | 77,94 → 80,08 |
+| Swin | 79,90 → 80,25 | 79,17 → 80,43 |
+
+**As previsões:**
+
+| Previsão | Resultado |
+|---|---|
+| A constante ainda rende mais de 2 pontos de BOA mediano no OCM com entropia cruzada, e tira precisão | Confirmada |
+| No OCM e na mesma revocação, a Focal Tversky não ganha precisão | Confirmada, mas a perda encolhe e o intervalo passa a incluir 0 |
+| Na mesma revocação, OCM − Swin em BOA por ROI fica abaixo de 1 ponto | Confirmada |
+
+**Conclusão:**
+- o que sustenta a contribuição do artigo não depende do orçamento: a constante rende BOA e custa precisão, e OCM e Swin não se distinguem
+  em BOA por ROI nem em precisão na mesma revocação;
+- a Focal Tversky estava subtreinada com 30 épocas: com 60, o F1 dela sobe nas quatro redes e alcança o da entropia cruzada no OCM;
+- por isso, as conclusões de E11, E12, E13 e E18 sobre a **perda** valem para o orçamento de 30 épocas. Não se repetem aqui: a perda de
+  precisão da Focal Tversky no OCM e na convnext, e a troca de ranking OCM × Swin quando a perda muda;
+- o BOA mediano segue mostrando um ganho que a precisão não acompanha: no OCM, +1,03 [0,63; 1,37] de BOA e −0,93 [−1,88; 0,08] de precisão.
+
+**Ressalvas:**
+- uma seed: os intervalos cobrem só a variação entre ROIs. Isso mostra que a conclusão sobre a perda é frágil, não qual é a certa;
+- na convnext, o ganho de precisão da Focal Tversky com 60 épocas passa por pouco, e ali a revocação dela também ficou 1,1 ponto maior;
+- com 60 épocas a época guardada foi: entropia cruzada, regnety 60, convnext 47, Swin 35; Focal Tversky, regnety 60, convnext 56, Swin 57.
+  A regnety ainda pode ganhar com mais épocas;
+- a diferença de F1 entre 30 e 60 épocas não tem intervalo;
+- em BOA mediano, OCM − Swin na mesma revocação fica em −0,40 [−0,79; −0,04] com 60 épocas (−0,43 [−0,87; −0,01] com 30), a favor do
+  Swin. Com 5 seeds e 30 épocas o intervalo inclui 0 (E18);
+- o LR foi buscado com o proxy de 5 + 5 épocas e não foi refeito.
+
+**Decisão (27/12/2026):** o artigo limita a afirmação sobre a perda a 30 épocas e mostra o resultado de 60 como teste de sensibilidade. As
+outras 4 seeds não serão treinadas.
+
+**Fontes:** `results/double-epochs-*.csv`, figura `results/convergencia-60-epocas.png`; notebook `double_epochs_molab.py`.
 
 ---
 
@@ -898,6 +972,5 @@ O que já foi proposto e ainda não rodou. O desenho de cada item está em `arti
 | RGB com DINOv3 (`rgb`, pronto para treinar; ConvNeXt-L web incluído em 23/12/2026) | Com as mesmas três bandas, os DINOv3 (ViT-L satélite e ConvNeXt-L web), todos treinados com LR por camada, superam OCM e Swin? (D22) | Sim, 25 runs e 30 candidatos de LR |
 | R-G-NIR só L1C com recorte corrigido | Isolar o efeito das bandas (LIMITATIONS L2) e o efeito do recorte (L1) | Sim |
 | Validação externa no PixBox | As conclusões valem no PixBox S2 e no PixBox L8 (só R-G-NIR)? | Não, só inferência |
-| Dobro de épocas | Com 60 épocas no lugar de 30, as conclusões do artigo 1 mudam? (plano do artigo 1, item 2) Notebook pronto: `double_epochs_molab.py`, com o fastai 2.8.12 e o torch 2.11.0 dos treinos de 30 épocas; ele para antes de treinar se a versão for outra. | Sim, 6 runs, uma seed |
 | n = 57 do projeto anterior | De onde vinha o n da faixa clear 0–10%? (E05) | Não |
 | Estudo de bandas e foundation model | Qual a melhor combinação de três bandas? Um modelo RGB grande compensa a falta do NIR? | Sim (dissertação) |
