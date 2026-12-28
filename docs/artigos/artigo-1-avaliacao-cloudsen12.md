@@ -1,11 +1,11 @@
 # Artigo 1: o preço de uma sombra perdida
 
-Revisão de 28/12/2026, com as leituras de Bice 2021, Choi 2026 e Nordström 2025. Uma contribuição central, e o resto a sustenta
+Revisão de 28/12/2026, com as leituras de Bice 2021, Choi 2026, Nordström 2025 e Cal e Tiscornia 2026. Uma contribuição central, e o resto a sustenta
 `[SUGESTÃO DE IA: foco a avaliar pelo autor e pelo orientador]`. Comparação com a literatura:
 [o que já foi publicado](../literatura/novidade-artigo-1.md).
 
-**Veredito:** pronto com pendências. Os experimentos que o argumento exige estão feitos, inclusive o dobro de épocas. Faltam uma leitura (item 1) e a
-conversa com o orientador.
+**Veredito:** pronto com pendências. Os experimentos que o argumento exige estão feitos, inclusive o dobro de épocas, e os
+quatro trabalhos mais próximos foram lidos. Faltam uma conta curta (item 1), a leitura do CLOSDI (item 1b) e a conversa com o orientador.
 
 **Contribuição, em uma frase:** em sombra de nuvem, a métrica-padrão do CloudSEN12 (BOA mediano) erra nos dois sentidos: paga por prever
 sombra demais, porque a sombra é rara, e não mostra ganho de precisão quando os modelos têm a mesma revocação.
@@ -78,7 +78,8 @@ O título anterior ("Operating points, not architectures") prometia demais: test
 
 | # | O quê | Que crítica responde | Custo |
 |---|---|---|---|
-| 1 | Ler na íntegra Cal e Tiscornia 2026, o mais próximo (Nordström 2025, Choi 2026 e Bice 2021 lidos em 28/12/2026). Conferir no código do CloudSEN12 se o BOA de sombra também ignora patches sem sombra | A contribuição pode encolher | Leitura |
+| 1 | Refazer a conta principal contando os patches sem sombra (neles o BOA seria só a revocação do resto) `[SUGESTÃO DE IA]`. Não dá para confirmar como o CloudSEN12 os trata: os repositórios públicos não trazem o cálculo, e o texto só fala de patches sem nuvem | "O efeito depende da sua convenção" | Só conta, sobre contagens já salvas |
+| 1b | Ler o CLOSDI (Cal 2026), que ajusta limiar para sombra sozinha no CloudSEN12 | "Já ajustaram limiar de sombra nesse conjunto" | Leitura |
 | 2 | **Uma segunda perda, a Dice** `[SUGESTÃO DE IA]`, a que o CloudS2Mask usa | "Só testaram uma perda" | 15 treinos e a busca de LR; opcional |
 | 3 | **PixBox S2** | "Como isso se compara ao OCM publicado?" | Só inferência; opcional, ainda menos necessário depois do E16 |
 
@@ -132,8 +133,9 @@ Tabela completa em [novidade-artigo-1.md](../literatura/novidade-artigo-1.md). E
   - o limiar ótimo cresce com a frequência da classe: [Bice 2021](https://doi.org/10.1002/acm2.13331), com Dice, em 10 estruturas anatômicas;
   - o ótimo do erro balanceado é um viés constante: [Menon 2021](https://arxiv.org/abs/2007.07314);
   - a acurácia balanceada esconde falsos positivos em classe rara: [Reinke 2024](https://doi.org/10.1038/s41592-023-02150-0);
-  - ajustar limiar de produtos de nuvem no CloudSEN12: [Cal e Tiscornia 2026](https://doi.org/10.1080/01431161.2026.2747320),
-    [Fugihara 2026](https://openreview.net/forum?id=0X7yZncUk6);
+  - ajustar limiar no CloudSEN12: [Cal e Tiscornia 2026](https://doi.org/10.1080/01431161.2026.2747320), em produtos prontos, pelo IoU mediano, para
+    nuvem e para nuvem com sombra juntas; [Cal 2026](https://doi.org/10.1016/j.rsase.2026.101990), para sombra sozinha, também pelo IoU
+    `[A VERIFICAR: ler]`; [Fugihara 2026](https://openreview.net/forum?id=0X7yZncUk6). Nenhum trata do que o BOA paga, no que foi lido;
   - várias seeds no CloudSEN12+: [GEO-Bench-2](https://doi.org/10.48550/arXiv.2511.15658). O nosso protocolo segue o dele.
 - **O que não encontrei** (OpenAlex, SciSpace, Lacuna e web, 25/12/2026; não prova ineditismo): quanto o BOA do CloudSEN12 paga por
   prever sombra demais, por que, e o efeito disso no ranking de redes e perdas em sombra.
@@ -161,8 +163,8 @@ Função: o leitor entende que um BOA maior em sombra pode não ser um modelo me
 - P1: sombra é a classe mais rara e mais difícil, e é onde os modelos mais diferem `[FONTE: CMIX, Skakun 2022, não lido na íntegra]` `[AUTOR: E07]`.
 - P2: o avanço em sombra é medido em BOA mediano, adotado por equilibrar os dois erros `[FONTE: Aybar 2022; Wright 2024]`.
 - P3: mas acurácia balanceada e classe rara não equilibram: a teoria diz que o ótimo é prever a classe rara a mais `[FONTE: Menon 2021; Reinke 2024]`, e em segmentação médica o
-  limiar ótimo já foi ligado à raridade `[FONTE: Bice 2021]`. Quanto isso pesa
-  num benchmark de nuvem não foi medido `[A VERIFICAR: Cal e Tiscornia 2026]`.
+  limiar ótimo já foi ligado à raridade `[FONTE: Bice 2021]`. No CloudSEN12 já se ajustou limiar, pelo IoU
+  `[FONTE: Cal e Tiscornia 2026]`, mas não encontramos quem medisse quanto a métrica do benchmark paga por isso.
 - P4: portanto, perguntamos o que o BOA de sombra chama de melhora e o que ele deixa de ver. Contribuição, os três
   resultados e o recurso aberto (contagens por patch e por viés).
 
@@ -184,7 +186,7 @@ Função: mostrar que a comparação é justa e reprodutível.
 ### 3. Avaliação (cerca de 900 palavras)
 Função: definir cada métrica e teste antes dos resultados.
 
-- P1: BOA por patch e a mediana (convenção do CloudSEN12), e o preço que ele embute: um pixel perdido vale (1 − π)/π falsos, com π a fração de sombra do patch `[AUTOR: E15]`; revocação, precisão, F1 e IoU agregados; % de falhas completas; cauda `[AUTOR]`.
+- P1: BOA por patch e a mediana (convenção do CloudSEN12), dizendo que patches sem sombra ficam fora do BOA de sombra, e o preço que ele embute: um pixel perdido vale (1 − π)/π falsos, com π a fração de sombra do patch `[AUTOR: E15]`; revocação, precisão, F1 e IoU agregados; % de falhas completas; cauda `[AUTOR]`.
 - P2: incerteza: intervalo de 95% por bootstrap pareado, que reamostra ROIs e seeds; nas versões publicadas, só ROIs. Teste por troca dos
   modelos dentro de cada ROI (Wilcoxon no BOA por ROI), com Holm em cada tabela `[AUTOR: E07, E12, E18]`.
 - P3: a regra do que se afirma: há diferença quando o intervalo não inclui 0 e o p corrigido fica abaixo de 0,05. "Sem efeito" só quando o
@@ -307,8 +309,8 @@ nesse passo que a precisão sobe. Vizinhos do teste explicam pouco: 5 dos 975 pa
 | Critério | Situação | O que fazer |
 |---|---|---|
 | Encaixe | Pendente | O JSTARS publica trabalho aplicado de sensoriamento remoto; conferir com o orientador |
-| Contribuição | Pendente | Busca feita em 25/12/2026, sem trabalho igual; três dos quatro trabalhos próximos lidos, e nenhum trata do BOA; falta Cal e Tiscornia 2026 |
-| Evidência | Pendente | Experimentos obrigatórios feitos, com intervalos, testes e o dobro de épocas (E16, E18, E19); falta o item 1 |
+| Contribuição | Pendente | Busca feita em 25/12/2026 e repetida em parte em 28/12/2026, sem trabalho igual; os quatro trabalhos próximos lidos, e nenhum trata do que o BOA paga; ler o CLOSDI e ouvir o orientador |
+| Evidência | Pendente | Experimentos obrigatórios feitos, com intervalos, testes e o dobro de épocas (E16, E18, E19); falta a conta do item 1 |
 | Viabilidade | OK | Nada obrigatório exige treino novo |
 | Ética e direitos | Pendente | CloudSEN12+ CC BY; KappaSet CC BY 4.0; licença do PixBox; pesos V1 do OCM não comerciais (só citar) `[A VERIFICAR]` |
 | Formato | Pendente | Duas colunas, resumo de 150–250 palavras, ORCID; limite de páginas não consta na página do periódico `[A VERIFICAR]` |
@@ -333,7 +335,7 @@ Uso de IA a declarar:
 ## 7. Antes de escrever (ordem)
 
 1. Mostrar a frase da contribuição ao orientador e confirmar o veículo e o acordo CAPES–IEEE.
-2. Ler Cal e Tiscornia 2026.
+2. Fazer a conta com os patches sem sombra (item 1) e ler o CLOSDI (item 1b).
 3. Escrever.
 
 ---
@@ -351,7 +353,8 @@ Uso de IA a declarar:
 - Nordström, M.; Maki, A.; Hult, H. (2025). The impact label noise and choice of threshold has on cross-entropy and soft-Dice in image segmentation. CVPR 2025, 20820–20829. https://doi.org/10.1109/CVPR52734.2025.01939 (lido na íntegra, sem o suplemento)
 - Choi, S. et al. (2026). Hardly better than binary cross-entropy: imbalance-aware losses under tuned thresholds in long-tailed chest X-ray classification. ML4H 2026, Findings. https://openreview.net/forum?id=0Rtj4OqLxf (lido na íntegra)
 - Menon, A. K. et al. (2021). Long-tail learning via logit adjustment. ICLR 2021. https://arxiv.org/abs/2007.07314 (seções 2 a 4)
-- Cal, A.; Tiscornia, G. (2026). Beyond the SCL. International Journal of Remote Sensing. https://doi.org/10.1080/01431161.2026.2747320 (só o resumo)
+- Cal, A.; Tiscornia, G. (2026). Beyond the SCL. International Journal of Remote Sensing. https://doi.org/10.1080/01431161.2026.2747320 (lido na íntegra, na versão aberta)
+- Cal, A. (2026). CLOSDI: a novel spectral index for cloud shadow detection in Sentinel-2 imagery using NDVI and EVI2. Remote Sensing Applications: Society and Environment. https://doi.org/10.1016/j.rsase.2026.101990 (só um resumo automático do preprint)
 - Fugihara, F. et al. (2026). Assessing the impact of threshold on cloud masking algorithms for downstream tasks. ICLR 2026, workshop ML4RS. https://openreview.net/forum?id=0X7yZncUk6 (lido em trechos)
 - Wright, N. et al. (2024). CloudS2Mask. Remote Sensing of Environment 306, 114122. https://doi.org/10.1016/j.rse.2024.114122
 - Anzalone, A.; Pagliaro, A.; Tutone, A. (2024). An introduction to machine and deep learning methods for cloud masking applications. Applied Sciences 14(7), 2887. https://doi.org/10.3390/app14072887 (lido em trecho)

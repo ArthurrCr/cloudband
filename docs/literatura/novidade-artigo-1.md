@@ -13,7 +13,8 @@ separadas já existem, e o artigo precisa citá-las.
 | [Bice et al., 2021](https://doi.org/10.1002/acm2.13331) ([lido na íntegra](fichas/bice-2021-sensibilidade-ao-limiar.md)) | O limiar ótimo em Dice cresce com a frequência da estrutura no treino (r = 0,92 em 10 estruturas); com 0,5, o Dice cai 13,5% na mediana | Imagem médica, Dice; não relata precisão e revocação, nem tem classe de controle |
 | [Menon et al., 2021](https://arxiv.org/abs/2007.07314) (lidas as seções 2 a 4) | O ótimo do erro balanceado é a saída do modelo menos o log da frequência da classe, isto é, um viés constante | Teoria e classificação de cauda longa |
 | [Reinke et al., 2024](https://doi.org/10.1038/s41592-023-02150-0) (lido em trechos) | A acurácia balanceada pode ser alta com muitos falsos positivos quando a classe é rara | Exemplo ilustrativo; não mede o tamanho disso num benchmark |
-| [Cal e Tiscornia, 2026](https://doi.org/10.1080/01431161.2026.2747320) (lido só o resumo) | Limiares ótimos de Cloud Probability e Cloud Score+ no CloudSEN12, pelo IoU mediano | Produtos prontos; não compara redes, perdas nem o efeito da métrica na conclusão |
+| [Cal e Tiscornia, 2026](https://doi.org/10.1080/01431161.2026.2747320) ([lido na íntegra](fichas/cal-2026-limiares-cloud-score.md), versão aberta) | Limiares ótimos de Cloud Probability e Cloud Score+ no CloudSEN12, pelo IoU mediano, para nuvem e para nuvem com sombra | Produtos prontos; não avalia sombra sozinha, não compara redes nem perdas, não discute o que o BOA premia |
+| [Cal, 2026, CLOSDI](https://doi.org/10.1016/j.rsase.2026.101990) (só um resumo automático do [preprint](https://eartharxiv.org/repository/view/11139/)) | Índice espectral com limiar para sombra sozinha no CloudSEN12, escolhido pelo IoU mediano | Um índice contra a SCL; no preprint, sem discussão de raridade nem do comportamento do BOA `[A VERIFICAR]` |
 | [Fugihara et al., workshop da ICLR 2026](https://openreview.net/forum?id=0X7yZncUk6) (lido em trechos) | O limiar que maximiza a métrica de pixel não é o melhor para a tarefa seguinte, no CloudSEN12+ | s2cloudless e Cloud Score+, que não detectam sombra |
 | [Garg et al., 2023](https://arxiv.org/abs/2302.08180) (lida a seção 5.2) | Em inundação, a Tversky focal dá IoU maior, mas satura as probabilidades | Não ajusta o limiar da entropia cruzada antes de comparar |
 | [Farhadpour et al., 2024](https://doi.org/10.3390/rs16030533) | Guia de métricas e perdas para classes desbalanceadas em sensoriamento remoto | Não trata de limiar nem de várias seeds |
@@ -37,5 +38,6 @@ separadas já existem, e o artigo precisa citá-las.
 - **O que sobra e é nosso:** medir quanto a métrica-padrão do CloudSEN12 paga por prever sombra demais, testar por que
   (com nuvem como controle), e mostrar que ela também não vê diferenças de precisão na mesma revocação, nas nossas redes e em quatro
   versões publicadas (E16).
-- **Falta ler:** Cal e Tiscornia 2026, o mais próximo, porque usa o CloudSEN12. Pelo resumo, o limiar é escolhido pelo IoU mediano, para
-  nuvem e para nuvem com sombra juntas; a sombra sozinha não aparece.
+- **Cal e Tiscornia 2026, lido em 28/12/2026, não toma a contribuição:** o limiar é escolhido pelo IoU mediano, para nuvem e para nuvem com
+  sombra juntas. A sombra sozinha não aparece, e o BOA é só uma métrica relatada.
+- **Vale ler:** o CLOSDI (Cal, 2026), do mesmo autor, porque ajusta limiar para sombra sozinha no CloudSEN12.
