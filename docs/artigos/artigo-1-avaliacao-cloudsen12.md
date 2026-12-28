@@ -86,6 +86,14 @@ O título anterior ("Operating points, not architectures") prometia demais: test
 O dobro de épocas e a sobreposição com os dados do OmniCloudMask 3.0 e 4.0 já rodaram, em
 [`double_epochs_molab.py`](../../notebooks/05_l1c13_training/double_epochs_molab.py) (E17 e E19).
 
+**Previsões registradas em 28/12/2026, antes de rodar, sobre os patches sem sombra (E20)** `[SUGESTÃO DE IA]`. Três formas de contá-los, além
+da nossa, que os deixa fora: (a) o BOA é só a revocação do resto; (b) a revocação de sombra vale 100, como a opção `zero_division=1` do tutorial
+do CloudSEN12; (c) ela vale 0. O viés é escolhido de novo na validação em cada forma.
+- em (a) e (b) o ganho em sombra encolhe, porque esses patches vão para o topo da distribuição, mas o intervalo fica acima de 0;
+- em (c) o ganho cresce;
+- em nuvem, o ganho fica dentro de ±1 ponto nas três;
+- na mesma revocação, o BOA mediano de 3.0 − 2.0 fica abaixo de 1 ponto nas três.
+
 **Previsões registradas em 26/12/2026, antes de rodar, e o que deu (E17, E19)** `[SUGESTÃO DE IA]`:
 - **Sobreposição:** poucos ou nenhum patch de teste divide lugar com o scribble e o 2k. Sem os que dividirem, o ganho de precisão de
   3.0 − 2.0 na mesma revocação continua acima de zero. **Confirmada em 26/12/2026 (E17):** são 5 dos 975, e o ganho vai de +3,01 a
