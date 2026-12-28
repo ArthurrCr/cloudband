@@ -1,0 +1,13 @@
+model,class,bias,recall,precision,F1,median BOA
+RegNetY U-Net,shadow,1.62,91.149,61.353,73.336,93.444
+RegNetY U-Net,cloud,-0.32,90.38,93.291,91.809,92.785
+ConvNeXt V2 U-Net,shadow,1.66,91.272,61.248,73.263,92.935
+ConvNeXt V2 U-Net,cloud,0.06,91.133,92.097,91.605,91.907
+OCM ensemble,shadow,1.34,90.857,64.873,75.676,93.502
+OCM ensemble,cloud,-0.08,91.308,93.006,92.139,92.684
+Swin-T UPerNet,shadow,1.62,91.575,62.315,74.144,93.403
+Swin-T UPerNet,cloud,-0.06,91.615,91.747,91.662,92.554
+OmniCloudMask 1.0,shadow,1.9,91.667,61.023,73.27,93.817
+OmniCloudMask 2.0,shadow,1.8,92.548,60.627,73.261,93.861
+OmniCloudMask 3.0,shadow,1.4,90.849,67.756,77.621,93.928
+OmniCloudMask 4.0,shadow,1.7,92.919,64.757,76.323,94.324

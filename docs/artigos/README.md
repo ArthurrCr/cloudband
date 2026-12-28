@@ -14,4 +14,6 @@ Marcas usadas nos planos:
 |---|---|---|
 | [artigo-1-avaliacao-cloudsen12.md](artigo-1-avaliacao-cloudsen12.md) | O preço de uma sombra perdida: o que o BOA mediano premia em sombra de nuvem | Pronto com pendências |
 
+As figuras finais do artigo 1, em inglês, com as legendas e o código que as desenha, estão em [figuras/](figuras/legendas.md).
+
 O estudo de combinações de bandas e o uso de foundation models estão descritos na seção "Plano da dissertação" do artigo 1 e devem virar o artigo 2.

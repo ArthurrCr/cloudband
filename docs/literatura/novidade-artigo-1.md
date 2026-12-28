@@ -12,7 +12,8 @@ separadas já existem, e o artigo precisa citá-las.
 | [Nordström et al., CVPR 2025](https://doi.org/10.1109/CVPR52734.2025.01939) ([lido na íntegra](fichas/nordstrom-2025-ruido-e-limiar.md); [preprint de 2023](fichas/nordstrom-2023-limiar-marginal.md)) | A entropia cruzada com o limiar certo recupera a solução da soft-Dice; as duas se afastam com o ruído no rótulo | Imagem médica; não compara redes nem trata da métrica do benchmark |
 | [Bice et al., 2021](https://doi.org/10.1002/acm2.13331) ([lido na íntegra](fichas/bice-2021-sensibilidade-ao-limiar.md)) | O limiar ótimo em Dice cresce com a frequência da estrutura no treino (r = 0,92 em 10 estruturas); com 0,5, o Dice cai 13,5% na mediana | Imagem médica, Dice; não relata precisão e revocação, nem tem classe de controle |
 | [Menon et al., 2021](https://arxiv.org/abs/2007.07314) (lidas as seções 2 a 4) | O ótimo do erro balanceado é a saída do modelo menos o log da frequência da classe, isto é, um viés constante | Teoria e classificação de cauda longa |
-| [Reinke et al., 2024](https://doi.org/10.1038/s41592-023-02150-0) (lido em trechos) | A acurácia balanceada pode ser alta com muitos falsos positivos quando a classe é rara | Exemplo ilustrativo; não mede o tamanho disso num benchmark |
+| [Reinke et al., 2024](https://doi.org/10.1038/s41592-023-02150-0) (texto principal lido no preprint) | A acurácia balanceada pode ser alta com muitos falsos positivos quando a classe é rara (Figura 5a) | Exemplo ilustrativo; não mede o tamanho disso num benchmark |
+| [Mohajerani e Saeedi, 2021](https://doi.org/10.1109/JSTARS.2021.3070786) ([lido na íntegra](fichas/mohajerani-2021-jaccard-filtrada.md)) | No JSTARS: uma perda especial sobe a revocação de sombra em 7,9 pontos e baixa a precisão em 4,0, em Landsat 8 | Um treino por perda, limiar fixo, sem BOA |
 | [Cal e Tiscornia, 2026](https://doi.org/10.1080/01431161.2026.2747320) ([lido na íntegra](fichas/cal-2026-limiares-cloud-score.md), versão aberta) | Limiares ótimos de Cloud Probability e Cloud Score+ no CloudSEN12, pelo IoU mediano, para nuvem e para nuvem com sombra | Produtos prontos; não avalia sombra sozinha, não compara redes nem perdas, não discute o que o BOA premia |
 | [Cal, 2026, CLOSDI](https://doi.org/10.1016/j.rsase.2026.101990) ([lido na íntegra](fichas/cal-2026-closdi.md)) | Índice espectral com limiar para sombra sozinha no CloudSEN12, escolhido pelo IoU mediano; ordena métodos de sombra pelo BOA mediano | Um índice contra a SCL, em campos e savanas e só com 5% ou mais de sombra; não discute raridade nem o que o BOA premia |
 | [Fugihara et al., workshop da ICLR 2026](https://openreview.net/forum?id=0X7yZncUk6) (lido em trechos) | O limiar que maximiza a métrica de pixel não é o melhor para a tarefa seguinte, no CloudSEN12+ | s2cloudless e Cloud Score+, que não detectam sombra |
@@ -24,11 +25,11 @@ separadas já existem, e o artigo precisa citá-las.
 
 - O artigo do CloudSEN12 ([Aybar 2022](https://doi.org/10.1038/s41597-022-01878-2)) resume cada modelo pelo BOA mediano por imagem e
   justifica a métrica como um equilíbrio entre falsos positivos e falsos negativos. Ele também publica faixas de PA e UA.
-- Uma revisão de 2024 ([Anzalone et al.](https://doi.org/10.3390/app14072887), lida em trecho) indica BOA ou mIoU quando as classes são desbalanceadas.
+- Uma revisão de 2024 ([Anzalone et al.](https://doi.org/10.3390/app14072887), seção 4.3) indica BOA ou mIoU quando as classes são desbalanceadas.
 - O CloudS2Mask ([Wright 2024](https://doi.org/10.1016/j.rse.2024.114122)) anuncia +2,8% de BOA em sombra sobre o UNetMobV2, treina a
-  etapa final com perda Dice e escolhe o checkpoint pelo BOA. Na tabela dele, a fração de imagens com PA acima de 0,9 sobe de 24,0% para 35,5%, e a de UA
+  etapa final com perda Dice e escolhe a taxa de aprendizado pelo BOA. Na tabela A.1 dele, a fração de imagens com PA acima de 0,9 sobe de 24,0% para 35,5%, e a de UA
   acima de 0,9 cai de 45,4% para 40,1%. As faixas baixas melhoram nas duas. Portanto há ganho real **e** sinal de mudança de
-  ponto de operação; sem os escores não dá para separar os dois. `[A VERIFICAR: conferir a tabela A.1 no PDF]`
+  ponto de operação; sem os escores não dá para separar os dois. Números conferidos na tabela em 28/12/2026.
 
 ## Conclusão para o artigo
 

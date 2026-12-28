@@ -10,7 +10,7 @@ documentos citados em cada entrada, que trazem as fontes (CSVs no Drive, manifes
 - quando um resultado substituir outro, mover o antigo para a seção 4 e dizer por quê;
 - números aproximados levam "~" e a origem.
 
-Atualizado em 26/12/2026.
+Atualizado em 28/12/2026.
 
 ---
 
@@ -38,6 +38,7 @@ Atualizado em 26/12/2026.
 | E18 | 27/12/2026 | Intervalos e testes para os resultados centrais | A constante rende BOA e tira precisão em sombra nas 4 redes, nas 4 versões publicadas e no KappaSet, com intervalos longe de 0; em nuvem o efeito cabe em ±0,25 ponto; 3.0 − 2.0 em precisão e Focal Tversky no OCM se sustentam; 2.0 − 1.0 em precisão, não |
 | E19 | 27/12/2026 | Dobro de épocas (60), seed 0, três redes e duas perdas | A constante ainda rende BOA e tira precisão, e OCM e Swin seguem sem diferença em BOA por ROI e em precisão na mesma revocação; a Focal Tversky estava subtreinada, e as conclusões sobre a perda ficam limitadas a 30 épocas |
 | E20 | 28/12/2026 | Contar os patches sem sombra, de três outras formas | A nossa forma, deixá-los fora, é a do código do CloudSEN12. No CloudSEN12+ a constante rende BOA em todas (1,7 a 7,6 pontos); no KappaSet o ganho vira perda em duas; a forma de contar, sozinha, muda a nota de um modelo em 9 a 10 pontos |
+| E21 | 28/12/2026 | Custo das redes: parâmetros, operações e tempo em CPU | O ensemble OCM tem menos parâmetros que o Swin (50,7 contra 59,0 milhões), mas faz mais operações (317 contra 236 G) e leva 2,4 vezes o tempo em CPU |
 
 ---
 
@@ -700,7 +701,8 @@ grupo, então mostra o que a métrica premia, não um resultado ajustado.
 Figura: `results/vies-previsto-e-melhor.png`.
 
 **3. OmniCloudMask 1.0 a 4.0, pesos publicados, sombra no teste.** O viés de maior BOA mediano na validação rende +4,5, +4,3, +3,5 e +4,0
-pontos de BOA (1.0 a 4.0) e tira 22,8, 22,0, 16,7 e 20,8 de precisão. Figura: `results/omnicloudmask-vies-sombra.png`.
+pontos de BOA (1.0 a 4.0) e tira 22,8, 22,0, 16,7 e 20,8 de precisão. Figura: `results/omnicloudmask-vies-sombra.png`;
+  junto das nossas redes, em `artigos/figuras/fig1.pdf`.
 
 Entre uma versão e a seguinte mudam coisas diferentes (`MODEL_CHANGELOG.md` da biblioteca; D14 e D20):
 
@@ -714,7 +716,8 @@ Entre uma versão e a seguinte mudam coisas diferentes (`MODEL_CHANGELOG.md` da 
 - O passo mais claro é 3.0 − 2.0: mesmas redes, mais dados, 3 pontos a mais de precisão e nenhuma diferença de BOA que se possa afirmar.
 - O salto de precisão já está na 3.0. Na mesma revocação, a 4.0 não acrescenta precisão. Portanto, o scribble e o 2k, que o changelog só
   atribui à 4.0, não explicam o salto.
-- Nenhum passo isola uma causa: a receita de treino da 4.0 não é documentada, e a da 2.0 e da 3.0 só se conhece por cadernos próximos.
+- Nenhum passo isola uma causa: a receita de treino de cada versão só se conhece por cadernos próximos. Um deles, público, lista os mesmos dados da 4.0, mas
+  não diz a que versão corresponde e usa outra biblioteca.
 
 **4. O mesmo na troca de perda.** Relendo E13: na mesma revocação, a Focal Tversky no OCM tem 2,54 pontos a menos de precisão e +0,62
 [0,18; 1,00] de BOA mediano. No KappaSet, −1,94 e +0,76 [0,46; 0,99].
@@ -1014,6 +1017,31 @@ forma, e aparece na oficial. A forma, sozinha, muda a nota de um modelo mais que
 - 2 blocos do KappaSet não têm nenhum pixel anotado e ficam fora em todas as formas.
 
 **Fontes:** `results/absent-class-gain.csv`, `results/absent-class-equal-recall.csv` e `results/cloudsen12-official-shadow-boa.csv`; código em `significance.table_gain` e `table_equal_recall`, com `absent`.
+
+### E21. Quanto custa cada rede
+
+**Data:** 28/12/2026. Sem treino e sem dados: pesos sorteados, que não mudam o custo.
+
+**Como foi medido:** entrada de 13 bandas e 509 × 509 pixels, lote de 1. Tempo em CPU, com 2 threads de um Intel Xeon a 2,30 GHz e PyTorch 2.15; mediana de
+12 passadas, com as redes revezando. As operações são multiplicações com soma (MACs) de convoluções e produtos de matrizes, com a atenção do Swin incluída.
+
+| Rede | Parâmetros (milhões) | Operações (G MACs) | Segundos por patch em CPU (mais rápido a mais lento) |
+|---|---|---|---|
+| U-Net + regnety_004 | 18,1 | 69,3 | 1,31 (1,09 a 1,56) |
+| U-Net + convnextv2_nano | 32,6 | 247,5 | 3,70 (2,99 a 4,49) |
+| OCM (as duas) | 50,7 | 316,8 | 5,05 (4,00 a 7,74) |
+| Swin-T + UPerNet | 59,0 | 235,9 | 2,08 (1,80 a 3,74) |
+
+**Conclusão:** na mesma revocação, OCM e Swin separam sombra de forma parecida (E13), e o Swin é 2,4 vezes mais rápido em CPU.
+
+**Ressalvas:**
+- a velocidade em GPU não foi medida, e a ordem pode mudar;
+- a máquina é compartilhada, por isso a faixa de tempo é larga;
+- o ensemble roda as duas redes em sequência.
+
+**Frequência das classes,** contada no teste do CloudSEN12+: sombra tem 9,6% dos pixels anotados e falta em 304 dos 975 patches; nuvem tem 37,6% e falta em 199.
+
+**Fonte:** `results/network-cost.csv`.
 
 ---
 

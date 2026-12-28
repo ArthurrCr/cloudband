@@ -12,6 +12,10 @@ redistribuir, porque este repositório é público.
 | Choi et al. (2026), *Hardly better than binary cross-entropy* | [ficha](fichas/choi-2026-perdas-com-limiar-ajustado.md) | [no OpenReview](https://openreview.net/forum?id=0Rtj4OqLxf) | O PDF não traz licença aberta: só o link | Precedente do desenho de E13 |
 | Cal e Tiscornia (2026), *Beyond the SCL* | [ficha](fichas/cal-2026-limiares-cloud-score.md) | [na revista](https://doi.org/10.1080/01431161.2026.2747320); versão aberta no EarthArXiv | O PDF não traz licença: só o link | Precedente de ajustar limiar no CloudSEN12 |
 | Cal (2026), *CLOSDI* | [ficha](fichas/cal-2026-closdi.md) | [na revista](https://doi.org/10.1016/j.rsase.2026.101990) | Todos os direitos reservados: só o link | Precedente de ajustar limiar para sombra no CloudSEN12 |
+| Abraham e Khan (2019), *A novel focal Tversky loss function* | [ficha](fichas/abraham-2019-focal-tversky.md) | [no arXiv](https://arxiv.org/abs/1810.07842) | Não conferida: só o link | A nossa configuração da perda (E11) |
+| Salehi et al. (2017), *Tversky loss function* | [ficha](fichas/salehi-2017-tversky.md) | [no arXiv](https://arxiv.org/abs/1706.05721) | Não conferida: só o link | Origem da notação de α e β |
+| Mohajerani e Saeedi (2021), *Filtered Jaccard loss* | [ficha](fichas/mohajerani-2021-jaccard-filtrada.md) | [no arXiv](https://arxiv.org/abs/2001.08768) | Não conferida: só o link | A troca precisão × revocação em sombra, no JSTARS |
+| Bouthillier et al. (2021), *Accounting for variance* | [ficha](fichas/bouthillier-2021-variancia.md) | [no arXiv](https://arxiv.org/abs/2103.03098) | Não conferida: só o link | Reamostrar regiões e seeds (E12, E18); corpo lido, sem os apêndices |
 
 **Sobre a cópia do GEO-Bench-2:** autores Naomi Simumba, Nils Lehmann, Paolo Fraccaro et al., versão 2 do arXiv (02/02/2026). As
 imagens foram recomprimidas para o arquivo cair de 40 para 10 MB; texto e páginas são os mesmos. A cópia segue sob CC BY-SA 4.0.
