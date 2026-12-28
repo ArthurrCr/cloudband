@@ -37,6 +37,7 @@ Atualizado em 26/12/2026.
 | E17 | 26/12/2026 | Sobreposição do teste com os dados do OmniCloudMask 3.0 e 4.0 | 5 dos 975 patches dividem lugar com o 2k, nenhum com o scribble; sem os patches em comum, a 3.0 segue mais precisa que a 2.0 na mesma revocação (+2,69 [1,43; 3,96] no corte mais severo) |
 | E18 | 27/12/2026 | Intervalos e testes para os resultados centrais | A constante rende BOA e tira precisão em sombra nas 4 redes, nas 4 versões publicadas e no KappaSet, com intervalos longe de 0; em nuvem o efeito cabe em ±0,25 ponto; 3.0 − 2.0 em precisão e Focal Tversky no OCM se sustentam; 2.0 − 1.0 em precisão, não |
 | E19 | 27/12/2026 | Dobro de épocas (60), seed 0, três redes e duas perdas | A constante ainda rende BOA e tira precisão, e OCM e Swin seguem sem diferença em BOA por ROI e em precisão na mesma revocação; a Focal Tversky estava subtreinada, e as conclusões sobre a perda ficam limitadas a 30 épocas |
+| E20 | 28/12/2026 | Contar os patches sem sombra, de três outras formas | No CloudSEN12+ a constante rende BOA em todas (1,7 a 7,6 pontos); no KappaSet o ganho vira perda em duas; a forma de contar, sozinha, muda a nota de um modelo em 9 a 10 pontos |
 
 ---
 
@@ -933,6 +934,79 @@ antes de rodar.
 outras 4 seeds não serão treinadas.
 
 **Fontes:** `results/double-epochs-*.csv`, figura `results/convergencia-60-epocas.png`; notebook `double_epochs_molab.py`.
+
+---
+
+### E20. E se os patches sem sombra contassem?
+
+**Data:** 28/12/2026. Só contas sobre contagens já salvas; nenhum treino nem inferência.
+
+**Premissa:** 304 dos 975 patches de teste não têm sombra (31,2%), e nós os deixamos fora do BOA de sombra. O CloudSEN12 não diz o que faz com
+eles, no que conseguimos ler (E15). O ganho com a constante depende dessa escolha?
+
+**O que foi feito:** as contas de E18 repetidas com três outras formas de contar um patch sem a classe:
+- **(a)** o BOA dele é só a revocação do resto;
+- **(b)** a revocação que falta vale 100, como a opção `zero_division=1` no tutorial do CloudSEN12;
+- **(c)** ela vale 0.
+
+A constante é escolhida de novo na validação em cada forma. As previsões foram registradas no plano do artigo 1 antes de rodar.
+Conferência: um cálculo à parte, sem o código do repositório, dá os mesmos ganhos.
+
+**1. BOA mediano de sombra que a constante rende (menor e maior modelo de cada linha, pontos):**
+
+| Conjunto e modelos | Fora (nossa forma) | (a) | (b) | (c) |
+|---|---|---|---|---|
+| CloudSEN12+, as nossas 4 redes | +3,68 a +4,23 | +1,70 a +2,32 | +1,88 a +2,36 | +5,94 a +6,73 |
+| CloudSEN12+, OmniCloudMask 1.0 a 4.0 | +3,46 a +4,51 | +1,79 a +2,25 | +1,75 a +2,32 | +6,79 a +7,63 |
+| KappaSet, as nossas 4 redes | +0,93 a +1,69 | **−1,52 a −0,32** | **−0,86 a −0,42** | não se interpreta |
+| Nuvem, CloudSEN12+ (controle) | −0,06 a +0,07 | −0,03 a +0,07 | 0,00 a +0,07 | −0,11 a +0,04 |
+
+- **CloudSEN12+:** o ganho se sustenta nos 8 modelos e nas quatro formas. O menor limite inferior é 1,23. A precisão cai de 13 a 24 pontos.
+- **KappaSet:** o ganho só existe na nossa forma. Em (a) e (b) ele vira perda, sustentada em 3 das 4 redes (na convnext o intervalo inclui 0). Explicação
+  provável: 45% dos blocos não têm sombra, e neles a constante só pode piorar (sombra falsa média de 3,2% para 7,4% dos pixels,
+  OCM, seed 0). Em (c), quase metade dos blocos fica com no máximo 50 de BOA, a mediana cai na borda desse grupo e o intervalo vai de 0 a mais de 15 pontos.
+- **Nuvem:** nada muda. Os intervalos cabem em ±0,6 ponto.
+
+**2. O mesmo modelo, sem constante, muda de nota conforme a forma (BOA mediano de sombra, CloudSEN12+):**
+
+| Modelo | Fora | (a) | (b) | (c) |
+|---|---|---|---|---|
+| OCM, treinado aqui | 89,8 | 93,2 | 93,3 | 84,0 |
+| Swin | 89,2 | 92,6 | 92,7 | 83,4 |
+| OmniCloudMask 1.0 | 89,3 | 93,0 | 93,1 | 83,1 |
+| OmniCloudMask 2.0 | 89,6 | 93,4 | 93,6 | 84,1 |
+| OmniCloudMask 3.0 | 90,5 | 93,6 | 93,7 | 83,3 |
+| OmniCloudMask 4.0 | 90,3 | 93,6 | 93,6 | 84,1 |
+
+A diferença entre formas é de 9,3 a 10,4 pontos por modelo; entre o melhor e o pior dos 8 modelos, na nossa forma, é de 1,4. A 3.0 é a primeira
+das quatro versões em três formas e a terceira em (c).
+
+**3. Na mesma revocação (BOA mediano; a precisão não depende da forma):**
+
+| Comparação | Precisão | Fora | (a) | (b) | (c) |
+|---|---|---|---|---|---|
+| OmniCloudMask 3.0 − 2.0 | **+3,01** | +0,17 [−0,37; 0,52] | +0,14 [−0,20; 0,35] | 0,00 [−0,29; 0,27] | **−1,27 [−2,19; −0,40]** |
+| Focal Tversky − entropia cruzada, OCM | **−2,54** | **+0,62 [0,19; 0,99]** | **+0,74 [0,49; 0,96]** | **+0,67 [0,41; 0,90]** | −0,35 [−1,47; 0,56] |
+
+Nenhuma forma mostra o ganho de precisão da 3.0; em (c) o BOA mediano aponta para o lado errado. Em negrito, o que é sustentado (E18).
+
+**Previsões:**
+- ganho menor em (a) e (b), com intervalo acima de 0: **confirmada no CloudSEN12+, errada no KappaSet**, onde o sinal inverte;
+- ganho maior em (c): confirmada no CloudSEN12+;
+- nuvem dentro de ±1 ponto: confirmada;
+- 3.0 − 2.0 abaixo de 1 ponto nas três formas: **errada em (c)**, onde a 3.0 fica 1,27 ponto abaixo.
+
+**Conclusão:** no CloudSEN12+, a constante rende BOA em qualquer forma de contar, mas o tamanho vai de 1,7 a 7,6 pontos. No KappaSet, o ganho depende da
+nossa escolha. E a escolha, sozinha, muda a nota de um modelo mais que qualquer troca de rede testada.
+
+**O que o artigo não deve afirmar:** que o KappaSet confirma o ganho sem dizer que ele vale só com os blocos sem sombra de fora.
+
+**Ressalvas:**
+- não sabemos qual forma o CloudSEN12 usou. O texto do artigo foi lido por um resumo automático do preprint;
+- a constante do KappaSet é a escolhida no CloudSEN12+, onde há menos patches sem sombra. Escolhida no próprio KappaSet, ela seria outra;
+- 2 blocos do KappaSet não têm nenhum pixel anotado e ficam fora em todas as formas.
+
+**Fontes:** `results/absent-class-gain.csv` e `results/absent-class-equal-recall.csv`; código em `significance.table_gain` e `table_equal_recall`, com `absent`.
 
 ---
 

@@ -47,11 +47,17 @@ SHADOW, CLOUD, PUBLISHED, KAPPASET = (
 )
 
 
-def _row(a: np.ndarray, b: np.ndarray, units: Sequence[str], same_networks: bool) -> pd.DataFrame:
+def _row(
+    a: np.ndarray,
+    b: np.ndarray,
+    units: Sequence[str],
+    same_networks: bool,
+    absent: str = sweep.LEFT_OUT,
+) -> pd.DataFrame:
     table = sweep.contrast(
-        [(1, a), (-1, b)], units, draws=INTERVAL_DRAWS, share_seeds=same_networks
+        [(1, a), (-1, b)], units, draws=INTERVAL_DRAWS, share_seeds=same_networks, absent=absent
     ).loc[["recall", *sweep.TESTED]]
-    table["p"] = sweep.swap_test(a, b, units)
+    table["p"] = sweep.swap_test(a, b, units, absent=absent)
     return table
 
 
@@ -69,14 +75,17 @@ def _zero(biases: np.ndarray) -> int:
 
 
 def _with_and_without(
-    validation: Sequence[np.ndarray], test: Sequence[np.ndarray], experiment: str = "shadow"
+    validation: Sequence[np.ndarray],
+    test: Sequence[np.ndarray],
+    experiment: str = "shadow",
+    absent: str = sweep.LEFT_OUT,
 ) -> tuple[np.ndarray, np.ndarray]:
     """The test counts of each seed at the bias of best median BOA on the validation, and
     without a bias."""
     positions = [
         int(np.flatnonzero(
             sweep.BIASES
-            == sweep.best_bias(sweep.curve(v, sweep.BIASES, experiment), "median BOA")
+            == sweep.best_bias(sweep.curve(v, sweep.BIASES, experiment, absent), "median BOA")
         )[0])
         for v in validation
     ]
@@ -85,43 +94,61 @@ def _with_and_without(
 
 
 def _trained(
-    cloudsen12: Sweeps, cloud: CloudSweeps, model: str, experiment: str
+    cloudsen12: Sweeps,
+    cloud: CloudSweeps,
+    model: str,
+    experiment: str,
+    absent: str = sweep.LEFT_OUT,
 ) -> tuple[np.ndarray, np.ndarray]:
     return _with_and_without(
         *(boa_price._counts(experiment, cloudsen12, cloud, model, split)
           for split in operating_point.SPLITS),
         experiment,
+        absent,
     )
 
 
 def _gains(
-    cloudsen12: Sweeps, cloud: CloudSweeps, published: PublishedSweeps, external: External
+    cloudsen12: Sweeps,
+    cloud: CloudSweeps,
+    published: PublishedSweeps,
+    external: External,
+    absent: str = sweep.LEFT_OUT,
 ) -> Iterator[tuple[str, str, np.ndarray, np.ndarray, Sequence[str]]]:
     rois = operating_point._rois(cloudsen12)
     for setting, experiment in ((SHADOW, "shadow"), (CLOUD, "cloud")):
         for model in TRAINED:
-            yield setting, LABELS[model], *_trained(cloudsen12, cloud, model, experiment), rois
+            points = _trained(cloudsen12, cloud, model, experiment, absent)
+            yield setting, LABELS[model], *points, rois
     for version in PUBLISHED_VERSIONS:
         counts = [
             [published[version, split].of(published_name(version))]
             for split in operating_point.SPLITS
         ]
-        yield PUBLISHED, library_label(version), *_with_and_without(*counts), rois
+        yield PUBLISHED, library_label(version), *_with_and_without(*counts, absent=absent), rois
     for model in TRAINED:
         validation = boa_price._counts("shadow", cloudsen12, cloud, model, "validation")
         test = [external.of(model, "", seed) for seed in kappaset.seeds()]
-        yield KAPPASET, LABELS[model], *_with_and_without(validation, test), external.products
+        points = _with_and_without(validation, test, absent=absent)
+        yield KAPPASET, LABELS[model], *points, external.products
 
 
 def table_gain(
-    cloudsen12: Sweeps, cloud: CloudSweeps, published: PublishedSweeps, external: External
+    cloudsen12: Sweeps,
+    cloud: CloudSweeps,
+    published: PublishedSweeps,
+    external: External,
+    absent: str = sweep.LEFT_OUT,
 ) -> pd.DataFrame:
     """What the bias chosen on the validation changes on the test: cross-entropy networks in
     shadow and in cloud, the published versions, and the same networks and biases on
-    KappaSet."""
+    KappaSet. absent says how the patches without the class count, both when the bias is
+    chosen and when it is read."""
     tables = {
-        (setting, model): _row(moved, still, units, same_networks=True)
-        for setting, model, moved, still, units in _gains(cloudsen12, cloud, published, external)
+        (setting, model): _row(moved, still, units, same_networks=True, absent=absent)
+        for setting, model, moved, still, units in _gains(
+            cloudsen12, cloud, published, external, absent
+        )
     }
     return _verdicts(pd.concat(tables, names=["setting", "model"]))
 
@@ -141,16 +168,20 @@ def table_shadow_minus_cloud(cloudsen12: Sweeps, cloud: CloudSweeps) -> pd.DataF
 
 
 def table_equal_recall(
-    cloudsen12: Sweeps, published: PublishedSweeps, external: External
+    cloudsen12: Sweeps,
+    published: PublishedSweeps,
+    external: External,
+    absent: str = sweep.LEFT_OUT,
 ) -> pd.DataFrame:
     """Two models at the same shadow recall: a version minus the one before it, OCM minus
-    Swin, and Focal Tversky minus cross entropy. Read the recall row first."""
+    Swin, and Focal Tversky minus cross entropy. Read the recall row first. absent changes
+    the median BOA only: the recall that places the models is over all pixels."""
     rois = operating_point._rois(cloudsen12)
     loss, tables = LOSS_NAMES[FT_SUFFIX], {}
     for newer, older in zip(PUBLISHED_VERSIONS[1:], PUBLISHED_VERSIONS[:-1], strict=True):
         tables[PUBLISHED, f"{newer:.1f} - {older:.1f}"] = _row(
             *(boa_price._published_at(published, v, COMMON_RECALL) for v in (newer, older)),
-            rois, same_networks=False,
+            rois, same_networks=False, absent=absent,
         )
     for setting, placed, counts, units in (
         (SHADOW, operating_point._placed, cloudsen12, rois),
@@ -158,12 +189,12 @@ def table_equal_recall(
     ):
         tables[setting, "OCM - Swin"] = _row(
             *(placed(counts, model, "", COMMON_RECALL) for model in ("ocm", "swin")),
-            units, same_networks=False,
+            units, same_networks=False, absent=absent,
         )
         for model in TRAINED:
             tables[setting, f"{loss} - {LOSS_NAMES['']}, {LABELS[model]}"] = _row(
                 placed(counts, model, FT_SUFFIX, None), placed(counts, model, "", loss),
-                units, same_networks=False,
+                units, same_networks=False, absent=absent,
             )
     return _verdicts(pd.concat(tables, names=["setting", "comparison"]))
 

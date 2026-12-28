@@ -1,0 +1,157 @@
+patches without the class,setting,comparison,metric,diff,ci95 low,ci95 high,p,p holm,supported,under 1 point
+recall of the other class,"shadow, OmniCloudMask",2.0 - 1.0,recall,-0.5855359782452325,-1.551784496363832,0.3408736968204098,,,,False
+recall of the other class,"shadow, OmniCloudMask",2.0 - 1.0,median BOA,-0.256511834760829,-0.5229826192378226,0.029122015437025,0.0288971102889711,0.3467653234676532,False,True
+recall of the other class,"shadow, OmniCloudMask",2.0 - 1.0,precision,0.9220301489704495,0.0713795418535337,1.8283153622203927,0.0357964203579642,0.3937606239376062,False,False
+recall of the other class,"shadow, OmniCloudMask",2.0 - 1.0,F1,0.1598404815689775,-0.4901058616224666,0.7955693539610519,0.6255374462553744,1.0,False,True
+recall of the other class,"shadow, OmniCloudMask",3.0 - 2.0,recall,0.2412773744695613,-1.1228736520680846,1.7544133863956932,,,,False
+recall of the other class,"shadow, OmniCloudMask",3.0 - 2.0,median BOA,0.1449898559735061,-0.2047727398082486,0.3479288498629194,0.2591740825917408,1.0,False,True
+recall of the other class,"shadow, OmniCloudMask",3.0 - 2.0,precision,3.005637508845439,1.8689182744631336,4.109062770439199,9.999000099990002e-05,0.0038996100389961,True,False
+recall of the other class,"shadow, OmniCloudMask",3.0 - 2.0,F1,1.5721788099253473,0.694219154582241,2.5304203607461764,0.0002999700029997,0.0068993100689931,True,False
+recall of the other class,"shadow, OmniCloudMask",4.0 - 3.0,recall,0.8997101316424505,0.220394629242999,1.5978628029604736,,,,False
+recall of the other class,"shadow, OmniCloudMask",4.0 - 3.0,median BOA,0.1597827579834216,-0.0371820712383147,0.5244113934106184,0.1341865813418658,1.0,False,True
+recall of the other class,"shadow, OmniCloudMask",4.0 - 3.0,precision,-0.0518453959501243,-0.959433537520902,1.0086870344411345,0.9252074792520748,1.0,False,False
+recall of the other class,"shadow, OmniCloudMask",4.0 - 3.0,F1,0.4471408623452646,-0.0593138285341122,0.9714174351345186,0.0878912108789121,0.8789121087891211,False,True
+recall of the other class,"shadow, 13 bands",OCM - Swin,recall,-0.3503439144399749,-1.5310311893344906,0.7660117513485728,,,,False
+recall of the other class,"shadow, 13 bands",OCM - Swin,median BOA,0.1834204859332402,-0.1625863670160242,0.4947634695190173,0.1518848115188481,1.0,False,True
+recall of the other class,"shadow, 13 bands",OCM - Swin,precision,1.022836983005874,-0.1972512334436618,2.2429974242731703,0.0053994600539946,0.107989201079892,False,False
+recall of the other class,"shadow, 13 bands",OCM - Swin,F1,0.3428233984347884,-0.3999211727410348,1.0726811885041203,0.2025797420257974,1.0,False,False
+recall of the other class,"shadow, 13 bands","Focal Tversky - cross entropy, regnety 13 bands",recall,-0.2786078124853759,-1.5350300376690016,0.9468612948120132,,,,False
+recall of the other class,"shadow, 13 bands","Focal Tversky - cross entropy, regnety 13 bands",median BOA,0.5745377448359221,0.262721990852975,0.9382764872884668,9.999000099990002e-05,0.0038996100389961,True,True
+recall of the other class,"shadow, 13 bands","Focal Tversky - cross entropy, regnety 13 bands",precision,-0.8604180027880375,-2.210196098122746,0.5065399941368611,0.0118988101189881,0.2022797720227977,False,False
+recall of the other class,"shadow, 13 bands","Focal Tversky - cross entropy, regnety 13 bands",F1,-0.5822859961383386,-1.246528775837388,0.0502699745090619,0.0237976202379762,0.3093690630936906,False,False
+recall of the other class,"shadow, 13 bands","Focal Tversky - cross entropy, convnext 13 bands",recall,-0.9033257063611728,-2.0673868567921407,0.2225252191039786,,,,False
+recall of the other class,"shadow, 13 bands","Focal Tversky - cross entropy, convnext 13 bands",median BOA,0.3985748716059731,0.1369022563914985,0.700845862979943,9.999000099990002e-05,0.0038996100389961,True,True
+recall of the other class,"shadow, 13 bands","Focal Tversky - cross entropy, convnext 13 bands",precision,-1.96366487531877,-3.059740275591006,-0.887705539833215,9.999000099990002e-05,0.0038996100389961,True,False
+recall of the other class,"shadow, 13 bands","Focal Tversky - cross entropy, convnext 13 bands",F1,-1.466464674038292,-2.220690771155163,-0.7237927005608349,9.999000099990002e-05,0.0038996100389961,True,False
+recall of the other class,"shadow, 13 bands","Focal Tversky - cross entropy, OCM 13 bands (ensemble)",recall,-0.8002191766999971,-2.097141755005948,0.3470847721752131,,,,False
+recall of the other class,"shadow, 13 bands","Focal Tversky - cross entropy, OCM 13 bands (ensemble)",median BOA,0.7360024835806342,0.4875354313833203,0.9550558939357738,9.999000099990002e-05,0.0038996100389961,True,True
+recall of the other class,"shadow, 13 bands","Focal Tversky - cross entropy, OCM 13 bands (ensemble)",precision,-2.536071295977777,-3.74432195306076,-1.2768159389275,9.999000099990002e-05,0.0038996100389961,True,False
+recall of the other class,"shadow, 13 bands","Focal Tversky - cross entropy, OCM 13 bands (ensemble)",F1,-1.6774954421396586,-2.4177669319826376,-0.9939171930634092,9.999000099990002e-05,0.0038996100389961,True,False
+recall of the other class,"shadow, 13 bands","Focal Tversky - cross entropy, Swin-T + UPerNet 13 bands",recall,0.6346108515135853,-0.8940426622002025,2.06994982532989,,,,False
+recall of the other class,"shadow, 13 bands","Focal Tversky - cross entropy, Swin-T + UPerNet 13 bands",median BOA,0.5059919886452775,0.113569337587684,0.8322939296677351,9.999000099990002e-05,0.0038996100389961,True,True
+recall of the other class,"shadow, 13 bands","Focal Tversky - cross entropy, Swin-T + UPerNet 13 bands",precision,-1.1664229228379526,-2.8276002783535112,0.4108437239164197,0.0087991200879912,0.1671832816718328,False,False
+recall of the other class,"shadow, 13 bands","Focal Tversky - cross entropy, Swin-T + UPerNet 13 bands",F1,-0.3087948406526095,-1.1283996148769215,0.4744899224991993,0.3236676332366763,1.0,False,False
+recall of the other class,"shadow, KappaSet",OCM - Swin,recall,-0.0215574327890522,-0.7455532828768583,0.6734962591722892,,,,True
+recall of the other class,"shadow, KappaSet",OCM - Swin,median BOA,-0.1907816034173635,-0.486747525704175,0.0678924062538661,0.0110988901109889,0.1997800219978002,False,True
+recall of the other class,"shadow, KappaSet",OCM - Swin,precision,-0.3857209893628521,-1.8729407895345596,0.9255249909601696,0.0175982401759824,0.263973602639736,False,False
+recall of the other class,"shadow, KappaSet",OCM - Swin,F1,-0.2876636737531441,-1.4388898029372483,0.6984266928147583,0.1160883911608839,1.0,False,False
+recall of the other class,"shadow, KappaSet","Focal Tversky - cross entropy, regnety 13 bands",recall,0.0099977930115926,-1.033121232977976,0.8422799868301044,,,,False
+recall of the other class,"shadow, KappaSet","Focal Tversky - cross entropy, regnety 13 bands",median BOA,0.3374292649033776,0.1945943692149043,0.509211937827527,9.999000099990002e-05,0.0038996100389961,True,True
+recall of the other class,"shadow, KappaSet","Focal Tversky - cross entropy, regnety 13 bands",precision,0.783828223586795,-0.3393119122904972,1.8846530173491007,9.999000099990002e-05,0.0038996100389961,False,False
+recall of the other class,"shadow, KappaSet","Focal Tversky - cross entropy, regnety 13 bands",F1,0.5774171385955071,-0.1785129506216969,1.2910417573701758,0.0002999700029997,0.0068993100689931,False,False
+recall of the other class,"shadow, KappaSet","Focal Tversky - cross entropy, convnext 13 bands",recall,-0.0465768244911259,-1.2447465148187558,0.9484088292798878,,,,False
+recall of the other class,"shadow, KappaSet","Focal Tversky - cross entropy, convnext 13 bands",median BOA,0.2061759926718309,-0.0470119013196789,0.4165741182510835,0.0190980901909809,0.2673732626737326,False,True
+recall of the other class,"shadow, KappaSet","Focal Tversky - cross entropy, convnext 13 bands",precision,-1.729327606397426,-3.019464744494642,-0.2907974190810568,9.999000099990002e-05,0.0038996100389961,True,False
+recall of the other class,"shadow, KappaSet","Focal Tversky - cross entropy, convnext 13 bands",F1,-1.1471254640126176,-1.9727815788600036,-0.3000890264940732,9.999000099990002e-05,0.0038996100389961,True,False
+recall of the other class,"shadow, KappaSet","Focal Tversky - cross entropy, OCM 13 bands (ensemble)",recall,0.0404522592691307,-1.1601949285642266,0.9766873792104924,,,,False
+recall of the other class,"shadow, KappaSet","Focal Tversky - cross entropy, OCM 13 bands (ensemble)",median BOA,0.3928602110984798,0.1116169496689693,0.6405123335266133,9.999000099990002e-05,0.0038996100389961,True,True
+recall of the other class,"shadow, KappaSet","Focal Tversky - cross entropy, OCM 13 bands (ensemble)",precision,-1.9416372026428024,-3.222150589407752,-0.747341382280283,9.999000099990002e-05,0.0038996100389961,True,False
+recall of the other class,"shadow, KappaSet","Focal Tversky - cross entropy, OCM 13 bands (ensemble)",F1,-1.259119956182616,-2.0957935625674544,-0.5102844804480452,9.999000099990002e-05,0.0038996100389961,True,False
+recall of the other class,"shadow, KappaSet","Focal Tversky - cross entropy, Swin-T + UPerNet 13 bands",recall,0.067610391807392,-1.3084154352236883,1.257676571912031,,,,False
+recall of the other class,"shadow, KappaSet","Focal Tversky - cross entropy, Swin-T + UPerNet 13 bands",median BOA,0.0742213627417101,-0.2164057558187472,0.3304597592637956,0.4103589641035896,1.0,False,True
+recall of the other class,"shadow, KappaSet","Focal Tversky - cross entropy, Swin-T + UPerNet 13 bands",precision,-0.8474097610611366,-2.4410187583579126,0.8149667888764396,0.0011998800119988,0.0251974802519748,False,False
+recall of the other class,"shadow, KappaSet","Focal Tversky - cross entropy, Swin-T + UPerNet 13 bands",F1,-0.5340800729981225,-1.5763558723605804,0.4286719678508872,0.0124987501249875,0.2022797720227977,False,False
+missing recall = 100,"shadow, OmniCloudMask",2.0 - 1.0,recall,-0.5855359782452325,-1.551784496363832,0.3408736968204098,,,,False
+missing recall = 100,"shadow, OmniCloudMask",2.0 - 1.0,median BOA,-0.2002104581762722,-0.5125568327698602,0.0426088014161081,0.0901909809019098,0.7910208979102089,False,True
+missing recall = 100,"shadow, OmniCloudMask",2.0 - 1.0,precision,0.9220301489704495,0.0713795418535337,1.8283153622203927,0.0357964203579642,0.357964203579642,False,False
+missing recall = 100,"shadow, OmniCloudMask",2.0 - 1.0,F1,0.1598404815689775,-0.4901058616224666,0.7955693539610519,0.6255374462553744,1.0,False,True
+missing recall = 100,"shadow, OmniCloudMask",3.0 - 2.0,recall,0.2412773744695613,-1.1228736520680846,1.7544133863956932,,,,False
+missing recall = 100,"shadow, OmniCloudMask",3.0 - 2.0,median BOA,-0.0018298710289457,-0.2885320526294453,0.2740002402573225,1.0,1.0,False,True
+missing recall = 100,"shadow, OmniCloudMask",3.0 - 2.0,precision,3.005637508845439,1.8689182744631336,4.109062770439199,9.999000099990002e-05,0.0038996100389961,True,False
+missing recall = 100,"shadow, OmniCloudMask",3.0 - 2.0,F1,1.5721788099253473,0.694219154582241,2.5304203607461764,0.0002999700029997,0.0065993400659934,True,False
+missing recall = 100,"shadow, OmniCloudMask",4.0 - 3.0,recall,0.8997101316424505,0.220394629242999,1.5978628029604736,,,,False
+missing recall = 100,"shadow, OmniCloudMask",4.0 - 3.0,median BOA,0.2987099344025097,0.0018228023139812,0.5331871473979315,0.0204979502049795,0.245975402459754,False,True
+missing recall = 100,"shadow, OmniCloudMask",4.0 - 3.0,precision,-0.0518453959501243,-0.959433537520902,1.0086870344411345,0.9252074792520748,1.0,False,False
+missing recall = 100,"shadow, OmniCloudMask",4.0 - 3.0,F1,0.4471408623452646,-0.0593138285341122,0.9714174351345186,0.0878912108789121,0.7910208979102089,False,True
+missing recall = 100,"shadow, 13 bands",OCM - Swin,recall,-0.3503439144399749,-1.5310311893344906,0.7660117513485728,,,,False
+missing recall = 100,"shadow, 13 bands",OCM - Swin,median BOA,0.2634164567048316,-0.0404295946006484,0.5831426086856004,0.0090990900909909,0.1495850414958504,False,True
+missing recall = 100,"shadow, 13 bands",OCM - Swin,precision,1.022836983005874,-0.1972512334436618,2.2429974242731703,0.0053994600539946,0.0971902809719028,False,False
+missing recall = 100,"shadow, 13 bands",OCM - Swin,F1,0.3428233984347884,-0.3999211727410348,1.0726811885041203,0.2025797420257974,1.0,False,False
+missing recall = 100,"shadow, 13 bands","Focal Tversky - cross entropy, regnety 13 bands",recall,-0.2786078124853759,-1.5350300376690016,0.9468612948120132,,,,False
+missing recall = 100,"shadow, 13 bands","Focal Tversky - cross entropy, regnety 13 bands",median BOA,0.5279843087006242,0.22899095292717,0.8803649559703295,9.999000099990002e-05,0.0038996100389961,True,True
+missing recall = 100,"shadow, 13 bands","Focal Tversky - cross entropy, regnety 13 bands",precision,-0.8604180027880375,-2.210196098122746,0.5065399941368611,0.0118988101189881,0.1784821517848215,False,False
+missing recall = 100,"shadow, 13 bands","Focal Tversky - cross entropy, regnety 13 bands",F1,-0.5822859961383386,-1.246528775837388,0.0502699745090619,0.0237976202379762,0.2617738226177382,False,False
+missing recall = 100,"shadow, 13 bands","Focal Tversky - cross entropy, convnext 13 bands",recall,-0.9033257063611728,-2.0673868567921407,0.2225252191039786,,,,False
+missing recall = 100,"shadow, 13 bands","Focal Tversky - cross entropy, convnext 13 bands",median BOA,0.3903347069482947,0.1040213445721491,0.6314760324575242,9.999000099990002e-05,0.0038996100389961,True,True
+missing recall = 100,"shadow, 13 bands","Focal Tversky - cross entropy, convnext 13 bands",precision,-1.96366487531877,-3.059740275591006,-0.887705539833215,9.999000099990002e-05,0.0038996100389961,True,False
+missing recall = 100,"shadow, 13 bands","Focal Tversky - cross entropy, convnext 13 bands",F1,-1.466464674038292,-2.220690771155163,-0.7237927005608349,9.999000099990002e-05,0.0038996100389961,True,False
+missing recall = 100,"shadow, 13 bands","Focal Tversky - cross entropy, OCM 13 bands (ensemble)",recall,-0.8002191766999971,-2.097141755005948,0.3470847721752131,,,,False
+missing recall = 100,"shadow, 13 bands","Focal Tversky - cross entropy, OCM 13 bands (ensemble)",median BOA,0.6736843897255653,0.411808249665718,0.898628963760668,9.999000099990002e-05,0.0038996100389961,True,True
+missing recall = 100,"shadow, 13 bands","Focal Tversky - cross entropy, OCM 13 bands (ensemble)",precision,-2.536071295977777,-3.74432195306076,-1.2768159389275,9.999000099990002e-05,0.0038996100389961,True,False
+missing recall = 100,"shadow, 13 bands","Focal Tversky - cross entropy, OCM 13 bands (ensemble)",F1,-1.6774954421396586,-2.4177669319826376,-0.9939171930634092,9.999000099990002e-05,0.0038996100389961,True,False
+missing recall = 100,"shadow, 13 bands","Focal Tversky - cross entropy, Swin-T + UPerNet 13 bands",recall,0.6346108515135853,-0.8940426622002025,2.06994982532989,,,,False
+missing recall = 100,"shadow, 13 bands","Focal Tversky - cross entropy, Swin-T + UPerNet 13 bands",median BOA,0.4440277801785584,0.0499971985503418,0.8275906103462102,9.999000099990002e-05,0.0038996100389961,True,True
+missing recall = 100,"shadow, 13 bands","Focal Tversky - cross entropy, Swin-T + UPerNet 13 bands",precision,-1.1664229228379526,-2.8276002783535112,0.4108437239164197,0.0087991200879912,0.1495850414958504,False,False
+missing recall = 100,"shadow, 13 bands","Focal Tversky - cross entropy, Swin-T + UPerNet 13 bands",F1,-0.3087948406526095,-1.1283996148769215,0.4744899224991993,0.3236676332366763,1.0,False,False
+missing recall = 100,"shadow, KappaSet",OCM - Swin,recall,-0.0215574327890522,-0.7455532828768583,0.6734962591722892,,,,True
+missing recall = 100,"shadow, KappaSet",OCM - Swin,median BOA,-0.0318227631101564,-0.2765674986662336,0.1976822237039812,0.7323267673232676,1.0,False,True
+missing recall = 100,"shadow, KappaSet",OCM - Swin,precision,-0.3857209893628521,-1.8729407895345596,0.9255249909601696,0.0175982401759824,0.2287771222877712,False,False
+missing recall = 100,"shadow, KappaSet",OCM - Swin,F1,-0.2876636737531441,-1.4388898029372483,0.6984266928147583,0.1160883911608839,0.8126187381261875,False,False
+missing recall = 100,"shadow, KappaSet","Focal Tversky - cross entropy, regnety 13 bands",recall,0.0099977930115926,-1.033121232977976,0.8422799868301044,,,,False
+missing recall = 100,"shadow, KappaSet","Focal Tversky - cross entropy, regnety 13 bands",median BOA,0.3379790869387733,0.207797325326036,0.473052050729058,9.999000099990002e-05,0.0038996100389961,True,True
+missing recall = 100,"shadow, KappaSet","Focal Tversky - cross entropy, regnety 13 bands",precision,0.783828223586795,-0.3393119122904972,1.8846530173491007,9.999000099990002e-05,0.0038996100389961,False,False
+missing recall = 100,"shadow, KappaSet","Focal Tversky - cross entropy, regnety 13 bands",F1,0.5774171385955071,-0.1785129506216969,1.2910417573701758,0.0002999700029997,0.0065993400659934,False,False
+missing recall = 100,"shadow, KappaSet","Focal Tversky - cross entropy, convnext 13 bands",recall,-0.0465768244911259,-1.2447465148187558,0.9484088292798878,,,,False
+missing recall = 100,"shadow, KappaSet","Focal Tversky - cross entropy, convnext 13 bands",median BOA,0.1884281054974366,-0.0155358135236234,0.3781479766729724,9.999000099990002e-05,0.0038996100389961,False,True
+missing recall = 100,"shadow, KappaSet","Focal Tversky - cross entropy, convnext 13 bands",precision,-1.729327606397426,-3.019464744494642,-0.2907974190810568,9.999000099990002e-05,0.0038996100389961,True,False
+missing recall = 100,"shadow, KappaSet","Focal Tversky - cross entropy, convnext 13 bands",F1,-1.1471254640126176,-1.9727815788600036,-0.3000890264940732,9.999000099990002e-05,0.0038996100389961,True,False
+missing recall = 100,"shadow, KappaSet","Focal Tversky - cross entropy, OCM 13 bands (ensemble)",recall,0.0404522592691307,-1.1601949285642266,0.9766873792104924,,,,False
+missing recall = 100,"shadow, KappaSet","Focal Tversky - cross entropy, OCM 13 bands (ensemble)",median BOA,0.3547588044762335,0.1479649373749115,0.5711820098650662,9.999000099990002e-05,0.0038996100389961,True,True
+missing recall = 100,"shadow, KappaSet","Focal Tversky - cross entropy, OCM 13 bands (ensemble)",precision,-1.9416372026428024,-3.222150589407752,-0.747341382280283,9.999000099990002e-05,0.0038996100389961,True,False
+missing recall = 100,"shadow, KappaSet","Focal Tversky - cross entropy, OCM 13 bands (ensemble)",F1,-1.259119956182616,-2.0957935625674544,-0.5102844804480452,9.999000099990002e-05,0.0038996100389961,True,False
+missing recall = 100,"shadow, KappaSet","Focal Tversky - cross entropy, Swin-T + UPerNet 13 bands",recall,0.067610391807392,-1.3084154352236883,1.257676571912031,,,,False
+missing recall = 100,"shadow, KappaSet","Focal Tversky - cross entropy, Swin-T + UPerNet 13 bands",median BOA,0.1885735043786098,-0.0422392027132527,0.3980897735962372,0.000999900009999,0.01999800019998,False,True
+missing recall = 100,"shadow, KappaSet","Focal Tversky - cross entropy, Swin-T + UPerNet 13 bands",precision,-0.8474097610611366,-2.4410187583579126,0.8149667888764396,0.0011998800119988,0.0227977202279772,False,False
+missing recall = 100,"shadow, KappaSet","Focal Tversky - cross entropy, Swin-T + UPerNet 13 bands",F1,-0.5340800729981225,-1.5763558723605804,0.4286719678508872,0.0124987501249875,0.1784821517848215,False,False
+missing recall = 0,"shadow, OmniCloudMask",2.0 - 1.0,recall,-0.5855359782452325,-1.551784496363832,0.3408736968204098,,,,False
+missing recall = 0,"shadow, OmniCloudMask",2.0 - 1.0,median BOA,-0.7254453045769935,-1.416558741737579,0.1844469745632864,0.0804919508049195,1.0,False,False
+missing recall = 0,"shadow, OmniCloudMask",2.0 - 1.0,precision,0.9220301489704495,0.0713795418535337,1.8283153622203927,0.0357964203579642,0.5727427257274272,False,False
+missing recall = 0,"shadow, OmniCloudMask",2.0 - 1.0,F1,0.1598404815689775,-0.4901058616224666,0.7955693539610519,0.6255374462553744,1.0,False,True
+missing recall = 0,"shadow, OmniCloudMask",3.0 - 2.0,recall,0.2412773744695613,-1.1228736520680846,1.7544133863956932,,,,False
+missing recall = 0,"shadow, OmniCloudMask",3.0 - 2.0,median BOA,-1.274536805738478,-2.186116534399332,-0.4045048872433625,0.0010998900109989,0.0274972502749725,True,False
+missing recall = 0,"shadow, OmniCloudMask",3.0 - 2.0,precision,3.005637508845439,1.8689182744631336,4.109062770439199,9.999000099990002e-05,0.0038996100389961,True,False
+missing recall = 0,"shadow, OmniCloudMask",3.0 - 2.0,F1,1.5721788099253473,0.694219154582241,2.5304203607461764,0.0002999700029997,0.0080991900809919,True,False
+missing recall = 0,"shadow, OmniCloudMask",4.0 - 3.0,recall,0.8997101316424505,0.220394629242999,1.5978628029604736,,,,False
+missing recall = 0,"shadow, OmniCloudMask",4.0 - 3.0,median BOA,1.3189505119351992,0.6093036251502753,2.222397748176661,9.999000099990002e-05,0.0038996100389961,True,False
+missing recall = 0,"shadow, OmniCloudMask",4.0 - 3.0,precision,-0.0518453959501243,-0.959433537520902,1.0086870344411345,0.9252074792520748,1.0,False,False
+missing recall = 0,"shadow, OmniCloudMask",4.0 - 3.0,F1,0.4471408623452646,-0.0593138285341122,0.9714174351345186,0.0878912108789121,1.0,False,True
+missing recall = 0,"shadow, 13 bands",OCM - Swin,recall,-0.3503439144399749,-1.5310311893344906,0.7660117513485728,,,,False
+missing recall = 0,"shadow, 13 bands",OCM - Swin,median BOA,-0.4347023148853566,-1.2934301033147135,0.4817625481570068,0.1391860813918608,1.0,False,False
+missing recall = 0,"shadow, 13 bands",OCM - Swin,precision,1.022836983005874,-0.1972512334436618,2.2429974242731703,0.0053994600539946,0.1241875812418758,False,False
+missing recall = 0,"shadow, 13 bands",OCM - Swin,F1,0.3428233984347884,-0.3999211727410348,1.0726811885041203,0.2025797420257974,1.0,False,False
+missing recall = 0,"shadow, 13 bands","Focal Tversky - cross entropy, regnety 13 bands",recall,-0.2786078124853759,-1.5350300376690016,0.9468612948120132,,,,False
+missing recall = 0,"shadow, 13 bands","Focal Tversky - cross entropy, regnety 13 bands",median BOA,-0.0302303708104716,-0.9003101750723644,0.8401664739749537,0.8727127287271272,1.0,False,True
+missing recall = 0,"shadow, 13 bands","Focal Tversky - cross entropy, regnety 13 bands",precision,-0.8604180027880375,-2.210196098122746,0.5065399941368611,0.0118988101189881,0.2498750124987501,False,False
+missing recall = 0,"shadow, 13 bands","Focal Tversky - cross entropy, regnety 13 bands",F1,-0.5822859961383386,-1.246528775837388,0.0502699745090619,0.0237976202379762,0.4045595440455954,False,False
+missing recall = 0,"shadow, 13 bands","Focal Tversky - cross entropy, convnext 13 bands",recall,-0.9033257063611728,-2.0673868567921407,0.2225252191039786,,,,False
+missing recall = 0,"shadow, 13 bands","Focal Tversky - cross entropy, convnext 13 bands",median BOA,-0.5921132352622038,-1.793700754432885,0.2857019125620915,0.016998300169983,0.322967703229677,False,False
+missing recall = 0,"shadow, 13 bands","Focal Tversky - cross entropy, convnext 13 bands",precision,-1.96366487531877,-3.059740275591006,-0.887705539833215,9.999000099990002e-05,0.0038996100389961,True,False
+missing recall = 0,"shadow, 13 bands","Focal Tversky - cross entropy, convnext 13 bands",F1,-1.466464674038292,-2.220690771155163,-0.7237927005608349,9.999000099990002e-05,0.0038996100389961,True,False
+missing recall = 0,"shadow, 13 bands","Focal Tversky - cross entropy, OCM 13 bands (ensemble)",recall,-0.8002191766999971,-2.097141755005948,0.3470847721752131,,,,False
+missing recall = 0,"shadow, 13 bands","Focal Tversky - cross entropy, OCM 13 bands (ensemble)",median BOA,-0.3453081341316419,-1.4696327677551608,0.5623414275842253,0.2055794420557944,1.0,False,False
+missing recall = 0,"shadow, 13 bands","Focal Tversky - cross entropy, OCM 13 bands (ensemble)",precision,-2.536071295977777,-3.74432195306076,-1.2768159389275,9.999000099990002e-05,0.0038996100389961,True,False
+missing recall = 0,"shadow, 13 bands","Focal Tversky - cross entropy, OCM 13 bands (ensemble)",F1,-1.6774954421396586,-2.4177669319826376,-0.9939171930634092,9.999000099990002e-05,0.0038996100389961,True,False
+missing recall = 0,"shadow, 13 bands","Focal Tversky - cross entropy, Swin-T + UPerNet 13 bands",recall,0.6346108515135853,-0.8940426622002025,2.06994982532989,,,,False
+missing recall = 0,"shadow, 13 bands","Focal Tversky - cross entropy, Swin-T + UPerNet 13 bands",median BOA,0.3185687124179708,-0.6889966077544204,1.1808677358283943,0.1587841215878412,1.0,False,False
+missing recall = 0,"shadow, 13 bands","Focal Tversky - cross entropy, Swin-T + UPerNet 13 bands",precision,-1.1664229228379526,-2.8276002783535112,0.4108437239164197,0.0087991200879912,0.1935806419358064,False,False
+missing recall = 0,"shadow, 13 bands","Focal Tversky - cross entropy, Swin-T + UPerNet 13 bands",F1,-0.3087948406526095,-1.1283996148769215,0.4744899224991993,0.3236676332366763,1.0,False,False
+missing recall = 0,"shadow, KappaSet",OCM - Swin,recall,-0.0215574327890522,-0.7455532828768583,0.6734962591722892,,,,True
+missing recall = 0,"shadow, KappaSet",OCM - Swin,median BOA,1.6350132190311155,-0.5177583074685348,3.447403781596132,0.0402959704029597,0.6044395560443955,False,False
+missing recall = 0,"shadow, KappaSet",OCM - Swin,precision,-0.3857209893628521,-1.8729407895345596,0.9255249909601696,0.0175982401759824,0.322967703229677,False,False
+missing recall = 0,"shadow, KappaSet",OCM - Swin,F1,-0.2876636737531441,-1.4388898029372483,0.6984266928147583,0.1160883911608839,1.0,False,False
+missing recall = 0,"shadow, KappaSet","Focal Tversky - cross entropy, regnety 13 bands",recall,0.0099977930115926,-1.033121232977976,0.8422799868301044,,,,False
+missing recall = 0,"shadow, KappaSet","Focal Tversky - cross entropy, regnety 13 bands",median BOA,0.3199614153760848,-1.219463671941368,1.6524810751113417,0.5311468853114688,1.0,False,False
+missing recall = 0,"shadow, KappaSet","Focal Tversky - cross entropy, regnety 13 bands",precision,0.783828223586795,-0.3393119122904972,1.8846530173491007,9.999000099990002e-05,0.0038996100389961,False,False
+missing recall = 0,"shadow, KappaSet","Focal Tversky - cross entropy, regnety 13 bands",F1,0.5774171385955071,-0.1785129506216969,1.2910417573701758,0.0002999700029997,0.0080991900809919,False,False
+missing recall = 0,"shadow, KappaSet","Focal Tversky - cross entropy, convnext 13 bands",recall,-0.0465768244911259,-1.2447465148187558,0.9484088292798878,,,,False
+missing recall = 0,"shadow, KappaSet","Focal Tversky - cross entropy, convnext 13 bands",median BOA,-0.6820769613218403,-1.8708951298861811,0.8015605355342836,0.2054794520547945,1.0,False,False
+missing recall = 0,"shadow, KappaSet","Focal Tversky - cross entropy, convnext 13 bands",precision,-1.729327606397426,-3.019464744494642,-0.2907974190810568,9.999000099990002e-05,0.0038996100389961,True,False
+missing recall = 0,"shadow, KappaSet","Focal Tversky - cross entropy, convnext 13 bands",F1,-1.1471254640126176,-1.9727815788600036,-0.3000890264940732,9.999000099990002e-05,0.0038996100389961,True,False
+missing recall = 0,"shadow, KappaSet","Focal Tversky - cross entropy, OCM 13 bands (ensemble)",recall,0.0404522592691307,-1.1601949285642266,0.9766873792104924,,,,False
+missing recall = 0,"shadow, KappaSet","Focal Tversky - cross entropy, OCM 13 bands (ensemble)",median BOA,-2.567045117411737,-4.038005871278509,0.0358715198174971,9.999000099990002e-05,0.0038996100389961,False,False
+missing recall = 0,"shadow, KappaSet","Focal Tversky - cross entropy, OCM 13 bands (ensemble)",precision,-1.9416372026428024,-3.222150589407752,-0.747341382280283,9.999000099990002e-05,0.0038996100389961,True,False
+missing recall = 0,"shadow, KappaSet","Focal Tversky - cross entropy, OCM 13 bands (ensemble)",F1,-1.259119956182616,-2.0957935625674544,-0.5102844804480452,9.999000099990002e-05,0.0038996100389961,True,False
+missing recall = 0,"shadow, KappaSet","Focal Tversky - cross entropy, Swin-T + UPerNet 13 bands",recall,0.067610391807392,-1.3084154352236883,1.257676571912031,,,,False
+missing recall = 0,"shadow, KappaSet","Focal Tversky - cross entropy, Swin-T + UPerNet 13 bands",median BOA,-0.5982656674822024,-2.1392381255995483,2.024500330674154,0.3515648435156484,1.0,False,False
+missing recall = 0,"shadow, KappaSet","Focal Tversky - cross entropy, Swin-T + UPerNet 13 bands",precision,-0.8474097610611366,-2.4410187583579126,0.8149667888764396,0.0011998800119988,0.0287971202879712,False,False
+missing recall = 0,"shadow, KappaSet","Focal Tversky - cross entropy, Swin-T + UPerNet 13 bands",F1,-0.5340800729981225,-1.5763558723605804,0.4286719678508872,0.0124987501249875,0.24997500249975,False,False
