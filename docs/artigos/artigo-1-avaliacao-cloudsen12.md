@@ -1,10 +1,10 @@
 # Artigo 1: o preço de uma sombra perdida
 
-Revisão de 27/12/2026, com intervalos e testes (E18) e o dobro de épocas (E19). Uma contribuição central, e o resto a sustenta
+Revisão de 28/12/2026, com as leituras de Bice 2021, Choi 2026 e Nordström 2025. Uma contribuição central, e o resto a sustenta
 `[SUGESTÃO DE IA: foco a avaliar pelo autor e pelo orientador]`. Comparação com a literatura:
 [o que já foi publicado](../literatura/novidade-artigo-1.md).
 
-**Veredito:** pronto com pendências. Os experimentos que o argumento exige estão feitos, inclusive o dobro de épocas. Faltam as leituras do item 1 e a
+**Veredito:** pronto com pendências. Os experimentos que o argumento exige estão feitos, inclusive o dobro de épocas. Faltam uma leitura (item 1) e a
 conversa com o orientador.
 
 **Contribuição, em uma frase:** em sombra de nuvem, a métrica-padrão do CloudSEN12 (BOA mediano) erra nos dois sentidos: paga por prever
@@ -16,6 +16,7 @@ sombra demais, porque a sombra é rara, e não mostra ganho de precisão quando 
    intervalo de 95% do ganho desce de 2,9. No KappaSet o ganho é menor, 0,9 a 1,7, com a mesma perda de precisão (E14, E18).
 2. **Por quê.** A raridade da classe explica a direção. Em nuvem, que não é rara, a mesma constante não rende nada: −0,06 a +0,07, com
    intervalos dentro de ±0,25. O melhor viés cai da classe rara para a comum, como previsto antes de rodar (E15, E16, E18).
+   A ligação entre raridade e limiar já era conhecida com Dice (Bice 2021); aqui o novo é o controle e o preço em precisão.
 3. **Ela não mostra ganho de precisão.** Na mesma revocação, o OmniCloudMask 3.0 tem 3,0 pontos a mais de precisão que o 2.0 (mesmas redes,
    mais dados), e o BOA mediano deles difere em menos de 1 ponto. Exemplo secundário: com 30 épocas, a Focal Tversky no OCM tem 2,5 a
    menos de precisão e BOA mediano maior, nos dois conjuntos. Com 60, a perda de precisão encolhe e o BOA maior fica (E13, E16, E18, E19).
@@ -77,7 +78,7 @@ O título anterior ("Operating points, not architectures") prometia demais: test
 
 | # | O quê | Que crítica responde | Custo |
 |---|---|---|---|
-| 1 | Ler na íntegra: Nordström 2025, Choi 2026, Cal e Tiscornia 2026, Bice 2021. Conferir no código do CloudSEN12 se o BOA de sombra também ignora patches sem sombra | A contribuição pode encolher | Leitura |
+| 1 | Ler na íntegra Cal e Tiscornia 2026, o mais próximo (Nordström 2025, Choi 2026 e Bice 2021 lidos em 28/12/2026). Conferir no código do CloudSEN12 se o BOA de sombra também ignora patches sem sombra | A contribuição pode encolher | Leitura |
 | 2 | **Uma segunda perda, a Dice** `[SUGESTÃO DE IA]`, a que o CloudS2Mask usa | "Só testaram uma perda" | 15 treinos e a busca de LR; opcional |
 | 3 | **PixBox S2** | "Como isso se compara ao OCM publicado?" | Só inferência; opcional, ainda menos necessário depois do E16 |
 
@@ -126,7 +127,9 @@ Tabela completa em [novidade-artigo-1.md](../literatura/novidade-artigo-1.md). E
 
 - **Já é conhecido e será citado como ponto de partida, não como achado:**
   - limiar e perda se confundem: [Nordström 2025](https://doi.org/10.1109/CVPR52734.2025.01939) em segmentação médica e
-    [Choi 2026](https://openreview.net/forum?id=0Rtj4OqLxf) em raio X, com 10 perdas e 3 seeds;
+    [Choi 2026](https://openreview.net/forum?id=0Rtj4OqLxf) em raio X, com 10 perdas e 3 seeds.
+    Choi também compara com o limiar ajustado na validação e com a revocação igualada, então esse desenho não é novo;
+  - o limiar ótimo cresce com a frequência da classe: [Bice 2021](https://doi.org/10.1002/acm2.13331), com Dice, em 10 estruturas anatômicas;
   - o ótimo do erro balanceado é um viés constante: [Menon 2021](https://arxiv.org/abs/2007.07314);
   - a acurácia balanceada esconde falsos positivos em classe rara: [Reinke 2024](https://doi.org/10.1038/s41592-023-02150-0);
   - ajustar limiar de produtos de nuvem no CloudSEN12: [Cal e Tiscornia 2026](https://doi.org/10.1080/01431161.2026.2747320),
@@ -157,8 +160,9 @@ Função: o leitor entende que um BOA maior em sombra pode não ser um modelo me
 
 - P1: sombra é a classe mais rara e mais difícil, e é onde os modelos mais diferem `[FONTE: CMIX, Skakun 2022, não lido na íntegra]` `[AUTOR: E07]`.
 - P2: o avanço em sombra é medido em BOA mediano, adotado por equilibrar os dois erros `[FONTE: Aybar 2022; Wright 2024]`.
-- P3: mas acurácia balanceada e classe rara não equilibram: a teoria diz que o ótimo é prever a classe rara a mais `[FONTE: Menon 2021; Reinke 2024]`. Quanto isso pesa
-  num benchmark de nuvem não foi medido `[A VERIFICAR: leituras do item 1]`.
+- P3: mas acurácia balanceada e classe rara não equilibram: a teoria diz que o ótimo é prever a classe rara a mais `[FONTE: Menon 2021; Reinke 2024]`, e em segmentação médica o
+  limiar ótimo já foi ligado à raridade `[FONTE: Bice 2021]`. Quanto isso pesa
+  num benchmark de nuvem não foi medido `[A VERIFICAR: Cal e Tiscornia 2026]`.
 - P4: portanto, perguntamos o que o BOA de sombra chama de melhora e o que ele deixa de ver. Contribuição, os três
   resultados e o recurso aberto (contagens por patch e por viés).
 
@@ -197,7 +201,8 @@ Função: mostrar o que a métrica paga, por que paga e o que ela deixa de ver.
 - P3: e isso não é particularidade das nossas redes: nas quatro versões do OmniCloudMask o viés rende 3,5 a 4,5 e tira 17 a 23 de
   precisão, e nenhum intervalo do ganho desce de 2,9 `[AUTOR: E16, E18]`. Figura 1: BOA, F1 e precisão contra o viés, nossas redes e as publicadas.
 - P4: a causa é a raridade, porque em nuvem o mesmo viés não rende nada (intervalos dentro de ±0,25; sombra menos nuvem, no
-  OCM, +3,72 [3,14; 4,35]) e o melhor viés cai da classe rara para a comum. Mas em sombra ele varia menos do que a conta prevê
+  OCM, +3,72 [3,14; 4,35]) e o melhor viés cai da classe rara para a comum. O sentido concorda com o que Bice 2021 viu
+  com Dice. Mas em sombra ele varia menos do que a conta prevê
   `[AUTOR: E16, E18]`. Figura 2: `vies-previsto-e-melhor.png`.
 - P5: portanto, comparar modelos como treinados mistura separação e ponto de operação. O OCM vence o Swin com entropia cruzada (+0,78 por
   ROI) e, na mesma revocação, a vantagem some (0,00 [−0,49; 0,48]) `[AUTOR: E07, E13]`.
@@ -216,7 +221,8 @@ Função: mostrar o que a métrica paga, por que paga e o que ela deixa de ver.
 ### 5. Discussão (cerca de 1.000 palavras)
 - P1: três recomendações, uma por resultado `[SUGESTÃO DE IA]`:
   - relatar precisão e revocação de sombra junto do BOA, contando os patches sem sombra;
-  - comparar modelos pela precisão na mesma revocação, com várias seeds;
+  - comparar modelos pela precisão na mesma revocação, com várias seeds (Choi 2026 já iguala a revocação para
+    comparar perdas em raio X, em F1 e falsos positivos);
   - declarar a perda e o ponto de operação.
 - P2: quando o BOA é a métrica certa: se perder sombra custa muito mais que descartar pixel limpo. O preço de 7 para 1 precisa ser uma
   escolha, não um acidente da raridade `[SUGESTÃO DE IA]`.
@@ -231,6 +237,7 @@ Função: mostrar o que a métrica paga, por que paga e o que ela deixa de ver.
   - parte dos dados do OmniCloudMask não tem índice público, então a sobreposição com o teste só foi conferida no scribble, no 2k e no
     KappaSet (E17);
   - a revocação igualada é a agregada, e o BOA mediano lê a de cada patch;
+  - o ruído no rótulo também afasta as perdas (Nordström 2025), a sombra tem borda ambígua, e isso não foi medido;
   - 5 seeds subestimam a variação entre treinos, e cada versão publicada é um modelo só;
   - a conclusão sobre a perda depende do orçamento: a Focal Tversky estava subtreinada com 30 épocas (E19).
 
@@ -243,7 +250,7 @@ Função: mostrar o que a métrica paga, por que paga e o que ela deixa de ver.
 
 **"Isso já se sabe: limiar troca precisão por revocação, e acurácia balanceada engana com classe rara."**
 
-Resposta: sim, e o artigo cita quem mostrou. O que não encontramos medido é o tamanho disso no benchmark que a área usa: 3,7 a 4,2 pontos de BOA
+Resposta: sim, e o artigo cita quem mostrou (Menon 2021, Bice 2021, Reinke 2024, Nordström 2025, Choi 2026). O que não encontramos medido é o tamanho disso no benchmark que a área usa: 3,7 a 4,2 pontos de BOA
 mediano, mais que qualquer diferença de rede ou de perda que testamos. Entra na introdução (P3) e na discussão (P1). Se um parecerista
 achar que isso é só aplicar um resultado conhecido, a defesa é o resultado 3: a métrica também esconde 3 pontos de precisão entre duas versões
 publicadas, com as mesmas redes.
@@ -300,7 +307,7 @@ nesse passo que a precisão sobe. Vizinhos do teste explicam pouco: 5 dos 975 pa
 | Critério | Situação | O que fazer |
 |---|---|---|
 | Encaixe | Pendente | O JSTARS publica trabalho aplicado de sensoriamento remoto; conferir com o orientador |
-| Contribuição | Pendente | Busca feita em 25/12/2026, sem trabalho igual; ler na íntegra os quatro do item 1 |
+| Contribuição | Pendente | Busca feita em 25/12/2026, sem trabalho igual; três dos quatro trabalhos próximos lidos, e nenhum trata do BOA; falta Cal e Tiscornia 2026 |
 | Evidência | Pendente | Experimentos obrigatórios feitos, com intervalos, testes e o dobro de épocas (E16, E18, E19); falta o item 1 |
 | Viabilidade | OK | Nada obrigatório exige treino novo |
 | Ética e direitos | Pendente | CloudSEN12+ CC BY; KappaSet CC BY 4.0; licença do PixBox; pesos V1 do OCM não comerciais (só citar) `[A VERIFICAR]` |
@@ -326,7 +333,7 @@ Uso de IA a declarar:
 ## 7. Antes de escrever (ordem)
 
 1. Mostrar a frase da contribuição ao orientador e confirmar o veículo e o acordo CAPES–IEEE.
-2. Ler as quatro referências do item 1.
+2. Ler Cal e Tiscornia 2026.
 3. Escrever.
 
 ---
@@ -341,8 +348,8 @@ Uso de IA a declarar:
 ---
 
 ## Fontes
-- Nordström, M.; Maki, A.; Hult, H. (2025). The impact label noise and choice of threshold has on cross-entropy and soft-Dice in image segmentation. CVPR 2025, 20820–20829. https://doi.org/10.1109/CVPR52734.2025.01939 (só o resumo)
-- Choi, S. et al. (2026). Hardly better than binary cross-entropy: imbalance-aware losses under tuned thresholds in long-tailed chest X-ray classification. ML4H 2026, Findings. https://openreview.net/forum?id=0Rtj4OqLxf (lido em trechos)
+- Nordström, M.; Maki, A.; Hult, H. (2025). The impact label noise and choice of threshold has on cross-entropy and soft-Dice in image segmentation. CVPR 2025, 20820–20829. https://doi.org/10.1109/CVPR52734.2025.01939 (lido na íntegra, sem o suplemento)
+- Choi, S. et al. (2026). Hardly better than binary cross-entropy: imbalance-aware losses under tuned thresholds in long-tailed chest X-ray classification. ML4H 2026, Findings. https://openreview.net/forum?id=0Rtj4OqLxf (lido na íntegra)
 - Menon, A. K. et al. (2021). Long-tail learning via logit adjustment. ICLR 2021. https://arxiv.org/abs/2007.07314 (seções 2 a 4)
 - Cal, A.; Tiscornia, G. (2026). Beyond the SCL. International Journal of Remote Sensing. https://doi.org/10.1080/01431161.2026.2747320 (só o resumo)
 - Fugihara, F. et al. (2026). Assessing the impact of threshold on cloud masking algorithms for downstream tasks. ICLR 2026, workshop ML4RS. https://openreview.net/forum?id=0X7yZncUk6 (lido em trechos)
@@ -351,7 +358,7 @@ Uso de IA a declarar:
 - Farhadpour, S.; Warner, T. A.; Maxwell, A. E. (2024). Remote Sensing 16(3), 533. https://doi.org/10.3390/rs16030533
 - Garg, S. et al. (2023). Cross modal distillation for flood extent mapping. arXiv 2302.08180. https://arxiv.org/abs/2302.08180 (preprint, seção 5.2)
 - Nordström, M.; Hult, H.; Maki, A. (2023). Marginal thresholding in noisy image segmentation. arXiv 2304.04116. https://doi.org/10.48550/arXiv.2304.04116 (preprint)
-- Bice, N. et al. (2021). A sensitivity analysis of probability maps in deep-learning-based anatomical segmentation. J Appl Clin Med Phys 22(8), 105–119. https://doi.org/10.1002/acm2.13331 (não lido na íntegra)
+- Bice, N. et al. (2021). A sensitivity analysis of probability maps in deep-learning-based anatomical segmentation. J Appl Clin Med Phys 22(8), 105–119. https://doi.org/10.1002/acm2.13331 (lido na íntegra)
 - Mohajerani, S.; Saeedi, P. (2021). Cloud and cloud shadow segmentation for remote sensing imagery via filtered Jaccard loss function and parametric augmentation. IEEE JSTARS. https://doi.org/10.1109/JSTARS.2021.3070786 (não lido na íntegra)
 - CLiSA (2023). arXiv 2311.17475. https://doi.org/10.48550/arXiv.2311.17475 (preprint, não lido na íntegra)
 - Marsocci, V. et al. (2024). PANGAEA: a global and inclusive benchmark for geospatial foundation models. arXiv 2412.04204. https://doi.org/10.48550/arXiv.2412.04204 (preprint, não lido na íntegra)

@@ -1,6 +1,6 @@
 # O que já foi publicado perto do artigo 1
 
-Busca de 25/12/2026 em OpenAlex, SciSpace, Lacuna e web. Pergunta: alguém já mostrou que as diferenças de sombra entre modelos de
+Busca de 25/12/2026 em OpenAlex, SciSpace, Lacuna e web; leituras completas de 28/12/2026. Pergunta: alguém já mostrou que as diferenças de sombra entre modelos de
 nuvem são diferenças de ponto de operação, e que o BOA premia isso? **Não encontrei.** Isso não prova ineditismo. As peças
 separadas já existem, e o artigo precisa citá-las.
 
@@ -8,9 +8,9 @@ separadas já existem, e o artigo precisa citá-las.
 
 | Trabalho | O que já mostrou | O que não fez |
 |---|---|---|
-| [Choi et al., ML4H 2026](https://openreview.net/forum?id=0Rtj4OqLxf) (lido em trechos) | Em raio X de tórax, a vantagem de F1 de 10 perdas para desbalanceamento sobre a entropia cruzada cai de até 9,11 pontos para 1,21 quando o limiar é ajustado na validação; 3 seeds | Classificação de imagem, um modelo só; não compara arquiteturas nem trata de acurácia balanceada |
-| [Nordström et al., CVPR 2025](https://doi.org/10.1109/CVPR52734.2025.01939) (lido só o resumo; [preprint de 2023 lido na íntegra](fichas/nordstrom-2023-limiar-marginal.md)) | A entropia cruzada com o limiar certo recupera a solução da soft-Dice | Imagem médica; não trata de ranking entre redes nem da métrica do benchmark |
-| [Bice et al., 2021](https://doi.org/10.1002/acm2.13331) (não lido na íntegra) | O limiar de 0,5 costuma ser ruim com classe rara | Idem |
+| [Choi et al., ML4H 2026](https://openreview.net/forum?id=0Rtj4OqLxf) ([lido na íntegra](fichas/choi-2026-perdas-com-limiar-ajustado.md)) | Em raio X de tórax, a maior vantagem de F1 de 10 perdas para desbalanceamento sobre a entropia cruzada cai de 9,11 para 1,21 ponto com o limiar ajustado na validação. 3 seeds, bootstrap por paciente, e uma comparação com revocação igualada | Classificação de imagem, uma rede; não trata de acurácia balanceada |
+| [Nordström et al., CVPR 2025](https://doi.org/10.1109/CVPR52734.2025.01939) ([lido na íntegra](fichas/nordstrom-2025-ruido-e-limiar.md); [preprint de 2023](fichas/nordstrom-2023-limiar-marginal.md)) | A entropia cruzada com o limiar certo recupera a solução da soft-Dice; as duas se afastam com o ruído no rótulo | Imagem médica; não compara redes nem trata da métrica do benchmark |
+| [Bice et al., 2021](https://doi.org/10.1002/acm2.13331) ([lido na íntegra](fichas/bice-2021-sensibilidade-ao-limiar.md)) | O limiar ótimo em Dice cresce com a frequência da estrutura no treino (r = 0,92 em 10 estruturas); com 0,5, o Dice cai 13,5% na mediana | Imagem médica, Dice; não relata precisão e revocação, nem tem classe de controle |
 | [Menon et al., 2021](https://arxiv.org/abs/2007.07314) (lidas as seções 2 a 4) | O ótimo do erro balanceado é a saída do modelo menos o log da frequência da classe, isto é, um viés constante | Teoria e classificação de cauda longa |
 | [Reinke et al., 2024](https://doi.org/10.1038/s41592-023-02150-0) (lido em trechos) | A acurácia balanceada pode ser alta com muitos falsos positivos quando a classe é rara | Exemplo ilustrativo; não mede o tamanho disso num benchmark |
 | [Cal e Tiscornia, 2026](https://doi.org/10.1080/01431161.2026.2747320) (lido só o resumo) | Limiares ótimos de Cloud Probability e Cloud Score+ no CloudSEN12, pelo IoU mediano | Produtos prontos; não compara redes, perdas nem o efeito da métrica na conclusão |
@@ -31,8 +31,11 @@ separadas já existem, e o artigo precisa citá-las.
 
 ## Conclusão para o artigo
 
-- **Não pode ser vendido como novo:** limiar × perda; acurácia balanceada enganosa com classe rara; ajuste de limiar em máscara de
+- **Não pode ser vendido como novo:** limiar × perda; comparar perdas com o limiar ajustado ou a revocação igualada (Choi 2026); limiar
+  ótimo que depende da raridade da classe (Bice 2021); acurácia balanceada enganosa com classe rara; ajuste de limiar em máscara de
   nuvem; várias seeds no CloudSEN12+.
 - **O que sobra e é nosso:** medir quanto a métrica-padrão do CloudSEN12 paga por prever sombra demais, testar por que
   (com nuvem como controle), e mostrar que ela também não vê diferenças de precisão na mesma revocação, nas nossas redes e em quatro
   versões publicadas (E16).
+- **Falta ler:** Cal e Tiscornia 2026, o mais próximo, porque usa o CloudSEN12. Pelo resumo, o limiar é escolhido pelo IoU mediano, para
+  nuvem e para nuvem com sombra juntas; a sombra sozinha não aparece.
