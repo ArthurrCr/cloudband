@@ -66,6 +66,42 @@ def test_patches_without_shadow_have_no_boa_and_are_left_out_of_its_test():
     assert op.swap_test(a, b, rois, draws=500).notna().all()
 
 
+def test_a_patch_without_the_class_counts_as_asked():
+    """The third patch has no annotated pixel, so it never counts."""
+    counts = {"tp": np.array([60, 0, 0]), "fn": np.array([40, 0, 0]),
+              "tn": np.array([90, 150, 0]), "fp": np.array([10, 50, 0])}
+    expected = {op.LEFT_OUT: np.nan, op.OTHER_RECALL: 75, op.FULL_RECALL: 87.5, op.NO_RECALL: 37.5}
+    assert set(expected) == set(op.ABSENT)
+    for absent, value in expected.items():
+        assert np.allclose(op._boa(counts, absent), [75, value, np.nan], equal_nan=True)
+        rest = {"tp": counts["tn"], "fn": counts["fp"], "tn": counts["tp"], "fp": counts["fn"]}
+        assert np.allclose(op._boa(rest, absent), [75, value, np.nan], equal_nan=True)
+    with pytest.raises(ValueError, match="absent"):
+        op._boa(counts, "ignored")
+
+
+def test_the_way_to_count_them_reaches_the_interval_and_the_test_of_the_median_only():
+    rng = np.random.default_rng(5)
+    a, rois = pixels(rng, 12, 3, 0.85, 0.05)
+    b, _ = pixels(rng, 12, 3, 0.75, 0.05)
+    a[:, ::3, 2] += 200
+    for counts in (a, b):
+        counts[:, ::3, 0] = counts[:, ::3, 3] = 0
+    tables = {how: op.contrast([(1, a), (-1, b)], rois, draws=50, absent=how) for how in op.ABSENT}
+    for how, table in tables.items():
+        median = [
+            np.median(np.nan_to_num(op._boa(dict(zip(("tp", "tn", "fp", "fn"),
+                                                     np.moveaxis(x, -1, 0))), how), nan=-1)
+                      [:, slice(None) if how != op.LEFT_OUT else np.arange(36) % 3 > 0], axis=1)
+            for x in (a, b)
+        ]
+        assert table.loc["median BOA", "diff"] == pytest.approx((median[0] - median[1]).mean())
+        others = table.drop("median BOA")
+        assert np.allclose(others, tables[op.LEFT_OUT].drop("median BOA"))
+        assert op.swap_test(a, b, rois, draws=99, absent=how).between(0, 1).all()
+    assert len({round(t.loc["median BOA", "diff"], 6) for t in tables.values()}) > 1
+
+
 def test_the_same_networks_share_the_seeds_that_are_drawn():
     """Seeds that differ much, and a second point always 5 points of recall above the first."""
     rng = np.random.default_rng(2)
@@ -151,7 +187,7 @@ def saved():
 @pytest.fixture(autouse=True)
 def few_draws(monkeypatch):
     monkeypatch.setattr(pipeline, "INTERVAL_DRAWS", 40)
-    monkeypatch.setattr(op.swap_test, "__defaults__", (40, 0))
+    monkeypatch.setattr(op.swap_test, "__defaults__", (40, 0, op.LEFT_OUT))
     monkeypatch.setattr(op.fall_with_share, "__defaults__", (op.SHARE_GROUPS, 20, 0))
 
 
@@ -170,6 +206,27 @@ def test_the_gains_are_those_of_the_tables_of_the_article(saved):
     got = table["diff"].xs((pipeline.KAPPASET, "F1"), level=("setting", "metric"))
     expected = transfer["best median BOA on CloudSEN12+"] - transfer["as trained"]
     assert np.allclose(got, expected[got.index])
+
+
+def test_the_tables_take_the_way_to_count_patches_without_the_class(saved):
+    sources = saved.shadow, saved.cloud, saved.published, saved.external
+    for how in op.ABSENT[1:]:
+        gains = pipeline.table_gain(*sources, absent=how)["diff"]
+        for model in pipeline.TRAINED:
+            moved, still = pipeline._trained(saved.shadow, saved.cloud, model, "shadow", how)
+            medians = [
+                np.median(op._boa(dict(zip(("tp", "tn", "fp", "fn"), np.moveaxis(x, -1, 0))), how),
+                          axis=1).mean()
+                for x in (moved, still)
+            ]
+            got = gains[pipeline.SHADOW, pipeline.LABELS[model], "median BOA"]
+            assert got == pytest.approx(medians[0] - medians[1])
+    left_out = pipeline.table_equal_recall(saved.shadow, saved.published, saved.external)["diff"]
+    other = pipeline.table_equal_recall(
+        saved.shadow, saved.published, saved.external, absent=op.NO_RECALL
+    )["diff"]
+    is_median = left_out.index.get_level_values("metric") == "median BOA"
+    assert np.allclose(left_out[~is_median], other[~is_median])
 
 
 def test_a_verdict_needs_the_interval_and_the_adjusted_test():

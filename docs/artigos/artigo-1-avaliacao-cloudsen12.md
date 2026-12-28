@@ -1,11 +1,11 @@
 # Artigo 1: o preço de uma sombra perdida
 
-Revisão de 28/12/2026, com as leituras de Bice 2021, Choi 2026, Nordström 2025 e Cal e Tiscornia 2026. Uma contribuição central, e o resto a sustenta
+Revisão de 28/12/2026, com as leituras de Bice 2021, Choi 2026, Nordström 2025, Cal e Tiscornia 2026 e Cal 2026, e a conta dos patches sem sombra (E20). Uma contribuição central, e o resto a sustenta
 `[SUGESTÃO DE IA: foco a avaliar pelo autor e pelo orientador]`. Comparação com a literatura:
 [o que já foi publicado](../literatura/novidade-artigo-1.md).
 
-**Veredito:** pronto com pendências. Os experimentos que o argumento exige estão feitos, inclusive o dobro de épocas, e os
-quatro trabalhos mais próximos foram lidos. Faltam uma conta curta (item 1), a leitura do CLOSDI (item 1b) e a conversa com o orientador.
+**Veredito:** pronto com pendências. Os experimentos que o argumento exige estão feitos, inclusive o dobro de épocas e a
+conta dos patches sem sombra, e os cinco trabalhos mais próximos foram lidos. Falta a conversa com o orientador.
 
 **Contribuição, em uma frase:** em sombra de nuvem, a métrica-padrão do CloudSEN12 (BOA mediano) erra nos dois sentidos: paga por prever
 sombra demais, porque a sombra é rara, e não mostra ganho de precisão quando os modelos têm a mesma revocação.
@@ -13,7 +13,8 @@ sombra demais, porque a sombra é rara, e não mostra ganho de precisão quando 
 **Os três resultados que a sustentam:**
 1. **Ela paga pelo excesso.** Somar uma constante ao escore de sombra, sem treinar, rende 3,7 a 4,2 pontos de BOA mediano nas nossas redes
    e 3,5 a 4,5 no OmniCloudMask 1.0 a 4.0, e tira 17 a 23 pontos de precisão (E13, E16). Nenhum
-   intervalo de 95% do ganho desce de 2,9. No KappaSet o ganho é menor, 0,9 a 1,7, com a mesma perda de precisão (E14, E18).
+   intervalo de 95% do ganho desce de 2,9. Contando os patches sem sombra de três outras formas, o ganho no CloudSEN12+ continua, de 1,7 a 7,6
+   (E20). No KappaSet ele é menor, 0,9 a 1,7, e **só existe com os blocos sem sombra de fora**; em duas das outras formas vira perda (E14, E18, E20).
 2. **Por quê.** A raridade da classe explica a direção. Em nuvem, que não é rara, a mesma constante não rende nada: −0,06 a +0,07, com
    intervalos dentro de ±0,25. O melhor viés cai da classe rara para a comum, como previsto antes de rodar (E15, E16, E18).
    A ligação entre raridade e limiar já era conhecida com Dice (Bice 2021); aqui o novo é o controle e o preço em precisão.
@@ -21,8 +22,11 @@ sombra demais, porque a sombra é rara, e não mostra ganho de precisão quando 
    mais dados), e o BOA mediano deles difere em menos de 1 ponto. Exemplo secundário: com 30 épocas, a Focal Tversky no OCM tem 2,5 a
    menos de precisão e BOA mediano maior, nos dois conjuntos. Com 60, a perda de precisão encolhe e o BOA maior fica (E13, E16, E18, E19).
 
-**O que muda para o leitor:** quem propõe um modelo passa a relatar a precisão na mesma revocação, junto do BOA; quem escolhe um modelo
-ajusta uma constante antes de trocar de rede.
+**O que muda para o leitor:** quem propõe um modelo passa a relatar a precisão na mesma revocação, junto do BOA, e a dizer como conta os patches
+sem sombra; quem escolhe um modelo ajusta uma constante antes de trocar de rede.
+
+**Reforço que veio de E20** `[SUGESTÃO DE IA: a decidir pelo autor]`: a nota de um mesmo modelo vai de 84 a 93 só pela forma de contar os patches sem
+sombra, e não encontramos essa forma declarada no benchmark. Entra como parte do resultado 1, não como outra contribuição.
 
 **Tipo, leitor e veículo:** comparação de modelos com foco em avaliação; leitores de sensoriamento remoto. **Veículo: IEEE JSTARS**
 (justificativa na seção 6).
@@ -72,16 +76,15 @@ O título anterior ("Operating points, not architectures") prometia demais: test
 | **KappaSet sem áreas repetidas** | Conclusões de E14 mantidas; OCM − Swin na mesma revocação passa a +0,48 [0,01; 0,93] de BOA por produto, com precisão inconclusiva | E16 |
 | **Intervalos e testes** | Os três resultados centrais se sustentam com reamostragem de regiões e seeds e correção de Holm. Ganho em sombra menos ganho em nuvem, no OCM: +3,72 [3,14; 4,35] de BOA mediano | E18 |
 | **Dobro de épocas**, seed 0 | OCM com entropia cruzada: a constante rende +3,50 de BOA mediano (30 épocas: +3,74) e tira 15,94 de precisão. OCM − Swin na mesma revocação: −0,30 [−0,70; 0,15] de BOA por ROI. Focal Tversky − entropia cruzada no OCM: precisão −0,93 [−1,88; 0,08], contra −3,03 [−3,99; −2,08] com 30 épocas; F1 empatado em 80,08 | E19 |
+| **Patches sem sombra** | O ganho com a constante se sustenta no CloudSEN12+ nas quatro formas de contar (menor limite inferior 1,23); no KappaSet só na nossa. O BOA do mesmo modelo muda 9,3 a 10,4 pontos com a forma; entre os 8 modelos, na nossa, a diferença é de 1,4 | E20 |
 | Protocolo auditado | Divisão por ROI sem vazamento; LR e checkpoint escolhidos na validação; defeito do recorte corrigido | E02, E03, E05 |
 
 ### Falta, em ordem
 
 | # | O quê | Que crítica responde | Custo |
 |---|---|---|---|
-| 1 | Refazer a conta principal contando os patches sem sombra (neles o BOA seria só a revocação do resto) `[SUGESTÃO DE IA]`. Não dá para confirmar como o CloudSEN12 os trata: os repositórios públicos não trazem o cálculo, e o texto só fala de patches sem nuvem | "O efeito depende da sua convenção" | Só conta, sobre contagens já salvas |
-| 1b | Ler o CLOSDI (Cal 2026), que ajusta limiar para sombra sozinha no CloudSEN12 | "Já ajustaram limiar de sombra nesse conjunto" | Leitura |
-| 2 | **Uma segunda perda, a Dice** `[SUGESTÃO DE IA]`, a que o CloudS2Mask usa | "Só testaram uma perda" | 15 treinos e a busca de LR; opcional |
-| 3 | **PixBox S2** | "Como isso se compara ao OCM publicado?" | Só inferência; opcional, ainda menos necessário depois do E16 |
+| 1 | **Uma segunda perda, a Dice** `[SUGESTÃO DE IA]`, a que o CloudS2Mask usa | "Só testaram uma perda" | 15 treinos e a busca de LR; opcional |
+| 2 | **PixBox S2** | "Como isso se compara ao OCM publicado?" | Só inferência; opcional, ainda menos necessário depois do E16 |
 
 O dobro de épocas e a sobreposição com os dados do OmniCloudMask 3.0 e 4.0 já rodaram, em
 [`double_epochs_molab.py`](../../notebooks/05_l1c13_training/double_epochs_molab.py) (E17 e E19).
@@ -93,6 +96,9 @@ do CloudSEN12; (c) ela vale 0. O viés é escolhido de novo na validação em ca
 - em (c) o ganho cresce;
 - em nuvem, o ganho fica dentro de ±1 ponto nas três;
 - na mesma revocação, o BOA mediano de 3.0 − 2.0 fica abaixo de 1 ponto nas três.
+
+**O que deu:** no CloudSEN12+ as três primeiras se confirmaram. Duas partes falharam: no KappaSet o ganho vira perda em (a) e (b), e em (c) a 3.0 fica 1,27
+ponto **abaixo** da 2.0, embora seja mais precisa.
 
 **Previsões registradas em 26/12/2026, antes de rodar, e o que deu (E17, E19)** `[SUGESTÃO DE IA]`:
 - **Sobreposição:** poucos ou nenhum patch de teste divide lugar com o scribble e o 2k. Sem os que dividirem, o ganho de precisão de
@@ -142,8 +148,8 @@ Tabela completa em [novidade-artigo-1.md](../literatura/novidade-artigo-1.md). E
   - o ótimo do erro balanceado é um viés constante: [Menon 2021](https://arxiv.org/abs/2007.07314);
   - a acurácia balanceada esconde falsos positivos em classe rara: [Reinke 2024](https://doi.org/10.1038/s41592-023-02150-0);
   - ajustar limiar no CloudSEN12: [Cal e Tiscornia 2026](https://doi.org/10.1080/01431161.2026.2747320), em produtos prontos, pelo IoU mediano, para
-    nuvem e para nuvem com sombra juntas; [Cal 2026](https://doi.org/10.1016/j.rsase.2026.101990), para sombra sozinha, também pelo IoU
-    `[A VERIFICAR: ler]`; [Fugihara 2026](https://openreview.net/forum?id=0X7yZncUk6). Nenhum trata do que o BOA paga, no que foi lido;
+    nuvem e para nuvem com sombra juntas; [Cal 2026](https://doi.org/10.1016/j.rsase.2026.101990), para sombra sozinha, também pelo IoU, e
+    com um ranking de métodos por BOA mediano; [Fugihara 2026](https://openreview.net/forum?id=0X7yZncUk6). Nenhum trata do que o BOA paga, no que foi lido;
   - várias seeds no CloudSEN12+: [GEO-Bench-2](https://doi.org/10.48550/arXiv.2511.15658). O nosso protocolo segue o dele.
 - **O que não encontrei** (OpenAlex, SciSpace, Lacuna e web, 25/12/2026; não prova ineditismo): quanto o BOA do CloudSEN12 paga por
   prever sombra demais, por que, e o efeito disso no ranking de redes e perdas em sombra.
@@ -172,7 +178,7 @@ Função: o leitor entende que um BOA maior em sombra pode não ser um modelo me
 - P2: o avanço em sombra é medido em BOA mediano, adotado por equilibrar os dois erros `[FONTE: Aybar 2022; Wright 2024]`.
 - P3: mas acurácia balanceada e classe rara não equilibram: a teoria diz que o ótimo é prever a classe rara a mais `[FONTE: Menon 2021; Reinke 2024]`, e em segmentação médica o
   limiar ótimo já foi ligado à raridade `[FONTE: Bice 2021]`. No CloudSEN12 já se ajustou limiar, pelo IoU
-  `[FONTE: Cal e Tiscornia 2026]`, mas não encontramos quem medisse quanto a métrica do benchmark paga por isso.
+  `[FONTE: Cal 2026; Cal e Tiscornia 2026]`, mas não encontramos quem medisse quanto a métrica do benchmark paga por isso.
 - P4: portanto, perguntamos o que o BOA de sombra chama de melhora e o que ele deixa de ver. Contribuição, os três
   resultados e o recurso aberto (contagens por patch e por viés).
 
@@ -194,7 +200,7 @@ Função: mostrar que a comparação é justa e reprodutível.
 ### 3. Avaliação (cerca de 900 palavras)
 Função: definir cada métrica e teste antes dos resultados.
 
-- P1: BOA por patch e a mediana (convenção do CloudSEN12), dizendo que patches sem sombra ficam fora do BOA de sombra, e o preço que ele embute: um pixel perdido vale (1 − π)/π falsos, com π a fração de sombra do patch `[AUTOR: E15]`; revocação, precisão, F1 e IoU agregados; % de falhas completas; cauda `[AUTOR]`.
+- P1: BOA por patch e a mediana (convenção do CloudSEN12), dizendo que patches sem sombra ficam fora do BOA de sombra e que as outras três formas de contá-los estão no material complementar `[AUTOR: E20]`, e o preço que ele embute: um pixel perdido vale (1 − π)/π falsos, com π a fração de sombra do patch `[AUTOR: E15]`; revocação, precisão, F1 e IoU agregados; % de falhas completas; cauda `[AUTOR]`.
 - P2: incerteza: intervalo de 95% por bootstrap pareado, que reamostra ROIs e seeds; nas versões publicadas, só ROIs. Teste por troca dos
   modelos dentro de cada ROI (Wilcoxon no BOA por ROI), com Holm em cada tabela `[AUTOR: E07, E12, E18]`.
 - P3: a regra do que se afirma: há diferença quando o intervalo não inclui 0 e o p corrigido fica abaixo de 0,05. "Sem efeito" só quando o
@@ -209,7 +215,8 @@ Função: mostrar o que a métrica paga, por que paga e o que ela deixa de ver.
 - P2: portanto, um viés constante deve render BOA, e rende: OCM de 89,8 para 93,5, com precisão de 82% para 65% e F1 de 79,6 para
   75,7 `[AUTOR: E13]`.
 - P3: e isso não é particularidade das nossas redes: nas quatro versões do OmniCloudMask o viés rende 3,5 a 4,5 e tira 17 a 23 de
-  precisão, e nenhum intervalo do ganho desce de 2,9 `[AUTOR: E16, E18]`. Figura 1: BOA, F1 e precisão contra o viés, nossas redes e as publicadas.
+  precisão, e nenhum intervalo do ganho desce de 2,9 `[AUTOR: E16, E18]`. O ganho resiste às outras formas de contar os patches sem sombra (1,7 a 7,6), mas a
+  forma, sozinha, muda a nota de um modelo em 9 a 10 pontos `[AUTOR: E20]`. Figura 1: BOA, F1 e precisão contra o viés, nossas redes e as publicadas.
 - P4: a causa é a raridade, porque em nuvem o mesmo viés não rende nada (intervalos dentro de ±0,25; sombra menos nuvem, no
   OCM, +3,72 [3,14; 4,35]) e o melhor viés cai da classe rara para a comum. O sentido concorda com o que Bice 2021 viu
   com Dice. Mas em sombra ele varia menos do que a conta prevê
@@ -222,8 +229,9 @@ Função: mostrar o que a métrica paga, por que paga e o que ela deixa de ver.
   épocas. Com 60 (uma seed), a precisão fica em −0,93 [−1,88; 0,08] e o BOA mediano em +1,03 [0,63; 1,37]: o BOA mostra um ganho que a
   precisão não acompanha `[AUTOR: E13, E16, E19]`. Figura 3, a central:
   `boa-e-precisao-mesma-revocacao.png`.
-- P8: no KappaSet o padrão se repete, também sem as áreas repetidas: BOA +1,4 e F1 −9,0 no OCM, e ganho de 0,9 a 1,7 nas quatro redes; Focal Tversky com −2,2 de precisão e
+- P8: no KappaSet o padrão se repete com os blocos sem sombra de fora, também sem as áreas repetidas: BOA +1,4 e F1 −9,0 no OCM, e ganho de 0,9 a 1,7 nas quatro redes; Focal Tversky com −2,2 de precisão e
   +0,8 de BOA mediano na mesma revocação `[AUTOR: E14, E16, E18]`.
+  Contando esses blocos (45% do total), o ganho some ou vira perda, e o texto precisa dizer isso `[AUTOR: E20]`.
 - P9: mas o viés de maior F1 não se transfere entre os conjuntos. Portanto, o ponto de operação precisa ser ajustado e declarado no conjunto de
   uso `[AUTOR: E14]`.
 - Material complementar: dobro de épocas (E19), inversão por seed (32%), τ entre métricas (−0,21 e −0,36), cauda e R-G-NIR `[AUTOR: E06, E09, E12, E14]`.
@@ -233,12 +241,13 @@ Função: mostrar o que a métrica paga, por que paga e o que ela deixa de ver.
   - relatar precisão e revocação de sombra junto do BOA, contando os patches sem sombra;
   - comparar modelos pela precisão na mesma revocação, com várias seeds (Choi 2026 já iguala a revocação para
     comparar perdas em raio X, em F1 e falsos positivos);
-  - declarar a perda e o ponto de operação.
+  - declarar a perda, o ponto de operação e como os patches sem a classe entram na mediana (E20).
 - P2: quando o BOA é a métrica certa: se perder sombra custa muito mais que descartar pixel limpo. O preço de 7 para 1 precisa ser uma
   escolha, não um acidente da raridade `[SUGESTÃO DE IA]`.
 - P3: para quem usa, treinar com entropia cruzada e ajustar a constante ao custo de cada erro `[SUGESTÃO DE IA]`.
 - P4: limites:
   - um conjunto de treino e duas famílias de rede;
+  - não sabemos como o CloudSEN12 conta os patches sem sombra, e no KappaSet o ganho depende disso (E20);
   - uma perda alternativa;
   - a conta do preço supõe probabilidades calibradas e uma decisão entre duas classes;
   - a raridade explica a direção do viés de sombra, não o tamanho;
@@ -265,7 +274,11 @@ mediano, mais que qualquer diferença de rede ou de perda que testamos. Entra na
 achar que isso é só aplicar um resultado conhecido, a defesa é o resultado 3: a métrica também esconde 3 pontos de precisão entre duas versões
 publicadas, com as mesmas redes.
 
-**"Só vale para os seus modelos."** Resposta: o KappaSet cobre outro conjunto, e o OmniCloudMask 1.0 a 4.0 cobre modelos de terceiros (E14, E16).
+**"Só vale para os seus modelos."** Resposta: o OmniCloudMask 1.0 a 4.0 cobre modelos de terceiros (E16). O KappaSet cobre outro conjunto, mas só com os
+blocos sem sombra de fora (E14, E20).
+
+**"O efeito vem da sua forma de contar patches sem sombra."** No CloudSEN12+, não: o ganho aparece nas quatro formas, com intervalos acima de 1,2 ponto. No
+KappaSet, sim, e o artigo diz. O tamanho do ganho depende da forma nos dois (E20).
 
 **"Então o BOA está errado?"** Não. Ele responde a uma pergunta em que perder sombra custa ~7 vezes mais. O problema é não dizer isso.
 
@@ -292,7 +305,7 @@ nesse passo que a precisão sobe. Vizinhos do teste explicam pouco: 5 dos 975 pa
   - métrica: OK (BOA, F1, IoU, cauda, concordância em E12);
   - variação: OK (5 seeds, nos intervalos de E12, E13, E14 e E18; Holm e equivalência em E18); 5 seeds ainda subestimam a variação;
   - causa do ganho: OK para a constante; a comparação entre perdas depende do orçamento (E19);
-  - generalização: OK para sombra em L1C (E14, um conjunto externo); os valores absolutos não são comparáveis entre os conjuntos;
+  - generalização: parcial. Em sombra L1C, o ganho no conjunto externo depende da forma de contar os blocos sem sombra (E14, E20); os valores absolutos não são comparáveis entre os conjuntos;
   - reprodução: OK se o repositório e as contagens forem publicados;
   - limitação L1: os modelos R-G-NIR treinaram com o recorte antigo, por isso ficam no material complementar.
 
@@ -317,8 +330,8 @@ nesse passo que a precisão sobe. Vizinhos do teste explicam pouco: 5 dos 975 pa
 | Critério | Situação | O que fazer |
 |---|---|---|
 | Encaixe | Pendente | O JSTARS publica trabalho aplicado de sensoriamento remoto; conferir com o orientador |
-| Contribuição | Pendente | Busca feita em 25/12/2026 e repetida em parte em 28/12/2026, sem trabalho igual; os quatro trabalhos próximos lidos, e nenhum trata do que o BOA paga; ler o CLOSDI e ouvir o orientador |
-| Evidência | Pendente | Experimentos obrigatórios feitos, com intervalos, testes e o dobro de épocas (E16, E18, E19); falta a conta do item 1 |
+| Contribuição | Pendente | Busca feita em 25/12/2026 e repetida em parte em 28/12/2026, sem trabalho igual; os cinco trabalhos próximos lidos, e nenhum trata do que o BOA paga; ouvir o orientador |
+| Evidência | OK | Experimentos obrigatórios feitos, com intervalos, testes e o dobro de épocas e a conta dos patches sem sombra (E16, E18, E19, E20) |
 | Viabilidade | OK | Nada obrigatório exige treino novo |
 | Ética e direitos | Pendente | CloudSEN12+ CC BY; KappaSet CC BY 4.0; licença do PixBox; pesos V1 do OCM não comerciais (só citar) `[A VERIFICAR]` |
 | Formato | Pendente | Duas colunas, resumo de 150–250 palavras, ORCID; limite de páginas não consta na página do periódico `[A VERIFICAR]` |
@@ -343,8 +356,7 @@ Uso de IA a declarar:
 ## 7. Antes de escrever (ordem)
 
 1. Mostrar a frase da contribuição ao orientador e confirmar o veículo e o acordo CAPES–IEEE.
-2. Fazer a conta com os patches sem sombra (item 1) e ler o CLOSDI (item 1b).
-3. Escrever.
+2. Escrever.
 
 ---
 
@@ -362,7 +374,7 @@ Uso de IA a declarar:
 - Choi, S. et al. (2026). Hardly better than binary cross-entropy: imbalance-aware losses under tuned thresholds in long-tailed chest X-ray classification. ML4H 2026, Findings. https://openreview.net/forum?id=0Rtj4OqLxf (lido na íntegra)
 - Menon, A. K. et al. (2021). Long-tail learning via logit adjustment. ICLR 2021. https://arxiv.org/abs/2007.07314 (seções 2 a 4)
 - Cal, A.; Tiscornia, G. (2026). Beyond the SCL. International Journal of Remote Sensing. https://doi.org/10.1080/01431161.2026.2747320 (lido na íntegra, na versão aberta)
-- Cal, A. (2026). CLOSDI: a novel spectral index for cloud shadow detection in Sentinel-2 imagery using NDVI and EVI2. Remote Sensing Applications: Society and Environment. https://doi.org/10.1016/j.rsase.2026.101990 (só um resumo automático do preprint)
+- Cal, A. (2026). CLOSDI: a novel spectral index for cloud shadow detection in Sentinel-2 imagery using NDVI and EVI2. Remote Sensing Applications: Society and Environment. https://doi.org/10.1016/j.rsase.2026.101990 (lido na íntegra)
 - Fugihara, F. et al. (2026). Assessing the impact of threshold on cloud masking algorithms for downstream tasks. ICLR 2026, workshop ML4RS. https://openreview.net/forum?id=0X7yZncUk6 (lido em trechos)
 - Wright, N. et al. (2024). CloudS2Mask. Remote Sensing of Environment 306, 114122. https://doi.org/10.1016/j.rse.2024.114122
 - Anzalone, A.; Pagliaro, A.; Tutone, A. (2024). An introduction to machine and deep learning methods for cloud masking applications. Applied Sciences 14(7), 2887. https://doi.org/10.3390/app14072887 (lido em trecho)

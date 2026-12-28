@@ -14,7 +14,7 @@ separadas já existem, e o artigo precisa citá-las.
 | [Menon et al., 2021](https://arxiv.org/abs/2007.07314) (lidas as seções 2 a 4) | O ótimo do erro balanceado é a saída do modelo menos o log da frequência da classe, isto é, um viés constante | Teoria e classificação de cauda longa |
 | [Reinke et al., 2024](https://doi.org/10.1038/s41592-023-02150-0) (lido em trechos) | A acurácia balanceada pode ser alta com muitos falsos positivos quando a classe é rara | Exemplo ilustrativo; não mede o tamanho disso num benchmark |
 | [Cal e Tiscornia, 2026](https://doi.org/10.1080/01431161.2026.2747320) ([lido na íntegra](fichas/cal-2026-limiares-cloud-score.md), versão aberta) | Limiares ótimos de Cloud Probability e Cloud Score+ no CloudSEN12, pelo IoU mediano, para nuvem e para nuvem com sombra | Produtos prontos; não avalia sombra sozinha, não compara redes nem perdas, não discute o que o BOA premia |
-| [Cal, 2026, CLOSDI](https://doi.org/10.1016/j.rsase.2026.101990) (só um resumo automático do [preprint](https://eartharxiv.org/repository/view/11139/)) | Índice espectral com limiar para sombra sozinha no CloudSEN12, escolhido pelo IoU mediano | Um índice contra a SCL; no preprint, sem discussão de raridade nem do comportamento do BOA `[A VERIFICAR]` |
+| [Cal, 2026, CLOSDI](https://doi.org/10.1016/j.rsase.2026.101990) ([lido na íntegra](fichas/cal-2026-closdi.md)) | Índice espectral com limiar para sombra sozinha no CloudSEN12, escolhido pelo IoU mediano; ordena métodos de sombra pelo BOA mediano | Um índice contra a SCL, em campos e savanas e só com 5% ou mais de sombra; não discute raridade nem o que o BOA premia |
 | [Fugihara et al., workshop da ICLR 2026](https://openreview.net/forum?id=0X7yZncUk6) (lido em trechos) | O limiar que maximiza a métrica de pixel não é o melhor para a tarefa seguinte, no CloudSEN12+ | s2cloudless e Cloud Score+, que não detectam sombra |
 | [Garg et al., 2023](https://arxiv.org/abs/2302.08180) (lida a seção 5.2) | Em inundação, a Tversky focal dá IoU maior, mas satura as probabilidades | Não ajusta o limiar da entropia cruzada antes de comparar |
 | [Farhadpour et al., 2024](https://doi.org/10.3390/rs16030533) | Guia de métricas e perdas para classes desbalanceadas em sensoriamento remoto | Não trata de limiar nem de várias seeds |
@@ -40,4 +40,5 @@ separadas já existem, e o artigo precisa citá-las.
   versões publicadas (E16).
 - **Cal e Tiscornia 2026, lido em 28/12/2026, não toma a contribuição:** o limiar é escolhido pelo IoU mediano, para nuvem e para nuvem com
   sombra juntas. A sombra sozinha não aparece, e o BOA é só uma métrica relatada.
-- **Vale ler:** o CLOSDI (Cal, 2026), do mesmo autor, porque ajusta limiar para sombra sozinha no CloudSEN12.
+- **CLOSDI (Cal, 2026), lido em 28/12/2026, também não:** ajusta limiar para sombra sozinha, mas pelo IoU, e não mede o que o BOA paga. Serve de
+  exemplo do uso que questionamos, porque ordena métodos de sombra pelo BOA mediano.

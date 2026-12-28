@@ -198,16 +198,41 @@ def binary_counts(confusion: np.ndarray, experiment: str) -> dict[str, np.ndarra
     return {"tp": tp, "tn": confusion.sum(axis=(-2, -1)) - tp - fn - fp, "fp": fp, "fn": fn}
 
 
-def _boa(c: Mapping[str, np.ndarray]) -> np.ndarray:
+# What the BOA of a patch without the class (or without the rest) is. The CloudSEN12
+# article does not say it for shadow. LEFT_OUT is the reading used everywhere else here.
+LEFT_OUT, OTHER_RECALL, FULL_RECALL, NO_RECALL = (
+    "left out", "recall of the other class", "missing recall = 100", "missing recall = 0",
+)
+ABSENT = (LEFT_OUT, OTHER_RECALL, FULL_RECALL, NO_RECALL)
+
+
+def _boa(c: Mapping[str, np.ndarray], absent: str = LEFT_OUT) -> np.ndarray:
+    if absent not in ABSENT:
+        raise ValueError(f"absent is one of {ABSENT}, not {absent!r}")
     with np.errstate(invalid="ignore", divide="ignore"):
-        return 50 * (c["tp"] / (c["tp"] + c["fn"]) + c["tn"] / (c["tn"] + c["fp"]))
+        of_class, of_rest = c["tp"] / (c["tp"] + c["fn"]), c["tn"] / (c["tn"] + c["fp"])
+    if absent != LEFT_OUT:
+        value = {FULL_RECALL: 1.0, NO_RECALL: 0.0}.get(absent)
+        # the one that is missing takes the value only where the other exists, so a patch
+        # with no annotated pixel has no BOA in any of the ways
+        of_class, of_rest = (
+            np.where(np.isnan(one) & ~np.isnan(other), other if value is None else value, one)
+            for one, other in ((of_class, of_rest), (of_rest, of_class))
+        )
+    return 50 * (of_class + of_rest)
 
 
-def curve(confusion: np.ndarray, biases: np.ndarray, experiment: str = "shadow") -> pd.DataFrame:
+def curve(
+    confusion: np.ndarray,
+    biases: np.ndarray,
+    experiment: str = "shadow",
+    absent: str = LEFT_OUT,
+) -> pd.DataFrame:
     """Metrics (%) of one model at every bias, from counts[patch, bias, ...].
 
     Recall, precision and F1 sum the pixels of the split; "median BOA" is the CloudSEN12
-    convention, over the patches that hold the class and its complement.
+    convention, over the patches that hold the class and its complement unless absent, one
+    of ABSENT, says how to count the others.
     """
     pooled = binary_counts(confusion.sum(axis=0, dtype=np.int64), experiment)
     tp, fp, fn = pooled["tp"], pooled["fp"], pooled["fn"]
@@ -217,7 +242,9 @@ def curve(confusion: np.ndarray, biases: np.ndarray, experiment: str = "shadow")
             "precision": 100 * tp / (tp + fp),
             "F1": 200 * tp / (2 * tp + fp + fn),
         })
-    table["median BOA"] = np.nanmedian(_boa(binary_counts(confusion, experiment)), axis=0)
+    table["median BOA"] = np.nanmedian(
+        _boa(binary_counts(confusion, experiment), absent), axis=0
+    )
     return table.set_index(pd.Index(biases, name="bias"))
 
 
@@ -358,6 +385,7 @@ def contrast(
     seed: int = 0,
     *,
     share_seeds: bool = False,
+    absent: str = LEFT_OUT,
 ) -> pd.DataFrame:
     """A signed sum of models, each given by shadow_at, for every metric, in points.
 
@@ -365,7 +393,7 @@ def contrast(
     mean over ROIs of the BOA of the ROI's summed pixels, the unit of eval/phase2. The 95%
     interval resamples the ROIs, the same ones for every term, and the seeds of each term
     apart. share_seeds draws the same seeds for every term, for terms that are the same
-    networks read at two points.
+    networks read at two points. absent, one of ABSENT, changes the median BOA only.
     """
     codes, names = pd.factorize(np.asarray(rois))
     count = len(names)
@@ -379,7 +407,9 @@ def contrast(
     sampled: dict[str, np.ndarray] = {}
     for sign, counts in terms:
         by_roi = np.stack([counts[:, index].sum(axis=1) for index in patches], axis=1)
-        per_patch = _boa(dict(zip(("tp", "tn", "fp", "fn"), np.moveaxis(counts, -1, 0))))
+        per_patch = _boa(
+            dict(zip(("tp", "tn", "fp", "fn"), np.moveaxis(counts, -1, 0))), absent
+        )
         per_roi = _boa(dict(zip(("tp", "tn", "fp", "fn"), np.moveaxis(by_roi, -1, 0))))
         defined = ~np.isnan(per_roi).any(axis=0)
         values = _pooled(by_roi.sum(axis=1))
@@ -413,7 +443,12 @@ TESTED = ("median BOA", "precision", "F1")
 
 
 def swap_test(
-    a: np.ndarray, b: np.ndarray, rois: Sequence[str], draws: int = TEST_DRAWS, seed: int = 0
+    a: np.ndarray,
+    b: np.ndarray,
+    rois: Sequence[str],
+    draws: int = TEST_DRAWS,
+    seed: int = 0,
+    absent: str = LEFT_OUT,
 ) -> pd.Series:
     """Two-sided p-value of a minus b for each metric in TESTED, a and b given by shadow_at.
 
@@ -430,7 +465,7 @@ def swap_test(
         return np.stack([counts[:, codes == r].sum(axis=1) for r in range(len(names))], axis=1)
 
     def boa_of(counts):
-        return _boa(dict(zip(("tp", "tn", "fp", "fn"), np.moveaxis(counts, -1, 0))))
+        return _boa(dict(zip(("tp", "tn", "fp", "fn"), np.moveaxis(counts, -1, 0))), absent)
 
     (roi_a, roi_b), (boa_a, boa_b) = map(by_roi, (a, b)), map(boa_of, (a, b))
     defined = ~np.isnan(boa_a).any(axis=0) & ~np.isnan(boa_b).any(axis=0)

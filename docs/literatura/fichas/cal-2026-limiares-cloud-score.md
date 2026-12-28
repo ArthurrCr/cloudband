@@ -46,6 +46,4 @@ limiar de 0,764 e BOA de 87,8 para o cs_cdf em nuvem e sombra. No artigo, citar 
 - **É precedente de "ajustar limiar no CloudSEN12"**, então o artigo 1 não pode apresentar isso como novo.
 - **Serve de contraste:** eles escolhem pelo IoU, que pune o excesso; nós medimos o que acontece quando a escolha segue o BOA.
 - **Leva a outro trabalho do mesmo autor, mais perto da nossa classe:** o CLOSDI (Cal, 2026,
-  [revista](https://doi.org/10.1016/j.rsase.2026.101990), [preprint](https://eartharxiv.org/repository/view/11139/)), um
-  índice com limiar para **sombra sozinha** no CloudSEN12. Também escolhe pelo IoU mediano. Consultado só por um resumo automático do preprint,
-  que não encontrou discussão de raridade nem do comportamento do BOA. `[A VERIFICAR: ler a versão publicada]`
+  [ficha](cal-2026-closdi.md)), um índice com limiar para **sombra sozinha** no CloudSEN12. Também escolhe pelo IoU mediano.
