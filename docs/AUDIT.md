@@ -176,7 +176,8 @@ O artigo do CloudSEN12 reporta o BOA como a mediana sobre os patches: *"The BOA 
 BOA across all IPs"* (nota da Tabela 6) [1]. O texto não diz explicitamente que patches sem a classe ficam de fora
 da mediana do BOA; diz isso só para PA e UA. A regra usada aqui (mediana sobre os patches em que o BOA está
 definido, isto é, com a classe e o complemento) foi conferida empiricamente: `eval/report.cloudsen12_table`, com
-essa regra, reproduz as 22 linhas publicadas da Tabela 6 a partir das métricas por patch dos autores.
+essa regra, reproduz as 22 linhas publicadas da Tabela 6 a partir das métricas por patch dos autores. O código deles
+confirma a regra: `median(na.omit(...))` em `figure10/utils.R` de https://github.com/cloudsen12/figures (visto em 28/12/2026).
 
 ### Referências
 

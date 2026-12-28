@@ -1,0 +1,7 @@
+method,patches,patches without a BOA,BOA and PA missing in different patches,median BOA in the paper,"median BOA, patches without shadow left out"
+Human level,975,299,0,0.99,0.9928
+UNetMobV2,975,299,0,0.89,0.8901
+KappaMask L2A,975,299,0,0.64,0.6372
+KappaMask L1C,975,299,0,0.74,0.7375
+Fmask,975,299,0,0.72,0.7217
+Sen2Cor,975,299,0,0.51,0.5067

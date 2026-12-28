@@ -25,8 +25,9 @@ sombra demais, porque a sombra é rara, e não mostra ganho de precisão quando 
 **O que muda para o leitor:** quem propõe um modelo passa a relatar a precisão na mesma revocação, junto do BOA, e a dizer como conta os patches
 sem sombra; quem escolhe um modelo ajusta uma constante antes de trocar de rede.
 
-**Reforço que veio de E20** `[SUGESTÃO DE IA: a decidir pelo autor]`: a nota de um mesmo modelo vai de 84 a 93 só pela forma de contar os patches sem
-sombra, e não encontramos essa forma declarada no benchmark. Entra como parte do resultado 1, não como outra contribuição.
+**Reforço que veio de E20** (decidido em 28/12/2026): deixar de fora os patches sem sombra é a regra do código do CloudSEN12, e a nossa. O texto do artigo
+dele não diz isso para sombra. Quem reimplementar a métrica só pelo texto pode chegar a notas de 84 a 93 para o mesmo modelo. Entra numa frase do
+resultado 1, com a tabela no material complementar, e não como crítica ao benchmark.
 
 **Tipo, leitor e veículo:** comparação de modelos com foco em avaliação; leitores de sensoriamento remoto. **Veículo: IEEE JSTARS**
 (justificativa na seção 6).
@@ -76,7 +77,7 @@ O título anterior ("Operating points, not architectures") prometia demais: test
 | **KappaSet sem áreas repetidas** | Conclusões de E14 mantidas; OCM − Swin na mesma revocação passa a +0,48 [0,01; 0,93] de BOA por produto, com precisão inconclusiva | E16 |
 | **Intervalos e testes** | Os três resultados centrais se sustentam com reamostragem de regiões e seeds e correção de Holm. Ganho em sombra menos ganho em nuvem, no OCM: +3,72 [3,14; 4,35] de BOA mediano | E18 |
 | **Dobro de épocas**, seed 0 | OCM com entropia cruzada: a constante rende +3,50 de BOA mediano (30 épocas: +3,74) e tira 15,94 de precisão. OCM − Swin na mesma revocação: −0,30 [−0,70; 0,15] de BOA por ROI. Focal Tversky − entropia cruzada no OCM: precisão −0,93 [−1,88; 0,08], contra −3,03 [−3,99; −2,08] com 30 épocas; F1 empatado em 80,08 | E19 |
-| **Patches sem sombra** | O ganho com a constante se sustenta no CloudSEN12+ nas quatro formas de contar (menor limite inferior 1,23); no KappaSet só na nossa. O BOA do mesmo modelo muda 9,3 a 10,4 pontos com a forma; entre os 8 modelos, na nossa, a diferença é de 1,4 | E20 |
+| **Patches sem sombra** | O ganho com a constante se sustenta no CloudSEN12+ nas quatro formas de contar (menor limite inferior 1,23); no KappaSet só na nossa, que é a do código do CloudSEN12. O BOA do mesmo modelo muda 9,3 a 10,4 pontos com a forma; entre os 8 modelos, na nossa, a diferença é de 1,4 | E20 |
 | Protocolo auditado | Divisão por ROI sem vazamento; LR e checkpoint escolhidos na validação; defeito do recorte corrigido | E02, E03, E05 |
 
 ### Falta, em ordem
@@ -200,7 +201,7 @@ Função: mostrar que a comparação é justa e reprodutível.
 ### 3. Avaliação (cerca de 900 palavras)
 Função: definir cada métrica e teste antes dos resultados.
 
-- P1: BOA por patch e a mediana (convenção do CloudSEN12), dizendo que patches sem sombra ficam fora do BOA de sombra e que as outras três formas de contá-los estão no material complementar `[AUTOR: E20]`, e o preço que ele embute: um pixel perdido vale (1 − π)/π falsos, com π a fração de sombra do patch `[AUTOR: E15]`; revocação, precisão, F1 e IoU agregados; % de falhas completas; cauda `[AUTOR]`.
+- P1: BOA por patch e a mediana (convenção do CloudSEN12), dizendo que patches sem sombra ficam fora do BOA de sombra, como no código do CloudSEN12 `[FONTE: github.com/cloudsen12/figures]`, e que outras três formas de contá-los estão no material complementar `[AUTOR: E20]`, e o preço que ele embute: um pixel perdido vale (1 − π)/π falsos, com π a fração de sombra do patch `[AUTOR: E15]`; revocação, precisão, F1 e IoU agregados; % de falhas completas; cauda `[AUTOR]`.
 - P2: incerteza: intervalo de 95% por bootstrap pareado, que reamostra ROIs e seeds; nas versões publicadas, só ROIs. Teste por troca dos
   modelos dentro de cada ROI (Wilcoxon no BOA por ROI), com Holm em cada tabela `[AUTOR: E07, E12, E18]`.
 - P3: a regra do que se afirma: há diferença quando o intervalo não inclui 0 e o p corrigido fica abaixo de 0,05. "Sem efeito" só quando o
@@ -215,8 +216,9 @@ Função: mostrar o que a métrica paga, por que paga e o que ela deixa de ver.
 - P2: portanto, um viés constante deve render BOA, e rende: OCM de 89,8 para 93,5, com precisão de 82% para 65% e F1 de 79,6 para
   75,7 `[AUTOR: E13]`.
 - P3: e isso não é particularidade das nossas redes: nas quatro versões do OmniCloudMask o viés rende 3,5 a 4,5 e tira 17 a 23 de
-  precisão, e nenhum intervalo do ganho desce de 2,9 `[AUTOR: E16, E18]`. O ganho resiste às outras formas de contar os patches sem sombra (1,7 a 7,6), mas a
-  forma, sozinha, muda a nota de um modelo em 9 a 10 pontos `[AUTOR: E20]`. Figura 1: BOA, F1 e precisão contra o viés, nossas redes e as publicadas.
+  precisão, e nenhum intervalo do ganho desce de 2,9 `[AUTOR: E16, E18]`. Na forma oficial, os 304 patches sem
+  sombra não entram, então a sombra falsa neles não custa nada. O ganho resiste às outras formas de contá-los (1,7 a 7,6), e a forma, sozinha, muda a nota de
+  um modelo em 9 a 10 pontos `[AUTOR: E15, E20]`. Figura 1: BOA, F1 e precisão contra o viés, nossas redes e as publicadas.
 - P4: a causa é a raridade, porque em nuvem o mesmo viés não rende nada (intervalos dentro de ±0,25; sombra menos nuvem, no
   OCM, +3,72 [3,14; 4,35]) e o melhor viés cai da classe rara para a comum. O sentido concorda com o que Bice 2021 viu
   com Dice. Mas em sombra ele varia menos do que a conta prevê
@@ -247,7 +249,7 @@ Função: mostrar o que a métrica paga, por que paga e o que ela deixa de ver.
 - P3: para quem usa, treinar com entropia cruzada e ajustar a constante ao custo de cada erro `[SUGESTÃO DE IA]`.
 - P4: limites:
   - um conjunto de treino e duas famílias de rede;
-  - não sabemos como o CloudSEN12 conta os patches sem sombra, e no KappaSet o ganho depende disso (E20);
+  - no KappaSet, o ganho depende de deixar de fora os blocos sem sombra, como faz o CloudSEN12 (E20);
   - uma perda alternativa;
   - a conta do preço supõe probabilidades calibradas e uma decisão entre duas classes;
   - a raridade explica a direção do viés de sombra, não o tamanho;
@@ -277,8 +279,8 @@ publicadas, com as mesmas redes.
 **"Só vale para os seus modelos."** Resposta: o OmniCloudMask 1.0 a 4.0 cobre modelos de terceiros (E16). O KappaSet cobre outro conjunto, mas só com os
 blocos sem sombra de fora (E14, E20).
 
-**"O efeito vem da sua forma de contar patches sem sombra."** No CloudSEN12+, não: o ganho aparece nas quatro formas, com intervalos acima de 1,2 ponto. No
-KappaSet, sim, e o artigo diz. O tamanho do ganho depende da forma nos dois (E20).
+**"O efeito vem da sua forma de contar patches sem sombra."** A forma é a do código do CloudSEN12, não nossa. E no CloudSEN12+ o efeito não depende dela: o ganho aparece nas quatro formas, com intervalos acima de 1,2 ponto. No
+KappaSet, depende, e o artigo diz. O tamanho do ganho depende da forma nos dois (E20).
 
 **"Então o BOA está errado?"** Não. Ele responde a uma pergunta em que perder sombra custa ~7 vezes mais. O problema é não dizer isso.
 

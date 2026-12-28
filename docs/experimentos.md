@@ -37,7 +37,7 @@ Atualizado em 26/12/2026.
 | E17 | 26/12/2026 | Sobreposição do teste com os dados do OmniCloudMask 3.0 e 4.0 | 5 dos 975 patches dividem lugar com o 2k, nenhum com o scribble; sem os patches em comum, a 3.0 segue mais precisa que a 2.0 na mesma revocação (+2,69 [1,43; 3,96] no corte mais severo) |
 | E18 | 27/12/2026 | Intervalos e testes para os resultados centrais | A constante rende BOA e tira precisão em sombra nas 4 redes, nas 4 versões publicadas e no KappaSet, com intervalos longe de 0; em nuvem o efeito cabe em ±0,25 ponto; 3.0 − 2.0 em precisão e Focal Tversky no OCM se sustentam; 2.0 − 1.0 em precisão, não |
 | E19 | 27/12/2026 | Dobro de épocas (60), seed 0, três redes e duas perdas | A constante ainda rende BOA e tira precisão, e OCM e Swin seguem sem diferença em BOA por ROI e em precisão na mesma revocação; a Focal Tversky estava subtreinada, e as conclusões sobre a perda ficam limitadas a 30 épocas |
-| E20 | 28/12/2026 | Contar os patches sem sombra, de três outras formas | No CloudSEN12+ a constante rende BOA em todas (1,7 a 7,6 pontos); no KappaSet o ganho vira perda em duas; a forma de contar, sozinha, muda a nota de um modelo em 9 a 10 pontos |
+| E20 | 28/12/2026 | Contar os patches sem sombra, de três outras formas | A nossa forma, deixá-los fora, é a do código do CloudSEN12. No CloudSEN12+ a constante rende BOA em todas (1,7 a 7,6 pontos); no KappaSet o ganho vira perda em duas; a forma de contar, sozinha, muda a nota de um modelo em 9 a 10 pontos |
 
 ---
 
@@ -673,9 +673,7 @@ falsos positivos do OCM com entropia cruzada e 14,2% com Focal Tversky.
 **Ressalvas:**
 - a conta supõe probabilidades calibradas e uma decisão entre duas classes; o viés medido fica abaixo do previsto;
 - o teste em nuvem, onde a conta prevê quase nenhum efeito, está em E16;
-- não dá para confirmar que o CloudSEN12 também deixa de fora os patches sem sombra. Conferido em 28/12/2026: os repositórios públicos do projeto que
-  abriram não trazem o cálculo do BOA, e o preprint do artigo diz que PA e UA viram NaN nos patches sem nuvem, sem falar de sombra. Como o
-  BOA usa a PA, a nossa leitura é a mais natural, mas o artigo precisa declarar essa escolha.
+- o CloudSEN12 também deixa de fora os patches sem sombra: a regra reproduz a Tabela 6 dele (`AUDIT.md`) e está no código dos autores (E20).
 
 **Fontes:** `results/preco-do-boa-cloudsen12.csv` e `results/sombra-faixas-pa-ua.csv`.
 
@@ -941,8 +939,8 @@ outras 4 seeds não serão treinadas.
 
 **Data:** 28/12/2026. Só contas sobre contagens já salvas; nenhum treino nem inferência.
 
-**Premissa:** 304 dos 975 patches de teste não têm sombra (31,2%), e nós os deixamos fora do BOA de sombra. O CloudSEN12 não diz o que faz com
-eles, no que conseguimos ler (E15). O ganho com a constante depende dessa escolha?
+**Premissa:** 304 dos 975 patches de teste não têm sombra (31,2%), e nós os deixamos fora do BOA de sombra. O ganho com a constante depende
+dessa escolha?
 
 **O que foi feito:** as contas de E18 repetidas com três outras formas de contar um patch sem a classe:
 - **(a)** o BOA dele é só a revocação do resto;
@@ -951,6 +949,13 @@ eles, no que conseguimos ler (E15). O ganho com a constante depende dessa escolh
 
 A constante é escolhida de novo na validação em cada forma. As previsões foram registradas no plano do artigo 1 antes de rodar.
 Conferência: um cálculo à parte, sem o código do repositório, dá os mesmos ganhos.
+
+**0. O que o CloudSEN12 faz: deixa de fora, como nós.** O texto do artigo ([Aybar 2022](https://doi.org/10.1038/s41597-022-01878-2), lido no PubMed Central)
+só diz que PA e UA viram NaN nos patches sem nuvem, e que o BOA é a mediana de todos; não fala de sombra. O código responde. No repositório
+[`cloudsen12/figures`](https://github.com/cloudsen12/figures) (`figure10/utils.R`), o BOA é a média das duas revocações, sai vazio quando o patch não tem
+a classe, e a tabela usa `median(na.omit(...))`. Com os valores por patch publicados lá, 299 dos 975 patches ficam sem BOA de sombra, e os 24
+números de BOA e de PA da Tabela 6b batem. O `AUDIT.md` já trazia essa conferência para as 22 linhas da Tabela 6. Portanto **a nossa forma é a oficial**, e (a), (b) e
+(c) são testes de sensibilidade.
 
 **1. BOA mediano de sombra que a constante rende (menor e maior modelo de cada linha, pontos):**
 
@@ -997,16 +1002,18 @@ Nenhuma forma mostra o ganho de precisão da 3.0; em (c) o BOA mediano aponta pa
 - 3.0 − 2.0 abaixo de 1 ponto nas três formas: **errada em (c)**, onde a 3.0 fica 1,27 ponto abaixo.
 
 **Conclusão:** no CloudSEN12+, a constante rende BOA em qualquer forma de contar, mas o tamanho vai de 1,7 a 7,6 pontos. No KappaSet, o ganho depende da
-nossa escolha. E a escolha, sozinha, muda a nota de um modelo mais que qualquer troca de rede testada.
+forma, e aparece na oficial. A forma, sozinha, muda a nota de um modelo mais que qualquer troca de rede testada.
 
-**O que o artigo não deve afirmar:** que o KappaSet confirma o ganho sem dizer que ele vale só com os blocos sem sombra de fora.
+**O que o artigo não deve afirmar:**
+- que o KappaSet confirma o ganho sem dizer que ele vale só com os blocos sem sombra de fora;
+- que o CloudSEN12 não define como conta esses patches. O texto não diz para sombra, mas o código define.
 
 **Ressalvas:**
-- não sabemos qual forma o CloudSEN12 usou. O texto do artigo foi lido por um resumo automático do preprint;
+- a forma oficial foi conferida no CloudSEN12 original (299 patches sem sombra); aqui usamos os rótulos do CloudSEN12+ (304);
 - a constante do KappaSet é a escolhida no CloudSEN12+, onde há menos patches sem sombra. Escolhida no próprio KappaSet, ela seria outra;
 - 2 blocos do KappaSet não têm nenhum pixel anotado e ficam fora em todas as formas.
 
-**Fontes:** `results/absent-class-gain.csv` e `results/absent-class-equal-recall.csv`; código em `significance.table_gain` e `table_equal_recall`, com `absent`.
+**Fontes:** `results/absent-class-gain.csv`, `results/absent-class-equal-recall.csv` e `results/cloudsen12-official-shadow-boa.csv`; código em `significance.table_gain` e `table_equal_recall`, com `absent`.
 
 ---
 
