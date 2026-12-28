@@ -198,8 +198,8 @@ def binary_counts(confusion: np.ndarray, experiment: str) -> dict[str, np.ndarra
     return {"tp": tp, "tn": confusion.sum(axis=(-2, -1)) - tp - fn - fp, "fp": fp, "fn": fn}
 
 
-# What the BOA of a patch without the class (or without the rest) is. The CloudSEN12
-# article does not say it for shadow. LEFT_OUT is the reading used everywhere else here.
+# What the BOA of a patch without the class (or without the rest) is. LEFT_OUT is what
+# the code of CloudSEN12 does (docs/AUDIT.md); the others only test how much it matters.
 LEFT_OUT, OTHER_RECALL, FULL_RECALL, NO_RECALL = (
     "left out", "recall of the other class", "missing recall = 100", "missing recall = 0",
 )
