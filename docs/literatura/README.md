@@ -7,6 +7,9 @@ redistribuir, porque este repositório é público.
 |---|---|---|---|---|
 | Nordström, Hult e Maki (2023), *Marginal thresholding in noisy image segmentation* | [ficha](fichas/nordstrom-2023-limiar-marginal.md) | [no arXiv](https://arxiv.org/pdf/2304.04116) | Padrão do arXiv: não permite redistribuir | Precedente da relação entre perda e limiar (E13) |
 | Simumba et al. (2025), *GEO-Bench-2* | [ficha](fichas/simumba-2025-geo-bench-2.md) | [cópia aqui](pdf/simumba-2025-geo-bench-2.pdf) · [no arXiv](https://arxiv.org/pdf/2511.15658) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Protocolo que seguimos; trabalho mais próximo do artigo 1 |
+| Bice et al. (2021), *A sensitivity analysis of probability maps* | [ficha](fichas/bice-2021-sensibilidade-ao-limiar.md) | [cópia aqui](pdf/bice-2021-sensibilidade-ao-limiar.pdf) · [na revista](https://doi.org/10.1002/acm2.13331) | CC BY (declarada na 1ª página) | Precedente de "o limiar ótimo depende da raridade" (E15, E16) |
+| Nordström, Maki e Hult (2025), *The impact label noise and choice of threshold has* | [ficha](fichas/nordstrom-2025-ruido-e-limiar.md) | [na CVF](https://openaccess.thecvf.com/content/CVPR2025/html/Nordstrom_The_Impact_Label_Noise_and_Choice_of_Threshold_has_on_CVPR_2025_paper.html) | O PDF não traz licença aberta: só o link | Versão publicada do preprint de 2023 |
+| Choi et al. (2026), *Hardly better than binary cross-entropy* | [ficha](fichas/choi-2026-perdas-com-limiar-ajustado.md) | [no OpenReview](https://openreview.net/forum?id=0Rtj4OqLxf) | O PDF não traz licença aberta: só o link | Precedente do desenho de E13 |
 
 **Sobre a cópia do GEO-Bench-2:** autores Naomi Simumba, Nils Lehmann, Paolo Fraccaro et al., versão 2 do arXiv (02/02/2026). As
 imagens foram recomprimidas para o arquivo cair de 40 para 10 MB; texto e páginas são os mesmos. A cópia segue sob CC BY-SA 4.0.
