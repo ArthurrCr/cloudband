@@ -672,7 +672,9 @@ falsos positivos do OCM com entropia cruzada e 14,2% com Focal Tversky.
 **Ressalvas:**
 - a conta supõe probabilidades calibradas e uma decisão entre duas classes; o viés medido fica abaixo do previsto;
 - o teste em nuvem, onde a conta prevê quase nenhum efeito, está em E16;
-- que o código oficial do CloudSEN12 também deixe de fora os patches sem sombra ainda precisa ser conferido `[A VERIFICAR]`.
+- não dá para confirmar que o CloudSEN12 também deixa de fora os patches sem sombra. Conferido em 28/12/2026: os repositórios públicos do projeto que
+  abriram não trazem o cálculo do BOA, e o preprint do artigo diz que PA e UA viram NaN nos patches sem nuvem, sem falar de sombra. Como o
+  BOA usa a PA, a nossa leitura é a mais natural, mas o artigo precisa declarar essa escolha.
 
 **Fontes:** `results/preco-do-boa-cloudsen12.csv` e `results/sombra-faixas-pa-ua.csv`.
 
