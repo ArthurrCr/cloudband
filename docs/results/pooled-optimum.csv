@@ -1,0 +1,13 @@
+class,model,expected,best
+shadow,RegNetY U-Net,2.2419465973644264,2.2
+cloud,RegNetY U-Net,0.5051814776981677,0.3
+shadow,ConvNeXt V2 U-Net,2.2419465973644264,2.2
+cloud,ConvNeXt V2 U-Net,0.5051814776981677,0.5
+shadow,OCM ensemble,2.2419465973644264,2.0
+cloud,OCM ensemble,0.5051814776981677,0.4
+shadow,Swin-T UPerNet,2.2419465973644264,2.2
+cloud,Swin-T UPerNet,0.5051814776981677,0.4
+shadow,OmniCloudMask 1.0,2.2419465973644264,2.4
+shadow,OmniCloudMask 2.0,2.2419465973644264,2.2
+shadow,OmniCloudMask 3.0,2.2419465973644264,2.3
+shadow,OmniCloudMask 4.0,2.2419465973644264,2.2

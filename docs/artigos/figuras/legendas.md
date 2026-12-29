@@ -2,30 +2,41 @@
 
 Arquivos prontos para o JSTARS: PDF vetorial, duas colunas (7,16 pol.), fontes embutidas, texto de 7,5 pt ou mais, nome em minúsculas.
 O código que as desenha é [`desenhar_figuras.py`](desenhar_figuras.py), que lê só as tabelas de `docs/results`. Legendas escritas com assistência
-de IA (Claude), a revisar pelo autor.
+de IA (Claude), a revisar pelo autor. O texto usa "balanced accuracy" por extenso, porque BOA também é reflectância na base da atmosfera.
 
 | Arquivo | Resultado que sustenta | Tabelas |
 |---|---|---|
-| [`fig1.pdf`](fig1.pdf) | 1, a métrica paga por sombra demais (E13, E16) | `bias-curves.csv`, `bias-curves-chosen.csv` |
-| [`fig2.pdf`](fig2.pdf) | 2, a raridade explica a direção (E16, E18) | `boa-price-by-share.csv` |
-| [`fig3.pdf`](fig3.pdf) | 3, a métrica não mostra ganho de precisão (E13, E16) | `boa-price-published-at-equal-recall.csv`, `operating-point-*-at-equal-recall.csv`, `boa-price-kappaset-apart-loss-at-equal-recall.csv` |
+| [`fig1.pdf`](fig1.pdf) | 1 e 2, uma constante e duas colunas opostas, e o pixel limpo que ela custa (E22) | `bias-curves.csv`, `bias-curves-final-mask.csv`, `bias-curves-chosen.csv`, `significance-gain.csv`, `final-mask.csv`, `clear-pixel-cost.csv` |
+| [`fig2.pdf`](fig2.pdf) | 3, a raridade explica a direção (E16, E18) | `boa-price-by-share.csv` |
+| [`fig3.pdf`](fig3.pdf) | 3, o que um ganho de precisão vale (E22) | `exact-recall.csv` |
+| [`figs1.pdf`](figs1.pdf) | complementar: precisão, F1 e nuvem ao longo da constante (E13, E16) | `bias-curves.csv`, `bias-curves-chosen.csv` |
+| [`figs2.pdf`](figs2.pdf) | complementar: redes e perdas na mesma revocação (E13, E16) | `boa-price-published-at-equal-recall.csv`, `operating-point-*-at-equal-recall.csv`, `boa-price-kappaset-apart-loss-at-equal-recall.csv` |
 
-**Fig. 1.** Adding a constant to the shadow score raises the benchmark's metric and lowers precision, with no retraining. (a) Median balanced
-overall accuracy (BOA) in cloud shadow, (b) the same metric in cloud, (c) precision and (d) F1 in cloud shadow, against the bias added to the
-log-probability of the class. Blue: networks trained here on the 13 Level-1C bands with cross entropy, mean of five seeds; the OCM ensemble averages
-the RegNetY and ConvNeXt V2 U-Nets. Red: published OmniCloudMask versions 1.0 to 4.0, one model each. Markers show the bias that maximizes median
-BOA on the validation split. All curves are read on the 975 test patches of CloudSEN12+; median BOA covers the patches that contain the class and
-something else. The published versions were not swept in cloud.
+**Falta:** uma figura com cenas reais (imagem, rótulo, máscara sem e com a constante), escolhidas por uma regra escrita antes. Precisa de inferência.
 
-**Fig. 2.** The best bias falls as the class becomes more common. Bias with the highest median balanced overall accuracy (BOA) against the bias
+**Fig. 1.** One constant added to the shadow score moves two columns of the same benchmark in opposite directions. (a) Median balanced accuracy on the
+CloudSEN12+ test split against the constant, for cloud shadow and for the mask that joins cloud and shadow (the valid/invalid experiment). Markers show the constant chosen
+on the validation split for the highest median balanced accuracy in shadow. (b) Change caused by that constant, with 95% bootstrap intervals over regions of interest (products on
+KappaSet) and, for the networks trained here, over five seeds. (c) Clear pixels removed by the mask, as a share of all clear pixels, without and with the constant. No model was
+retrained. The networks trained here use the 13 Level-1C bands and cross entropy; the OCM ensemble averages the RegNetY and ConvNeXt V2 U-Nets. Medians cover the patches that hold
+the class and something else. KappaSet uses the constants chosen on CloudSEN12+.
+
+**Fig. 2.** The best constant falls as the class becomes more common. Constant with the highest median balanced accuracy against the one
 expected from class rarity, the median of ln[(1 − π)/π] over the patches of a group, where π is the share of the patch covered by the class. (a) Cloud and
 (b) cloud shadow on the CloudSEN12+ test split; (c) cloud shadow on KappaSet. Patches were split into five equal groups by π. Points are means of
-five seeds and bars span the lowest to the highest seed; networks are offset horizontally for legibility. The best bias is read on the same
+five seeds and bars span the lowest to the highest seed; networks are offset horizontally for legibility. The best constant is read on the same
 patches, so it shows what the metric rewards and is not a tuned result.
 
-**Fig. 3.** At the same recall, median balanced overall accuracy (BOA) and precision tell different stories. Difference between the first and the second
-model of each pair in cloud shadow, (a) as published or trained and (b) after a constant was added to the shadow score so that both reach the same
+**Fig. 3.** Several points of shadow precision are worth a fraction of a point of balanced accuracy. Difference between two versions of OmniCloudMask read at
+exactly the same shadow recall on the CloudSEN12+ test split. Precision and the balanced accuracy of all pixels sum the split; the median is over the patches that hold shadow. Bars are
+95% bootstrap intervals over regions of interest. Symbols are offset horizontally for legibility.
+
+**Fig. S1.** Metrics along the constant. (a) Median balanced accuracy in cloud shadow, (b) the same metric in cloud, (c) precision and (d) F1 in cloud shadow. Blue: networks
+trained here, mean of five seeds. Red: published OmniCloudMask versions, one model each. Markers show the constant with the highest median balanced accuracy on the validation split.
+The published versions were not swept in cloud.
+
+**Fig. S2.** Difference between the first and the second model of each pair in cloud shadow, (a) as published or trained and (b) after a constant brought both to the same
 recall: 80% for the OmniCloudMask versions and for the OCM ensemble against Swin-T, and the recall of the Focal Tversky model for the two loss
-comparisons. The constant was chosen on the validation split for CloudSEN12+ and on the KappaSet labels themselves for KappaSet. Bars are 95%
+comparisons. The constant was chosen on the validation split for CloudSEN12+, which leaves up to one point of recall on the test, and on the KappaSet labels for KappaSet. Bars are 95%
 bootstrap intervals over regions of interest (products on KappaSet), and also over seeds for the models trained here. The loss comparison holds for 30 training epochs. KappaSet
 excludes products in grid squares shared with CloudSEN12+.

@@ -1,0 +1,76 @@
+comparison,recall,metric,diff,ci95 low,ci95 high
+OmniCloudMask 2.0 (library) - OmniCloudMask 1.0 (library),70.0,precision,0.31236181156538123,-0.7991808690369921,1.3922696722318555
+OmniCloudMask 2.0 (library) - OmniCloudMask 1.0 (library),75.0,precision,0.37460745718071564,-0.8504209292843175,1.5389198456249507
+OmniCloudMask 2.0 (library) - OmniCloudMask 1.0 (library),80.0,precision,0.32157448951625156,-1.0608818284820092,1.6246834315210748
+OmniCloudMask 2.0 (library) - OmniCloudMask 1.0 (library),85.0,precision,0.4564068174375393,-0.9255351586450586,1.9496847655660838
+OmniCloudMask 2.0 (library) - OmniCloudMask 1.0 (library),90.0,precision,1.1986803811584252,-0.23961182653156676,2.678612799667659
+OmniCloudMask 2.0 (library) - OmniCloudMask 1.0 (library),70.0,BOA of all pixels,0.01545561598639722,-0.03807438436209871,0.06827367797384447
+OmniCloudMask 2.0 (library) - OmniCloudMask 1.0 (library),75.0,BOA of all pixels,0.02143023240500952,-0.048212961202181145,0.0881850782451682
+OmniCloudMask 2.0 (library) - OmniCloudMask 1.0 (library),80.0,BOA of all pixels,0.022258386377743022,-0.07243840971307414,0.11456629019584277
+OmniCloudMask 2.0 (library) - OmniCloudMask 1.0 (library),85.0,BOA of all pixels,0.03913890932155084,-0.07776523790828661,0.1673455930712965
+OmniCloudMask 2.0 (library) - OmniCloudMask 1.0 (library),90.0,BOA of all pixels,0.13535437701415276,-0.026242522010247526,0.3241689757303827
+OmniCloudMask 2.0 (library) - OmniCloudMask 1.0 (library),70.0,median BOA,-0.4807107758600324,-1.0188699309610527,0.21554658740698365
+OmniCloudMask 2.0 (library) - OmniCloudMask 1.0 (library),75.0,median BOA,-0.33728779654721563,-0.8626266260091899,0.15436890487969843
+OmniCloudMask 2.0 (library) - OmniCloudMask 1.0 (library),80.0,median BOA,-0.15657241154056578,-0.6085932949243833,0.258416748041491
+OmniCloudMask 2.0 (library) - OmniCloudMask 1.0 (library),85.0,median BOA,-0.11544663717509707,-0.39596710106701316,0.21895199876882526
+OmniCloudMask 2.0 (library) - OmniCloudMask 1.0 (library),90.0,median BOA,-0.15308693769640058,-0.3590122256349858,0.17451730533431578
+OmniCloudMask 3.0 (library) - OmniCloudMask 2.0 (library),70.0,precision,2.4116876058415784,1.2427313177193344,3.9908505817130893
+OmniCloudMask 3.0 (library) - OmniCloudMask 2.0 (library),75.0,precision,2.8798520464845723,1.4176811325342564,4.714296640905389
+OmniCloudMask 3.0 (library) - OmniCloudMask 2.0 (library),80.0,precision,3.315806727966759,1.60482982813872,5.284458632359885
+OmniCloudMask 3.0 (library) - OmniCloudMask 2.0 (library),85.0,precision,3.5283460451187523,1.545839287671869,5.40340593810154
+OmniCloudMask 3.0 (library) - OmniCloudMask 2.0 (library),90.0,precision,3.48281018008619,1.5116892707695029,5.382287725828819
+OmniCloudMask 3.0 (library) - OmniCloudMask 2.0 (library),70.0,BOA of all pixels,0.11357731988154285,0.057212810430802105,0.1943113538043228
+OmniCloudMask 3.0 (library) - OmniCloudMask 2.0 (library),75.0,BOA of all pixels,0.15754968746252018,0.07593007320732319,0.26742651990252636
+OmniCloudMask 3.0 (library) - OmniCloudMask 2.0 (library),80.0,BOA of all pixels,0.2156649369606498,0.10329503339439264,0.3583624700967472
+OmniCloudMask 3.0 (library) - OmniCloudMask 2.0 (library),85.0,BOA of all pixels,0.2824667644670029,0.12290856702878088,0.4509030691970999
+OmniCloudMask 3.0 (library) - OmniCloudMask 2.0 (library),90.0,BOA of all pixels,0.36513516300527726,0.15623050936294866,0.5967140448448197
+OmniCloudMask 3.0 (library) - OmniCloudMask 2.0 (library),70.0,median BOA,-0.3475759088649397,-1.2837533667617855,0.4216824102711335
+OmniCloudMask 3.0 (library) - OmniCloudMask 2.0 (library),75.0,median BOA,-0.05596437661350251,-0.9244927166975891,0.6548424874097233
+OmniCloudMask 3.0 (library) - OmniCloudMask 2.0 (library),80.0,median BOA,0.04043163925705073,-0.6632494520662572,0.589451528252239
+OmniCloudMask 3.0 (library) - OmniCloudMask 2.0 (library),85.0,median BOA,0.06344986084535265,-0.3818757602928784,0.40196836149168363
+OmniCloudMask 3.0 (library) - OmniCloudMask 2.0 (library),90.0,median BOA,0.23906639807115937,-0.1904226003071578,0.40609336256260664
+OmniCloudMask 4.0 (library) - OmniCloudMask 3.0 (library),70.0,precision,0.47239368037806173,-0.195868537141099,1.1998469407225711
+OmniCloudMask 4.0 (library) - OmniCloudMask 3.0 (library),75.0,precision,0.5436725461902512,-0.22669869057863784,1.4558665073457728
+OmniCloudMask 4.0 (library) - OmniCloudMask 3.0 (library),80.0,precision,0.8221216625064329,-0.20422993019974595,1.8293039784275187
+OmniCloudMask 4.0 (library) - OmniCloudMask 3.0 (library),85.0,precision,1.0452497137962098,-0.19237015812395517,2.243860763688702
+OmniCloudMask 4.0 (library) - OmniCloudMask 3.0 (library),90.0,precision,1.1926972444706934,-0.27546007683149265,2.5369473893027705
+OmniCloudMask 4.0 (library) - OmniCloudMask 3.0 (library),70.0,BOA of all pixels,0.021539788966904894,-0.008700925316529861,0.055509152856253866
+OmniCloudMask 4.0 (library) - OmniCloudMask 3.0 (library),75.0,BOA of all pixels,0.028713777951551833,-0.011355246916125238,0.07742990617099216
+OmniCloudMask 4.0 (library) - OmniCloudMask 3.0 (library),80.0,BOA of all pixels,0.05090687355934165,-0.012875954544812628,0.1161510667360627
+OmniCloudMask 4.0 (library) - OmniCloudMask 3.0 (library),85.0,BOA of all pixels,0.07870734939415058,-0.014879893254761,0.17271324620204742
+OmniCloudMask 4.0 (library) - OmniCloudMask 3.0 (library),90.0,BOA of all pixels,0.11658501330629178,-0.026869380211501336,0.25476009288428364
+OmniCloudMask 4.0 (library) - OmniCloudMask 3.0 (library),70.0,median BOA,-0.22595899653121876,-0.8587139318109245,0.40517480479401335
+OmniCloudMask 4.0 (library) - OmniCloudMask 3.0 (library),75.0,median BOA,0.0596024961618582,-0.5527467807577906,0.5242536661344204
+OmniCloudMask 4.0 (library) - OmniCloudMask 3.0 (library),80.0,median BOA,-0.0880147241516056,-0.39160888929378357,0.4228476954618088
+OmniCloudMask 4.0 (library) - OmniCloudMask 3.0 (library),85.0,median BOA,0.11431183214878615,-0.20349760002047787,0.60000068597835
+OmniCloudMask 4.0 (library) - OmniCloudMask 3.0 (library),90.0,median BOA,0.22245313094590813,0.09028996569053334,0.6078096946679123
+OmniCloudMask 4.0 (library) - OmniCloudMask 1.0 (library),70.0,precision,3.1964430977850213,1.8622367514755163,4.61647915004205
+OmniCloudMask 4.0 (library) - OmniCloudMask 1.0 (library),75.0,precision,3.798132049855539,2.3681843238597398,5.411934610938779
+OmniCloudMask 4.0 (library) - OmniCloudMask 1.0 (library),80.0,precision,4.459502879989444,2.8757089967079237,6.231027993284676
+OmniCloudMask 4.0 (library) - OmniCloudMask 1.0 (library),85.0,precision,5.030002576352501,3.2460310615106325,6.9086571116810305
+OmniCloudMask 4.0 (library) - OmniCloudMask 1.0 (library),90.0,precision,5.874187805715309,4.0095480075877195,8.152546779055404
+OmniCloudMask 4.0 (library) - OmniCloudMask 1.0 (library),70.0,BOA of all pixels,0.15057272483484496,0.08849766204234691,0.2250040212403867
+OmniCloudMask 4.0 (library) - OmniCloudMask 1.0 (library),75.0,BOA of all pixels,0.20769369781908154,0.12523335513925887,0.30714038780132213
+OmniCloudMask 4.0 (library) - OmniCloudMask 1.0 (library),80.0,BOA of all pixels,0.2888301968977345,0.18132530527539537,0.42083350884096327
+OmniCloudMask 4.0 (library) - OmniCloudMask 1.0 (library),85.0,BOA of all pixels,0.40031302318270434,0.2563742538029114,0.5758900288723741
+OmniCloudMask 4.0 (library) - OmniCloudMask 1.0 (library),90.0,BOA of all pixels,0.6170745533257218,0.39923520466757656,0.9354008631517466
+OmniCloudMask 4.0 (library) - OmniCloudMask 1.0 (library),70.0,median BOA,-1.054245681256191,-1.9292032057643609,-0.22377914770755075
+OmniCloudMask 4.0 (library) - OmniCloudMask 1.0 (library),75.0,median BOA,-0.33364967699885995,-1.1924341200799449,0.25200863160567333
+OmniCloudMask 4.0 (library) - OmniCloudMask 1.0 (library),80.0,median BOA,-0.20415549643512065,-0.7340609138951713,0.38984101665080423
+OmniCloudMask 4.0 (library) - OmniCloudMask 1.0 (library),85.0,median BOA,0.06231505581904173,-0.31136867123983586,0.5091273918311754
+OmniCloudMask 4.0 (library) - OmniCloudMask 1.0 (library),90.0,median BOA,0.3084325913206669,0.07163495955439175,0.641383085740472
+OCM 13 bands (ensemble) - Swin-T + UPerNet 13 bands,70.0,precision,0.4548719893899431,-0.7785807929806825,1.5736988878946727
+OCM 13 bands (ensemble) - Swin-T + UPerNet 13 bands,75.0,precision,0.5096875932350713,-0.8462568541768679,1.7397442056116073
+OCM 13 bands (ensemble) - Swin-T + UPerNet 13 bands,80.0,precision,0.7231192074351753,-0.7476466576901494,2.1456906923885244
+OCM 13 bands (ensemble) - Swin-T + UPerNet 13 bands,85.0,precision,0.9262330684225049,-0.7985835688883437,2.4698128735688
+OCM 13 bands (ensemble) - Swin-T + UPerNet 13 bands,90.0,precision,1.0801810562380325,-0.8939112305317597,2.749871092652348
+OCM 13 bands (ensemble) - Swin-T + UPerNet 13 bands,70.0,BOA of all pixels,0.022488098279509927,-0.037793758569081605,0.07895911299288691
+OCM 13 bands (ensemble) - Swin-T + UPerNet 13 bands,75.0,BOA of all pixels,0.029342297326920175,-0.049534582080432085,0.10220765156105925
+OCM 13 bands (ensemble) - Swin-T + UPerNet 13 bands,80.0,BOA of all pixels,0.049710058666505574,-0.05005591799002893,0.14930683410886475
+OCM 13 bands (ensemble) - Swin-T + UPerNet 13 bands,85.0,BOA of all pixels,0.0790217359681833,-0.06483530822928003,0.2175561649916961
+OCM 13 bands (ensemble) - Swin-T + UPerNet 13 bands,90.0,BOA of all pixels,0.12095570903080954,-0.09487147361603192,0.3180496658427532
+OCM 13 bands (ensemble) - Swin-T + UPerNet 13 bands,70.0,median BOA,0.04128205268214913,-0.661318235691683,0.7099564223255879
+OCM 13 bands (ensemble) - Swin-T + UPerNet 13 bands,75.0,median BOA,0.10820672749996163,-0.47837434024454806,0.6678125350415162
+OCM 13 bands (ensemble) - Swin-T + UPerNet 13 bands,80.0,median BOA,0.07769374687545394,-0.46976681592005465,0.589168825566664
+OCM 13 bands (ensemble) - Swin-T + UPerNet 13 bands,85.0,median BOA,0.09067304524486985,-0.28176798426612776,0.4485039201299033
+OCM 13 bands (ensemble) - Swin-T + UPerNet 13 bands,90.0,median BOA,0.11846584800635185,-0.18274919783587115,0.47416863606209775
