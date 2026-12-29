@@ -1043,6 +1043,18 @@ forma, e aparece na oficial. A forma, sozinha, muda a nota de um modelo mais que
 
 **Fonte:** `results/network-cost.csv`.
 
+### E22. O que a constante de sombra faz com a máscara final
+
+**Data:** 29/12/2026.
+
+**Pergunta:** a constante que sobe o BOA mediano de sombra melhora a máscara que o usuário aplica, em que nuvem e sombra saem juntas? É o experimento
+válido/inválido do CloudSEN12.
+
+**Já visto antes desta previsão:** no teste do CloudSEN12+, o BOA mediano da máscara final cai nas oito redes (1,0 a 2,7 pontos).
+
+**Previsão registrada em 29/12/2026, antes de rodar no KappaSet** `[SUGESTÃO DE IA]`: com a mesma constante, escolhida na validação do CloudSEN12+, o
+BOA mediano da máscara final cai nas quatro redes.
+
 ---
 
 ## 3. Decisões que mudam o que foi testado
