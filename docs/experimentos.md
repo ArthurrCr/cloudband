@@ -10,7 +10,7 @@ documentos citados em cada entrada, que trazem as fontes (CSVs no Drive, manifes
 - quando um resultado substituir outro, mover o antigo para a seção 4 e dizer por quê;
 - números aproximados levam "~" e a origem.
 
-Atualizado em 28/12/2026.
+Atualizado em 29/12/2026.
 
 ---
 
@@ -39,6 +39,7 @@ Atualizado em 28/12/2026.
 | E19 | 27/12/2026 | Dobro de épocas (60), seed 0, três redes e duas perdas | A constante ainda rende BOA e tira precisão, e OCM e Swin seguem sem diferença em BOA por ROI e em precisão na mesma revocação; a Focal Tversky estava subtreinada, e as conclusões sobre a perda ficam limitadas a 30 épocas |
 | E20 | 28/12/2026 | Contar os patches sem sombra, de três outras formas | A nossa forma, deixá-los fora, é a do código do CloudSEN12. No CloudSEN12+ a constante rende BOA em todas (1,7 a 7,6 pontos); no KappaSet o ganho vira perda em duas; a forma de contar, sozinha, muda a nota de um modelo em 9 a 10 pontos |
 | E21 | 28/12/2026 | Custo das redes: parâmetros, operações e tempo em CPU | O ensemble OCM tem menos parâmetros que o Swin (50,7 contra 59,0 milhões), mas faz mais operações (317 contra 236 G) e leva 2,4 vezes o tempo em CPU |
+| E22 | 29/12/2026 | O que a constante de sombra faz com a máscara final (nuvem e sombra juntas), e o tamanho real dos ganhos | A mesma constante sobe o BOA mediano de sombra em 3,5 a 4,5 e derruba o da máscara final em 1,0 a 2,7, nos oito modelos; no KappaSet, −2,5 a −3,4. O pixel limpo retirado passa a 1,4 a 1,6 vez o de antes. Corrige leituras de E13, E15 e E16 |
 
 ---
 
@@ -547,7 +548,7 @@ Com entropia cruzada a diferença também é inconclusiva a 75% (+0,27 [−0,34;
 | OCM | 89,8 → 93,5 | 77,0 → 90,9 | 82,4 → 64,9 | 79,6 → 75,7 |
 | Swin | 89,2 → 93,4 | 75,7 → 91,6 | 82,9 → 62,3 | 79,1 → 74,1 |
 
-É mais que qualquer outra diferença do projeto em sombra, inclusive a RegNetZ (92,60, E08). O preço também aparece no F1 de cloud
+É mais que qualquer diferença entre as redes de 13 bandas treinadas no protocolo único. O preço também aparece no F1 de cloud
 (OCM, 92,2 → 91,1).
 
 **Conclusão:**
@@ -723,7 +724,7 @@ Entre uma versão e a seguinte mudam coisas diferentes (`MODEL_CHANGELOG.md` da 
 [0,18; 1,00] de BOA mediano. No KappaSet, −1,94 e +0,76 [0,46; 0,99].
 
 **5. KappaSet sem os 154 produtos em quadrados da grade compartilhados.** As conclusões de E14 ficam. O viés do CloudSEN12+ leva o OCM de
-90,7 a 92,2 de BOA mediano e o F1 de 66,3 a 57,4. A Focal Tversky perde 1,9 a 2,2 de F1. Um ponto muda: na mesma revocação, OCM − Swin
+90,7 a 92,1 de BOA mediano e o F1 de 66,3 a 57,4. A Focal Tversky perde 1,9 a 2,2 de F1. Um ponto muda: na mesma revocação, OCM − Swin
 com entropia cruzada passa de +0,31 [−0,07; 0,69] para +0,48 [0,01; 0,93] de BOA por produto; em precisão continua inconclusivo (−0,91
 [−2,22; 0,32]).
 
@@ -1042,6 +1043,84 @@ forma, e aparece na oficial. A forma, sozinha, muda a nota de um modelo mais que
 **Frequência das classes,** contada no teste do CloudSEN12+: sombra tem 9,6% dos pixels anotados e falta em 304 dos 975 patches; nuvem tem 37,6% e falta em 199.
 
 **Fonte:** `results/network-cost.csv`.
+
+### E22. O que a constante de sombra faz com a máscara final
+
+**Data:** 29/12/2026.
+
+**Pergunta:** a constante que sobe o BOA mediano de sombra melhora a máscara que o usuário aplica, em que nuvem e sombra saem juntas? É o experimento
+válido/inválido do CloudSEN12.
+
+**Já visto antes da previsão:** no teste do CloudSEN12+, o BOA mediano da máscara final cai nos oito modelos (1,0 a 2,7 pontos).
+
+**Previsão registrada em 29/12/2026, antes de rodar no KappaSet** `[SUGESTÃO DE IA]`: com a mesma constante, escolhida na validação do CloudSEN12+, o
+BOA mediano da máscara final cai nas quatro redes. **Confirmada.**
+
+**O que foi feito:** só contas sobre contagens salvas. A constante é a de E18, escolhida pelo BOA mediano de sombra na validação. Intervalo de 95% por ROIs (produtos
+no KappaSet) e seeds; teste por troca dentro da ROI, com Holm em cada tabela. As contagens do KappaSet reproduzem as de E14.
+
+**1. Uma coluna sobe e a outra cai (BOA mediano, em pontos):**
+
+| Modelo | Sombra | Máscara nuvem + sombra | Pixel limpo que a máscara retira (%) | Nuvem e sombra que ela deixa passar (%) |
+|---|---|---|---|---|
+| OCM | +3,68 | −1,03 [−1,80; −0,37] | 4,7 → 7,0 | 7,2 → 5,2 |
+| regnety | +4,02 | −1,36 [−2,19; −0,83] | 5,4 → 8,2 | 7,0 → 4,9 |
+| convnext | +3,89 | −1,34 [−2,22; −0,69] | 5,0 → 7,7 | 7,9 → 5,7 |
+| Swin | +4,23 | −1,71 [−2,43; −0,92] | 5,2 → 8,0 | 7,2 → 5,1 |
+| OmniCloudMask 1.0 | +4,51 | −2,72 [−3,63; −1,50] | 6,1 → 9,6 | 6,3 → 4,2 |
+| OmniCloudMask 2.0 | +4,28 | −2,33 [−3,24; −1,19] | 6,7 → 10,0 | 5,9 → 4,0 |
+| OmniCloudMask 3.0 | +3,46 | −1,05 [−1,72; −0,34] | 5,2 → 7,3 | 6,5 → 4,9 |
+| OmniCloudMask 4.0 | +4,00 | −1,69 [−2,22; −1,09] | 4,5 → 7,4 | 6,8 → 4,8 |
+| KappaSet, OCM | +1,47 | −2,50 [−3,47; −1,71] | 10,4 → 13,5 | 10,7 → 8,8 |
+| KappaSet, regnety | +0,93 | −3,41 [−4,25; −2,66] | 14,2 → 18,1 | 9,5 → 7,4 |
+| KappaSet, convnext | +1,69 | −2,62 [−3,52; −1,74] | 9,2 → 12,3 | 11,9 → 9,8 |
+| KappaSet, Swin | +1,34 | −2,93 [−3,86; −2,16] | 10,3 → 13,7 | 10,9 → 8,9 |
+
+- As 12 quedas da máscara são sustentadas (E18), e valem nas quatro formas de contar os patches sem uma das classes (E20): a menor é −0,47 e a maior, −6,55.
+  O ganho em sombra não tem essa robustez no KappaSet.
+- Para cada pixel contaminado a mais que a máscara retira, ela retira 1,3 a 1,9 pixel limpo no CloudSEN12+ e 0,9 a 1,2 no KappaSet.
+
+**2. O F1 da máscara não acompanha a queda do BOA.** No CloudSEN12+ ele cai pouco, 0,16 a 0,64, sem ser sustentado no OCM e na convnext. No KappaSet fica
+igual ou sobe até 0,26. Portanto a constante é uma troca entre pixel limpo e contaminação, e não uma máscara pior em qualquer critério.
+
+**3. Parte do ganho em sombra é legítima.** Como treinados, os oito modelos preveem sombra de menos (0,89 a 0,95 da área anotada). A constante de maior F1
+na validação (0,1 a 0,3) rende 0,55 a 1,59 de BOA mediano, 14% a 35% do ganho, sem perder F1, e leva a área a 0,97 a 1,00. A constante que o BOA escolhe leva a área a 1,34 a 1,53.
+Lida no teste, uma constante de 0,5 já dá 2,0 a 2,4 pontos em sombra e tira no máximo 0,22 da máscara.
+
+**4. O que um ganho de precisão vale em BOA.** Na mesma revocação, o BOA de todos os pixels só muda por metade da queda de falsos positivos. Com 9,6% de sombra e 80% de
+revocação, passar de 79 a 82 de precisão vale 0,20; em nuvem (37,6%) valeria 1,12. Com a revocação igualada de forma exata no teste:
+
+| Comparação, 80% de revocação | Precisão | BOA de todos os pixels | BOA mediano |
+|---|---|---|---|
+| OmniCloudMask 3.0 − 2.0 | +3,32 [1,60; 5,28] | +0,22 [0,10; 0,36] | +0,04 [−0,66; 0,59] |
+| OmniCloudMask 4.0 − 1.0 | +4,46 [2,88; 6,23] | +0,29 [0,18; 0,42] | −0,20 [−0,73; 0,39] |
+| OmniCloudMask 4.0 − 3.0 | +0,82 [−0,20; 1,83] | +0,05 [−0,01; 0,12] | −0,09 [−0,39; 0,42] |
+| OmniCloudMask 2.0 − 1.0 | +0,32 [−1,06; 1,62] | +0,02 [−0,07; 0,11] | −0,16 [−0,61; 0,26] |
+| OCM − Swin | +0,72 [−0,75; 2,15] | +0,05 [−0,05; 0,15] | +0,08 [−0,47; 0,59] |
+
+De 70% a 90% de revocação, a 3.0 tem 2,4 a 3,5 pontos a mais de precisão que a 2.0, com intervalos acima de 0, e o BOA mediano tem intervalos que incluem 0.
+
+**5. A teoria acerta a constante quando se somam os pixels.** ln((1 − π)/π) dá 2,24 em sombra; medido, 2,0 a 2,4 nos oito modelos. Em nuvem, 0,51 contra 0,3 a 0,5. O desvio de
+E16 é do BOA por patch e da mediana.
+
+**6. A ordem dos modelos é frágil.** Como treinados, os oito cabem em 1,4 ponto de BOA mediano em sombra. Uma constante de 0,1 a 0,4 em um só deles o põe acima do líder.
+
+**Conclusão:** a coluna de sombra, lida sozinha, não diz se a máscara ficou melhor. A mesma mudança, sem treino, sobe essa coluna e derruba a de válido/inválido no mesmo benchmark.
+
+**Corrige:**
+- **E13 e E16, "a métrica não mostra ganho de precisão":** ela mostra, mas comprimido. Como publicado, o BOA mediano separa a 3.0 da 2.0 (+0,88 [0,15; 1,16]).
+- **E16, "4.0 − 3.0 = −0,05" e "2.0 − 1.0 = +0,92":** ali a revocação foi igualada na validação, e sobrou até 0,9 ponto no teste. Os valores exatos estão na tabela acima.
+- **E13, Focal Tversky:** o BOA maior na mesma revocação só aparece na mediana. Por ROI é −0,32 [−0,84; 0,16], e por produto no KappaSet, −0,22 [−0,57; 0,11].
+- **E15 e E16, "a raridade é a causa":** com a mesma fração (~26%), sombra pede uma constante de 1,4 a 1,6 e nuvem, de 0,8 a 1,0. A raridade é parte da causa.
+
+**Ressalvas:**
+- a máscara usa a mesma métrica que o artigo critica. O argumento é que duas colunas da mesma tabela se contradizem, e não que uma delas esteja certa;
+- a revocação exata usa os rótulos do teste, só para comparar modelos;
+- a escolha da constante na validação não entra nos intervalos;
+- nuvem fina e espessa estão somadas nas contagens.
+
+**Fontes:** `results/final-mask.csv`, `final-mask-absent-class.csv`, `clear-pixel-cost.csv`, `shadow-gain-split.csv`, `exact-recall.csv`, `bias-to-lead.csv`, `pooled-optimum.csv` e
+`bias-curves-final-mask.csv`; código em `pipelines/final_mask.py`; figuras `artigos/figuras/fig1.pdf` e `fig3.pdf`.
 
 ---
 

@@ -1,0 +1,649 @@
+model,bias,recall,precision,F1,median BOA
+regnety 13 bands,-4.0,87.166,95.152,90.982,87.959
+regnety 13 bands,-3.9,87.289,95.154,91.05,88.038
+regnety 13 bands,-3.8,87.413,95.157,91.119,88.137
+regnety 13 bands,-3.7,87.538,95.158,91.188,88.214
+regnety 13 bands,-3.6,87.664,95.16,91.257,88.313
+regnety 13 bands,-3.5,87.793,95.161,91.327,88.391
+regnety 13 bands,-3.4,87.922,95.161,91.397,88.508
+regnety 13 bands,-3.3,88.053,95.161,91.467,88.605
+regnety 13 bands,-3.2,88.185,95.16,91.538,88.691
+regnety 13 bands,-3.1,88.32,95.158,91.61,88.774
+regnety 13 bands,-3.0,88.455,95.155,91.681,88.875
+regnety 13 bands,-2.9,88.592,95.15,91.753,89.003
+regnety 13 bands,-2.8,88.731,95.145,91.824,89.147
+regnety 13 bands,-2.7,88.87,95.139,91.896,89.24
+regnety 13 bands,-2.6,89.011,95.131,91.968,89.318
+regnety 13 bands,-2.5,89.153,95.123,92.04,89.48
+regnety 13 bands,-2.4,89.296,95.113,92.111,89.55
+regnety 13 bands,-2.3,89.44,95.101,92.182,89.677
+regnety 13 bands,-2.2,89.584,95.087,92.252,89.76
+regnety 13 bands,-2.1,89.73,95.072,92.322,89.845
+regnety 13 bands,-2.0,89.878,95.055,92.392,89.997
+regnety 13 bands,-1.9,90.027,95.036,92.462,90.106
+regnety 13 bands,-1.8,90.178,95.015,92.532,90.185
+regnety 13 bands,-1.7,90.331,94.991,92.601,90.293
+regnety 13 bands,-1.6,90.485,94.965,92.669,90.354
+regnety 13 bands,-1.5,90.64,94.935,92.736,90.42
+regnety 13 bands,-1.4,90.797,94.902,92.803,90.5
+regnety 13 bands,-1.3,90.955,94.866,92.868,90.608
+regnety 13 bands,-1.2,91.114,94.826,92.931,90.719
+regnety 13 bands,-1.1,91.272,94.781,92.992,90.82
+regnety 13 bands,-1.0,91.431,94.733,93.051,90.885
+regnety 13 bands,-0.9,91.59,94.679,93.107,90.954
+regnety 13 bands,-0.8,91.749,94.621,93.161,91.024
+regnety 13 bands,-0.7,91.908,94.557,93.212,91.094
+regnety 13 bands,-0.6,92.067,94.488,93.26,91.188
+regnety 13 bands,-0.5,92.226,94.413,93.305,91.237
+regnety 13 bands,-0.4,92.384,94.333,93.347,91.253
+regnety 13 bands,-0.3,92.542,94.247,93.385,91.234
+regnety 13 bands,-0.2,92.699,94.155,93.419,91.203
+regnety 13 bands,-0.1,92.853,94.056,93.449,91.225
+regnety 13 bands,0.0,93.005,93.95,93.473,91.262
+regnety 13 bands,0.1,93.154,93.837,93.493,91.274
+regnety 13 bands,0.2,93.302,93.718,93.508,91.243
+regnety 13 bands,0.3,93.449,93.592,93.519,91.232
+regnety 13 bands,0.4,93.595,93.46,93.525,91.212
+regnety 13 bands,0.5,93.737,93.32,93.526,91.158
+regnety 13 bands,0.6,93.876,93.174,93.522,91.142
+regnety 13 bands,0.7,94.012,93.02,93.512,91.074
+regnety 13 bands,0.8,94.145,92.859,93.496,90.996
+regnety 13 bands,0.9,94.274,92.69,93.474,90.911
+regnety 13 bands,1.0,94.4,92.512,93.445,90.782
+regnety 13 bands,1.1,94.523,92.327,93.41,90.687
+regnety 13 bands,1.2,94.644,92.134,93.37,90.513
+regnety 13 bands,1.3,94.761,91.932,93.323,90.437
+regnety 13 bands,1.4,94.877,91.721,93.271,90.289
+regnety 13 bands,1.5,94.989,91.502,93.211,90.115
+regnety 13 bands,1.6,95.099,91.274,93.145,89.946
+regnety 13 bands,1.7,95.207,91.04,93.075,89.798
+regnety 13 bands,1.8,95.313,90.797,92.998,89.497
+regnety 13 bands,1.9,95.416,90.547,92.916,89.269
+regnety 13 bands,2.0,95.518,90.289,92.828,88.975
+regnety 13 bands,2.1,95.618,90.025,92.735,88.74
+regnety 13 bands,2.2,95.715,89.751,92.636,88.414
+regnety 13 bands,2.3,95.811,89.473,92.532,88.016
+regnety 13 bands,2.4,95.905,89.19,92.424,87.697
+regnety 13 bands,2.5,95.997,88.902,92.311,87.339
+regnety 13 bands,2.6,96.088,88.606,92.193,87.054
+regnety 13 bands,2.7,96.177,88.304,92.07,86.702
+regnety 13 bands,2.8,96.264,87.995,91.942,86.383
+regnety 13 bands,2.9,96.35,87.68,91.809,86.0
+regnety 13 bands,3.0,96.436,87.359,91.671,85.661
+regnety 13 bands,3.1,96.521,87.031,91.529,85.286
+regnety 13 bands,3.2,96.606,86.696,91.381,84.826
+regnety 13 bands,3.3,96.692,86.354,91.229,84.407
+regnety 13 bands,3.4,96.776,86.006,91.071,83.989
+regnety 13 bands,3.5,96.861,85.65,90.909,83.587
+regnety 13 bands,3.6,96.946,85.287,90.741,83.194
+regnety 13 bands,3.7,97.032,84.917,90.568,82.753
+regnety 13 bands,3.8,97.117,84.541,90.391,82.247
+regnety 13 bands,3.9,97.203,84.157,90.208,81.818
+regnety 13 bands,4.0,97.288,83.766,90.019,81.238
+convnext 13 bands,-4.0,86.113,95.321,90.48,87.332
+convnext 13 bands,-3.9,86.234,95.323,90.548,87.469
+convnext 13 bands,-3.8,86.356,95.325,90.616,87.548
+convnext 13 bands,-3.7,86.478,95.327,90.685,87.661
+convnext 13 bands,-3.6,86.602,95.329,90.753,87.77
+convnext 13 bands,-3.5,86.727,95.33,90.822,87.883
+convnext 13 bands,-3.4,86.853,95.331,90.892,87.974
+convnext 13 bands,-3.3,86.98,95.332,90.962,88.068
+convnext 13 bands,-3.2,87.108,95.332,91.032,88.177
+convnext 13 bands,-3.1,87.238,95.331,91.102,88.292
+convnext 13 bands,-3.0,87.369,95.33,91.173,88.38
+convnext 13 bands,-2.9,87.501,95.328,91.245,88.478
+convnext 13 bands,-2.8,87.636,95.326,91.317,88.606
+convnext 13 bands,-2.7,87.772,95.323,91.389,88.699
+convnext 13 bands,-2.6,87.909,95.319,91.462,88.799
+convnext 13 bands,-2.5,88.049,95.314,91.535,88.931
+convnext 13 bands,-2.4,88.191,95.307,91.609,89.044
+convnext 13 bands,-2.3,88.334,95.3,91.683,89.127
+convnext 13 bands,-2.2,88.48,95.291,91.757,89.224
+convnext 13 bands,-2.1,88.628,95.281,91.832,89.329
+convnext 13 bands,-2.0,88.779,95.269,91.908,89.43
+convnext 13 bands,-1.9,88.933,95.255,91.983,89.51
+convnext 13 bands,-1.8,89.088,95.24,92.059,89.627
+convnext 13 bands,-1.7,89.246,95.222,92.135,89.719
+convnext 13 bands,-1.6,89.406,95.201,92.211,89.745
+convnext 13 bands,-1.5,89.569,95.178,92.286,89.811
+convnext 13 bands,-1.4,89.733,95.151,92.36,89.876
+convnext 13 bands,-1.3,89.897,95.121,92.434,89.925
+convnext 13 bands,-1.2,90.064,95.087,92.505,89.966
+convnext 13 bands,-1.1,90.231,95.05,92.576,90.059
+convnext 13 bands,-1.0,90.398,95.008,92.644,90.146
+convnext 13 bands,-0.9,90.566,94.962,92.71,90.196
+convnext 13 bands,-0.8,90.733,94.912,92.774,90.269
+convnext 13 bands,-0.7,90.901,94.857,92.835,90.357
+convnext 13 bands,-0.6,91.067,94.797,92.893,90.399
+convnext 13 bands,-0.5,91.234,94.732,92.948,90.447
+convnext 13 bands,-0.4,91.398,94.661,92.999,90.489
+convnext 13 bands,-0.3,91.562,94.585,93.047,90.486
+convnext 13 bands,-0.2,91.726,94.503,93.092,90.545
+convnext 13 bands,-0.1,91.889,94.415,93.134,90.545
+convnext 13 bands,0.0,92.052,94.32,93.17,90.568
+convnext 13 bands,0.1,92.212,94.217,93.202,90.557
+convnext 13 bands,0.2,92.37,94.106,93.228,90.559
+convnext 13 bands,0.3,92.525,93.987,93.249,90.531
+convnext 13 bands,0.4,92.677,93.862,93.265,90.516
+convnext 13 bands,0.5,92.828,93.729,93.275,90.458
+convnext 13 bands,0.6,92.977,93.59,93.281,90.409
+convnext 13 bands,0.7,93.122,93.444,93.282,90.359
+convnext 13 bands,0.8,93.265,93.292,93.277,90.271
+convnext 13 bands,0.9,93.404,93.13,93.266,90.233
+convnext 13 bands,1.0,93.539,92.96,93.248,90.17
+convnext 13 bands,1.1,93.672,92.783,93.225,90.108
+convnext 13 bands,1.2,93.802,92.598,93.195,89.951
+convnext 13 bands,1.3,93.931,92.404,93.16,89.846
+convnext 13 bands,1.4,94.057,92.201,93.119,89.674
+convnext 13 bands,1.5,94.18,91.993,93.073,89.513
+convnext 13 bands,1.6,94.299,91.777,93.021,89.326
+convnext 13 bands,1.7,94.416,91.555,92.963,89.145
+convnext 13 bands,1.8,94.531,91.327,92.901,88.943
+convnext 13 bands,1.9,94.644,91.09,92.832,88.745
+convnext 13 bands,2.0,94.755,90.844,92.758,88.464
+convnext 13 bands,2.1,94.865,90.591,92.678,88.201
+convnext 13 bands,2.2,94.972,90.331,92.593,87.95
+convnext 13 bands,2.3,95.078,90.066,92.503,87.75
+convnext 13 bands,2.4,95.182,89.794,92.409,87.443
+convnext 13 bands,2.5,95.285,89.519,92.311,87.135
+convnext 13 bands,2.6,95.386,89.24,92.21,86.857
+convnext 13 bands,2.7,95.487,88.957,92.106,86.497
+convnext 13 bands,2.8,95.587,88.669,91.998,86.048
+convnext 13 bands,2.9,95.686,88.376,91.885,85.672
+convnext 13 bands,3.0,95.784,88.078,91.769,85.445
+convnext 13 bands,3.1,95.881,87.775,91.649,85.164
+convnext 13 bands,3.2,95.979,87.466,91.524,84.774
+convnext 13 bands,3.3,96.076,87.151,91.396,84.338
+convnext 13 bands,3.4,96.173,86.831,91.263,83.922
+convnext 13 bands,3.5,96.27,86.504,91.125,83.482
+convnext 13 bands,3.6,96.365,86.172,90.983,83.086
+convnext 13 bands,3.7,96.46,85.836,90.838,82.642
+convnext 13 bands,3.8,96.554,85.495,90.688,82.179
+convnext 13 bands,3.9,96.647,85.148,90.533,81.657
+convnext 13 bands,4.0,96.74,84.795,90.374,81.191
+OCM 13 bands (ensemble),-4.0,86.553,95.653,90.874,87.932
+OCM 13 bands (ensemble),-3.9,86.676,95.657,90.944,88.007
+OCM 13 bands (ensemble),-3.8,86.801,95.66,91.014,88.145
+OCM 13 bands (ensemble),-3.7,86.927,95.662,91.084,88.237
+OCM 13 bands (ensemble),-3.6,87.055,95.665,91.155,88.349
+OCM 13 bands (ensemble),-3.5,87.184,95.667,91.227,88.458
+OCM 13 bands (ensemble),-3.4,87.314,95.668,91.299,88.556
+OCM 13 bands (ensemble),-3.3,87.446,95.669,91.371,88.671
+OCM 13 bands (ensemble),-3.2,87.579,95.67,91.445,88.816
+OCM 13 bands (ensemble),-3.1,87.713,95.671,91.518,88.946
+OCM 13 bands (ensemble),-3.0,87.848,95.671,91.591,89.049
+OCM 13 bands (ensemble),-2.9,87.985,95.671,91.665,89.154
+OCM 13 bands (ensemble),-2.8,88.122,95.669,91.739,89.279
+OCM 13 bands (ensemble),-2.7,88.262,95.668,91.814,89.371
+OCM 13 bands (ensemble),-2.6,88.405,95.665,91.89,89.466
+OCM 13 bands (ensemble),-2.5,88.549,95.662,91.967,89.562
+OCM 13 bands (ensemble),-2.4,88.696,95.658,92.044,89.672
+OCM 13 bands (ensemble),-2.3,88.845,95.653,92.122,89.761
+OCM 13 bands (ensemble),-2.2,88.996,95.647,92.2,89.861
+OCM 13 bands (ensemble),-2.1,89.149,95.639,92.279,89.951
+OCM 13 bands (ensemble),-2.0,89.304,95.63,92.357,90.052
+OCM 13 bands (ensemble),-1.9,89.46,95.62,92.436,90.157
+OCM 13 bands (ensemble),-1.8,89.619,95.607,92.514,90.25
+OCM 13 bands (ensemble),-1.7,89.779,95.592,92.592,90.363
+OCM 13 bands (ensemble),-1.6,89.941,95.574,92.67,90.459
+OCM 13 bands (ensemble),-1.5,90.105,95.553,92.747,90.605
+OCM 13 bands (ensemble),-1.4,90.271,95.529,92.824,90.674
+OCM 13 bands (ensemble),-1.3,90.44,95.502,92.9,90.736
+OCM 13 bands (ensemble),-1.2,90.611,95.47,92.976,90.788
+OCM 13 bands (ensemble),-1.1,90.786,95.435,93.051,90.855
+OCM 13 bands (ensemble),-1.0,90.962,95.395,93.125,90.936
+OCM 13 bands (ensemble),-0.9,91.14,95.351,93.196,91.012
+OCM 13 bands (ensemble),-0.8,91.318,95.301,93.266,91.066
+OCM 13 bands (ensemble),-0.7,91.497,95.246,93.333,91.099
+OCM 13 bands (ensemble),-0.6,91.677,95.184,93.396,91.18
+OCM 13 bands (ensemble),-0.5,91.858,95.115,93.457,91.257
+OCM 13 bands (ensemble),-0.4,92.039,95.039,93.513,91.335
+OCM 13 bands (ensemble),-0.3,92.219,94.956,93.566,91.384
+OCM 13 bands (ensemble),-0.2,92.396,94.864,93.613,91.42
+OCM 13 bands (ensemble),-0.1,92.574,94.765,93.655,91.466
+OCM 13 bands (ensemble),0.0,92.75,94.655,93.692,91.484
+OCM 13 bands (ensemble),0.1,92.924,94.538,93.723,91.495
+OCM 13 bands (ensemble),0.2,93.096,94.415,93.75,91.46
+OCM 13 bands (ensemble),0.3,93.265,94.284,93.77,91.401
+OCM 13 bands (ensemble),0.4,93.429,94.144,93.784,91.367
+OCM 13 bands (ensemble),0.5,93.59,93.994,93.791,91.394
+OCM 13 bands (ensemble),0.6,93.747,93.835,93.79,91.292
+OCM 13 bands (ensemble),0.7,93.899,93.665,93.78,91.23
+OCM 13 bands (ensemble),0.8,94.046,93.486,93.764,91.238
+OCM 13 bands (ensemble),0.9,94.189,93.298,93.74,91.129
+OCM 13 bands (ensemble),1.0,94.328,93.1,93.708,91.083
+OCM 13 bands (ensemble),1.1,94.461,92.89,93.668,90.941
+OCM 13 bands (ensemble),1.2,94.591,92.67,93.62,90.786
+OCM 13 bands (ensemble),1.3,94.717,92.44,93.563,90.524
+OCM 13 bands (ensemble),1.4,94.838,92.201,93.5,90.388
+OCM 13 bands (ensemble),1.5,94.955,91.954,93.429,90.196
+OCM 13 bands (ensemble),1.6,95.068,91.7,93.353,90.057
+OCM 13 bands (ensemble),1.7,95.178,91.438,93.27,89.801
+OCM 13 bands (ensemble),1.8,95.285,91.166,93.179,89.47
+OCM 13 bands (ensemble),1.9,95.39,90.884,93.082,89.187
+OCM 13 bands (ensemble),2.0,95.493,90.595,92.978,88.796
+OCM 13 bands (ensemble),2.1,95.595,90.303,92.872,88.56
+OCM 13 bands (ensemble),2.2,95.695,90.004,92.761,88.275
+OCM 13 bands (ensemble),2.3,95.793,89.699,92.645,87.971
+OCM 13 bands (ensemble),2.4,95.891,89.39,92.525,87.61
+OCM 13 bands (ensemble),2.5,95.987,89.076,92.402,87.224
+OCM 13 bands (ensemble),2.6,96.083,88.756,92.273,86.892
+OCM 13 bands (ensemble),2.7,96.176,88.431,92.14,86.574
+OCM 13 bands (ensemble),2.8,96.269,88.1,92.003,86.224
+OCM 13 bands (ensemble),2.9,96.361,87.764,91.861,85.81
+OCM 13 bands (ensemble),3.0,96.453,87.421,91.714,85.384
+OCM 13 bands (ensemble),3.1,96.544,87.071,91.562,84.939
+OCM 13 bands (ensemble),3.2,96.635,86.714,91.405,84.459
+OCM 13 bands (ensemble),3.3,96.725,86.351,91.243,84.03
+OCM 13 bands (ensemble),3.4,96.816,85.98,91.076,83.525
+OCM 13 bands (ensemble),3.5,96.907,85.602,90.903,83.028
+OCM 13 bands (ensemble),3.6,96.999,85.217,90.725,82.584
+OCM 13 bands (ensemble),3.7,97.089,84.825,90.542,82.088
+OCM 13 bands (ensemble),3.8,97.178,84.427,90.353,81.544
+OCM 13 bands (ensemble),3.9,97.267,84.023,90.159,81.014
+OCM 13 bands (ensemble),4.0,97.355,83.611,89.959,80.43
+Swin-T + UPerNet 13 bands,-4.0,86.669,95.082,90.678,87.71
+Swin-T + UPerNet 13 bands,-3.9,86.805,95.086,90.755,87.81
+Swin-T + UPerNet 13 bands,-3.8,86.941,95.09,90.83,87.971
+Swin-T + UPerNet 13 bands,-3.7,87.078,95.093,90.907,88.122
+Swin-T + UPerNet 13 bands,-3.6,87.215,95.096,90.983,88.235
+Swin-T + UPerNet 13 bands,-3.5,87.353,95.099,91.059,88.355
+Swin-T + UPerNet 13 bands,-3.4,87.492,95.101,91.135,88.508
+Swin-T + UPerNet 13 bands,-3.3,87.63,95.102,91.211,88.633
+Swin-T + UPerNet 13 bands,-3.2,87.769,95.102,91.286,88.735
+Swin-T + UPerNet 13 bands,-3.1,87.907,95.102,91.36,88.848
+Swin-T + UPerNet 13 bands,-3.0,88.046,95.102,91.435,88.981
+Swin-T + UPerNet 13 bands,-2.9,88.188,95.1,91.511,89.116
+Swin-T + UPerNet 13 bands,-2.8,88.33,95.098,91.586,89.195
+Swin-T + UPerNet 13 bands,-2.7,88.472,95.096,91.662,89.32
+Swin-T + UPerNet 13 bands,-2.6,88.616,95.092,91.737,89.438
+Swin-T + UPerNet 13 bands,-2.5,88.761,95.087,91.813,89.535
+Swin-T + UPerNet 13 bands,-2.4,88.908,95.082,91.888,89.606
+Swin-T + UPerNet 13 bands,-2.3,89.055,95.075,91.964,89.645
+Swin-T + UPerNet 13 bands,-2.2,89.203,95.068,92.039,89.728
+Swin-T + UPerNet 13 bands,-2.1,89.353,95.059,92.115,89.851
+Swin-T + UPerNet 13 bands,-2.0,89.505,95.049,92.191,89.939
+Swin-T + UPerNet 13 bands,-1.9,89.658,95.036,92.266,90.05
+Swin-T + UPerNet 13 bands,-1.8,89.813,95.022,92.341,90.181
+Swin-T + UPerNet 13 bands,-1.7,89.968,95.005,92.415,90.337
+Swin-T + UPerNet 13 bands,-1.6,90.125,94.986,92.489,90.391
+Swin-T + UPerNet 13 bands,-1.5,90.283,94.963,92.561,90.46
+Swin-T + UPerNet 13 bands,-1.4,90.443,94.938,92.633,90.624
+Swin-T + UPerNet 13 bands,-1.3,90.604,94.909,92.703,90.764
+Swin-T + UPerNet 13 bands,-1.2,90.766,94.876,92.772,90.888
+Swin-T + UPerNet 13 bands,-1.1,90.931,94.839,92.841,90.976
+Swin-T + UPerNet 13 bands,-1.0,91.096,94.799,92.908,91.074
+Swin-T + UPerNet 13 bands,-0.9,91.263,94.754,92.973,91.165
+Swin-T + UPerNet 13 bands,-0.8,91.431,94.704,93.035,91.257
+Swin-T + UPerNet 13 bands,-0.7,91.6,94.649,93.096,91.348
+Swin-T + UPerNet 13 bands,-0.6,91.769,94.587,93.154,91.401
+Swin-T + UPerNet 13 bands,-0.5,91.938,94.52,93.208,91.492
+Swin-T + UPerNet 13 bands,-0.4,92.105,94.446,93.258,91.559
+Swin-T + UPerNet 13 bands,-0.3,92.271,94.366,93.303,91.597
+Swin-T + UPerNet 13 bands,-0.2,92.435,94.279,93.344,91.637
+Swin-T + UPerNet 13 bands,-0.1,92.595,94.185,93.38,91.65
+Swin-T + UPerNet 13 bands,0.0,92.754,94.085,93.411,91.645
+Swin-T + UPerNet 13 bands,0.1,92.911,93.976,93.437,91.626
+Swin-T + UPerNet 13 bands,0.2,93.066,93.858,93.456,91.601
+Swin-T + UPerNet 13 bands,0.3,93.217,93.731,93.47,91.569
+Swin-T + UPerNet 13 bands,0.4,93.366,93.598,93.478,91.536
+Swin-T + UPerNet 13 bands,0.5,93.512,93.459,93.482,91.453
+Swin-T + UPerNet 13 bands,0.6,93.656,93.314,93.481,91.398
+Swin-T + UPerNet 13 bands,0.7,93.797,93.161,93.474,91.387
+Swin-T + UPerNet 13 bands,0.8,93.936,92.999,93.461,91.329
+Swin-T + UPerNet 13 bands,0.9,94.072,92.829,93.443,91.171
+Swin-T + UPerNet 13 bands,1.0,94.205,92.652,93.418,91.067
+Swin-T + UPerNet 13 bands,1.1,94.333,92.466,93.386,90.933
+Swin-T + UPerNet 13 bands,1.2,94.456,92.274,93.349,90.796
+Swin-T + UPerNet 13 bands,1.3,94.576,92.073,93.304,90.594
+Swin-T + UPerNet 13 bands,1.4,94.691,91.865,93.253,90.435
+Swin-T + UPerNet 13 bands,1.5,94.803,91.649,93.196,90.232
+Swin-T + UPerNet 13 bands,1.6,94.913,91.427,93.133,90.045
+Swin-T + UPerNet 13 bands,1.7,95.019,91.198,93.065,89.901
+Swin-T + UPerNet 13 bands,1.8,95.123,90.963,92.993,89.618
+Swin-T + UPerNet 13 bands,1.9,95.225,90.721,92.915,89.37
+Swin-T + UPerNet 13 bands,2.0,95.326,90.474,92.833,89.119
+Swin-T + UPerNet 13 bands,2.1,95.424,90.223,92.747,88.858
+Swin-T + UPerNet 13 bands,2.2,95.521,89.969,92.658,88.548
+Swin-T + UPerNet 13 bands,2.3,95.617,89.709,92.565,88.294
+Swin-T + UPerNet 13 bands,2.4,95.711,89.442,92.466,87.986
+Swin-T + UPerNet 13 bands,2.5,95.803,89.17,92.364,87.804
+Swin-T + UPerNet 13 bands,2.6,95.895,88.893,92.257,87.524
+Swin-T + UPerNet 13 bands,2.7,95.985,88.608,92.145,87.236
+Swin-T + UPerNet 13 bands,2.8,96.072,88.317,92.027,87.022
+Swin-T + UPerNet 13 bands,2.9,96.158,88.017,91.904,86.631
+Swin-T + UPerNet 13 bands,3.0,96.243,87.71,91.775,86.267
+Swin-T + UPerNet 13 bands,3.1,96.327,87.398,91.641,85.889
+Swin-T + UPerNet 13 bands,3.2,96.41,87.081,91.504,85.518
+Swin-T + UPerNet 13 bands,3.3,96.493,86.758,91.363,85.28
+Swin-T + UPerNet 13 bands,3.4,96.575,86.429,91.217,84.883
+Swin-T + UPerNet 13 bands,3.5,96.657,86.094,91.066,84.336
+Swin-T + UPerNet 13 bands,3.6,96.739,85.752,90.91,83.934
+Swin-T + UPerNet 13 bands,3.7,96.821,85.403,90.749,83.404
+Swin-T + UPerNet 13 bands,3.8,96.903,85.047,90.583,82.953
+Swin-T + UPerNet 13 bands,3.9,96.984,84.685,90.412,82.448
+Swin-T + UPerNet 13 bands,4.0,97.065,84.315,90.237,81.996
+OmniCloudMask 1.0 (library),-4.0,88.025,94.097,90.959,88.455
+OmniCloudMask 1.0 (library),-3.9,88.151,94.102,91.029,88.534
+OmniCloudMask 1.0 (library),-3.8,88.276,94.107,91.098,88.622
+OmniCloudMask 1.0 (library),-3.7,88.403,94.111,91.168,88.703
+OmniCloudMask 1.0 (library),-3.6,88.531,94.116,91.238,88.834
+OmniCloudMask 1.0 (library),-3.5,88.659,94.12,91.308,88.885
+OmniCloudMask 1.0 (library),-3.4,88.787,94.123,91.377,88.966
+OmniCloudMask 1.0 (library),-3.3,88.918,94.126,91.448,88.988
+OmniCloudMask 1.0 (library),-3.2,89.049,94.129,91.519,89.035
+OmniCloudMask 1.0 (library),-3.1,89.182,94.131,91.59,89.161
+OmniCloudMask 1.0 (library),-3.0,89.316,94.133,91.661,89.223
+OmniCloudMask 1.0 (library),-2.9,89.451,94.134,91.733,89.345
+OmniCloudMask 1.0 (library),-2.8,89.588,94.134,91.804,89.487
+OmniCloudMask 1.0 (library),-2.7,89.726,94.133,91.876,89.578
+OmniCloudMask 1.0 (library),-2.6,89.865,94.131,91.948,89.626
+OmniCloudMask 1.0 (library),-2.5,90.005,94.128,92.02,89.669
+OmniCloudMask 1.0 (library),-2.4,90.147,94.125,92.093,89.773
+OmniCloudMask 1.0 (library),-2.3,90.291,94.12,92.166,89.798
+OmniCloudMask 1.0 (library),-2.2,90.435,94.115,92.238,89.921
+OmniCloudMask 1.0 (library),-2.1,90.582,94.108,92.312,90.069
+OmniCloudMask 1.0 (library),-2.0,90.73,94.1,92.384,90.196
+OmniCloudMask 1.0 (library),-1.9,90.879,94.09,92.457,90.243
+OmniCloudMask 1.0 (library),-1.8,91.029,94.078,92.528,90.36
+OmniCloudMask 1.0 (library),-1.7,91.18,94.063,92.599,90.407
+OmniCloudMask 1.0 (library),-1.6,91.332,94.046,92.669,90.452
+OmniCloudMask 1.0 (library),-1.5,91.485,94.025,92.738,90.498
+OmniCloudMask 1.0 (library),-1.4,91.64,94.002,92.806,90.554
+OmniCloudMask 1.0 (library),-1.3,91.795,93.976,92.872,90.684
+OmniCloudMask 1.0 (library),-1.2,91.95,93.945,92.937,90.753
+OmniCloudMask 1.0 (library),-1.1,92.103,93.911,92.998,90.92
+OmniCloudMask 1.0 (library),-1.0,92.256,93.873,93.058,91.03
+OmniCloudMask 1.0 (library),-0.9,92.408,93.83,93.113,91.094
+OmniCloudMask 1.0 (library),-0.8,92.558,93.782,93.166,91.092
+OmniCloudMask 1.0 (library),-0.7,92.708,93.727,93.215,91.172
+OmniCloudMask 1.0 (library),-0.6,92.857,93.667,93.26,91.206
+OmniCloudMask 1.0 (library),-0.5,93.004,93.602,93.302,91.272
+OmniCloudMask 1.0 (library),-0.4,93.149,93.53,93.339,91.417
+OmniCloudMask 1.0 (library),-0.3,93.292,93.451,93.371,91.486
+OmniCloudMask 1.0 (library),-0.2,93.433,93.366,93.4,91.555
+OmniCloudMask 1.0 (library),-0.1,93.573,93.274,93.423,91.507
+OmniCloudMask 1.0 (library),0.0,93.712,93.176,93.443,91.568
+OmniCloudMask 1.0 (library),0.1,93.85,93.072,93.459,91.507
+OmniCloudMask 1.0 (library),0.2,93.984,92.96,93.47,91.477
+OmniCloudMask 1.0 (library),0.3,94.116,92.843,93.475,91.407
+OmniCloudMask 1.0 (library),0.4,94.245,92.717,93.475,91.359
+OmniCloudMask 1.0 (library),0.5,94.371,92.583,93.468,91.351
+OmniCloudMask 1.0 (library),0.6,94.493,92.443,93.457,91.259
+OmniCloudMask 1.0 (library),0.7,94.612,92.295,93.439,91.103
+OmniCloudMask 1.0 (library),0.8,94.727,92.141,93.416,91.08
+OmniCloudMask 1.0 (library),0.9,94.839,91.979,93.387,90.815
+OmniCloudMask 1.0 (library),1.0,94.948,91.812,93.353,90.763
+OmniCloudMask 1.0 (library),1.1,95.054,91.637,93.314,90.54
+OmniCloudMask 1.0 (library),1.2,95.158,91.455,93.27,90.451
+OmniCloudMask 1.0 (library),1.3,95.259,91.265,93.219,90.373
+OmniCloudMask 1.0 (library),1.4,95.358,91.068,93.164,90.347
+OmniCloudMask 1.0 (library),1.5,95.455,90.862,93.102,90.085
+OmniCloudMask 1.0 (library),1.6,95.55,90.648,93.034,89.946
+OmniCloudMask 1.0 (library),1.7,95.643,90.427,92.962,89.661
+OmniCloudMask 1.0 (library),1.8,95.734,90.199,92.884,89.225
+OmniCloudMask 1.0 (library),1.9,95.823,89.963,92.801,88.848
+OmniCloudMask 1.0 (library),2.0,95.91,89.722,92.713,88.521
+OmniCloudMask 1.0 (library),2.1,95.996,89.474,92.62,88.374
+OmniCloudMask 1.0 (library),2.2,96.081,89.22,92.524,88.22
+OmniCloudMask 1.0 (library),2.3,96.164,88.96,92.422,87.814
+OmniCloudMask 1.0 (library),2.4,96.246,88.693,92.316,87.375
+OmniCloudMask 1.0 (library),2.5,96.328,88.42,92.205,87.122
+OmniCloudMask 1.0 (library),2.6,96.408,88.141,92.089,86.717
+OmniCloudMask 1.0 (library),2.7,96.489,87.853,91.969,86.457
+OmniCloudMask 1.0 (library),2.8,96.568,87.558,91.842,86.081
+OmniCloudMask 1.0 (library),2.9,96.646,87.256,91.711,85.623
+OmniCloudMask 1.0 (library),3.0,96.724,86.946,91.575,85.259
+OmniCloudMask 1.0 (library),3.1,96.803,86.629,91.434,84.933
+OmniCloudMask 1.0 (library),3.2,96.882,86.305,91.288,84.358
+OmniCloudMask 1.0 (library),3.3,96.96,85.974,91.137,83.775
+OmniCloudMask 1.0 (library),3.4,97.039,85.636,90.981,83.315
+OmniCloudMask 1.0 (library),3.5,97.118,85.292,90.822,82.967
+OmniCloudMask 1.0 (library),3.6,97.198,84.941,90.657,82.185
+OmniCloudMask 1.0 (library),3.7,97.28,84.583,90.488,81.882
+OmniCloudMask 1.0 (library),3.8,97.361,84.216,90.313,81.307
+OmniCloudMask 1.0 (library),3.9,97.443,83.842,90.132,80.552
+OmniCloudMask 1.0 (library),4.0,97.524,83.457,89.944,79.953
+OmniCloudMask 2.0 (library),-4.0,89.451,93.513,91.437,87.685
+OmniCloudMask 2.0 (library),-3.9,89.545,93.516,91.487,87.721
+OmniCloudMask 2.0 (library),-3.8,89.639,93.518,91.537,87.764
+OmniCloudMask 2.0 (library),-3.7,89.732,93.52,91.587,87.796
+OmniCloudMask 2.0 (library),-3.6,89.825,93.521,91.636,87.867
+OmniCloudMask 2.0 (library),-3.5,89.919,93.522,91.685,87.961
+OmniCloudMask 2.0 (library),-3.4,90.015,93.522,91.735,88.053
+OmniCloudMask 2.0 (library),-3.3,90.113,93.522,91.786,88.109
+OmniCloudMask 2.0 (library),-3.2,90.211,93.522,91.837,88.258
+OmniCloudMask 2.0 (library),-3.1,90.31,93.522,91.888,88.369
+OmniCloudMask 2.0 (library),-3.0,90.409,93.521,91.939,88.459
+OmniCloudMask 2.0 (library),-2.9,90.51,93.52,91.99,88.552
+OmniCloudMask 2.0 (library),-2.8,90.611,93.517,92.041,88.573
+OmniCloudMask 2.0 (library),-2.7,90.713,93.515,92.092,88.661
+OmniCloudMask 2.0 (library),-2.6,90.816,93.51,92.144,88.779
+OmniCloudMask 2.0 (library),-2.5,90.922,93.505,92.195,88.872
+OmniCloudMask 2.0 (library),-2.4,91.03,93.499,92.248,89.015
+OmniCloudMask 2.0 (library),-2.3,91.14,93.493,92.301,89.143
+OmniCloudMask 2.0 (library),-2.2,91.253,93.486,92.356,89.231
+OmniCloudMask 2.0 (library),-2.1,91.368,93.477,92.411,89.375
+OmniCloudMask 2.0 (library),-2.0,91.485,93.468,92.466,89.498
+OmniCloudMask 2.0 (library),-1.9,91.604,93.457,92.521,89.616
+OmniCloudMask 2.0 (library),-1.8,91.725,93.444,92.576,89.717
+OmniCloudMask 2.0 (library),-1.7,91.846,93.429,92.631,89.822
+OmniCloudMask 2.0 (library),-1.6,91.971,93.412,92.686,89.927
+OmniCloudMask 2.0 (library),-1.5,92.098,93.394,92.741,89.992
+OmniCloudMask 2.0 (library),-1.4,92.227,93.372,92.796,90.069
+OmniCloudMask 2.0 (library),-1.3,92.358,93.347,92.85,90.149
+OmniCloudMask 2.0 (library),-1.2,92.492,93.319,92.904,90.294
+OmniCloudMask 2.0 (library),-1.1,92.624,93.287,92.955,90.343
+OmniCloudMask 2.0 (library),-1.0,92.758,93.252,93.004,90.44
+OmniCloudMask 2.0 (library),-0.9,92.893,93.214,93.053,90.519
+OmniCloudMask 2.0 (library),-0.8,93.029,93.17,93.1,90.603
+OmniCloudMask 2.0 (library),-0.7,93.166,93.121,93.144,90.627
+OmniCloudMask 2.0 (library),-0.6,93.305,93.067,93.186,90.737
+OmniCloudMask 2.0 (library),-0.5,93.445,93.004,93.224,90.792
+OmniCloudMask 2.0 (library),-0.4,93.585,92.934,93.258,90.833
+OmniCloudMask 2.0 (library),-0.3,93.723,92.858,93.288,90.8
+OmniCloudMask 2.0 (library),-0.2,93.858,92.775,93.314,90.8
+OmniCloudMask 2.0 (library),-0.1,93.991,92.688,93.335,90.802
+OmniCloudMask 2.0 (library),0.0,94.123,92.592,93.351,90.687
+OmniCloudMask 2.0 (library),0.1,94.254,92.488,93.363,90.653
+OmniCloudMask 2.0 (library),0.2,94.381,92.377,93.368,90.723
+OmniCloudMask 2.0 (library),0.3,94.504,92.258,93.368,90.71
+OmniCloudMask 2.0 (library),0.4,94.624,92.132,93.361,90.71
+OmniCloudMask 2.0 (library),0.5,94.742,91.999,93.351,90.624
+OmniCloudMask 2.0 (library),0.6,94.858,91.859,93.335,90.509
+OmniCloudMask 2.0 (library),0.7,94.971,91.716,93.315,90.442
+OmniCloudMask 2.0 (library),0.8,95.079,91.566,93.29,90.299
+OmniCloudMask 2.0 (library),0.9,95.185,91.41,93.259,90.223
+OmniCloudMask 2.0 (library),1.0,95.289,91.247,93.224,90.13
+OmniCloudMask 2.0 (library),1.1,95.391,91.076,93.184,90.092
+OmniCloudMask 2.0 (library),1.2,95.49,90.895,93.136,90.001
+OmniCloudMask 2.0 (library),1.3,95.586,90.705,93.082,89.822
+OmniCloudMask 2.0 (library),1.4,95.68,90.507,93.021,89.453
+OmniCloudMask 2.0 (library),1.5,95.771,90.298,92.954,89.051
+OmniCloudMask 2.0 (library),1.6,95.861,90.082,92.882,88.899
+OmniCloudMask 2.0 (library),1.7,95.947,89.859,92.803,88.856
+OmniCloudMask 2.0 (library),1.8,96.032,89.626,92.719,88.353
+OmniCloudMask 2.0 (library),1.9,96.115,89.385,92.628,88.037
+OmniCloudMask 2.0 (library),2.0,96.196,89.137,92.532,87.637
+OmniCloudMask 2.0 (library),2.1,96.272,88.879,92.428,87.355
+OmniCloudMask 2.0 (library),2.2,96.346,88.613,92.318,87.197
+OmniCloudMask 2.0 (library),2.3,96.42,88.339,92.203,86.842
+OmniCloudMask 2.0 (library),2.4,96.494,88.054,92.081,87.013
+OmniCloudMask 2.0 (library),2.5,96.569,87.761,91.954,86.645
+OmniCloudMask 2.0 (library),2.6,96.642,87.461,91.823,86.375
+OmniCloudMask 2.0 (library),2.7,96.716,87.157,91.688,85.897
+OmniCloudMask 2.0 (library),2.8,96.791,86.847,91.55,85.341
+OmniCloudMask 2.0 (library),2.9,96.868,86.53,91.408,85.131
+OmniCloudMask 2.0 (library),3.0,96.945,86.206,91.261,84.653
+OmniCloudMask 2.0 (library),3.1,97.021,85.874,91.108,84.199
+OmniCloudMask 2.0 (library),3.2,97.095,85.534,90.949,83.618
+OmniCloudMask 2.0 (library),3.3,97.168,85.188,90.784,83.034
+OmniCloudMask 2.0 (library),3.4,97.238,84.833,90.613,82.375
+OmniCloudMask 2.0 (library),3.5,97.307,84.467,90.434,81.873
+OmniCloudMask 2.0 (library),3.6,97.376,84.093,90.248,81.494
+OmniCloudMask 2.0 (library),3.7,97.445,83.711,90.057,81.014
+OmniCloudMask 2.0 (library),3.8,97.516,83.318,89.86,80.499
+OmniCloudMask 2.0 (library),3.9,97.586,82.915,89.655,79.676
+OmniCloudMask 2.0 (library),4.0,97.656,82.5,89.441,78.926
+OmniCloudMask 3.0 (library),-4.0,88.815,95.02,91.813,88.993
+OmniCloudMask 3.0 (library),-3.9,88.906,95.022,91.862,89.058
+OmniCloudMask 3.0 (library),-3.8,88.998,95.024,91.913,89.149
+OmniCloudMask 3.0 (library),-3.7,89.091,95.026,91.963,89.237
+OmniCloudMask 3.0 (library),-3.6,89.185,95.027,92.014,89.263
+OmniCloudMask 3.0 (library),-3.5,89.28,95.028,92.064,89.274
+OmniCloudMask 3.0 (library),-3.4,89.376,95.028,92.115,89.385
+OmniCloudMask 3.0 (library),-3.3,89.477,95.027,92.169,89.451
+OmniCloudMask 3.0 (library),-3.2,89.579,95.027,92.222,89.498
+OmniCloudMask 3.0 (library),-3.1,89.682,95.025,92.276,89.564
+OmniCloudMask 3.0 (library),-3.0,89.787,95.024,92.331,89.614
+OmniCloudMask 3.0 (library),-2.9,89.894,95.022,92.387,89.696
+OmniCloudMask 3.0 (library),-2.8,90.003,95.02,92.444,89.781
+OmniCloudMask 3.0 (library),-2.7,90.117,95.018,92.503,89.963
+OmniCloudMask 3.0 (library),-2.6,90.233,95.015,92.562,90.134
+OmniCloudMask 3.0 (library),-2.5,90.352,95.011,92.623,90.324
+OmniCloudMask 3.0 (library),-2.4,90.471,95.005,92.683,90.391
+OmniCloudMask 3.0 (library),-2.3,90.589,94.999,92.742,90.521
+OmniCloudMask 3.0 (library),-2.2,90.707,94.991,92.8,90.548
+OmniCloudMask 3.0 (library),-2.1,90.826,94.982,92.858,90.562
+OmniCloudMask 3.0 (library),-2.0,90.947,94.972,92.916,90.684
+OmniCloudMask 3.0 (library),-1.9,91.07,94.96,92.974,90.83
+OmniCloudMask 3.0 (library),-1.8,91.194,94.946,93.033,90.979
+OmniCloudMask 3.0 (library),-1.7,91.32,94.931,93.09,91.107
+OmniCloudMask 3.0 (library),-1.6,91.447,94.913,93.148,91.187
+OmniCloudMask 3.0 (library),-1.5,91.579,94.892,93.206,91.299
+OmniCloudMask 3.0 (library),-1.4,91.711,94.866,93.262,91.348
+OmniCloudMask 3.0 (library),-1.3,91.843,94.838,93.316,91.467
+OmniCloudMask 3.0 (library),-1.2,91.977,94.808,93.371,91.486
+OmniCloudMask 3.0 (library),-1.1,92.111,94.773,93.423,91.532
+OmniCloudMask 3.0 (library),-1.0,92.247,94.735,93.474,91.53
+OmniCloudMask 3.0 (library),-0.9,92.383,94.693,93.524,91.638
+OmniCloudMask 3.0 (library),-0.8,92.516,94.646,93.569,91.646
+OmniCloudMask 3.0 (library),-0.7,92.649,94.596,93.612,91.667
+OmniCloudMask 3.0 (library),-0.6,92.78,94.54,93.652,91.764
+OmniCloudMask 3.0 (library),-0.5,92.91,94.481,93.689,91.795
+OmniCloudMask 3.0 (library),-0.4,93.037,94.418,93.722,91.782
+OmniCloudMask 3.0 (library),-0.3,93.162,94.349,93.752,91.785
+OmniCloudMask 3.0 (library),-0.2,93.285,94.275,93.778,91.797
+OmniCloudMask 3.0 (library),-0.1,93.408,94.196,93.8,91.817
+OmniCloudMask 3.0 (library),0.0,93.528,94.108,93.818,91.843
+OmniCloudMask 3.0 (library),0.1,93.649,94.013,93.831,91.866
+OmniCloudMask 3.0 (library),0.2,93.768,93.912,93.84,91.85
+OmniCloudMask 3.0 (library),0.3,93.886,93.801,93.844,91.795
+OmniCloudMask 3.0 (library),0.4,94.005,93.683,93.844,91.831
+OmniCloudMask 3.0 (library),0.5,94.124,93.559,93.841,91.795
+OmniCloudMask 3.0 (library),0.6,94.241,93.427,93.832,91.811
+OmniCloudMask 3.0 (library),0.7,94.357,93.287,93.819,91.781
+OmniCloudMask 3.0 (library),0.8,94.472,93.136,93.799,91.644
+OmniCloudMask 3.0 (library),0.9,94.584,92.976,93.773,91.638
+OmniCloudMask 3.0 (library),1.0,94.694,92.81,93.743,91.559
+OmniCloudMask 3.0 (library),1.1,94.804,92.638,93.709,91.482
+OmniCloudMask 3.0 (library),1.2,94.913,92.463,93.672,91.308
+OmniCloudMask 3.0 (library),1.3,95.02,92.284,93.632,90.974
+OmniCloudMask 3.0 (library),1.4,95.126,92.101,93.589,90.792
+OmniCloudMask 3.0 (library),1.5,95.231,91.913,93.543,90.507
+OmniCloudMask 3.0 (library),1.6,95.336,91.721,93.493,90.319
+OmniCloudMask 3.0 (library),1.7,95.44,91.522,93.44,90.091
+OmniCloudMask 3.0 (library),1.8,95.54,91.317,93.38,89.849
+OmniCloudMask 3.0 (library),1.9,95.636,91.102,93.314,89.61
+OmniCloudMask 3.0 (library),2.0,95.729,90.879,93.241,89.451
+OmniCloudMask 3.0 (library),2.1,95.822,90.651,93.165,89.289
+OmniCloudMask 3.0 (library),2.2,95.911,90.417,93.083,89.023
+OmniCloudMask 3.0 (library),2.3,95.996,90.177,92.996,88.841
+OmniCloudMask 3.0 (library),2.4,96.078,89.929,92.902,88.546
+OmniCloudMask 3.0 (library),2.5,96.156,89.674,92.802,88.097
+OmniCloudMask 3.0 (library),2.6,96.232,89.413,92.697,87.933
+OmniCloudMask 3.0 (library),2.7,96.307,89.145,92.588,87.486
+OmniCloudMask 3.0 (library),2.8,96.38,88.872,92.474,87.342
+OmniCloudMask 3.0 (library),2.9,96.451,88.594,92.356,86.995
+OmniCloudMask 3.0 (library),3.0,96.522,88.312,92.234,86.549
+OmniCloudMask 3.0 (library),3.1,96.595,88.024,92.11,86.068
+OmniCloudMask 3.0 (library),3.2,96.668,87.728,91.981,85.622
+OmniCloudMask 3.0 (library),3.3,96.742,87.425,91.848,85.129
+OmniCloudMask 3.0 (library),3.4,96.815,87.113,91.708,84.917
+OmniCloudMask 3.0 (library),3.5,96.889,86.795,91.565,84.586
+OmniCloudMask 3.0 (library),3.6,96.963,86.469,91.416,84.151
+OmniCloudMask 3.0 (library),3.7,97.035,86.136,91.261,83.701
+OmniCloudMask 3.0 (library),3.8,97.108,85.799,91.104,83.295
+OmniCloudMask 3.0 (library),3.9,97.184,85.455,90.943,82.918
+OmniCloudMask 3.0 (library),4.0,97.259,85.104,90.777,82.506
+OmniCloudMask 4.0 (library),-4.0,88.094,95.705,91.742,89.29
+OmniCloudMask 4.0 (library),-3.9,88.191,95.708,91.796,89.419
+OmniCloudMask 4.0 (library),-3.8,88.291,95.712,91.852,89.547
+OmniCloudMask 4.0 (library),-3.7,88.392,95.715,91.908,89.622
+OmniCloudMask 4.0 (library),-3.6,88.497,95.718,91.966,89.69
+OmniCloudMask 4.0 (library),-3.5,88.605,95.721,92.025,89.767
+OmniCloudMask 4.0 (library),-3.4,88.714,95.723,92.085,89.838
+OmniCloudMask 4.0 (library),-3.3,88.825,95.725,92.146,89.925
+OmniCloudMask 4.0 (library),-3.2,88.939,95.727,92.208,90.01
+OmniCloudMask 4.0 (library),-3.1,89.056,95.729,92.272,90.127
+OmniCloudMask 4.0 (library),-3.0,89.175,95.729,92.336,90.244
+OmniCloudMask 4.0 (library),-2.9,89.295,95.729,92.4,90.338
+OmniCloudMask 4.0 (library),-2.8,89.417,95.728,92.465,90.437
+OmniCloudMask 4.0 (library),-2.7,89.539,95.726,92.529,90.425
+OmniCloudMask 4.0 (library),-2.6,89.662,95.722,92.593,90.484
+OmniCloudMask 4.0 (library),-2.5,89.783,95.718,92.656,90.571
+OmniCloudMask 4.0 (library),-2.4,89.906,95.712,92.719,90.638
+OmniCloudMask 4.0 (library),-2.3,90.031,95.706,92.782,90.758
+OmniCloudMask 4.0 (library),-2.2,90.156,95.698,92.845,90.785
+OmniCloudMask 4.0 (library),-2.1,90.283,95.69,92.908,90.851
+OmniCloudMask 4.0 (library),-2.0,90.41,95.68,92.97,90.948
+OmniCloudMask 4.0 (library),-1.9,90.538,95.669,93.033,91.04
+OmniCloudMask 4.0 (library),-1.8,90.668,95.657,93.096,91.155
+OmniCloudMask 4.0 (library),-1.7,90.801,95.644,93.16,91.283
+OmniCloudMask 4.0 (library),-1.6,90.937,95.629,93.224,91.385
+OmniCloudMask 4.0 (library),-1.5,91.071,95.612,93.286,91.457
+OmniCloudMask 4.0 (library),-1.4,91.206,95.593,93.348,91.475
+OmniCloudMask 4.0 (library),-1.3,91.344,95.57,93.41,91.475
+OmniCloudMask 4.0 (library),-1.2,91.485,95.544,93.47,91.57
+OmniCloudMask 4.0 (library),-1.1,91.626,95.513,93.529,91.681
+OmniCloudMask 4.0 (library),-1.0,91.767,95.48,93.587,91.743
+OmniCloudMask 4.0 (library),-0.9,91.909,95.443,93.642,91.765
+OmniCloudMask 4.0 (library),-0.8,92.05,95.4,93.695,91.841
+OmniCloudMask 4.0 (library),-0.7,92.193,95.351,93.746,91.937
+OmniCloudMask 4.0 (library),-0.6,92.337,95.296,93.793,91.979
+OmniCloudMask 4.0 (library),-0.5,92.484,95.234,93.839,92.099
+OmniCloudMask 4.0 (library),-0.4,92.63,95.167,93.881,92.106
+OmniCloudMask 4.0 (library),-0.3,92.778,95.095,93.922,92.149
+OmniCloudMask 4.0 (library),-0.2,92.925,95.015,93.959,92.173
+OmniCloudMask 4.0 (library),-0.1,93.072,94.927,93.99,92.203
+OmniCloudMask 4.0 (library),0.0,93.22,94.83,94.018,92.268
+OmniCloudMask 4.0 (library),0.1,93.367,94.724,94.041,92.284
+OmniCloudMask 4.0 (library),0.2,93.51,94.611,94.057,92.314
+OmniCloudMask 4.0 (library),0.3,93.644,94.491,94.065,92.281
+OmniCloudMask 4.0 (library),0.4,93.775,94.358,94.066,92.244
+OmniCloudMask 4.0 (library),0.5,93.903,94.218,94.06,92.169
+OmniCloudMask 4.0 (library),0.6,94.026,94.07,94.048,92.152
+OmniCloudMask 4.0 (library),0.7,94.146,93.913,94.03,92.05
+OmniCloudMask 4.0 (library),0.8,94.261,93.752,94.006,91.956
+OmniCloudMask 4.0 (library),0.9,94.373,93.586,93.978,91.923
+OmniCloudMask 4.0 (library),1.0,94.482,93.414,93.945,91.823
+OmniCloudMask 4.0 (library),1.1,94.589,93.236,93.907,91.641
+OmniCloudMask 4.0 (library),1.2,94.696,93.055,93.869,91.489
+OmniCloudMask 4.0 (library),1.3,94.805,92.868,93.826,91.289
+OmniCloudMask 4.0 (library),1.4,94.908,92.672,93.777,90.982
+OmniCloudMask 4.0 (library),1.5,95.007,92.468,93.72,90.897
+OmniCloudMask 4.0 (library),1.6,95.103,92.256,93.658,90.808
+OmniCloudMask 4.0 (library),1.7,95.196,92.038,93.59,90.574
+OmniCloudMask 4.0 (library),1.8,95.284,91.815,93.517,90.486
+OmniCloudMask 4.0 (library),1.9,95.37,91.587,93.44,90.321
+OmniCloudMask 4.0 (library),2.0,95.453,91.35,93.356,90.043
+OmniCloudMask 4.0 (library),2.1,95.535,91.106,93.268,89.806
+OmniCloudMask 4.0 (library),2.2,95.614,90.858,93.175,89.546
+OmniCloudMask 4.0 (library),2.3,95.691,90.605,93.078,89.396
+OmniCloudMask 4.0 (library),2.4,95.765,90.346,92.977,89.161
+OmniCloudMask 4.0 (library),2.5,95.838,90.085,92.872,88.931
+OmniCloudMask 4.0 (library),2.6,95.909,89.822,92.766,88.636
+OmniCloudMask 4.0 (library),2.7,95.978,89.556,92.655,88.426
+OmniCloudMask 4.0 (library),2.8,96.046,89.286,92.543,88.254
+OmniCloudMask 4.0 (library),2.9,96.112,89.014,92.427,87.896
+OmniCloudMask 4.0 (library),3.0,96.179,88.739,92.309,87.408
+OmniCloudMask 4.0 (library),3.1,96.245,88.46,92.189,87.134
+OmniCloudMask 4.0 (library),3.2,96.311,88.178,92.065,86.809
+OmniCloudMask 4.0 (library),3.3,96.377,87.891,91.939,86.388
+OmniCloudMask 4.0 (library),3.4,96.446,87.598,91.81,86.159
+OmniCloudMask 4.0 (library),3.5,96.519,87.301,91.678,85.708
+OmniCloudMask 4.0 (library),3.6,96.591,86.996,91.543,85.291
+OmniCloudMask 4.0 (library),3.7,96.665,86.681,91.401,85.024
+OmniCloudMask 4.0 (library),3.8,96.739,86.355,91.253,84.629
+OmniCloudMask 4.0 (library),3.9,96.813,86.023,91.1,84.334
+OmniCloudMask 4.0 (library),4.0,96.888,85.682,90.941,83.815

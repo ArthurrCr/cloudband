@@ -1,4 +1,4 @@
-"""Figures 1 to 3 of article 1, drawn from the tables in docs/results.
+"""Figures 1 to 3 and S1 and S2 of article 1, drawn from the tables in docs/results.
 
     python docs/artigos/figuras/desenhar_figuras.py [output folder]
 
@@ -13,6 +13,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
@@ -24,6 +25,12 @@ DASHES = ["-", (0, (5, 1.6)), (0, (1.2, 1.4)), (0, (5, 1.4, 1.2, 1.4))]
 TRAINED = ["OCM ensemble", "RegNetY U-Net", "ConvNeXt V2 U-Net", "Swin-T UPerNet"]
 PUBLISHED = [f"OmniCloudMask {v}" for v in ("1.0", "2.0", "3.0", "4.0")]
 ENSEMBLE = "OCM 13 bands (ensemble)"
+NETWORKS = {
+    ENSEMBLE: "OCM ensemble",
+    "regnety 13 bands": "RegNetY U-Net",
+    "convnext 13 bands": "ConvNeXt V2 U-Net",
+    "Swin-T + UPerNet 13 bands": "Swin-T UPerNet",
+}
 
 STYLE = {
     "font.family": "sans-serif",
@@ -41,13 +48,126 @@ def letter(ax, text, dx):
                 fontsize=10, fontweight="bold", va="bottom", ha="left", annotation_clip=False)
 
 
+def _interval(ax, rows, y, marker, color, label=None, value="diff"):
+    ax.errorbar(rows[value], y, xerr=[rows[value] - rows["ci95 low"], rows["ci95 high"] - rows[value]],
+                fmt=marker, ms=4.6, color=color, mec="white", mew=0.5, elinewidth=1.1, label=label)
+
+
 def figure_1():
+    """The same constant, read on two columns of the benchmark and on the clear pixels."""
+    shadow = pd.read_csv(RESULTS / "bias-curves.csv")
+    shadow = shadow[shadow["class"] == "shadow"].set_index("model")
+    mask = pd.read_csv(RESULTS / "bias-curves-final-mask.csv").set_index("model")
+    gain, final = (
+        pd.read_csv(RESULTS / name).query("metric == 'median BOA'").set_index(["setting", "model"])
+        for name in ("significance-gain.csv", "final-mask.csv")
+    )
+    clear = pd.read_csv(RESULTS / "clear-pixel-cost.csv")
+    clear = clear.query("quantity == 'clear pixels removed'").set_index(["setting", "model"])
+    groups = [
+        ("CloudSEN12+, trained here", "shadow, 13 bands", list(NETWORKS)),
+        ("CloudSEN12+, published", "shadow, OmniCloudMask", [f"{v} (library)" for v in PUBLISHED]),
+        ("KappaSet, trained here", "shadow, KappaSet", list(NETWORKS)),
+    ]
+    order, y, position, edges = [], [], 0.0, []
+    for title, setting, models in groups:
+        edges.append((title, position))
+        position += 0.95
+        for model in models:
+            order.append((setting, model))
+            y.append(position)
+            position += 0.8
+        position += 0.35
+    y = np.array(y)
+
+    fig, (a, b, c) = plt.subplots(1, 3, figsize=(WIDTH, 4.6), width_ratios=(1.05, 1.15, 0.9))
+    chosen = pd.read_csv(RESULTS / "bias-curves-chosen.csv").query("`class` == 'shadow'")
+    for model, dash in (("OCM ensemble", "-"), ("OmniCloudMask 4.0", (0, (5, 1.6)))):
+        library = {v: k for k, v in NETWORKS.items()}.get(model, f"{model} (library)")
+        at = chosen.set_index("model").loc[model, "bias"]
+        for curves, name, color, marker in ((shadow, model, BLUE, "o"), (mask, library, RUST, "s")):
+            line = curves.loc[name]
+            line = line[line["bias"].between(-0.5, 3)]
+            a.plot(line["bias"], line["median BOA"], color=color, ls=dash, lw=1.3)
+            a.plot(at, np.interp(at, line["bias"], line["median BOA"]), marker, ms=4.8, color=color,
+                   mec="white", mew=0.6, zorder=5)
+    a.axvline(0, color="0.75", lw=0.8, zorder=0)
+    a.set(xlabel="Bias added to the shadow score", ylabel="Median balanced accuracy (%)",
+          xlim=(-0.55, 3.05), xticks=range(4), ylim=(84.5, 95))
+    a.grid(axis="y", color="0.92", lw=0.6)
+    a.set_axisbelow(True)
+    handles = [
+        plt.Line2D([], [], color=BLUE, marker="o", ms=4.8, mec="white", label="Shadow"),
+        plt.Line2D([], [], color=RUST, marker="s", ms=4.8, mec="white", label="Cloud + shadow mask"),
+        plt.Line2D([], [], color="0.3", ls="-", label="OCM ensemble"),
+        plt.Line2D([], [], color="0.3", ls=(0, (5, 1.6)), label="OmniCloudMask 4.0"),
+    ]
+
+    b.axvline(0, color="0.6", lw=0.8, zorder=0)
+    _interval(b, gain.loc[order], y - 0.13, "o", BLUE)
+    _interval(b, final.loc[order], y + 0.13, "s", RUST)
+    b.set(xlabel="Change in median balanced\naccuracy (points)", xlim=(-4.8, 6), xticks=range(-4, 7, 2))
+    c.hlines(y, clear.loc[order, "before"], clear.loc[order, "after"], color="0.6", lw=1.2, zorder=1)
+    c.plot(clear.loc[order, "before"], y, "o", ms=4.6, mfc="white", mec="0.25", mew=1, label="No bias")
+    c.plot(clear.loc[order, "after"], y, "o", ms=4.6, color="0.25", label="With the bias")
+    c.set(xlabel="Clear pixels removed\nby the mask (%)", xlim=(3, 19.5), xticks=range(5, 20, 5))
+    c.legend(loc="lower right", bbox_to_anchor=(1.04, 0.33), handletextpad=0.1, borderpad=0)
+    for ax in (b, c):
+        ax.set_ylim(position - 0.4, -0.5)
+        ax.tick_params(axis="y", length=0)
+        ax.grid(axis="x", color="0.92", lw=0.6)
+        ax.set_axisbelow(True)
+    labels = [NETWORKS.get(model, model.replace(" (library)", "")) for _, model in order]
+    b.set_yticks([*y, *(at for _, at in edges)], [*labels, *(title for title, _ in edges)])
+    for tick, (title, _) in zip(b.get_yticklabels()[len(y):], edges):
+        tick.set_fontweight("bold")
+    c.set_yticks([])
+    for ax, name in ((a, "a"), (b, "b"), (c, "c")):
+        letter(ax, name, -12)
+    fig.legend(handles=handles, loc="outside lower center", ncols=4, handlelength=2.6,
+               columnspacing=1.6)
+    return fig
+
+
+def figure_3():
+    """What a more precise model earns at the same recall."""
+    table = pd.read_csv(RESULTS / "exact-recall.csv")
+    pairs = [
+        ("OmniCloudMask 3.0 vs 2.0", "OmniCloudMask 3.0 (library) - OmniCloudMask 2.0 (library)"),
+        ("OmniCloudMask 4.0 vs 1.0", "OmniCloudMask 4.0 (library) - OmniCloudMask 1.0 (library)"),
+    ]
+    series = [
+        ("precision", "Precision", RUST, "s", -0.6),
+        ("median BOA", "Median balanced accuracy", BLUE, "o", 0.0),
+        ("BOA of all pixels", "Balanced accuracy of all pixels", "0.3", "D", 0.6),
+    ]
+    fig, axes = plt.subplots(1, 2, figsize=(WIDTH, 2.9), sharey=True)
+    for ax, name, (title, pair) in zip(axes, "ab", pairs):
+        ax.axhline(0, color="0.6", lw=0.8, zorder=0)
+        for metric, label, color, marker, shift in series:
+            rows = table[(table["comparison"] == pair) & (table["metric"] == metric)]
+            ax.errorbar(rows["recall"] + shift, rows["diff"],
+                        yerr=[rows["diff"] - rows["ci95 low"], rows["ci95 high"] - rows["diff"]],
+                        fmt=marker, ms=4.6, color=color, mec="white", mew=0.5, elinewidth=1.1,
+                        label=label)
+        ax.set(xlabel="Shadow recall of both models (%)", xticks=range(70, 91, 5), ylim=(-2.6, 8.8))
+        ax.set_title(title)
+        ax.grid(axis="y", color="0.92", lw=0.6)
+        ax.set_axisbelow(True)
+        letter(ax, name, -14)
+    axes[0].set_ylabel("Difference (points)")
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="outside lower center", ncols=3, handletextpad=0.4)
+    return fig
+
+
+def figure_s1():
     curves = pd.read_csv(RESULTS / "bias-curves.csv")
     chosen = pd.read_csv(RESULTS / "bias-curves-chosen.csv")
     fig, axes = plt.subplots(2, 2, figsize=(WIDTH, 5.3), sharex=True)
     panels = [
-        ("shadow", "median BOA", "Median BOA, shadow (%)", (80, 96)),
-        ("cloud", "median BOA", "Median BOA, cloud (%)", (80, 96)),
+        ("shadow", "median BOA", "Median balanced accuracy,\nshadow (%)", (80, 96)),
+        ("cloud", "median BOA", "Median balanced accuracy,\ncloud (%)", (80, 96)),
         ("shadow", "precision", "Precision, shadow (%)", (40, 96)),
         ("shadow", "F1", "F1, shadow (%)", (58, 84)),
     ]
@@ -109,7 +229,7 @@ def figure_2():
         ax.set_title(title)
         letter(ax, name, -14)
     axes[1].set_xlabel("Bias expected from how rare the class is")
-    axes[0].set_ylabel("Bias with the highest\nmedian BOA")
+    axes[0].set_ylabel("Bias with the highest\nmedian balanced accuracy")
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="outside lower center", ncols=5, handletextpad=0.4,
                columnspacing=1.2)
@@ -125,7 +245,7 @@ def _row(file, metric, **where):
     return row["diff"], row["ci95 low"], row["ci95 high"]
 
 
-def figure_3():
+def figure_s2():
     versions = "boa-price-published-at-equal-recall.csv"
     networks = "operating-point-architecture-at-equal-recall.csv"
     losses = "operating-point-loss-at-equal-recall.csv"
@@ -146,7 +266,10 @@ def figure_3():
     ]
     fig, axes = plt.subplots(1, 2, figsize=(WIDTH, 3.9), sharey=True)
     titles = ["As published or trained", "At the same shadow recall"]
-    marks = [("median BOA", "Median BOA", 0.15, "o", BLUE), ("precision", "Precision", -0.15, "s", RUST)]
+    marks = [
+        ("median BOA", "Median balanced accuracy", 0.15, "o", BLUE),
+        ("precision", "Precision", -0.15, "s", RUST),
+    ]
     for ax, name, which, title in zip(axes, "ab", (0, 1), titles):
         ax.axvline(0, color="0.6", lw=0.8, zorder=0)
         ax.axhline(-2.5, color="0.85", lw=0.7, zorder=0)
@@ -170,10 +293,11 @@ def figure_3():
 def main(folder=HERE):
     figures = {}
     with plt.rc_context(STYLE):
-        for number, draw in enumerate((figure_1, figure_2, figure_3), 1):
-            figures[number] = draw()
-            figures[number].savefig(Path(folder) / f"fig{number}.pdf",
-                                    metadata={"CreationDate": None})
+        for name, draw in (("1", figure_1), ("2", figure_2), ("3", figure_3),
+                           ("s1", figure_s1), ("s2", figure_s2)):
+            figures[name] = draw()
+            figures[name].savefig(Path(folder) / f"fig{name}.pdf",
+                                  metadata={"CreationDate": None})
     return figures
 
 

@@ -12,7 +12,7 @@ Marcas usadas nos planos:
 
 | Arquivo | Artigo | Situação |
 |---|---|---|
-| [artigo-1-avaliacao-cloudsen12.md](artigo-1-avaliacao-cloudsen12.md) | O preço de uma sombra perdida: o que o BOA mediano premia em sombra de nuvem | Pronto com pendências |
+| [artigo-1-avaliacao-cloudsen12.md](artigo-1-avaliacao-cloudsen12.md) | Uma constante, duas notas opostas: a nota de sombra sobe e a da máscara final cai | Pronto com pendências |
 
 As figuras finais do artigo 1, em inglês, com as legendas e o código que as desenha, estão em [figuras/](figuras/legendas.md).
 

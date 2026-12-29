@@ -1,0 +1,9 @@
+model,median BOA,bias to lead
+OmniCloudMask 3.0 (library),90.4683217529194,0.1
+OmniCloudMask 4.0 (library),90.32522185216808,0.1
+OCM 13 bands (ensemble),89.82564021737873,0.2
+OmniCloudMask 2.0 (library),89.58363727301737,0.2
+regnety 13 bands,89.42784531492146,0.3
+OmniCloudMask 1.0 (library),89.30757557754063,0.3
+Swin-T + UPerNet 13 bands,89.1698192405714,0.3
+convnext 13 bands,89.0410532203017,0.4
