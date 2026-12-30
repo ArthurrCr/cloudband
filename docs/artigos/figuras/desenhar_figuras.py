@@ -1,4 +1,4 @@
-"""Figures 1 to 3 and S1 and S2 of article 1, drawn from the tables in docs/results.
+"""Figures 1 to 4 and S1 and S2 of article 1, drawn from the tables in docs/results.
 
     python docs/artigos/figuras/desenhar_figuras.py [output folder]
 
@@ -161,6 +161,48 @@ def figure_3():
     return fig
 
 
+def figure_4():
+    """Which constant is worth it, for each price of a contaminated pixel left in the mask."""
+    table = pd.read_csv(RESULTS / "cost-by-price.csv")
+    table = table[(table["setting"] != "shadow, KappaSet") & table["price"].between(0.5, 10.2)]
+    prices = pd.read_csv(RESULTS / "cost-curve-prices.csv")
+    of_mask = prices.query(
+        "setting == 'shadow, 13 bands' and which == 'implied by the valid/invalid column'"
+    )["price"].iloc[0]
+    middle = table.groupby("price").median(numeric_only=True)
+
+    fig, (a, b) = plt.subplots(1, 2, figsize=(WIDTH, 3.3))
+    lines = [
+        (a, "as trained", "0.25", "-", "No constant"),
+        (a, "best shadow BOA", BLUE, "-", "Constant chosen by the shadow score"),
+        (b, "bias of lowest cost", RUST, "-", "Constant of lowest cost"),
+    ]
+    for ax, column, color, dash, label in lines:
+        for _, rows in table.groupby(["setting", "model"]):
+            ax.plot(rows["price"], rows[column], color=color, lw=0.6, alpha=0.4)
+        ax.plot(middle.index, middle[column], color=color, ls=dash, lw=2, label=label)
+    b.plot(middle.index, np.log(middle.index), color="0.4", ls=(0, (5, 1.6)), lw=1.1,
+           label="Expected if calibrated")
+    for ax in (a, b):
+        ax.axvline(of_mask, color="0.45", lw=1.1, ls=(0, (1.2, 1.4)), zorder=0,
+                   label="Price in the valid/invalid score" if ax is a else None)
+        ax.set_xscale("log")
+        ax.set(xlim=(0.5, 10), xlabel="Clear pixels one accepts to lose\nper contaminated pixel removed")
+        ax.set_xticks([0.5, 1, 2, 3, 5, 10], ["0.5", "1", "2", "3", "5", "10"])
+        ax.minorticks_off()
+        ax.grid(axis="y", color="0.92", lw=0.6)
+        ax.set_axisbelow(True)
+    a.set(ylabel="Cost of the mask above\nthe lowest possible (%)", ylim=(0, 45))
+    b.set(ylabel="Constant added to the shadow score", ylim=(-1.1, 4.3))
+    letter(a, "a", -14)
+    letter(b, "b", -14)
+    handles, labels = (x + y for x, y in zip(*(ax.get_legend_handles_labels() for ax in (a, b))))
+    order = [0, 3, 1, 4, 2]
+    fig.legend([handles[i] for i in order], [labels[i] for i in order],
+               loc="outside lower center", ncols=3, handlelength=2.4, columnspacing=1.6)
+    return fig
+
+
 def figure_s1():
     curves = pd.read_csv(RESULTS / "bias-curves.csv")
     chosen = pd.read_csv(RESULTS / "bias-curves-chosen.csv")
@@ -293,7 +335,7 @@ def figure_s2():
 def main(folder=HERE):
     figures = {}
     with plt.rc_context(STYLE):
-        for name, draw in (("1", figure_1), ("2", figure_2), ("3", figure_3),
+        for name, draw in (("1", figure_1), ("2", figure_2), ("3", figure_3), ("4", figure_4),
                            ("s1", figure_s1), ("s2", figure_s2)):
             figures[name] = draw()
             figures[name].savefig(Path(folder) / f"fig{name}.pdf",

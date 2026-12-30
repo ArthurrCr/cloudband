@@ -43,3 +43,22 @@ separadas já existem, e o artigo precisa citá-las.
   sombra juntas. A sombra sozinha não aparece, e o BOA é só uma métrica relatada.
 - **CLOSDI (Cal, 2026), lido em 28/12/2026, também não:** ajusta limiar para sombra sozinha, mas pelo IoU, e não mede o que o BOA paga. Serve de
   exemplo do uso que questionamos, porque ordena métodos de sombra pelo BOA mediano.
+
+## Busca de 30/12/2026: nota de sombra contra nota da máscara final
+
+**Pergunta:** alguém já mostrou que a mesma mudança sobe a nota de sombra e derruba a da máscara com nuvem e sombra juntas? **Não encontrei.** Isso não prova ineditismo.
+
+**Onde procurei:** OpenAlex (17 formulações por palavra-chave e 2 por sentido), SciSpace (3 perguntas), Lacuna, web (5 buscas) e a lista de quem cita o CloudSEN12, o CloudSEN12+, o CloudS2Mask, o OmniCloudMask e
+Tarrio 2020 (até 50 mais recentes de cada). De quase todos esses só vi título ou resumo. Não procurei em japonês, chinês nem em teses fechadas.
+
+| Trabalho | O que já mostrou | O que sobra para nós |
+|---|---|---|
+| [Tarrio et al., 2020](https://doi.org/10.1016/j.srs.2020.100010) (texto completo, por resumo automático) | **O mais próximo.** Entre cinco algoritmos, o Tmask acha mais sombra (78,7% dela) e tem a pior acurácia de limpo contra não limpo (73,1%), porque chama muito pixel limpo de sombra. Diz que perder pixel limpo pode ser preferível a deixar contaminação | Compara algoritmos diferentes, pela revocação de sombra. Não mostra a mesma nota subindo e descendo, nem isola uma mudança só, nem fala da métrica |
+| [Smits, 2010](https://doi.org/10.1186/1471-2288-10-89) (lido na íntegra) | O índice de Youden, que ordena limiares como a acurácia balanceada, equivale a escolher por custo com um preço que depende da frequência da classe; em outra população, o preço muda | Teoria em testes médicos. **O princípio dos "dois preços" é dele e tem de ser citado.** Nosso é medir os dois preços na mesma tabela de um benchmark |
+| [Drummond e Holte, 2006](https://doi.org/10.1007/s10994-006-8199-5) (não lido na íntegra) | A curva de custo, para comparar classificadores ao longo do preço dos erros | É o método da Figura 4 |
+| [Hughes e Hayes, 2014](https://doi.org/10.3390/rs6064907) (lido em trecho) | Alargar a máscara captura mais contaminação e perde céu limpo vizinho | Dilatação, não métrica |
+| [Aybar et al., 2022](https://doi.org/10.1038/s41597-022-01878-2) (texto completo, por resumo automático) | Publica as três colunas, mas não comenta que elas possam discordar | É a tabela que usamos |
+| [Wright et al., 2024, CloudS2Mask](https://doi.org/10.1016/j.rse.2024.114122) (resumo e trechos) | Relata as três colunas no resumo e mede a validação pelo BOA de válido/inválido | **Contraexemplo honesto:** nem todo mundo resume o avanço só pela sombra. O texto da introdução foi corrigido por isso |
+| [Xia et al., 2026, "Make more pixels usable"](https://doi.org/10.1016/j.isprsjprs.2026.04.039) (só o resumo) | Um índice contínuo de contaminação, com limiar que o usuário ajusta, para aproveitar mais pixels | Propõe um modelo; pelo resumo, não trata de métrica. Falta ler |
+
+**Conclusão:** a contribuição se mantém, com duas mudanças de texto. O preço embutido na acurácia balanceada entra como resultado conhecido (Smits 2010), e Tarrio 2020 entra como o precedente mais próximo.
