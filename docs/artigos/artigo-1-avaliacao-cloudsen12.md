@@ -86,7 +86,7 @@ Títulos alternativos:
 
 | # | O quê | Que crítica responde | Custo |
 |---|---|---|---|
-| 1 | **Figura com cenas reais:** imagem, rótulo e máscara sem e com a constante, com o pixel limpo perdido e a contaminação recuperada em cores. Cenas escolhidas por regra escrita antes, como o patch mediano `[SUGESTÃO DE IA]` | "O que é uma nota 90 ou 94 na prática?" | Só inferência; pode usar os modelos salvos |
+| 1 | **Figura com cenas reais:** imagem, rótulo e máscara sem e com a constante, com o pixel limpo perdido e a contaminação recuperada em cores. Três cenas já escolhidas por regra escrita antes, uma por grupo: sombra sobe e máscara cai (56% dos patches), as duas sobem (32%), as duas caem (12,5%) (E24) `[SUGESTÃO DE IA]` | "O que é uma nota 90 ou 94 na prática?" | Rodar `scenes_molab.py`; sem GPU |
 | 2 | **Varredura de nuvem nas versões publicadas** | "O controle só cobre as redes de vocês" | Só inferência; opcional |
 | 3 | **Onde cai a sombra falsa:** água, solo escuro, relevo, borda do rótulo | "Que superfícies confundem?" | Inferência e um mapa de cobertura; opcional |
 | 4 | **Uma segunda perda, a Dice**, e **PixBox S2** | Críticas que perderam peso com o novo centro | Opcional; não recomendado agora |
@@ -233,7 +233,8 @@ Função: definir cada medida e teste antes dos resultados.
 Função: mostrar a contradição, o preço dela e a causa.
 
 - P1: a mesma constante sobe uma coluna e derruba a outra. OCM: sombra de 89,8 para 93,5, máscara de 91,5 para 90,5. Nos oito modelos, sombra +3,5 a +4,5 e máscara −1,0 a −2,7
-  `[AUTOR: E18, E22]`. Figura 1a e b: [`fig1.pdf`](figuras/fig1.pdf).
+  `[AUTOR: E18, E22]`. Figura 1a e b: [`fig1.pdf`](figuras/fig1.pdf). Patch a patch, as notas se separam em 56% deles, sobem juntas em 32% e caem juntas em 12,5%; elas discordam mais onde há pouco céu limpo
+  `[AUTOR: E24]`. Figura 5, com cenas reais `[FALTA: rodar]`.
 - P2: e não é particularidade do conjunto: no KappaSet, sombra +0,9 a +1,7 e máscara −2,5 a −3,4, previsto antes de rodar. A queda da máscara vale nas quatro formas de contar; o ganho em sombra, não
   `[AUTOR: E20, E22]`.
 - P3: porque a nota de sombra cobra pouco pelo pixel limpo. A máscara passa a retirar de 4,5% a 6,7% para 7,0% a 10,0% do que é limpo, e deixa passar 1,6 a 2,3 pontos a menos de contaminação. O F1 da máscara
