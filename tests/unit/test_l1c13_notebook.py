@@ -183,10 +183,12 @@ BOA_PRICE = NOTEBOOK.with_name("boa_price_molab.py")
 DOUBLE_EPOCHS = NOTEBOOK.with_name("double_epochs_molab.py")
 SCENES = NOTEBOOK.with_name("scenes_molab.py")
 LABEL_EDGES = NOTEBOOK.with_name("label_edges_molab.py")
+DILATION = NOTEBOOK.with_name("dilation_molab.py")
 
 
 @pytest.mark.parametrize(
-    "notebook", [OPERATING_POINT, KAPPASET, BOA_PRICE, DOUBLE_EPOCHS, SCENES, LABEL_EDGES],
+    "notebook",
+    [OPERATING_POINT, KAPPASET, BOA_PRICE, DOUBLE_EPOCHS, SCENES, LABEL_EDGES, DILATION],
     ids=lambda path: path.stem,
 )
 def test_an_inference_notebook_defines_every_name_once_and_every_name_it_reads(notebook):
@@ -310,3 +312,20 @@ def test_every_molab_notebook_installs_the_versions_the_models_were_trained_with
         header = path.read_text().split("# ///")[1]
         for pin in ("fastai==2.8.12", "torch==2.11.0", "numpy==2.4.6", "timm==1.0.32"):
             assert f'"{pin}"' in header, f"{path.name} does not pin {pin}"
+
+
+def test_the_dilation_notebook_checks_the_counts_before_any_table():
+    text = DILATION.read_text()
+    steps = [
+        "kappaset.cloudsen12_sweeps(RESULTS_DIR)", "scenes.published_sweeps(RESULTS_DIR)",
+        "dilation.pending(RESULTS_DIR)", "turn the GPU on", "dilation.run(",
+        "saved=lambda paths: drive_mirror.push(", "dilation.load_sweeps(RESULTS_DIR)",
+        "dilation.check_against_saved(", "dilation.table_same_clear(dilated)",
+        "dilation.table_cost(dilated)", "dilation.table_mask_score(", "dilation.save_tables(",
+        "drive_mirror.push_all()",
+    ]
+    positions = [text.index(step) for step in steps]
+    assert positions == sorted(positions)
+    assert f"omnicloudmask[legacy]=={PINNED_VERSION}" in text and "ocm.check_version()" in text
+    assert "google.colab" not in text and "session.device" not in text
+    assert "mo.ui.button" not in text and "run_button" not in text
