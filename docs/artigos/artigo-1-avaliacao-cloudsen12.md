@@ -3,7 +3,7 @@
 Revisão de 30/12/2026, com a curva de custo (E23), as cenas reais (E24) e a busca sobre a máscara final. O centro do artigo, desde 29/12, é o que a nota de sombra faz com a máscara final. `[SUGESTÃO DE IA, aprovada pelo autor em 29/12/2026; falta o orientador]`. Comparação com a literatura:
 [o que já foi publicado](../literatura/novidade-artigo-1.md).
 
-**Veredito:** pronto com pendências. Os números e as figuras que o argumento exige estão feitos. Faltam ler um artigo fechado e a conversa com o orientador.
+**Veredito:** pronto com pendências. Os números e as figuras que o argumento exige estão feitos. Faltam o teste das bordas do rótulo (só inferência, E25), ler um artigo fechado e a conversa com o orientador.
 
 **Contribuição, em uma frase:** no CloudSEN12+, somar uma constante ao escore de sombra, sem treinar nada, sobe a nota de sombra em 3,5 a 4,5 pontos e derruba a
 nota da máscara final, de nuvem e sombra juntas, em 1,0 a 2,7. São duas colunas do mesmo benchmark, com a mesma métrica, mas cada uma
@@ -87,7 +87,7 @@ Títulos alternativos:
 
 | # | O quê | Que crítica responde | Custo |
 |---|---|---|---|
-| 1 | **Tolerância de borda:** refazer as duas notas sem uma faixa de 1 a 2 pixels em volta das bordas do rótulo. Ganhou peso com E24: nas três cenas, um terço do pixel limpo perdido está a até 20 m da borda `[SUGESTÃO DE IA]` | "A troca não está só onde o rótulo é duvidoso?" | Só inferência, nos 975 patches; recomendado, não obrigatório |
+| 1 | **Tolerância de borda:** refazer as duas notas sem uma faixa de 1 a 2 pixels em volta das bordas do rótulo. Ganhou peso com E24: nas três cenas, um terço do pixel limpo perdido está a até 20 m da borda `[SUGESTÃO DE IA]` | "A troca não está só onde o rótulo é duvidoso?" | Regra e previsões registradas (E25); falta rodar `label_edges_molab.py`, só inferência, com GPU |
 | 2 | **Varredura de nuvem nas versões publicadas** | "O controle só cobre as redes de vocês" | Só inferência; opcional |
 | 3 | **Onde cai a sombra falsa:** água, solo escuro, relevo, borda do rótulo | "Que superfícies confundem?" | Inferência e um mapa de cobertura; opcional |
 | 4 | **Uma segunda perda, a Dice**, e **PixBox S2** | Críticas que perderam peso com o novo centro | Opcional; não recomendado agora |
@@ -375,7 +375,7 @@ Uso de IA a declarar:
 
 1. Mostrar a frase da contribuição ao orientador e confirmar o veículo e o acordo CAPES–IEEE.
 2. Ler o artigo do ISPRS Journal (precisa do PDF) e Foody 2023.
-3. Decidir se a tolerância de borda entra (só inferência).
+3. Rodar o teste das bordas do rótulo (E25) e aplicar a tabela de decisão escrita lá.
 4. Escrever.
 
 ---

@@ -182,10 +182,11 @@ KAPPASET = NOTEBOOK.with_name("kappaset_l1c13_molab.py")
 BOA_PRICE = NOTEBOOK.with_name("boa_price_molab.py")
 DOUBLE_EPOCHS = NOTEBOOK.with_name("double_epochs_molab.py")
 SCENES = NOTEBOOK.with_name("scenes_molab.py")
+LABEL_EDGES = NOTEBOOK.with_name("label_edges_molab.py")
 
 
 @pytest.mark.parametrize(
-    "notebook", [OPERATING_POINT, KAPPASET, BOA_PRICE, DOUBLE_EPOCHS, SCENES],
+    "notebook", [OPERATING_POINT, KAPPASET, BOA_PRICE, DOUBLE_EPOCHS, SCENES, LABEL_EDGES],
     ids=lambda path: path.stem,
 )
 def test_an_inference_notebook_defines_every_name_once_and_every_name_it_reads(notebook):
@@ -280,6 +281,24 @@ def test_the_scenes_notebook_checks_the_choice_before_it_reads_a_picture():
     assert positions == sorted(positions)
     assert f"omnicloudmask[legacy]=={PINNED_VERSION}" in text and "ocm.check_version()" in text
     assert "google.colab" not in text and "run_button" not in text
+
+
+def test_the_label_edges_notebook_checks_the_counts_before_any_table():
+    text = LABEL_EDGES.read_text()
+    steps = [
+        "kappaset.cloudsen12_sweeps(RESULTS_DIR)", "scenes.published_sweeps(RESULTS_DIR)",
+        "label_edges.pending(RESULTS_DIR)", "turn the GPU on", "label_edges.run(",
+        "saved=lambda paths: drive_mirror.push(", "label_edges.load_sweeps(RESULTS_DIR)",
+        "label_edges.check_against_saved(", "label_edges.table_scores(edges)",
+        "label_edges.table_verdict(", "label_edges.table_where(edges)",
+        'label_edges.figure_change(scores_table, "shadow")',
+        'label_edges.figure_change(scores_table, "mask")', "drive_mirror.push_all()",
+    ]
+    positions = [text.index(step) for step in steps]
+    assert positions == sorted(positions)
+    assert f"omnicloudmask[legacy]=={PINNED_VERSION}" in text and "ocm.check_version()" in text
+    assert "google.colab" not in text and "session.device" not in text
+    assert "mo.ui.button" not in text and "run_button" not in text
 
 
 def test_every_molab_notebook_installs_the_versions_the_models_were_trained_with():
