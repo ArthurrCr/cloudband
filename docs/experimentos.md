@@ -43,6 +43,7 @@ Atualizado em 30/12/2026.
 | E23 | 30/12/2026 | Para quem a constante de sombra vale a pena: custo da máscara conforme o preço de um pixel contaminado | A constante escolhida pela nota de sombra ganha de não somar nada quando um pixel contaminado vale mais que 1,3 a 1,9 pixel limpo, e é quase a melhor possível entre 2 e 3. A nota de válido/inválido embute 1,1. As três previsões falharam, no todo ou em parte |
 | E24 | 30/12/2026 | A constante em três cenas reais, escolhidas por regra escrita antes | Em 56% dos patches a nota de sombra sobe e a da máscara cai; em 32% as duas sobem; em 12,5% as duas caem. Na cena típica do primeiro grupo, sombra 91,7 → 94,0 e máscara 94,0 → 91,6. Nessas cenas, o que muda fica junto das bordas; no teste inteiro, não (E25) |
 | E25 | 30/12/2026 | As duas notas sem os pixels junto das bordas do rótulo | A contradição se sustenta nos 8 modelos, com 10, 20 e 50 m de faixa. A queda da máscara não muda; o ganho em sombra cai à metade sem 20 m e a cerca de um quarto ou menos sem 50 m. Corrige E24: no teste inteiro, a maior parte do pixel limpo perdido está longe das bordas |
+| E26 | 30/12/2026 (registrado) | A troca ao longo da constante, o preço de cada patch, um limite para a perda da máscara e a Focal Tversky | Regra e previsões escritas antes dos intervalos |
 
 ---
 
@@ -1327,6 +1328,41 @@ oito com 20 e com 50 m, e em sete com 10 m (no OmniCloudMask 2.0 o intervalo da 
 **Conclusão:** pela tabela acima, "5 a 8 modelos": a contradição não vem só das bordas do rótulo. O teste vai para o material complementar (`figs4.pdf`), com uma frase nos resultados.
 
 **Fontes:** `results/label-edges-scores.csv`, `label-edges-verdict.csv`, `label-edges-where.csv` e `label-edges-check.csv`; código em `pipelines/label_edges.py`; figura `artigos/figuras/figs4.pdf`.
+
+---
+
+### E26. A troca ao longo da constante, o preço de cada patch e um limite para a perda
+
+**Data:** regra registrada em 30/12/2026, antes dos intervalos e testes.
+
+**Pergunta:** quanto da nota de sombra se ganha antes de a nota da máscara cair? A queda da máscara vem do preço de cada patch? E um método de treino que as pessoas usam faz a mesma troca?
+
+**De onde veio:** uma revisão do roteiro por quatro agentes de IA (30/12/2026). Três críticas foram conferidas e procedem:
+- o preço de 1,12 vale para os pixels somados, e nessa conta a máscara cai só 0,17 a 0,66. A queda de 1,0 a 2,7 é da mediana dos patches;
+- o tamanho da queda depende de a constante ser a do extremo, a de maior nota de sombra;
+- a Focal Tversky já fazia a mesma troca, e o plano não dizia.
+
+**Já visto antes desta regra** (por isso não conta como previsão): as mudanças sem intervalo com constantes de 0,5 e 1,0 no teste; as da regra abaixo com limites de 0,1, 0,25 e 0,5 no CloudSEN12+ e no KappaSet; a mudança da máscara por
+faixa de céu limpo no OCM e na 4.0; e o BOA mediano de sombra e de céu limpo da Focal Tversky em 30 épocas. O KappaSet deixa, portanto, de ser um teste cego para o limite de 0,5.
+
+**Regra** `[SUGESTÃO DE IA]`. Tudo sai de contagens salvas:
+1. **Constante com limite:** na validação do CloudSEN12+, a de maior BOA mediano de sombra entre as que baixam o BOA mediano da máscara em no máximo 0,5 ponto. Os limites de 0,25 e 1,0 mostram a sensibilidade. Lida no teste e no KappaSet.
+2. **Leitura:** mudança das duas notas, com intervalo de 95% (regiões e seeds) e teste de troca, com Holm sobre as 24 comparações de cada constante (12 casos × 2 notas). "Perda pequena" quer dizer intervalo inteiro acima de −1 ponto.
+3. **Incerteza da escolha:** a constante é escolhida de novo em cada reamostragem da validação, e o intervalo da mudança é refeito com isso dentro.
+4. **Preço do patch:** num patch, a nota da máscara cai exatamente quando os pixels limpos perdidos por contaminado recuperado passam da razão entre céu limpo e contaminação daquele patch. A mudança é lida em cinco faixas de céu limpo (0–10, 10–25, 25–50, 50–75 e 75–100%).
+5. **Quatro formas de somar a máscara:** mediana dos patches, média dos patches, média das regiões e todos os pixels.
+6. **Focal Tversky menos entropia cruzada,** nas quatro redes, sem constante, 30 épocas: as duas notas, com Holm sobre 8 testes. Com 60 épocas só há uma seed: intervalo só de regiões, como sensibilidade.
+
+**Previsões** `[SUGESTÃO DE IA]`:
+1. com o limite de 0,5, o ganho em sombra se sustenta nos 12 casos, e a perda da máscara é pequena nos 8 do CloudSEN12+, mas não nos 4 do KappaSet;
+2. nos oito modelos, a mudança mediana da máscara sobe de faixa em faixa com o céu limpo, negativa nas três primeiras e positiva na última;
+3. a queda da máscara com a constante de E22 se sustenta também na média das regiões, nos oito modelos;
+4. com a Focal Tversky em 30 épocas, a alta da sombra se sustenta nas quatro redes e a queda da máscara em pelo menos três. Com 60 épocas os sinais são os mesmos.
+
+**O que cada resultado muda no artigo, decidido antes:**
+- se a previsão 1 falhar em sombra no CloudSEN12+, a constante com limite não é recomendada;
+- se a perda não for pequena no KappaSet, o artigo diz que o limite escolhido num conjunto não se transfere;
+- se a queda da máscara com a Focal Tversky se sustentar em menos de três redes, ela volta para o material complementar.
 
 ---
 
