@@ -1192,6 +1192,26 @@ da mesma tabela usam preços diferentes, e nenhuma diz qual.
 
 ---
 
+### E24. A constante em cenas reais
+
+**Data:** 30/12/2026.
+
+**Pergunta:** como fica, na imagem, a troca que E22 e E23 medem em números?
+
+**Regra de escolha das cenas, escrita em 30/12/2026, antes de olhar qualquer imagem ou de separar os patches em grupos** `[SUGESTÃO DE IA]`:
+1. **Quem concorre:** os patches de teste do CloudSEN12+ em que as duas notas existem (têm sombra, céu limpo e algo além de cada um).
+2. **O que se mede em cada patch:** a mudança do BOA de sombra e a do BOA da máscara (nuvem e sombra juntas) com a constante de E22, em média nos oito modelos. Primeiro a média das seeds, depois a dos modelos.
+3. **Grupos:** pelo sinal das duas mudanças: sombra sobe e máscara cai; as duas sobem; as duas caem; sombra cai e máscara sobe. Mudança igual a zero fica fora dos grupos e é contada.
+4. **Quais grupos aparecem:** todos os que têm pelo menos 5% dos patches concorrentes. A figura informa a fração de cada um.
+5. **A cena de cada grupo:** a mais típica, isto é, a de menor soma das distâncias às medianas do grupo, em quatro medidas: as duas mudanças, a fração de sombra e a de céu limpo. Cada distância é dividida
+   pela distância interquartil do grupo. Empate: o primeiro identificador em ordem alfabética.
+6. **Sem troca por gosto.** Uma cena só é trocada pela seguinte da lista se a imagem não puder ser lida ou se a região (ROI) já estiver na figura, e a troca é anotada aqui.
+7. **Modelos:** o ensemble OCM, seed 0, no texto principal; o OmniCloudMask 4.0, nas mesmas cenas, no material complementar. Cada um com a sua constante, escolhida na validação.
+
+**Previsão:** o grupo em que a sombra sobe e a máscara cai é o mais comum.
+
+---
+
 ## 3. Decisões que mudam o que foi testado
 
 | Data | Decisão | Motivo | Registro |
