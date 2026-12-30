@@ -9,6 +9,7 @@ de IA (Claude), a revisar pelo autor. O texto usa "balanced accuracy" por extens
 | [`fig1.pdf`](fig1.pdf) | 1 e 2, uma constante e duas colunas opostas, e o pixel limpo que ela custa (E22) | `bias-curves.csv`, `bias-curves-final-mask.csv`, `bias-curves-chosen.csv`, `significance-gain.csv`, `final-mask.csv`, `clear-pixel-cost.csv` |
 | [`fig2.pdf`](fig2.pdf) | 3, a raridade explica a direção (E16, E18) | `boa-price-by-share.csv` |
 | [`fig3.pdf`](fig3.pdf) | 3, o que um ganho de precisão vale (E22) | `exact-recall.csv` |
+| [`fig4.pdf`](fig4.pdf) | 3 e discussão, o preço embutido em cada coluna e para quem a constante vale a pena (E23) | `cost-by-price.csv`, `cost-curve-prices.csv` |
 | [`figs1.pdf`](figs1.pdf) | complementar: precisão, F1 e nuvem ao longo da constante (E13, E16) | `bias-curves.csv`, `bias-curves-chosen.csv` |
 | [`figs2.pdf`](figs2.pdf) | complementar: redes e perdas na mesma revocação (E13, E16) | `boa-price-published-at-equal-recall.csv`, `operating-point-*-at-equal-recall.csv`, `boa-price-kappaset-apart-loss-at-equal-recall.csv` |
 
@@ -30,6 +31,12 @@ patches, so it shows what the metric rewards and is not a tuned result.
 **Fig. 3.** Several points of shadow precision are worth a fraction of a point of balanced accuracy. Difference between two versions of OmniCloudMask read at
 exactly the same shadow recall on the CloudSEN12+ test split. Precision and the balanced accuracy of all pixels sum the split; the median is over the patches that hold shadow. Bars are
 95% bootstrap intervals over regions of interest. Symbols are offset horizontally for legibility.
+
+**Fig. 4.** Whether the constant is worth it depends on the price of a contaminated pixel. The cost of a mask is the number of clear pixels it removes plus the price times the number of cloud and
+shadow pixels it leaves in, on the CloudSEN12+ test split. (a) Cost above the lowest one reachable with any constant from −4 to 4, without a constant and with the constant chosen on the validation
+split for the highest median balanced accuracy in shadow. (b) Constant of lowest cost on the validation split, and the one expected if the scores were calibrated, the logarithm of the price; 4 is
+the largest constant tested. Thin lines are the eight models (the four trained here are means of five seeds) and thick lines are their median. The dotted line is the price at which
+choosing by the balanced accuracy of the valid/invalid mask, over all pixels, is choosing by cost: (1 − π)/π, where π is the share of cloud and shadow. Prices are on a logarithmic scale.
 
 **Fig. S1.** Metrics along the constant. (a) Median balanced accuracy in cloud shadow, (b) the same metric in cloud, (c) precision and (d) F1 in cloud shadow. Blue: networks
 trained here, mean of five seeds. Red: published OmniCloudMask versions, one model each. Markers show the constant with the highest median balanced accuracy on the validation split.

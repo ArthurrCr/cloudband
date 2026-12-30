@@ -10,7 +10,7 @@ documentos citados em cada entrada, que trazem as fontes (CSVs no Drive, manifes
 - quando um resultado substituir outro, mover o antigo para a seção 4 e dizer por quê;
 - números aproximados levam "~" e a origem.
 
-Atualizado em 29/12/2026.
+Atualizado em 30/12/2026.
 
 ---
 
@@ -40,6 +40,7 @@ Atualizado em 29/12/2026.
 | E20 | 28/12/2026 | Contar os patches sem sombra, de três outras formas | A nossa forma, deixá-los fora, é a do código do CloudSEN12. No CloudSEN12+ a constante rende BOA em todas (1,7 a 7,6 pontos); no KappaSet o ganho vira perda em duas; a forma de contar, sozinha, muda a nota de um modelo em 9 a 10 pontos |
 | E21 | 28/12/2026 | Custo das redes: parâmetros, operações e tempo em CPU | O ensemble OCM tem menos parâmetros que o Swin (50,7 contra 59,0 milhões), mas faz mais operações (317 contra 236 G) e leva 2,4 vezes o tempo em CPU |
 | E22 | 29/12/2026 | O que a constante de sombra faz com a máscara final (nuvem e sombra juntas), e o tamanho real dos ganhos | A mesma constante sobe o BOA mediano de sombra em 3,5 a 4,5 e derruba o da máscara final em 1,0 a 2,7, nos oito modelos; no KappaSet, −2,5 a −3,4. O pixel limpo retirado passa a 1,4 a 1,6 vez o de antes. Corrige leituras de E13, E15 e E16 |
+| E23 | 30/12/2026 | Para quem a constante de sombra vale a pena: custo da máscara conforme o preço de um pixel contaminado | A constante escolhida pela nota de sombra ganha de não somar nada quando um pixel contaminado vale mais que 1,3 a 1,9 pixel limpo, e é quase a melhor possível entre 2 e 3. A nota de válido/inválido embute 1,1. As três previsões falharam, no todo ou em parte |
 
 ---
 
@@ -1137,10 +1138,57 @@ de fração π equivale a k = (1 − π)/π. São dois preços diferentes na mes
 **Já visto antes da previsão (E22):** em média, a constante que o BOA de sombra escolhe tira 1,3 a 1,9 pixel limpo por pixel contaminado no CloudSEN12+ e 0,9 a 1,2 no KappaSet.
 Portanto, abaixo desse k ela perde de não somar nada, e acima ganha.
 
-**Previsões registradas em 30/12/2026, antes de rodar** `[SUGESTÃO DE IA]`:
+**Previsões registradas em 30/12/2026, antes de rodar** `[SUGESTÃO DE IA]` (o que deu está abaixo):
 1. nos oito modelos, a constante de menor custo na validação fica a até 0,5 de ln k, para k = 2, 3, 5 e 10;
 2. a constante que o BOA de sombra escolhe só é a de menor custo para k entre 5 e 13;
 3. para k = 2 e k = 3, uma constante menor que a do BOA custa menos no teste, com o intervalo da diferença longe de 0, nos oito modelos.
+
+**O que foi feito:** só contas sobre as contagens salvas. As constantes vão de −4 a 4; as escolhas são feitas na validação do CloudSEN12+ e lidas no teste e no KappaSet. Intervalo de 95% por
+ROIs (produtos) e seeds; teste por troca dentro da ROI, com Holm na tabela inteira.
+
+**O que deu nas previsões:**
+
+| Previsão | Resultado |
+|---|---|
+| 1. A melhor constante fica a até 0,5 de ln k | **Só em k = 2.** Em k = 3 a convnext (2,0 contra 1,1) e o Swin (1,7) já passam. Em k = 5 todas menos uma pedem 2,3 a 3,5, contra 1,6, e em k = 10 quase todas batem no limite testado, 4. Os modelos são confiantes demais em céu limpo onde há sombra |
+| 2. A constante do BOA só é a melhor para k entre 5 e 13 | **Falhou.** Ela é a melhor para k entre 2,1 e 3,5 |
+| 3. Em k = 2 e 3, uma constante menor custa menos | **Falhou.** As duas custam praticamente o mesmo: a diferença só é sustentada em 2 dos 16 casos, e nunca passa de 0,18 pixel limpo por 100 pixels |
+
+**1. A partir de que preço a constante ganha de não somar nada, e em que preço ela é a melhor:**
+
+| Modelo | Ganha acima de k = | É a melhor em k = |
+|---|---|---|
+| OCM | 1,30 [1,11; 1,52] | 2,4 [2,0; 2,8] |
+| regnety | 1,49 [1,30; 1,72] | 2,6 [2,3; 3,2] |
+| convnext | 1,34 [1,13; 1,55] | 2,3 [2,0; 2,6] |
+| Swin | 1,43 [1,23; 1,66] | 2,6 [2,1; 3,2] |
+| OmniCloudMask 1.0 | 1,81 [1,58; 2,09] | 3,4 [2,8; 3,9] |
+| OmniCloudMask 2.0 | 1,88 [1,60; 2,19] | 3,5 [2,9; 4,3] |
+| OmniCloudMask 3.0 | 1,44 [1,22; 1,70] | 2,1 [1,8; 2,5] |
+| OmniCloudMask 4.0 | 1,60 [1,38; 1,84] | 2,8 [2,4; 3,4] |
+| KappaSet, quatro redes | 0,93 a 1,19 | 1,2 a 1,7 |
+
+**2. O tamanho.** No CloudSEN12+, com k = 2, não somar nada custa 4% a 8% mais que o menor custo possível, e a constante do BOA, no máximo 2,5%. Com k = 3, 10% a 17% contra no máximo 1,7%.
+Com k = 1 a ordem se inverte: a constante custa 6% a 13% mais que o menor custo possível, e não somar nada, menos de 1%.
+
+**3. Por que as duas colunas discordam.** Cada uma cobra um preço. O BOA de válido/inválido equivale a k = 1,12 (no KappaSet, 0,63), e nesse preço o melhor é não somar quase nada. Abaixo do ponto em que a
+constante passa a valer a pena, a nota da máscara tem de cair. A coluna de sombra cobra (1 − π)/π = 9,4 sombras falsas por sombra achada, mas conta outra coisa: 51% a 55% dos pixels que viram sombra já
+tinham saído da máscara como nuvem. Para a máscara eles não mudam nada. Por isso 2,2 a 2,7 sombras falsas por sombra achada viram só 1,3 a 1,9 pixel limpo por pixel contaminado.
+
+**Conclusão:** a constante não é um truque ruim. Para quem aceita perder 2 a 3 pixels limpos por pixel contaminado, ela é quase a melhor escolha. O problema é o preço ficar escondido: duas colunas
+da mesma tabela usam preços diferentes, e nenhuma diz qual.
+
+**Muda em E22:** a leitura "a constante piora a nota da máscara" continua certa, mas não serve de argumento contra a constante. O preço de cada usuário decide.
+
+**Ressalvas:**
+- o preço é por pixel e igual para nuvem e sombra. Numa série temporal, o custo real depende de quantas datas limpas sobram, e isso não foi medido;
+- acima de k ≈ 6, a melhor constante bate no limite testado, então o menor custo possível está superestimado;
+- a constante só mexe em sombra. Mexer também na de nuvem poderia baixar mais o custo.
+
+**De onde vem o método:** a curva de custo é de [Drummond e Holte 2006](https://doi.org/10.1007/s10994-006-8199-5), e o preço embutido na acurácia balanceada, de
+[Smits 2010](https://doi.org/10.1186/1471-2288-10-89).
+
+**Fontes:** `results/cost-curve.csv`, `cost-curve-prices.csv`, `cost-by-price.csv` e `cost-curve-added-shadow.csv`; código em `pipelines/cost_curve.py`; figura `artigos/figuras/fig4.pdf`.
 
 ---
 

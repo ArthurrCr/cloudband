@@ -1,0 +1,49 @@
+setting,model,which,price,ci95 low,ci95 high,bias
+"shadow, 13 bands",regnety 13 bands,better than as trained,1.490102701201278,1.2958187668311891,1.7190262883255552,1.6199999999999999
+"shadow, 13 bands",regnety 13 bands,the best one,2.6126,2.2492,3.1902,1.6199999999999999
+"shadow, 13 bands",regnety 13 bands,implied by the shadow column,9.411634129722882,,,
+"shadow, 13 bands",regnety 13 bands,implied by the valid/invalid column,1.1169837629649073,,,
+"shadow, 13 bands",convnext 13 bands,better than as trained,1.337911164188259,1.1309013036209206,1.5536053258377696,1.6600000000000001
+"shadow, 13 bands",convnext 13 bands,the best one,2.2492,2.0355,2.6126,1.6600000000000001
+"shadow, 13 bands",convnext 13 bands,implied by the shadow column,9.411634129722882,,,
+"shadow, 13 bands",convnext 13 bands,implied by the valid/invalid column,1.1169837629649073,,,
+"shadow, 13 bands",OCM 13 bands (ensemble),better than as trained,1.3041705933927021,1.1125243539666438,1.5244760577011511,1.34
+"shadow, 13 bands",OCM 13 bands (ensemble),the best one,2.3644,2.0355,2.7464,1.34
+"shadow, 13 bands",OCM 13 bands (ensemble),implied by the shadow column,9.411634129722882,,,
+"shadow, 13 bands",OCM 13 bands (ensemble),implied by the valid/invalid column,1.1169837629649073,,,
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,better than as trained,1.4294201883805435,1.2293066240866493,1.658071699381445,1.6199999999999999
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,the best one,2.6126,2.1397,3.1902,1.6199999999999999
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,implied by the shadow column,9.411634129722882,,,
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,implied by the valid/invalid column,1.1169837629649073,,,
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),better than as trained,1.813251017106771,1.578975758385427,2.0902957389750094,1.9
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),the best one,3.3535,2.7464,3.8954,1.9
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),implied by the shadow column,9.411634129722882,,,
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),implied by the valid/invalid column,1.1169837629649073,,,
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),better than as trained,1.8779051364485062,1.604864467268215,2.191573476306739,1.8
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),the best one,3.5252,2.887,4.3045,1.8
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),implied by the shadow column,9.411634129722882,,,
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),implied by the valid/invalid column,1.1169837629649073,,,
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),better than as trained,1.4422240890861397,1.218633192030846,1.699287925571849,1.4
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),the best one,2.1397,1.7523,2.4854,1.4
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),implied by the shadow column,9.411634129722882,,,
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),implied by the valid/invalid column,1.1169837629649073,,,
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),better than as trained,1.5963425448589843,1.384078488774363,1.8408025217372852,1.7
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),the best one,2.7464,2.3644,3.3535,1.7
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),implied by the shadow column,9.411634129722882,,,
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),implied by the valid/invalid column,1.1169837629649073,,,
+"shadow, KappaSet",regnety 13 bands,better than as trained,1.1900257680662267,1.071273651060754,1.3181777573664115,1.6199999999999999
+"shadow, KappaSet",regnety 13 bands,the best one,1.667,1.5085,1.9363,1.6199999999999999
+"shadow, KappaSet",regnety 13 bands,implied by the shadow column,12.79242548786488,,,
+"shadow, KappaSet",regnety 13 bands,implied by the valid/invalid column,0.6258646775314438,,,
+"shadow, KappaSet",convnext 13 bands,better than as trained,0.9252207773629102,0.8284028534276185,1.026529758542431,1.6600000000000001
+"shadow, KappaSet",convnext 13 bands,the best one,1.2354,1.118,1.3652,1.6600000000000001
+"shadow, KappaSet",convnext 13 bands,implied by the shadow column,12.79242548786488,,,
+"shadow, KappaSet",convnext 13 bands,implied by the valid/invalid column,0.6258646775314438,,,
+"shadow, KappaSet",OCM 13 bands (ensemble),better than as trained,1.0447109250379152,0.9314005616896325,1.1739337613502332,1.34
+"shadow, KappaSet",OCM 13 bands (ensemble),the best one,1.4351,1.2987,1.5858,1.34
+"shadow, KappaSet",OCM 13 bands (ensemble),implied by the shadow column,12.79242548786488,,,
+"shadow, KappaSet",OCM 13 bands (ensemble),implied by the valid/invalid column,0.6258646775314438,,,
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,better than as trained,1.0706667234827107,0.9486623094396386,1.2124258834652297,1.6199999999999999
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,the best one,1.5085,1.2987,1.667,1.6199999999999999
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,implied by the shadow column,12.79242548786488,,,
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,implied by the valid/invalid column,0.6258646775314438,,,
