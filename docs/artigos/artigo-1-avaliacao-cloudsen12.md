@@ -1,9 +1,9 @@
 # Artigo 1: uma constante, duas notas opostas
 
-Revisão de 30/12/2026, com a curva de custo (E23), as cenas reais (E24) e a busca sobre a máscara final. O centro do artigo, desde 29/12, é o que a nota de sombra faz com a máscara final. `[SUGESTÃO DE IA, aprovada pelo autor em 29/12/2026; falta o orientador]`. Comparação com a literatura:
+Revisão de 30/12/2026, com a curva de custo (E23), as cenas reais (E24), o teste das bordas do rótulo (E25) e a busca sobre a máscara final. O centro do artigo, desde 29/12, é o que a nota de sombra faz com a máscara final. `[SUGESTÃO DE IA, aprovada pelo autor em 29/12/2026; falta o orientador]`. Comparação com a literatura:
 [o que já foi publicado](../literatura/novidade-artigo-1.md).
 
-**Veredito:** pronto com pendências. Os números e as figuras que o argumento exige estão feitos. Faltam o teste das bordas do rótulo (só inferência, E25), ler um artigo fechado e a conversa com o orientador.
+**Veredito:** pronto com pendências. Os números e as figuras que o argumento exige estão feitos. Faltam ler um artigo fechado e a conversa com o orientador.
 
 **Contribuição, em uma frase:** no CloudSEN12+, somar uma constante ao escore de sombra, sem treinar nada, sobe a nota de sombra em 3,5 a 4,5 pontos e derruba a
 nota da máscara final, de nuvem e sombra juntas, em 1,0 a 2,7. São duas colunas do mesmo benchmark, com a mesma métrica, mas cada uma
@@ -80,17 +80,17 @@ Títulos alternativos:
 | **Ganho sem custo** | Constante de maior F1 na validação: +0,55 a +1,59 de BOA mediano em sombra, F1 igual ou maior | E22, `shadow-gain-split.csv` |
 | **Revocação exata, 70% a 90%** | 3.0 − 2.0 a 80%: precisão +3,32 [1,60; 5,28], BOA de todos os pixels +0,22 [0,10; 0,36], BOA mediano +0,04 [−0,66; 0,59]. Corrige os valores de E16 para 4.0 − 3.0 e 2.0 − 1.0 | E22, `exact-recall.csv` |
 | **Curva de custo**, 30/12/2026 | A constante da nota de sombra ganha de não somar nada acima de 1,3 a 1,9 pixel limpo por pixel contaminado (KappaSet, 0,9 a 1,2) e é a melhor entre 2,1 e 3,5 (KappaSet, 1,2 a 1,7). As três previsões registradas falharam, no todo ou em parte | E23, `cost-curve-prices.csv` |
-| **Cenas reais**, 30/12/2026 | Três cenas escolhidas por regra escrita antes. Na mais comum (56% dos patches), sombra 91,7 → 94,0 e máscara 94,0 → 91,6 no OCM. O pixel limpo perdido fica junto das bordas: 69% a 79% a até 50 m | E24, `fig5.pdf`, `figs3.pdf` |
+| **Cenas reais**, 30/12/2026 | Três cenas escolhidas por regra escrita antes. Na mais comum (56% dos patches), sombra 91,7 → 94,0 e máscara 94,0 → 91,6 no OCM | E24, `fig5.pdf`, `figs3.pdf` |
+| **Sem as bordas do rótulo**, 30/12/2026 | Sem 20 m de cada lado, a contradição se sustenta nos 8 modelos: sombra +1,87 a +2,36 (era +3,45 a +4,50), máscara −0,91 a −2,65 (era −1,00 a −2,65). Também com 10 e 50 m. No teste inteiro, 56% a 63% do pixel limpo perdido está a mais de 50 m de qualquer borda | E25, `label-edges-scores.csv`, `figs4.pdf` |
 | Protocolo auditado | Divisão por ROI sem vazamento; LR e checkpoint escolhidos na validação; defeito do recorte corrigido | E02, E03, E05 |
 
-### Falta, em ordem
+### Falta, em ordem (tudo opcional)
 
 | # | O quê | Que crítica responde | Custo |
 |---|---|---|---|
-| 1 | **Tolerância de borda:** refazer as duas notas sem uma faixa de 1 a 2 pixels em volta das bordas do rótulo. Ganhou peso com E24: nas três cenas, um terço do pixel limpo perdido está a até 20 m da borda `[SUGESTÃO DE IA]` | "A troca não está só onde o rótulo é duvidoso?" | Regra e previsões registradas (E25); falta rodar `label_edges_molab.py`, só inferência, com GPU |
-| 2 | **Varredura de nuvem nas versões publicadas** | "O controle só cobre as redes de vocês" | Só inferência; opcional |
-| 3 | **Onde cai a sombra falsa:** água, solo escuro, relevo, borda do rótulo | "Que superfícies confundem?" | Inferência e um mapa de cobertura; opcional |
-| 4 | **Uma segunda perda, a Dice**, e **PixBox S2** | Críticas que perderam peso com o novo centro | Opcional; não recomendado agora |
+| 1 | **Varredura de nuvem nas versões publicadas** | "O controle só cobre as redes de vocês" | Só inferência; opcional |
+| 2 | **Onde cai a sombra falsa:** água, solo escuro, relevo. Ganhou peso com E25, porque a maior parte do pixel limpo perdido está longe das bordas | "Que superfícies confundem?" | Inferência e um mapa de cobertura; opcional |
+| 3 | **Uma segunda perda, a Dice**, e **PixBox S2** | Críticas que perderam peso com o novo centro | Opcional; não recomendado agora |
 
 O dobro de épocas e a sobreposição com os dados do OmniCloudMask 3.0 e 4.0 já rodaram, em
 [`double_epochs_molab.py`](../../notebooks/05_l1c13_training/double_epochs_molab.py) (E17 e E19).
@@ -234,7 +234,8 @@ Função: mostrar a contradição, o preço dela e a causa.
 
 - P1: a mesma constante sobe uma coluna e derruba a outra. OCM: sombra de 89,8 para 93,5, máscara de 91,5 para 90,5. Nos oito modelos, sombra +3,5 a +4,5 e máscara −1,0 a −2,7
   `[AUTOR: E18, E22]`. Figura 1a e b: [`fig1.pdf`](figuras/fig1.pdf). Patch a patch, as notas se separam em 56% deles, sobem juntas em 32% e caem juntas em 12,5%; elas discordam mais onde há pouco céu limpo
-  `[AUTOR: E24]`. Figura 5, com cenas reais: [`fig5.pdf`](figuras/fig5.pdf); as mesmas com o OmniCloudMask 4.0, no material complementar ([`figs3.pdf`](figuras/figs3.pdf)).
+  `[AUTOR: E24]`. Figura 5, com cenas reais: [`fig5.pdf`](figuras/fig5.pdf); as mesmas com o OmniCloudMask 4.0, no material complementar ([`figs3.pdf`](figuras/figs3.pdf)). A contradição não vem
+  só das bordas do rótulo: sem 20 m de cada lado ela continua nos oito modelos, o ganho em sombra cai à metade e a queda da máscara não muda `[AUTOR: E25]` ([`figs4.pdf`](figuras/figs4.pdf), complementar).
 - P2: e não é particularidade do conjunto: no KappaSet, sombra +0,9 a +1,7 e máscara −2,5 a −3,4, previsto antes de rodar. A queda da máscara vale nas quatro formas de contar; o ganho em sombra, não
   `[AUTOR: E20, E22]`.
 - P3: porque a nota de sombra cobra pouco pelo pixel limpo. A máscara passa a retirar de 4,5% a 6,7% para 7,0% a 10,0% do que é limpo, e deixa passar 1,6 a 2,3 pontos a menos de contaminação. O F1 da máscara
@@ -263,7 +264,7 @@ Função: mostrar a contradição, o preço dela e a causa.
   - um conjunto de treino e um externo, com rótulos de protocolos diferentes; o KappaSet tem 7% de sombra e cerca de 62% de pixels contaminados;
   - a máscara é julgada pela mesma métrica que o artigo discute, por isso relatamos também pixel limpo e contaminação;
   - cada versão publicada é um modelo só, muda mais de uma coisa por vez, e o artigo não diz por que uma é mais precisa;
-  - a borda da sombra é ambígua, e a troca se concentra nela: nas três cenas da Figura 5, um terço do pixel limpo perdido está a até 20 m da borda do rótulo `[AUTOR: E24]`. Quanto da troca sobra sem as bordas não foi medido.
+  - a borda do rótulo é ambígua: metade dos pontos que a nota de sombra ganha está a até 20 m dela. A queda da máscara, não `[AUTOR: E25]`. O teste não cobre uma nuvem fina ou uma sombra inteira mal rotulada, nem foi feito no KappaSet.
 - Os demais limites vão para o material complementar: 5 seeds com divisão e busca de LR fixas (Bouthillier 2021), orçamento de épocas da Focal Tversky, sobreposição com dados sem índice público (E17), nuvem fina e
   espessa somadas, revocação exata lida com os rótulos do teste.
 
@@ -287,7 +288,7 @@ colunas do benchmark que a área usa, em modelos publicados e em outro conjunto.
 
 **"Smits já mostrou isso em 2010."** Mostrou o princípio, para testes médicos, e o artigo parte dele. Aqui ele explica por que duas colunas de um benchmark em uso se contradizem, com os dois preços medidos em oito modelos.
 
-**"A troca está toda na borda, onde o rótulo é duvidoso."** Em parte pode estar (E24). Mas as duas notas são calculadas com o mesmo rótulo e as mesmas bordas, e ainda assim discordam. A contradição entre as colunas não depende de a borda estar certa; o tamanho dela, talvez.
+**"A troca está toda na borda, onde o rótulo é duvidoso."** Não está. Sem 20 m de cada lado das bordas, a contradição se sustenta nos oito modelos, e a queda da máscara é a mesma (E25). O que mora em boa parte ali é o ganho em sombra: ele cai à metade.
 
 **"Só vale para os seus modelos."** O OmniCloudMask 1.0 a 4.0 cobre modelos de terceiros, e o KappaSet, outro conjunto (E16, E22).
 
@@ -338,7 +339,7 @@ colunas do benchmark que a área usa, em modelos publicados e em outro conjunto.
 |---|---|---|
 | Encaixe | Pendente | O JSTARS publica trabalho aplicado de sensoriamento remoto; conferir com o orientador |
 | Contribuição | Pendente | Buscas em 25, 28, 29 e 30/12/2026, sem trabalho igual; Tarrio 2020 é o mais próximo. Falta ler o artigo do ISPRS Journal e ouvir o orientador |
-| Evidência | OK | Números feitos, com intervalos, testes, conjunto externo, formas de contar e curva de custo (E16, E18, E19, E20, E22, E23), e figura com cenas reais (E24) |
+| Evidência | OK | Números feitos, com intervalos, testes, conjunto externo, formas de contar e curva de custo (E16, E18, E19, E20, E22, E23), figura com cenas reais (E24) e teste das bordas do rótulo (E25) |
 | Viabilidade | OK | Nada obrigatório exige treino novo |
 | Ética e direitos | OK para publicar | CloudSEN12+ CC BY; KappaSet CC BY 4.0. Pesos do OmniCloudMask conferidos em 28/12/2026: 2.0 a 4.0 MIT, 1.0 CC BY-NC 4.0. O artigo publica contagens, números e, nas figuras 5 e S3, três imagens com os mapas; as imagens pedem o crédito ao CloudSEN12+ e ao Copernicus. Nenhuma licença impede. **Se os nossos pesos forem abertos, tratar como não comerciais:** o convnextv2_nano pré-treinado que usamos é CC BY-NC 4.0, o mesmo motivo que os autores dão para a 1.0. PixBox: conferir só se entrar |
 | Formato | Pendente | Regras lidas em 28/12/2026, na lista abaixo da tabela. Limite de páginas e cobrança por página não constam: perguntar à revista `[A VERIFICAR]` |
@@ -375,8 +376,7 @@ Uso de IA a declarar:
 
 1. Mostrar a frase da contribuição ao orientador e confirmar o veículo e o acordo CAPES–IEEE.
 2. Ler o artigo do ISPRS Journal (precisa do PDF) e Foody 2023.
-3. Rodar o teste das bordas do rótulo (E25) e aplicar a tabela de decisão escrita lá.
-4. Escrever.
+3. Escrever.
 
 ---
 

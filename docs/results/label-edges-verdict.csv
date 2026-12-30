@@ -1,0 +1,8 @@
+width,bias,shadow up,supported up,mask down,supported down,contradiction,supported contradiction
+0,chosen on all pixels,8,8,8,8,8,8
+1,chosen on all pixels,8,8,8,8,8,8
+1,chosen without the edges,8,8,8,7,8,7
+2,chosen on all pixels,8,8,8,8,8,8
+2,chosen without the edges,8,8,8,8,8,8
+5,chosen on all pixels,8,8,8,8,8,8
+5,chosen without the edges,8,8,8,8,8,8

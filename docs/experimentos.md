@@ -41,8 +41,8 @@ Atualizado em 30/12/2026.
 | E21 | 28/12/2026 | Custo das redes: parâmetros, operações e tempo em CPU | O ensemble OCM tem menos parâmetros que o Swin (50,7 contra 59,0 milhões), mas faz mais operações (317 contra 236 G) e leva 2,4 vezes o tempo em CPU |
 | E22 | 29/12/2026 | O que a constante de sombra faz com a máscara final (nuvem e sombra juntas), e o tamanho real dos ganhos | A mesma constante sobe o BOA mediano de sombra em 3,5 a 4,5 e derruba o da máscara final em 1,0 a 2,7, nos oito modelos; no KappaSet, −2,5 a −3,4. O pixel limpo retirado passa a 1,4 a 1,6 vez o de antes. Corrige leituras de E13, E15 e E16 |
 | E23 | 30/12/2026 | Para quem a constante de sombra vale a pena: custo da máscara conforme o preço de um pixel contaminado | A constante escolhida pela nota de sombra ganha de não somar nada quando um pixel contaminado vale mais que 1,3 a 1,9 pixel limpo, e é quase a melhor possível entre 2 e 3. A nota de válido/inválido embute 1,1. As três previsões falharam, no todo ou em parte |
-| E24 | 30/12/2026 | A constante em três cenas reais, escolhidas por regra escrita antes | Em 56% dos patches a nota de sombra sobe e a da máscara cai; em 32% as duas sobem; em 12,5% as duas caem. Na cena típica do primeiro grupo, sombra 91,7 → 94,0 e máscara 94,0 → 91,6. O que muda fica quase todo junto das bordas |
-| E25 | 30/12/2026 (registrado) | As duas notas sem os pixels junto das bordas do rótulo | Regra e previsões escritas antes; falta rodar `label_edges_molab.py` |
+| E24 | 30/12/2026 | A constante em três cenas reais, escolhidas por regra escrita antes | Em 56% dos patches a nota de sombra sobe e a da máscara cai; em 32% as duas sobem; em 12,5% as duas caem. Na cena típica do primeiro grupo, sombra 91,7 → 94,0 e máscara 94,0 → 91,6. Nessas cenas, o que muda fica junto das bordas; no teste inteiro, não (E25) |
+| E25 | 30/12/2026 | As duas notas sem os pixels junto das bordas do rótulo | A contradição se sustenta nos 8 modelos, com 10, 20 e 50 m de faixa. A queda da máscara não muda; o ganho em sombra cai à metade sem 20 m e a cerca de um quarto ou menos sem 50 m. Corrige E24: no teste inteiro, a maior parte do pixel limpo perdido está longe das bordas |
 
 ---
 
@@ -1242,13 +1242,15 @@ O grupo é o da média dos oito modelos. Na cena c, a nota de sombra do OmniClou
 e 79% a até 5 pixels. Do pixel limpo em geral, são 7% e 18%. Como a borda da sombra é a parte mais incerta do rótulo, uma parte da troca pode estar onde o próprio rótulo é duvidoso. As contagens salvas não têm a posição
 dos pixels, então medir isso no teste inteiro exige inferência nova.
 
+**Corrigido por E25:** isso não vale para o teste inteiro. Lá, só 19% a 23% do pixel limpo perdido está a até 20 m de uma borda, e 56% a 63% está a mais de 50 m.
+
 **Fontes:** `results/scene-changes.csv` (todos os patches), `scene-chosen.csv`, `scene-scores.csv` e `scenes.npz` (imagens, rótulos e mapas); figuras `fig5.pdf` e `figs3.pdf`; código em `pipelines/scenes.py`.
 
 ---
 
 ### E25. As duas notas sem as bordas do rótulo
 
-**Data:** registrado em 30/12/2026, antes de rodar.
+**Data:** regra registrada em 30/12/2026, antes de rodar; rodado no mesmo dia.
 
 **Pergunta:** a mesma constante sobe a nota de sombra e derruba a da máscara. Isso continua quando se ignoram os pixels junto das bordas do rótulo, onde o próprio rótulo é duvidoso?
 
@@ -1288,9 +1290,43 @@ O código foi conferido antes com o que já existia: com todos os pixels ele rep
 - sombras pequenas somem com 5 pixels, então ali restam só as grandes;
 - o KappaSet fica de fora: exigiria inferência nova em 9.237 blocos, e a pergunta é sobre o rótulo do CloudSEN12+.
 
-**Falta:** rodar [`label_edges_molab.py`](../notebooks/05_l1c13_training/label_edges_molab.py), com GPU.
+**O que deu** ([`label_edges_molab.py`](../notebooks/05_l1c13_training/label_edges_molab.py), 30/12/2026). Com largura 0, as 18 varreduras repetem as contagens salvas (diferença 0).
 
-**Fontes:** código em `pipelines/label_edges.py`.
+| Previsão | Resultado |
+|---|---|
+| 1. Com 20 m, a sombra ainda sobe e a máscara ainda cai nos oito | **Confirmada** |
+| 2. As duas mudanças ficam menores | **Só em sombra.** A queda da máscara fica igual: a diferença entre as duas contas vai de −0,10 a +0,27, com intervalos que incluem 0 nos oito |
+| 3. A contradição se sustenta em pelo menos 5 dos 8 | **Confirmada, nos 8**, e também com 10 e 50 m |
+| 4. De 25% a 50% do pixel limpo perdido está a até 20 m de uma borda | **Falhou:** são 19% a 23%. Do pixel limpo em geral, 3,3% |
+
+**1. Mudança com a constante de E22, em pontos de BOA mediano.** "Todos" é com todos os pixels, nos mesmos patches (670 em sombra, 706 na máscara):
+
+| Modelo | Sombra, todos | Sombra, sem 20 m | Máscara, todos | Máscara, sem 20 m |
+|---|---|---|---|---|
+| OCM | +3,67 | +1,87 [1,43; 2,43] | −1,01 | −1,14 [−1,86; −0,39] |
+| regnety | +4,01 | +2,03 [1,52; 2,50] | −1,34 | −1,58 [−2,32; −0,93] |
+| convnext | +3,87 | +2,19 [1,65; 2,80] | −1,34 | −1,61 [−2,41; −0,80] |
+| Swin | +4,23 | +2,25 [1,68; 2,88] | −1,62 | −1,64 [−2,38; −1,04] |
+| OmniCloudMask 1.0 | +4,50 | +2,36 [1,81; 2,88] | −2,65 | −2,65 [−3,55; −1,91] |
+| OmniCloudMask 2.0 | +4,31 | +1,97 [1,24; 2,74] | −2,21 | −2,14 [−3,05; −1,24] |
+| OmniCloudMask 3.0 | +3,45 | +1,87 [1,43; 2,42] | −1,00 | −0,91 [−1,65; −0,42] |
+| OmniCloudMask 4.0 | +3,98 | +2,30 [1,73; 2,94] | −1,66 | −1,62 [−2,18; −0,94] |
+
+Todos os p corrigidos ficam em 0,0016. Sem 50 m, a sombra ganha só 0,57 a 0,92, e a máscara ainda perde 0,87 a 2,54.
+
+**2. As duas notas dependem das bordas de formas diferentes** (leitura feita depois de ver os números). O ganho em sombra cai a 46% a 58% do que era sem 20 m e a 13% a 26% sem 50 m. A perda da máscara quase não se mexe.
+Parte disso é teto: sem as bordas, a nota de sombra parte de 93,4 a 94,7, e não de 89 a 90. Em proporção do que faltava para 100, a constante recupera 36% a 42% com todos os pixels, 33% a 43% sem 20 m e 21% a 37% sem 50 m.
+Portanto, o certo é dizer que metade dos pontos que a nota de sombra ganha está junto das bordas, e não que a constante só funciona ali.
+
+**3. Onde a constante age no teste inteiro.** Do pixel limpo que ela tira, 19% a 23% está a até 20 m de uma borda, 37% a 44% a até 50 m e 56% a 63% mais longe que isso. Do que ela recupera de nuvem e sombra, 28% a 32% está a
+até 20 m. As três cenas de E24 davam 33% a 39% e 69% a 79% para o pixel limpo: são típicas nas notas, mas não nisso. Muito céu limpo é perdido em sombra falsa longe de qualquer nuvem ou sombra anotada, e por isso a máscara perde nota mesmo sem as bordas.
+
+**4. Constante escolhida de novo sem as bordas.** Na validação sem 20 m ela cai de 1,3–1,9 para 1,0–1,4, embora a sombra fique um pouco mais rara (8,9% → 7,7%). As bordas pedem, portanto, parte da constante. Com ela, a contradição se sustenta nos
+oito com 20 e com 50 m, e em sete com 10 m (no OmniCloudMask 2.0 o intervalo da máscara inclui 0). A queda da máscara é menor, 0,63 a 1,15 com 20 m.
+
+**Conclusão:** pela tabela acima, "5 a 8 modelos": a contradição não vem só das bordas do rótulo. O teste vai para o material complementar (`figs4.pdf`), com uma frase nos resultados.
+
+**Fontes:** `results/label-edges-scores.csv`, `label-edges-verdict.csv`, `label-edges-where.csv` e `label-edges-check.csv`; código em `pipelines/label_edges.py`; figura `artigos/figuras/figs4.pdf`.
 
 ---
 

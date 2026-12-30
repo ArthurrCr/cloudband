@@ -1,6 +1,6 @@
 # Figuras do artigo 1
 
-Arquivos prontos para o JSTARS: PDF, duas colunas (7,16 pol.), fontes embutidas, texto de 7,5 pt ou mais, nome em minúsculas. As figuras 1 a 4, S1 e S2 são vetoriais; a 5 e a S3 têm imagens a 600 dpi.
+Arquivos prontos para o JSTARS: PDF, duas colunas (7,16 pol.), fontes embutidas, texto de 7,5 pt ou mais, nome em minúsculas. As figuras 1 a 4, S1, S2 e S4 são vetoriais; a 5 e a S3 têm imagens a 600 dpi.
 O código que as desenha é [`desenhar_figuras.py`](desenhar_figuras.py), que lê só os arquivos de `docs/results`. Legendas escritas com assistência
 de IA (Claude), a revisar pelo autor. O texto usa "balanced accuracy" por extenso, porque BOA também é reflectância na base da atmosfera.
 
@@ -14,6 +14,7 @@ de IA (Claude), a revisar pelo autor. O texto usa "balanced accuracy" por extens
 | [`figs1.pdf`](figs1.pdf) | complementar: precisão, F1 e nuvem ao longo da constante (E13, E16) | `bias-curves.csv`, `bias-curves-chosen.csv` |
 | [`figs2.pdf`](figs2.pdf) | complementar: redes e perdas na mesma revocação (E13, E16) | `boa-price-published-at-equal-recall.csv`, `operating-point-*-at-equal-recall.csv`, `boa-price-kappaset-apart-loss-at-equal-recall.csv` |
 | [`figs3.pdf`](figs3.pdf) | complementar: as mesmas cenas com o OmniCloudMask 4.0 (E24) | `scenes.npz`, `scene-chosen.csv`, `scene-scores.csv` |
+| [`figs4.pdf`](figs4.pdf) | complementar: as duas notas sem os pixels junto das bordas do rótulo (E25) | `label-edges-scores.csv` |
 
 `scenes.npz` guarda as três imagens, os rótulos e os mapas dos dois modelos. Imagens e rótulos vêm do CloudSEN12+ (CC BY) e contêm dados Copernicus Sentinel modificados.
 
@@ -44,7 +45,8 @@ choosing by the balanced accuracy of the valid/invalid mask, over all pixels, is
 the shadow score and the mask score rise or fall with the constant, in the mean of eight models, and each row is the most typical patch of its group, chosen by a rule written before any image was seen:
 (a) shadow rises and the mask falls, (b) both rise, (c) both fall. The percentage is the share of the patches in the group; one more patch does the opposite of (a). Numbers above the maps are the balanced accuracy, in percent, of cloud
 shadow and of the mask that joins cloud and shadow in that patch. The last column shows the pixels that the constant turned into shadow, over a grey version of the image. Lost: clear pixels that the
-mask now removes. Recovered: cloud or shadow that it used to leave in. Both are percentages of the patch. Pixels in yellow had already been removed as cloud, so they do not change the mask. Images are true colour (B4, B3, B2), each
+mask now removes. Recovered: cloud or shadow that it used to leave in. Both are percentages of the patch. Pixels in yellow had already been removed as cloud, so they do not change the mask. The losses hug the label edges more here than in the
+whole test split, where 21% of the clear pixels lost by this model lie within 20 m of an edge, against 33% in these scenes. Images are true colour (B4, B3, B2), each
 stretched between its 2nd and 98th percentiles; patches are 5.09 km wide. Contains modified Copernicus Sentinel data.
 
 **Fig. S1.** Metrics along the constant. (a) Median balanced accuracy in cloud shadow, (b) the same metric in cloud, (c) precision and (d) F1 in cloud shadow. Blue: networks
@@ -59,3 +61,8 @@ excludes products in grid squares shared with CloudSEN12+.
 
 **Fig. S3.** The scenes of Fig. 5 with OmniCloudMask 4.0 and its own constant. Groups are those of the mean of eight models, so one model can differ: in (c) the shadow score of this model rises by 0.2 points instead of falling.
 Contains modified Copernicus Sentinel data.
+
+**Fig. S4.** The contradiction is not confined to the edges of the labels. Change in median balanced accuracy caused by the constant of Fig. 1 on the CloudSEN12+ test split, for (a) cloud shadow and (b) the mask that joins cloud and
+shadow, when both scores leave out the pixels within a given distance of a pixel labelled as another class (clear, cloud or shadow). The class maps are the same at every distance. Bars are 95% bootstrap intervals over regions of
+interest and, for the networks trained here (blue, means of five seeds), over seeds; published versions (red) are one model each. Patches left without the class, or with nothing else, have no score: 668 to 671 patches count in (a)
+and 705 to 709 in (b). Without the edges the shadow score starts higher, which leaves less to gain. Symbols are offset horizontally for legibility.
