@@ -21,7 +21,7 @@ class Fixed(torch.nn.Module):
     def __init__(self, classes, strength=2.0, seed=0):
         super().__init__()
         rng = np.random.default_rng(seed)
-        logits = rng.normal(0, 1, (1, 4, SIZE, SIZE)).astype(np.float32)
+        logits = rng.normal(0, 1, (1, 4, *classes.shape)).astype(np.float32)
         for c in range(4):
             logits[0, c][classes == c] += strength
         self.register_buffer("logits", torch.from_numpy(logits))

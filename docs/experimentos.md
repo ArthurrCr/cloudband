@@ -42,6 +42,7 @@ Atualizado em 30/12/2026.
 | E22 | 29/12/2026 | O que a constante de sombra faz com a máscara final (nuvem e sombra juntas), e o tamanho real dos ganhos | A mesma constante sobe o BOA mediano de sombra em 3,5 a 4,5 e derruba o da máscara final em 1,0 a 2,7, nos oito modelos; no KappaSet, −2,5 a −3,4. O pixel limpo retirado passa a 1,4 a 1,6 vez o de antes. Corrige leituras de E13, E15 e E16 |
 | E23 | 30/12/2026 | Para quem a constante de sombra vale a pena: custo da máscara conforme o preço de um pixel contaminado | A constante escolhida pela nota de sombra ganha de não somar nada quando um pixel contaminado vale mais que 1,3 a 1,9 pixel limpo, e é quase a melhor possível entre 2 e 3. A nota de válido/inválido embute 1,1. As três previsões falharam, no todo ou em parte |
 | E24 | 30/12/2026 | A constante em três cenas reais, escolhidas por regra escrita antes | Em 56% dos patches a nota de sombra sobe e a da máscara cai; em 32% as duas sobem; em 12,5% as duas caem. Na cena típica do primeiro grupo, sombra 91,7 → 94,0 e máscara 94,0 → 91,6. O que muda fica quase todo junto das bordas |
+| E25 | 30/12/2026 (registrado) | As duas notas sem os pixels junto das bordas do rótulo | Regra e previsões escritas antes; falta rodar `label_edges_molab.py` |
 
 ---
 
@@ -1242,6 +1243,54 @@ e 79% a até 5 pixels. Do pixel limpo em geral, são 7% e 18%. Como a borda da s
 dos pixels, então medir isso no teste inteiro exige inferência nova.
 
 **Fontes:** `results/scene-changes.csv` (todos os patches), `scene-chosen.csv`, `scene-scores.csv` e `scenes.npz` (imagens, rótulos e mapas); figuras `fig5.pdf` e `figs3.pdf`; código em `pipelines/scenes.py`.
+
+---
+
+### E25. As duas notas sem as bordas do rótulo
+
+**Data:** registrado em 30/12/2026, antes de rodar.
+
+**Pergunta:** a mesma constante sobe a nota de sombra e derruba a da máscara. Isso continua quando se ignoram os pixels junto das bordas do rótulo, onde o próprio rótulo é duvidoso?
+
+**De onde veio:** nas três cenas de E24, a constante quase só alarga bordas. Um revisor pode dizer que a contradição entre as duas notas é ruído de anotação.
+
+**O que será feito** `[SUGESTÃO DE IA]`: nova inferência, sem treino, nos patches de validação e de teste do CloudSEN12+, com as 5 seeds das redes de 13 bandas (entropia cruzada) e o OmniCloudMask 1.0 a 4.0. As previsões
+dos modelos são as mesmas; só muda quais pixels contam.
+
+**Regra, escrita antes de rodar** `[SUGESTÃO DE IA]`:
+1. **Borda:** onde se encontram dois rótulos diferentes, entre céu limpo, nuvem e sombra. Um pixel sai se houver um pixel de outro rótulo a até *w* pixels dele. Sai, portanto, uma faixa de *w* de cada lado. As duas notas perdem os mesmos pixels.
+2. **Larguras:** 1, 2 e 5 pixels (10, 20 e 50 m). **A leitura principal é 2.** As outras mostram se a conclusão depende da largura.
+3. **Constante:** a mesma de E22, escolhida na validação com todos os pixels, porque a pergunta é sobre as mesmas máscaras. Como teste de sensibilidade, ela é escolhida de novo na validação sem as bordas.
+4. **Mesmos patches:** sem as bordas, alguns patches ficam sem sombra ou sem céu limpo e perdem a nota. A comparação "com todos os pixels" é refeita só nos patches que restam.
+5. **Quando a contradição se sustenta num modelo:** a nota de sombra sobe e a da máscara cai, as duas com intervalo de 95% (regiões e seeds) fora do zero e p < 0,05 pelo teste de troca, com Holm sobre os 16 testes da largura
+   (8 modelos × 2 notas).
+6. **Conferência:** com largura 0, as contagens têm de repetir as já salvas; senão o notebook para.
+
+O código foi conferido antes com o que já existia: com todos os pixels ele repete as mudanças e os intervalos de E18 e E22 nos oito modelos, e nas três cenas de E24 a faixa de 2 pixels pega os mesmos 33% e 39%.
+
+**Previsões, escritas antes de rodar** `[SUGESTÃO DE IA]`. Já se conheciam só as três cenas de E24 e as contagens sem posição:
+1. com 2 pixels, a nota de sombra ainda sobe e a da máscara ainda cai nos oito modelos;
+2. as duas mudanças ficam menores que nos mesmos patches com todos os pixels, nos oito modelos;
+3. a contradição se sustenta em pelo menos 5 dos 8 modelos. A dúvida maior é o OCM, que parte da menor queda (−1,03);
+4. no teste inteiro, de 25% a 50% do pixel limpo perdido está a até 2 pixels de uma borda, contra menos de 15% do pixel limpo em geral.
+
+**O que cada resultado muda no artigo, decidido antes:**
+
+| Com 2 pixels, a contradição se sustenta em | O artigo passa a dizer |
+|---|---|
+| 5 a 8 modelos | A contradição não vem só das bordas. O teste entra no material complementar, com uma frase nos resultados |
+| 1 a 4 modelos | Ela é menor fora das bordas, e isso vai para o texto principal, com os modelos em que não se sustenta |
+| nenhum | A contradição mora nas bordas do rótulo. O texto principal e o resumo dizem isso, e o título é revisto |
+
+**Limites já conhecidos:**
+- isso testa o erro de rótulo junto das bordas, e não uma nuvem fina ou uma sombra inteira mal rotulada;
+- tirar as bordas também tira pixels difíceis de verdade, com rótulo certo. Uma mudança menor não prova que o rótulo estava errado;
+- sombras pequenas somem com 5 pixels, então ali restam só as grandes;
+- o KappaSet fica de fora: exigiria inferência nova em 9.237 blocos, e a pergunta é sobre o rótulo do CloudSEN12+.
+
+**Falta:** rodar [`label_edges_molab.py`](../notebooks/05_l1c13_training/label_edges_molab.py), com GPU.
+
+**Fontes:** código em `pipelines/label_edges.py`.
 
 ---
 
