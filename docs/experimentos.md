@@ -44,6 +44,7 @@ Atualizado em 30/12/2026.
 | E24 | 30/12/2026 | A constante em três cenas reais, escolhidas por regra escrita antes | Em 56% dos patches a nota de sombra sobe e a da máscara cai; em 32% as duas sobem; em 12,5% as duas caem. Na cena típica do primeiro grupo, sombra 91,7 → 94,0 e máscara 94,0 → 91,6. Nessas cenas, o que muda fica junto das bordas; no teste inteiro, não (E25) |
 | E25 | 30/12/2026 | As duas notas sem os pixels junto das bordas do rótulo | A contradição se sustenta nos 8 modelos, com 10, 20 e 50 m de faixa. A queda da máscara não muda; o ganho em sombra cai à metade sem 20 m e a cerca de um quarto ou menos sem 50 m. Corrige E24: no teste inteiro, a maior parte do pixel limpo perdido está longe das bordas |
 | E26 | 30/12/2026 (registrado) | A troca ao longo da constante, o preço de cada patch, um limite para a perda da máscara e a Focal Tversky | Regra e previsões escritas antes dos intervalos |
+| E27 | 30/12/2026 (registrado) | A constante ou a dilatação da máscara: o que cada uma deixa passar, com o mesmo céu limpo perdido | Regra e previsões escritas antes de rodar; falta rodar no molab |
 
 ---
 
@@ -1363,6 +1364,38 @@ faixa de céu limpo no OCM e na 4.0; e o BOA mediano de sombra e de céu limpo d
 - se a previsão 1 falhar em sombra no CloudSEN12+, a constante com limite não é recomendada;
 - se a perda não for pequena no KappaSet, o artigo diz que o limite escolhido num conjunto não se transfere;
 - se a queda da máscara com a Focal Tversky se sustentar em menos de três redes, ela volta para o material complementar.
+
+---
+
+### E27. A constante ou a dilatação da máscara
+
+**Data:** regra registrada em 30/12/2026, antes de rodar.
+
+**Pergunta:** alargar a máscara em alguns pixels é o jeito comum de deixar passar menos nuvem e sombra. A constante faz algo que a dilatação não faz? E a queda da nota da máscara continua numa máscara já dilatada?
+
+**De onde veio:** o parecer de 30/12/2026 apontou que o plano não falava de dilatação. As contagens salvas não têm posição, por isso é preciso rodar a inferência de novo. Nada é treinado.
+
+**Já visto antes desta regra:** em E25, 56 a 63% dos pixels limpos que a constante tira ficam a mais de 50 m de uma borda do rótulo. A dilatação só age junto das bordas da previsão. Isso orienta as previsões 1 e 2.
+
+**Regra** `[SUGESTÃO DE IA]`:
+1. **Modelos e dados:** as quatro redes de 13 bandas (entropia cruzada, 5 seeds) e o OmniCloudMask 1.0 a 4.0, na validação e no teste do CloudSEN12+.
+2. **Dilatação:** a máscara de nuvem e sombra é alargada por um disco de raio 1, 2, 3, 4, 6 ou 12 pixels (10 a 120 m), depois da constante. Ela só muda a máscara, não diz qual classe o pixel novo tem. Raio 0 tem de repetir as contagens salvas.
+3. **Mesmo céu limpo perdido:** para cada raio, a constante que tira a mesma quantidade de pixels limpos do teste (interpolada entre duas constantes vizinhas) e a contaminação que cada uma deixa, em % da contaminação. Intervalo de 95% com regiões e seeds, com o pareamento refeito em cada reamostragem. Raio principal: 2 pixels.
+4. **Custo:** com preço de 1, 2 e 3 pixels limpos por contaminado, três receitas escolhidas na validação pelo menor custo: só a constante, só a dilatação e as duas juntas. Comparações: constante menos dilatação, e as duas juntas menos só a dilatação. Holm sobre 48 testes (8 modelos × 3 preços × 2). Vale como diferença só a que tem intervalo sem o 0 e p ajustado abaixo de 0,05.
+5. **Nota da máscara:** em cada raio, a mudança do BOA mediano da máscara quando se soma a constante de maior nota de sombra (a de E22). Holm sobre 48 testes (8 modelos × 6 raios).
+
+**Previsões** `[SUGESTÃO DE IA]`:
+1. com o mesmo céu limpo perdido por 20 m de dilatação, a constante deixa menos contaminação nos oito modelos, com intervalo sem o 0;
+2. com preço 2 e 3, a constante custa menos que a dilatação em pelo menos seis modelos, com diferença sustentada; com preço 1, em menos da metade;
+3. as duas juntas custam menos que só a dilatação, com preço 3, nos oito modelos;
+4. a constante ainda baixa a nota mediana da máscara, com queda sustentada, nos oito modelos com 20 e 60 m de dilatação e em pelo menos seis com 120 m.
+
+**O que cada resultado muda no artigo, decidido antes:**
+- se a dilatação deixar menos contaminação com o mesmo céu limpo, ou custar menos, o artigo recomenda a dilatação para a máscara e deixa a constante só para quem precisa da classe sombra;
+- se as duas juntas ganharem de cada uma, o artigo diz que elas se somam;
+- se a queda da nota sumir depois de 20 ou 60 m, o resumo diz que a contradição vale para a máscara sem dilatação.
+
+**Onde roda:** `notebooks/05_l1c13_training/dilation_molab.py`, no molab, com GPU. Código em `src/cloudband/pipelines/dilation.py`.
 
 ---
 
