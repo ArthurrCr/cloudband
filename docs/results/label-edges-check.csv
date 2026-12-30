@@ -1,0 +1,19 @@
+,largest gap (share of a patch),same bias
+"13 bands, seed 0, validation",0.0,True
+"13 bands, seed 0, test",0.0,True
+"13 bands, seed 1, validation",0.0,True
+"13 bands, seed 1, test",0.0,True
+"13 bands, seed 2, validation",0.0,True
+"13 bands, seed 2, test",0.0,True
+"13 bands, seed 3, validation",0.0,True
+"13 bands, seed 3, test",0.0,True
+"13 bands, seed 4, validation",0.0,True
+"13 bands, seed 4, test",0.0,True
+"OmniCloudMask 1.0 (library), validation",0.0,True
+"OmniCloudMask 1.0 (library), test",0.0,True
+"OmniCloudMask 2.0 (library), validation",0.0,True
+"OmniCloudMask 2.0 (library), test",0.0,True
+"OmniCloudMask 3.0 (library), validation",0.0,True
+"OmniCloudMask 3.0 (library), test",0.0,True
+"OmniCloudMask 4.0 (library), validation",0.0,True
+"OmniCloudMask 4.0 (library), test",0.0,True

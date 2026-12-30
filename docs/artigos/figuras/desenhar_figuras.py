@@ -1,4 +1,4 @@
-"""Figures 1 to 5 and S1 to S3 of article 1, drawn from the files in docs/results.
+"""Figures 1 to 5 and S1 to S4 of article 1, drawn from the files in docs/results.
 
     python docs/artigos/figuras/desenhar_figuras.py [output folder]
 
@@ -351,12 +351,55 @@ def figure_s3():
     return _scenes("PUBLISHED")
 
 
+def figure_s4():
+    """The change caused by the constant in the two scores, without the pixels near an edge."""
+    table = pd.read_csv(RESULTS / "label-edges-scores.csv")
+    table = table[
+        (table["bias"] == "chosen on all pixels") & (table["pixels"] == "without the edges")
+    ]
+    widths = [0, 1, 2, 5]
+    models = [
+        *((name, label, BLUE) for name, label in NETWORKS.items()),
+        *((f"{label} (library)", label, RUST) for label in PUBLISHED),
+    ]
+    panels = [
+        ("shadow", "Cloud shadow", (0, 5.6)),
+        ("mask of cloud and shadow", "Cloud and shadow together", (-4, 0)),
+    ]
+    fig, axes = plt.subplots(1, 2, figsize=(WIDTH, 3.5))
+    for ax, name, (score, title, limits) in zip(axes, "ab", panels):
+        ax.axhline(0, color="0.6", lw=0.8, zorder=0)
+        for i, (model, label, color) in enumerate(models):
+            rows = table[(table["score"] == score) & (table["model"] == model)]
+            rows = rows.set_index("width").loc[widths]
+            ax.errorbar(
+                np.arange(len(widths)) + (i - 3.5) * 0.095, rows["diff"],
+                yerr=[rows["diff"] - rows["ci95 low"], rows["ci95 high"] - rows["diff"]],
+                fmt="osD^"[i % 4], ms=4, color=color, mec="white", mew=0.4, elinewidth=0.8,
+                label=label,
+            )
+        ax.set_xticks(range(len(widths)), ["None", *(str(10 * w) for w in widths[1:])])
+        ax.tick_params(axis="x", length=0)
+        ax.set(xlabel="Band left out on each side of a label edge (m)", ylim=limits,
+               xlim=(-0.5, len(widths) - 0.5))
+        ax.set_title(title)
+        ax.grid(axis="y", color="0.92", lw=0.6)
+        ax.set_axisbelow(True)
+        letter(ax, name, -14)
+    axes[0].set_ylabel("Change in median balanced\naccuracy (points)")
+    handles, labels = axes[0].get_legend_handles_labels()
+    order = [0, 4, 1, 5, 2, 6, 3, 7]
+    fig.legend([handles[i] for i in order], [labels[i] for i in order],
+               loc="outside lower center", ncols=4, handletextpad=0.4, columnspacing=1.4)
+    return fig
+
+
 def main(folder=HERE):
     figures = {}
     with plt.rc_context(STYLE):
         for name, draw in (("1", figure_1), ("2", figure_2), ("3", figure_3), ("4", figure_4),
                            ("5", figure_5), ("s1", figure_s1), ("s2", figure_s2),
-                           ("s3", figure_s3)):
+                           ("s3", figure_s3), ("s4", figure_s4)):
             figures[name] = draw()
             figures[name].savefig(Path(folder) / f"fig{name}.pdf", dpi=600,
                                   metadata={"CreationDate": None})

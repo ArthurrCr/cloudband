@@ -1,9 +1,9 @@
 """Does the contradiction between the two scores live on the edges of the annotation?
 
 E25 in docs/experimentos.md, which holds the rule and the predictions written before the
-run. The bias that raises the shadow score and lowers the one of the mask mostly widens
-the edges of the predicted shadow (E24), and the edge is where the annotation is least
-certain. So both scores are read again without the pixels near an annotated edge.
+run. In the three scenes of E24 the bias that raises the shadow score and lowers the one of
+the mask mostly widens edges, and the edge is where the annotation is least certain. So
+both scores are read again without the pixels near an annotated edge.
 
 An edge is where two annotated classes meet (clear, cloud, shadow). A pixel is left out at
 a width of w when a pixel annotated as another class lies within w pixels of it, so a band
