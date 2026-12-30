@@ -1124,6 +1124,26 @@ E16 é do BOA por patch e da mediana.
 
 ---
 
+### E23. Para quem a constante vale a pena: a curva de custo
+
+**Data:** 30/12/2026.
+
+**Pergunta:** quantos pixels limpos vale um pixel contaminado que passa? Para cada resposta, qual constante de sombra é a melhor na máscara final?
+
+**A conta:** seja k o número de pixels limpos que se aceita perder para tirar um pixel contaminado a mais. O custo da máscara é k × (contaminados que passam) + (limpos retirados).
+Com probabilidades calibradas, a melhor constante é ln k, porque um pixel vira sombra quando a chance de sombra passa de 1/k da chance de céu limpo. O BOA de uma classe
+de fração π equivale a k = (1 − π)/π. São dois preços diferentes na mesma tabela: cerca de 9 na coluna de sombra (π = 9,6%) e perto de 1 na de válido/inválido.
+
+**Já visto antes da previsão (E22):** em média, a constante que o BOA de sombra escolhe tira 1,3 a 1,9 pixel limpo por pixel contaminado no CloudSEN12+ e 0,9 a 1,2 no KappaSet.
+Portanto, abaixo desse k ela perde de não somar nada, e acima ganha.
+
+**Previsões registradas em 30/12/2026, antes de rodar** `[SUGESTÃO DE IA]`:
+1. nos oito modelos, a constante de menor custo na validação fica a até 0,5 de ln k, para k = 2, 3, 5 e 10;
+2. a constante que o BOA de sombra escolhe só é a de menor custo para k entre 5 e 13;
+3. para k = 2 e k = 3, uma constante menor que a do BOA custa menos no teste, com o intervalo da diferença longe de 0, nos oito modelos.
+
+---
+
 ## 3. Decisões que mudam o que foi testado
 
 | Data | Decisão | Motivo | Registro |
