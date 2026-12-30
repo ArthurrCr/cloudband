@@ -12,8 +12,8 @@ Marcas usadas nos planos:
 
 | Arquivo | Artigo | Situação |
 |---|---|---|
-| [artigo-1-avaliacao-cloudsen12.md](artigo-1-avaliacao-cloudsen12.md) | Uma constante, duas notas opostas: a nota de sombra sobe e a da máscara final cai | Pronto com pendências |
+| [artigo-1-avaliacao-cloudsen12.md](artigo-1-avaliacao-cloudsen12.md) | A nota de sombra contra a nota da máscara: até onde uma sobe antes de a outra cair | Pronto com pendências |
 
 As figuras finais do artigo 1, em inglês, com as legendas e o código que as desenha, estão em [figuras/](figuras/legendas.md).
 
-O estudo de combinações de bandas e o uso de foundation models estão descritos na seção "Plano da dissertação" do artigo 1 e devem virar o artigo 2.
+O estudo de combinações de bandas e o uso de foundation models estão descritos na seção 8 do plano do artigo 1, "Artigo 2 (dissertação)", e devem virar o artigo 2.

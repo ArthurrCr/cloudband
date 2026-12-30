@@ -1,0 +1,493 @@
+setting,model,bias,shadow,mask
+"shadow, 13 bands",regnety 13 bands,0.0,0.0,0.0
+"shadow, 13 bands",regnety 13 bands,0.1,0.4874982923629517,0.011341593042791942
+"shadow, 13 bands",regnety 13 bands,0.2,0.9709518037829298,-0.019173776262917386
+"shadow, 13 bands",regnety 13 bands,0.3,1.4492688392608983,-0.029891404695095502
+"shadow, 13 bands",regnety 13 bands,0.4,1.7993564582361814,-0.04997930941544269
+"shadow, 13 bands",regnety 13 bands,0.5,2.146006077975349,-0.10387632783830156
+"shadow, 13 bands",regnety 13 bands,0.6,2.473104562509789,-0.12045980526715425
+"shadow, 13 bands",regnety 13 bands,0.7,2.7262191498268864,-0.18778383137073718
+"shadow, 13 bands",regnety 13 bands,0.8,2.941406818761436,-0.2664222792077169
+"shadow, 13 bands",regnety 13 bands,0.9,3.1317167788452336,-0.351010239887313
+"shadow, 13 bands",regnety 13 bands,1.0,3.305566490109791,-0.4801705355128803
+"shadow, 13 bands",regnety 13 bands,1.1,3.4517970185894797,-0.5750737505516952
+"shadow, 13 bands",regnety 13 bands,1.2,3.589688895758536,-0.7496634275149716
+"shadow, 13 bands",regnety 13 bands,1.3,3.7063390033157617,-0.824789433894054
+"shadow, 13 bands",regnety 13 bands,1.4,3.814963452566738,-0.9734178651643617
+"shadow, 13 bands",regnety 13 bands,1.5,3.9192016885077607,-1.1467668840035856
+"shadow, 13 bands",regnety 13 bands,1.6,3.988765022891792,-1.315736616216722
+"shadow, 13 bands",regnety 13 bands,1.7,4.070443344020276,-1.464529332284576
+"shadow, 13 bands",regnety 13 bands,1.8,4.078942177970845,-1.7656159902067543
+"shadow, 13 bands",regnety 13 bands,1.9,4.063753984759842,-1.9930066414147831
+"shadow, 13 bands",regnety 13 bands,2.0,4.029549320277752,-2.2872586478028096
+"shadow, 13 bands",regnety 13 bands,2.1,3.984062078594653,-2.521890204821628
+"shadow, 13 bands",regnety 13 bands,2.2,3.9413986766904996,-2.8481427740567313
+"shadow, 13 bands",regnety 13 bands,2.3,3.8364707254853925,-3.2461125802889113
+"shadow, 13 bands",regnety 13 bands,2.4,3.705902369291749,-3.565369813868654
+"shadow, 13 bands",regnety 13 bands,2.5,3.5678640465810134,-3.923392659564834
+"shadow, 13 bands",regnety 13 bands,2.6,3.4177094600899833,-4.207751334321728
+"shadow, 13 bands",regnety 13 bands,2.7,3.2377087110251637,-4.560657255461527
+"shadow, 13 bands",regnety 13 bands,2.8,3.06660361114279,-4.879135004752368
+"shadow, 13 bands",regnety 13 bands,2.9,2.889129758169932,-5.262669078628565
+"shadow, 13 bands",regnety 13 bands,3.0,2.6928534779011217,-5.6012305195805485
+"shadow, 13 bands",regnety 13 bands,3.1,2.458104241968482,-5.976156598129677
+"shadow, 13 bands",regnety 13 bands,3.2,2.1997983674949495,-6.4366101855891795
+"shadow, 13 bands",regnety 13 bands,3.3,1.9472641823051162,-6.85561605537111
+"shadow, 13 bands",regnety 13 bands,3.4,1.6953423753362558,-7.272979272769788
+"shadow, 13 bands",regnety 13 bands,3.5,1.3954038697596587,-7.674747407822909
+"shadow, 13 bands",regnety 13 bands,3.6,1.1224830360322102,-8.068474416808424
+"shadow, 13 bands",regnety 13 bands,3.7,0.7944622415752747,-8.509609161262057
+"shadow, 13 bands",regnety 13 bands,3.8,0.48132951848114375,-9.01496885397663
+"shadow, 13 bands",regnety 13 bands,3.9,0.1405434538948441,-9.443870073601298
+"shadow, 13 bands",regnety 13 bands,4.0,-0.18377759166603483,-10.024532293498345
+"shadow, 13 bands",convnext 13 bands,0.0,0.0,0.0
+"shadow, 13 bands",convnext 13 bands,0.1,0.46550222885367987,-0.011001474960011137
+"shadow, 13 bands",convnext 13 bands,0.2,0.9224117368341979,-0.008233060557975591
+"shadow, 13 bands",convnext 13 bands,0.3,1.3208529842502799,-0.036986612785347005
+"shadow, 13 bands",convnext 13 bands,0.4,1.6744648118525958,-0.0514667773901067
+"shadow, 13 bands",convnext 13 bands,0.5,2.024975304273289,-0.10970842371071683
+"shadow, 13 bands",convnext 13 bands,0.6,2.2343780095205945,-0.15823603575907158
+"shadow, 13 bands",convnext 13 bands,0.7,2.5050129561928403,-0.20817382068681525
+"shadow, 13 bands",convnext 13 bands,0.8,2.7961086424954003,-0.29690744639717936
+"shadow, 13 bands",convnext 13 bands,0.9,3.0056290832785293,-0.3341900195723298
+"shadow, 13 bands",convnext 13 bands,1.0,3.2045598009558973,-0.39808652816660983
+"shadow, 13 bands",convnext 13 bands,1.1,3.3591509820579573,-0.459151957745911
+"shadow, 13 bands",convnext 13 bands,1.2,3.49070952942468,-0.6170972127862285
+"shadow, 13 bands",convnext 13 bands,1.3,3.6382454341608534,-0.721853799109877
+"shadow, 13 bands",convnext 13 bands,1.4,3.7196830837535346,-0.8936479251923061
+"shadow, 13 bands",convnext 13 bands,1.5,3.769410207087566,-1.054881061034439
+"shadow, 13 bands",convnext 13 bands,1.6,3.8489789075248666,-1.2414131671828783
+"shadow, 13 bands",convnext 13 bands,1.7,3.9138009025994878,-1.4229665232450515
+"shadow, 13 bands",convnext 13 bands,1.8,3.973792531298321,-1.6244437593147865
+"shadow, 13 bands",convnext 13 bands,1.9,3.9948133346224948,-1.822522498640322
+"shadow, 13 bands",convnext 13 bands,2.0,3.9772783807652985,-2.10380139868806
+"shadow, 13 bands",convnext 13 bands,2.1,3.9726306531823354,-2.3670964676246458
+"shadow, 13 bands",convnext 13 bands,2.2,3.9499759947097717,-2.617897621886138
+"shadow, 13 bands",convnext 13 bands,2.3,3.8756560460675247,-2.8174241218847755
+"shadow, 13 bands",convnext 13 bands,2.4,3.7832186704696937,-3.1246261752552895
+"shadow, 13 bands",convnext 13 bands,2.5,3.6979068421854406,-3.432997405805523
+"shadow, 13 bands",convnext 13 bands,2.6,3.5743883951547106,-3.7108528016456206
+"shadow, 13 bands",convnext 13 bands,2.7,3.4273953672185486,-4.0705942185720145
+"shadow, 13 bands",convnext 13 bands,2.8,3.2565306899813438,-4.519866906154587
+"shadow, 13 bands",convnext 13 bands,2.9,3.100270294822488,-4.895507103149081
+"shadow, 13 bands",convnext 13 bands,3.0,2.91986063502637,-5.122292397879741
+"shadow, 13 bands",convnext 13 bands,3.1,2.7059608340905354,-5.403683468372449
+"shadow, 13 bands",convnext 13 bands,3.2,2.479222470468278,-5.793470854878509
+"shadow, 13 bands",convnext 13 bands,3.3,2.2347961822588758,-6.229533070919862
+"shadow, 13 bands",convnext 13 bands,3.4,1.9604921422142183,-6.646095222850872
+"shadow, 13 bands",convnext 13 bands,3.5,1.6756327358699026,-7.0853419815118714
+"shadow, 13 bands",convnext 13 bands,3.6,1.3853979893338049,-7.481841723699756
+"shadow, 13 bands",convnext 13 bands,3.7,1.1088972500334138,-7.9254102455422695
+"shadow, 13 bands",convnext 13 bands,3.8,0.8281518368095078,-8.388537469810984
+"shadow, 13 bands",convnext 13 bands,3.9,0.5311309180045868,-8.910379477486373
+"shadow, 13 bands",convnext 13 bands,4.0,0.15116725509085144,-9.376834380959949
+"shadow, 13 bands",OCM 13 bands (ensemble),0.0,0.0,0.0
+"shadow, 13 bands",OCM 13 bands (ensemble),0.1,0.5209293996917438,0.011117100165631656
+"shadow, 13 bands",OCM 13 bands (ensemble),0.2,0.9727866842995126,-0.024126001943844243
+"shadow, 13 bands",OCM 13 bands (ensemble),0.3,1.4975924343066311,-0.08307510403462573
+"shadow, 13 bands",OCM 13 bands (ensemble),0.4,1.8413929734561918,-0.11671389865945514
+"shadow, 13 bands",OCM 13 bands (ensemble),0.5,2.1691239189436997,-0.0898817481417467
+"shadow, 13 bands",OCM 13 bands (ensemble),0.6,2.4848324017183616,-0.19214464819705485
+"shadow, 13 bands",OCM 13 bands (ensemble),0.7,2.6974289946657963,-0.2533150959898478
+"shadow, 13 bands",OCM 13 bands (ensemble),0.8,2.912574491208082,-0.2452338381716288
+"shadow, 13 bands",OCM 13 bands (ensemble),0.9,3.1333077803770832,-0.35434245039189705
+"shadow, 13 bands",OCM 13 bands (ensemble),1.0,3.2906982793677373,-0.4008519751556662
+"shadow, 13 bands",OCM 13 bands (ensemble),1.1,3.410800167570497,-0.5428932833703982
+"shadow, 13 bands",OCM 13 bands (ensemble),1.2,3.5599931867517656,-0.6976777576672702
+"shadow, 13 bands",OCM 13 bands (ensemble),1.3,3.653050428377173,-0.9593207337108197
+"shadow, 13 bands",OCM 13 bands (ensemble),1.4,3.756120865603438,-1.095299605482748
+"shadow, 13 bands",OCM 13 bands (ensemble),1.5,3.7953725613684357,-1.287585812127898
+"shadow, 13 bands",OCM 13 bands (ensemble),1.6,3.8548802132687143,-1.4264914918985965
+"shadow, 13 bands",OCM 13 bands (ensemble),1.7,3.9331541188919514,-1.6826982438398375
+"shadow, 13 bands",OCM 13 bands (ensemble),1.8,3.943027741713675,-2.0137722892519605
+"shadow, 13 bands",OCM 13 bands (ensemble),1.9,3.8746077297852084,-2.2965939123669186
+"shadow, 13 bands",OCM 13 bands (ensemble),2.0,3.8144516327456075,-2.6881307235320433
+"shadow, 13 bands",OCM 13 bands (ensemble),2.1,3.703115371257263,-2.923458430493395
+"shadow, 13 bands",OCM 13 bands (ensemble),2.2,3.580413115252955,-3.2086857297251186
+"shadow, 13 bands",OCM 13 bands (ensemble),2.3,3.5006116069136484,-3.5123605936988214
+"shadow, 13 bands",OCM 13 bands (ensemble),2.4,3.3777193390867524,-3.873988775104485
+"shadow, 13 bands",OCM 13 bands (ensemble),2.5,3.2297932386924115,-4.259987715777603
+"shadow, 13 bands",OCM 13 bands (ensemble),2.6,3.066390095539893,-4.591735756272536
+"shadow, 13 bands",OCM 13 bands (ensemble),2.7,2.8786745807850367,-4.909278545399687
+"shadow, 13 bands",OCM 13 bands (ensemble),2.8,2.6346750683500715,-5.259236694002726
+"shadow, 13 bands",OCM 13 bands (ensemble),2.9,2.402713517187067,-5.673372626945934
+"shadow, 13 bands",OCM 13 bands (ensemble),3.0,2.1574547084585363,-6.099705019050492
+"shadow, 13 bands",OCM 13 bands (ensemble),3.1,1.8701766535673017,-6.54438185998346
+"shadow, 13 bands",OCM 13 bands (ensemble),3.2,1.6494436752181827,-7.02493249028962
+"shadow, 13 bands",OCM 13 bands (ensemble),3.3,1.3449970260628532,-7.453929511144113
+"shadow, 13 bands",OCM 13 bands (ensemble),3.4,1.062061844713702,-7.958682698725889
+"shadow, 13 bands",OCM 13 bands (ensemble),3.5,0.7492013131132694,-8.45582701295574
+"shadow, 13 bands",OCM 13 bands (ensemble),3.6,0.40626210212002717,-8.899547129516762
+"shadow, 13 bands",OCM 13 bands (ensemble),3.7,0.0407211541246312,-9.395818425418469
+"shadow, 13 bands",OCM 13 bands (ensemble),3.8,-0.34607710417052717,-9.93977683067197
+"shadow, 13 bands",OCM 13 bands (ensemble),3.9,-0.6859749291737358,-10.469357085718219
+"shadow, 13 bands",OCM 13 bands (ensemble),4.0,-1.0914810208678887,-11.053613858981555
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,0.0,0.0,0.0
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,0.1,0.5400127367534651,-0.019657645345552054
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,0.2,1.0803367659764773,-0.044622431106810724
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,0.3,1.5241555211623479,-0.0768108417609085
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,0.4,1.9316474899388993,-0.10965085596842812
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,0.5,2.3663491140885187,-0.19271215696389846
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,0.6,2.6914812295595594,-0.24784655876795228
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,0.7,2.9656581608018824,-0.25839616042174784
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,0.8,3.1806845183896284,-0.3159263766383077
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,0.9,3.3893904835332704,-0.47404108459718375
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,1.0,3.5540570024080296,-0.5783242248393208
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,1.1,3.7576190025416936,-0.7124278176566718
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,1.2,3.9406683399265234,-0.8498396302455689
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,1.3,4.041513671154786,-1.0516147284233057
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,1.4,4.132621751339508,-1.2107126461291329
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,1.5,4.159762319118551,-1.4138057529476042
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,1.6,4.214211884534516,-1.6007596827425998
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,1.7,4.264294619133262,-1.7447554518884119
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,1.8,4.301812298676955,-2.0269384375020536
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,1.9,4.33571001323808,-2.275315041933996
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,2.0,4.333034754399279,-2.52659350155256
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,2.1,4.320707681218124,-2.7872471815835835
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,2.2,4.287858695307733,-3.09710994594422
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,2.3,4.183443502596046,-3.350919127147421
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,2.4,4.099172004389334,-3.658921594223699
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,2.5,4.007924045595592,-3.841046542463613
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,2.6,3.9091746009351027,-4.1218588797359335
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,2.7,3.7603203845673874,-4.40967765954598
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,2.8,3.554288297394771,-4.623314671585845
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,2.9,3.373866892751431,-5.014659090347871
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,3.0,3.156530639226915,-5.3788051763889255
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,3.1,2.942311275576145,-5.756433279104968
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,3.2,2.7387114651732416,-6.127149728748495
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,3.3,2.486142576703796,-6.365053113622435
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,3.4,2.261415886840544,-6.7622022408829165
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,3.5,2.014793829628002,-7.3089989395300305
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,3.6,1.728616586464574,-7.71187376117256
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,3.7,1.4490274581975513,-8.241319085265863
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,3.8,1.1586085456561221,-8.692110898935884
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,3.9,0.8455340794226259,-9.197727105828895
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,4.0,0.5177598976672954,-9.649688391076586
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),0.0,0.0,0.0
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),0.1,0.5647453478673299,-0.06024655362872977
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),0.2,1.0826904203792367,-0.09057898715072099
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),0.3,1.5912144685963057,-0.1610388138651473
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),0.4,1.9816398244655034,-0.20825394075085057
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),0.5,2.225611944232824,-0.21657309413076575
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),0.6,2.6765936267494794,-0.3085154699173671
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),0.7,2.987936420665349,-0.46449179385463424
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),0.8,3.284942993448368,-0.4877481276563884
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),0.9,3.4809208088036883,-0.752930365131391
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),1.0,3.6762749284866345,-0.8042834432883978
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),1.1,3.7940730634229,-1.027494353895463
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),1.2,4.090259077455215,-1.1171294167591554
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),1.3,4.273147833754692,-1.195062947380606
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),1.4,4.388908213537633,-1.2208231054573275
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),1.5,4.411612927830788,-1.482809537479497
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),1.6,4.45191358887773,-1.6220748361074584
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),1.7,4.551922761876099,-1.9062416858613602
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),1.8,4.496750354812448,-2.3431757195785963
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),1.9,4.509132158769319,-2.719796250797941
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),2.0,4.5170158869649555,-3.0469602570574352
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),2.1,4.511168142228968,-3.193510565403514
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),2.2,4.42155799805046,-3.3480499005577826
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),2.3,4.278777913641505,-3.7536419447298357
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),2.4,4.186250963838518,-4.192454889918025
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),2.5,4.080434542841772,-4.4456723048809295
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),2.6,4.011454497938672,-4.850872835818748
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),2.7,3.8954802091066654,-5.1103705801575074
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),2.8,3.675065589971865,-5.486743270353159
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),2.9,3.427197570425932,-5.944558293515698
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),3.0,3.2685740659993456,-6.3089394719356875
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),3.1,2.982360120740722,-6.63460452667843
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),3.2,2.7066494363944713,-7.209622495162947
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),3.3,2.4942484609935036,-7.793169991793292
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),3.4,2.219274990613357,-8.252645275538171
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),3.5,1.947768538345116,-8.600718545628041
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),3.6,1.6744548002704107,-9.382929148075718
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),3.7,1.4079869172108062,-9.685684539993247
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),3.8,1.1454194588771998,-10.26071624618946
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),3.9,0.894894015649129,-11.01558730937954
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),4.0,0.6539528325343724,-11.615133864304696
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),0.0,0.0,0.0
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),0.1,0.7280493133713151,-0.03409460367618067
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),0.2,1.1688092243051784,0.035823396434011556
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),0.3,1.6603172428489188,0.023668748931441996
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),0.4,2.0002290184789473,0.022779022840111907
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),0.5,2.422872288489927,-0.06309938613618726
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),0.6,2.7058087024269497,-0.1782240865997693
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),0.7,3.0169960810195278,-0.24475087074426938
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),0.8,3.2160259064241217,-0.3878345606981526
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),0.9,3.3995629933063185,-0.4637571560450766
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),1.0,3.631106023169764,-0.5568668898044251
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),1.1,3.7605763921250315,-0.5947127890116519
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),1.2,3.918516007996544,-0.6858771694997472
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),1.3,4.0164383093253235,-0.8651516545020996
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),1.4,4.041487111718851,-1.2333300672079872
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),1.5,4.154241922945559,-1.6352961779620756
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),1.6,4.271955223658608,-1.7877664414930194
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),1.7,4.297587444236839,-1.8311394981568583
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),1.8,4.277330646533386,-2.3333725129916587
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),1.9,4.189119907304303,-2.650016603110373
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),2.0,4.125193147144202,-3.049327008478784
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),2.1,4.1843537668230795,-3.3318961449227373
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),2.2,4.087856846159113,-3.489728211620317
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),2.3,3.989819776618276,-3.845136418092764
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),2.4,3.8325904926245613,-3.6738400807820426
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),2.5,3.760348451841679,-4.041865407101213
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),2.6,3.5003063500814022,-4.311500385444901
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),2.7,3.3576576270331486,-4.79000513550217
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),2.8,3.2221279059097157,-5.345974124214393
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),2.9,3.010665814605005,-5.555692148545617
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),3.0,2.664547296866729,-6.033476352099029
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),3.1,2.464531807561144,-6.487755390373152
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),3.2,2.283693639811574,-7.068747838961471
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),3.3,1.9682225914007176,-7.652382313920356
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),3.4,1.8465001486358972,-8.311448789131845
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),3.5,1.646451209695087,-8.814122653949468
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),3.6,1.2556151998329454,-9.192448086612345
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),3.7,1.0539722352798293,-9.673231276162696
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),3.8,0.7351379813307659,-10.187841596143386
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),3.9,0.37217356275589,-11.010901159518184
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),4.0,-0.026641715288235446,-11.760942439096752
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),0.0,0.0,0.0
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),0.1,0.4552786193630567,0.023514100005499472
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),0.2,0.8955725866082389,0.007442951449291968
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),0.3,1.2563995911811077,-0.04815439877172878
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),0.4,1.650827895840692,-0.01182932987795482
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),0.5,1.959141564853951,-0.04815439877172878
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),0.6,2.260534038781884,-0.03140600735655141
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),0.7,2.4203173498840584,-0.061492011181130124
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),0.8,2.6105678299017256,-0.19897605542459473
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),0.9,2.7160900361084543,-0.20467206388933334
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),1.0,2.8995729181225727,-0.2836645047071329
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),1.1,3.122881387646146,-0.3604121029568432
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),1.2,3.2825684286794825,-0.5350432477803224
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),1.3,3.423358163809425,-0.8689708323184959
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),1.4,3.4595936689541134,-1.0512217931623553
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),1.5,3.589332998815891,-1.3358000935417493
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),1.6,3.5415684488501853,-1.5239805934390347
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),1.7,3.5812844737416754,-1.751945089223696
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),1.8,3.6517311145175455,-1.9935968663107246
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),1.9,3.582198286060134,-2.2326491919970977
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),2.0,3.604133949790125,-2.391465293557573
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),2.1,3.6238449903116674,-2.5539210419440224
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),2.2,3.6291031272665606,-2.819496891945718
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),2.3,3.5171929962108237,-3.001566351945584
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),2.4,3.4781747747688314,-3.2963754693025322
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),2.5,3.432117263057094,-3.7454426531875384
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),2.6,3.3440882575948905,-3.9097134674228755
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),2.7,3.3046299383410798,-4.356892419857118
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),2.8,3.1689278129988168,-4.5011361017363924
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),2.9,2.982189954784033,-4.847343174032261
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),3.0,2.828921553652094,-5.294219253511969
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),3.1,2.7106129023357823,-5.774887547427156
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),3.2,2.516826954595146,-6.2206986060046034
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),3.3,2.3425416687442038,-6.713369385032678
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),3.4,2.0965597104630262,-6.925626629947217
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),3.5,1.8515065140025797,-7.2568421366651705
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),3.6,1.7117712467971273,-7.69150996643468
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),3.7,1.385047506366874,-8.141834172634717
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),3.8,1.1914931983259436,-8.547605065457702
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),3.9,0.9273586635456468,-8.9251806877284
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),4.0,0.7587317266843883,-9.337167337888133
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),0.0,0.0,0.0
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),0.1,0.4407995256627544,0.015807090205242957
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),0.2,0.867984062131157,0.04552482298454663
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),0.3,1.402073471104714,0.012343461170416958
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),0.4,1.7762233945723835,-0.024299485708041857
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),0.5,2.0437487118103235,-0.098980519118129
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),0.6,2.3809331097044435,-0.11635469736174286
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),0.7,2.7727795023562294,-0.2179573728051878
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),0.8,2.965844967815613,-0.31207464678655583
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),0.9,3.2113206766453004,-0.34525785851464263
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),1.0,3.4402929884734874,-0.44543262127290006
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),1.1,3.626425080222134,-0.6270915891445696
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),1.2,3.684783400433261,-0.779605959480989
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),1.3,3.8269502057422926,-0.978941980211161
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),1.4,3.956170042890065,-1.2865623086633207
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),1.5,3.988879029481538,-1.3718424052208604
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),1.6,4.018312287630778,-1.4602764312911773
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),1.7,3.998775113414112,-1.6941412314047
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),1.8,4.022907002609671,-1.781984843265107
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),1.9,3.9974951810590795,-1.9473802993088185
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),2.0,4.017144188130231,-2.225488207424263
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),2.1,3.9894022850241697,-2.462787456129078
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),2.2,3.9600005248719015,-2.7225796870667978
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),2.3,3.855584769561105,-2.8728057796662085
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),2.4,3.763460893814681,-3.107162030115518
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),2.5,3.572232964712086,-3.3377853958715065
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),2.6,3.417782269687038,-3.6321428464965777
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),2.7,3.2728508106659575,-3.842033989102106
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),2.8,3.212154167721465,-4.014785251991938
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),2.9,3.0283245429147883,-4.372654518693665
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),3.0,2.937205186582048,-4.86077261038065
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),3.1,2.7071755806128124,-5.134701530306884
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),3.2,2.5833746655227117,-5.459756815978878
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),3.3,2.3912855993512494,-5.880649084344455
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),3.4,2.166465253604727,-6.109658387233964
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),3.5,1.96819409818643,-6.560497255568961
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),3.6,1.8495409993917207,-6.977128313063275
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),3.7,1.6913189745770012,-7.244353609877351
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),3.8,1.4462782059783166,-7.638957409596017
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),3.9,1.066056891553913,-7.934343649539258
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),4.0,0.8653229408730141,-8.453858340665164
+"shadow, KappaSet",regnety 13 bands,0.0,0.0,0.0
+"shadow, KappaSet",regnety 13 bands,0.1,0.22672973624708276,-0.11732865226256592
+"shadow, KappaSet",regnety 13 bands,0.2,0.4274234074879047,-0.25558756151657747
+"shadow, KappaSet",regnety 13 bands,0.3,0.6221457026195509,-0.4061189419683018
+"shadow, KappaSet",regnety 13 bands,0.4,0.7757877828724589,-0.5566270760795902
+"shadow, KappaSet",regnety 13 bands,0.5,0.8718151301956027,-0.7209556558025099
+"shadow, KappaSet",regnety 13 bands,0.6,0.9632266795543813,-0.8625286083568966
+"shadow, KappaSet",regnety 13 bands,0.7,1.0512206206623802,-1.02051396520647
+"shadow, KappaSet",regnety 13 bands,0.8,1.118003978274467,-1.199938765746407
+"shadow, KappaSet",regnety 13 bands,0.9,1.1547770858951907,-1.4147985476478993
+"shadow, KappaSet",regnety 13 bands,1.0,1.186116323692468,-1.6607108074719548
+"shadow, KappaSet",regnety 13 bands,1.1,1.1810191602759204,-1.882600307036992
+"shadow, KappaSet",regnety 13 bands,1.2,1.1656751824989953,-2.1848983344257333
+"shadow, KappaSet",regnety 13 bands,1.3,1.136397672839817,-2.4726795946070097
+"shadow, KappaSet",regnety 13 bands,1.4,1.0930149909472846,-2.7773599890697
+"shadow, KappaSet",regnety 13 bands,1.5,1.01160914663144,-3.0714286775342656
+"shadow, KappaSet",regnety 13 bands,1.6,0.945732929886401,-3.3748076917455876
+"shadow, KappaSet",regnety 13 bands,1.7,0.8345548144882968,-3.6827197608185656
+"shadow, KappaSet",regnety 13 bands,1.8,0.7160905007156287,-4.092658447514387
+"shadow, KappaSet",regnety 13 bands,1.9,0.5689012724902256,-4.4490777450215235
+"shadow, KappaSet",regnety 13 bands,2.0,0.41114388219151576,-4.830523192215861
+"shadow, KappaSet",regnety 13 bands,2.1,0.2408882350382413,-5.245244916710073
+"shadow, KappaSet",regnety 13 bands,2.2,0.06326591536052603,-5.660586890538676
+"shadow, KappaSet",regnety 13 bands,2.3,-0.1425177005674641,-6.053517803464049
+"shadow, KappaSet",regnety 13 bands,2.4,-0.3605291925410995,-6.462980163022499
+"shadow, KappaSet",regnety 13 bands,2.5,-0.5868688986352737,-6.913727512474975
+"shadow, KappaSet",regnety 13 bands,2.6,-0.8230364609382832,-7.359366460155331
+"shadow, KappaSet",regnety 13 bands,2.7,-1.0890149313205626,-7.827195642605704
+"shadow, KappaSet",regnety 13 bands,2.8,-1.3396654782150648,-8.293564586297887
+"shadow, KappaSet",regnety 13 bands,2.9,-1.605820042585549,-8.804663723797077
+"shadow, KappaSet",regnety 13 bands,3.0,-1.8910245492168798,-9.29029665896029
+"shadow, KappaSet",regnety 13 bands,3.1,-2.177826165867498,-9.820843207161428
+"shadow, KappaSet",regnety 13 bands,3.2,-2.4916980363312917,-10.32381620620394
+"shadow, KappaSet",regnety 13 bands,3.3,-2.820520701472739,-10.833906042741342
+"shadow, KappaSet",regnety 13 bands,3.4,-3.146045643508586,-11.38082192917486
+"shadow, KappaSet",regnety 13 bands,3.5,-3.4755978683883852,-11.902039838616995
+"shadow, KappaSet",regnety 13 bands,3.6,-3.8221247610364117,-12.496302659960014
+"shadow, KappaSet",regnety 13 bands,3.7,-4.18866969427558,-13.057933428800132
+"shadow, KappaSet",regnety 13 bands,3.8,-4.576359349246371,-13.640412288868834
+"shadow, KappaSet",regnety 13 bands,3.9,-4.969946208724866,-14.27162598654083
+"shadow, KappaSet",regnety 13 bands,4.0,-5.382676939046169,-14.91713412141757
+"shadow, KappaSet",convnext 13 bands,0.0,0.0,0.0
+"shadow, KappaSet",convnext 13 bands,0.1,0.2610211888709529,-0.08057022524328658
+"shadow, KappaSet",convnext 13 bands,0.2,0.4763492521200504,-0.16681341038162714
+"shadow, KappaSet",convnext 13 bands,0.3,0.6921639967132591,-0.24112595879787477
+"shadow, KappaSet",convnext 13 bands,0.4,0.8718668009933765,-0.3531127950782434
+"shadow, KappaSet",convnext 13 bands,0.5,1.0271160689605636,-0.46055013175491977
+"shadow, KappaSet",convnext 13 bands,0.6,1.1846580600802639,-0.6029148476865913
+"shadow, KappaSet",convnext 13 bands,0.7,1.3215079411845665,-0.7479100876846786
+"shadow, KappaSet",convnext 13 bands,0.8,1.4175941687026579,-0.8942319947015107
+"shadow, KappaSet",convnext 13 bands,0.9,1.5117026327660938,-1.041631497575807
+"shadow, KappaSet",convnext 13 bands,1.0,1.5931591726194256,-1.208068824047976
+"shadow, KappaSet",convnext 13 bands,1.1,1.6608885521053225,-1.4135599182019376
+"shadow, KappaSet",convnext 13 bands,1.2,1.71216920999357,-1.6224805313611654
+"shadow, KappaSet",convnext 13 bands,1.3,1.7247175453988377,-1.7985866845080096
+"shadow, KappaSet",convnext 13 bands,1.4,1.738106912700755,-2.003891245570523
+"shadow, KappaSet",convnext 13 bands,1.5,1.7262927321155388,-2.250588981259159
+"shadow, KappaSet",convnext 13 bands,1.6,1.6906418126012084,-2.4596843820366674
+"shadow, KappaSet",convnext 13 bands,1.7,1.657972605391717,-2.714714526250506
+"shadow, KappaSet",convnext 13 bands,1.8,1.6166922797808838,-2.9812463392135213
+"shadow, KappaSet",convnext 13 bands,1.9,1.5713050970024,-3.257152720813656
+"shadow, KappaSet",convnext 13 bands,2.0,1.4972423218462239,-3.563545183810561
+"shadow, KappaSet",convnext 13 bands,2.1,1.390022599905936,-3.865106759411398
+"shadow, KappaSet",convnext 13 bands,2.2,1.2868241489036023,-4.153462967715214
+"shadow, KappaSet",convnext 13 bands,2.3,1.1580342806127617,-4.474186499285272
+"shadow, KappaSet",convnext 13 bands,2.4,1.0230672551860862,-4.82513612090226
+"shadow, KappaSet",convnext 13 bands,2.5,0.8666806379591321,-5.165232979594128
+"shadow, KappaSet",convnext 13 bands,2.6,0.7026767403334162,-5.557784791513015
+"shadow, KappaSet",convnext 13 bands,2.7,0.5260618992034523,-5.9288496227982765
+"shadow, KappaSet",convnext 13 bands,2.8,0.3322154013863837,-6.307176571848762
+"shadow, KappaSet",convnext 13 bands,2.9,0.14028013724104937,-6.744270608733695
+"shadow, KappaSet",convnext 13 bands,3.0,-0.07851324418636522,-7.2281247207976005
+"shadow, KappaSet",convnext 13 bands,3.1,-0.3109337405147244,-7.685303807708886
+"shadow, KappaSet",convnext 13 bands,3.2,-0.5664244139008531,-8.152459184518573
+"shadow, KappaSet",convnext 13 bands,3.3,-0.8172588953070857,-8.633103848535049
+"shadow, KappaSet",convnext 13 bands,3.4,-1.0932079569806974,-9.113435316264429
+"shadow, KappaSet",convnext 13 bands,3.5,-1.3461230829361228,-9.58749960695964
+"shadow, KappaSet",convnext 13 bands,3.6,-1.6255444814834874,-10.134959992746326
+"shadow, KappaSet",convnext 13 bands,3.7,-1.9407759015507253,-10.650331024881684
+"shadow, KappaSet",convnext 13 bands,3.8,-2.2510583300824694,-11.17075519329598
+"shadow, KappaSet",convnext 13 bands,3.9,-2.5881750026298875,-11.722750232155018
+"shadow, KappaSet",convnext 13 bands,4.0,-2.9172545147041915,-12.256637457043752
+"shadow, KappaSet",OCM 13 bands (ensemble),0.0,0.0,0.0
+"shadow, KappaSet",OCM 13 bands (ensemble),0.1,0.29051189746593026,-0.07579198305349166
+"shadow, KappaSet",OCM 13 bands (ensemble),0.2,0.5358788136143232,-0.1580062774789525
+"shadow, KappaSet",OCM 13 bands (ensemble),0.3,0.7553073647871116,-0.2760472227665673
+"shadow, KappaSet",OCM 13 bands (ensemble),0.4,0.9321258306837649,-0.4129021540087649
+"shadow, KappaSet",OCM 13 bands (ensemble),0.5,1.0861244124241751,-0.554432868796846
+"shadow, KappaSet",OCM 13 bands (ensemble),0.6,1.206492700553173,-0.7322753750229793
+"shadow, KappaSet",OCM 13 bands (ensemble),0.7,1.3119134356305353,-0.9134179418833867
+"shadow, KappaSet",OCM 13 bands (ensemble),0.8,1.3920614819989197,-1.1137978538267646
+"shadow, KappaSet",OCM 13 bands (ensemble),0.9,1.4649180474588603,-1.3274589813418658
+"shadow, KappaSet",OCM 13 bands (ensemble),1.0,1.504878811367783,-1.5756799588908676
+"shadow, KappaSet",OCM 13 bands (ensemble),1.1,1.5222637820399996,-1.8180550316531394
+"shadow, KappaSet",OCM 13 bands (ensemble),1.2,1.5230485615703913,-2.0549892762500717
+"shadow, KappaSet",OCM 13 bands (ensemble),1.3,1.4871714182472857,-2.3242554383175587
+"shadow, KappaSet",OCM 13 bands (ensemble),1.4,1.4257581724003727,-2.6419107612832278
+"shadow, KappaSet",OCM 13 bands (ensemble),1.5,1.3568044189388986,-2.915054912740362
+"shadow, KappaSet",OCM 13 bands (ensemble),1.6,1.2572961081154148,-3.23702953880055
+"shadow, KappaSet",OCM 13 bands (ensemble),1.7,1.162584847508802,-3.538221278008888
+"shadow, KappaSet",OCM 13 bands (ensemble),1.8,1.0593664836695922,-3.908159644504329
+"shadow, KappaSet",OCM 13 bands (ensemble),1.9,0.9094821048682519,-4.267098113477061
+"shadow, KappaSet",OCM 13 bands (ensemble),2.0,0.7591299994500389,-4.628797562518097
+"shadow, KappaSet",OCM 13 bands (ensemble),2.1,0.583945416669539,-5.030817361168144
+"shadow, KappaSet",OCM 13 bands (ensemble),2.2,0.4062980407326421,-5.427453810391697
+"shadow, KappaSet",OCM 13 bands (ensemble),2.3,0.1925610071778266,-5.864318696086727
+"shadow, KappaSet",OCM 13 bands (ensemble),2.4,-0.01603401922102705,-6.353307327371288
+"shadow, KappaSet",OCM 13 bands (ensemble),2.5,-0.2666472772711046,-6.784019286235528
+"shadow, KappaSet",OCM 13 bands (ensemble),2.6,-0.5110972110110368,-7.235036308493406
+"shadow, KappaSet",OCM 13 bands (ensemble),2.7,-0.7667801337702969,-7.735041118085635
+"shadow, KappaSet",OCM 13 bands (ensemble),2.8,-1.0260551865766074,-8.256320546033507
+"shadow, KappaSet",OCM 13 bands (ensemble),2.9,-1.285153842488583,-8.777061971470218
+"shadow, KappaSet",OCM 13 bands (ensemble),3.0,-1.6001456723770189,-9.302099537432374
+"shadow, KappaSet",OCM 13 bands (ensemble),3.1,-1.9259491854282202,-9.905817388382932
+"shadow, KappaSet",OCM 13 bands (ensemble),3.2,-2.229593097763086,-10.469469004352565
+"shadow, KappaSet",OCM 13 bands (ensemble),3.3,-2.5609231690307555,-11.046047462957157
+"shadow, KappaSet",OCM 13 bands (ensemble),3.4,-2.881519921612741,-11.660217959677482
+"shadow, KappaSet",OCM 13 bands (ensemble),3.5,-3.2425351077155455,-12.277761770942615
+"shadow, KappaSet",OCM 13 bands (ensemble),3.6,-3.6124652056461515,-12.854538980694674
+"shadow, KappaSet",OCM 13 bands (ensemble),3.7,-3.9925407114660088,-13.455457379000075
+"shadow, KappaSet",OCM 13 bands (ensemble),3.8,-4.379201086251072,-14.072549275089898
+"shadow, KappaSet",OCM 13 bands (ensemble),3.9,-4.793324458484557,-14.734494635347238
+"shadow, KappaSet",OCM 13 bands (ensemble),4.0,-5.2349940294895845,-15.391900251156192
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,0.0,0.0,0.0
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,0.1,0.25330060092431383,-0.08082000627640014
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,0.2,0.48161461133959166,-0.19685841245922403
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,0.3,0.6751739288442934,-0.31724146629305494
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,0.4,0.8448128795543539,-0.44008037857091153
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,0.5,1.0214781331423581,-0.5743151881011386
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,0.6,1.1654360463387263,-0.7523017716925609
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,0.7,1.2964292478178465,-0.9137976168346824
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,0.8,1.3967819847635325,-1.0556744045619042
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,0.9,1.4614718307181618,-1.2619062412334103
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,1.0,1.5083518729645022,-1.4866827743072037
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,1.1,1.5424862700654132,-1.6757215239987489
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,1.2,1.5382194480608717,-1.8817802755940307
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,1.3,1.5153264043749743,-2.120074464011185
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,1.4,1.4818817345692594,-2.3813467809475126
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,1.5,1.433425844303906,-2.615778060517272
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,1.6,1.368628536537591,-2.8986168368192096
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,1.7,1.2885813495133505,-3.173930684357521
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,1.8,1.1899165768128284,-3.4829235204631575
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,1.9,1.0852342008357057,-3.785669202749557
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,2.0,0.9489413765502632,-4.095589737498872
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,2.1,0.7944852599382785,-4.460662753951792
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,2.2,0.6412025077953729,-4.811152748094619
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,2.3,0.4768007486464711,-5.14082684478245
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,2.4,0.28200908311056594,-5.481657346108324
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,2.5,0.09339181350747197,-5.857864864351501
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,2.6,-0.10268265099630866,-6.262697079238228
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,2.7,-0.31940931238615067,-6.680306504545203
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,2.8,-0.5361641825671427,-7.117510198742005
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,2.9,-0.7937414083818026,-7.483180590334868
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,3.0,-1.0437699442266024,-7.928798188428919
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,3.1,-1.3212294097988235,-8.360221205651333
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,3.2,-1.6117505229652438,-8.855455563728373
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,3.3,-1.9035794166612163,-9.3174293639935
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,3.4,-2.205640990103427,-9.788601000011187
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,3.5,-2.5095728735884792,-10.33581175339115
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,3.6,-2.848293644193049,-10.87589086340652
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,3.7,-3.2229568259587467,-11.401676379210818
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,3.8,-3.5776558332211637,-11.939634249834446
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,3.9,-3.948463623173299,-12.529293553301548
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,4.0,-4.316921609324763,-13.109292034799939

@@ -1,31 +1,32 @@
-# Artigo 1: uma constante, duas notas opostas
+# Artigo 1: a nota de sombra contra a nota da máscara
 
-Revisão de 30/12/2026, com a curva de custo (E23), as cenas reais (E24), o teste das bordas do rótulo (E25) e a busca sobre a máscara final. O centro do artigo, desde 29/12, é o que a nota de sombra faz com a máscara final. `[SUGESTÃO DE IA, aprovada pelo autor em 29/12/2026; falta o orientador]`. Comparação com a literatura:
-[o que já foi publicado](../literatura/novidade-artigo-1.md).
+Revisão de 30/12/2026, depois do parecer de quatro agentes de IA. O centro continua o mesmo, mas a história mudou em três pontos: a troca é mostrada ao longo da constante, e não só no extremo; a explicação usa o preço de cada
+patch; e a Focal Tversky volta como exemplo real (E26). `[SUGESTÃO DE IA, aprovada pelo autor em 30/12/2026; falta o orientador]`. Comparação com a literatura: [o que já foi publicado](../literatura/novidade-artigo-1.md).
 
-**Veredito:** pronto com pendências. Os números e as figuras que o argumento exige estão feitos. Faltam ler um artigo fechado e a conversa com o orientador.
+**Veredito:** pronto com pendências. Faltam rodar a comparação com a dilatação da máscara (E27, só inferência), ler Luo 2025 e "Make more pixels usable" inteiros, e conversar com o orientador.
 
-**Contribuição, em uma frase:** no CloudSEN12+, somar uma constante ao escore de sombra, sem treinar nada, sobe a nota de sombra em 3,5 a 4,5 pontos e derruba a
-nota da máscara final, de nuvem e sombra juntas, em 1,0 a 2,7. São duas colunas do mesmo benchmark, com a mesma métrica, mas cada uma
-embute um preço diferente para o pixel contaminado, e nenhuma diz qual; portanto, a de sombra, lida sozinha, não diz se uma máscara ficou melhor.
+**Contribuição, em uma frase:** no CloudSEN12+, medimos quanto a nota de sombra pode subir antes de a nota da máscara final cair, mostramos que a queda vem dos patches com pouco céu limpo, e damos uma receita, sem treinar nada, para ficar do
+lado barato dessa troca.
 
 **Os três resultados que a sustentam:**
-1. **Uma constante, duas notas opostas.** Vale para as nossas 4 redes e para o OmniCloudMask 1.0 a 4.0. No KappaSet, a sombra sobe 0,9 a 1,7 e a máscara cai 2,5 a 3,4. A queda da
-   máscara é sustentada nos 12 casos e nas quatro formas de contar os patches sem uma das classes. O ganho em sombra não tem essa robustez no KappaSet: em duas das
-   outras formas ele vira perda (E18, E20, E22).
-2. **O que se paga e o que é de graça.** O pixel limpo que a máscara retira passa a ser 1,4 a 1,6 vez o de antes (OCM, 4,7% → 7,0%): 1,3 a 1,9 pixel limpo por pixel contaminado a mais. A precisão de sombra
-   cai 17 a 23 pontos. Mas 14% a 35% do ganho é correção legítima: os modelos preveem sombra de menos, e a constante de maior F1 rende 0,6 a 1,6 sem perder F1 (E16, E22).
-3. **Por quê: dois preços na mesma tabela.** Escolher pelo BOA é escolher por custo, com um preço que depende da raridade da classe (Smits 2010). Na máscara, o preço é 1,1 pixel limpo por pixel contaminado, e
-   ali o melhor é não somar quase nada. A constante que a nota de sombra escolhe só ganha de não somar nada acima de 1,3 a 1,9, e é a melhor entre 2,1 e 3,5 (E23). Mais da metade dos pixels que ela transforma em sombra já
-   tinha saído da máscara como nuvem. Pela mesma conta, o BOA comprime ganho de precisão em sombra: 3,3 pontos a mais, na mesma revocação, valem 0,22 (E16, E22).
+1. **As duas notas se separam a partir de um ponto.** Uma constante somada ao escore de sombra move o modelo ao longo da troca. Com a perda da máscara limitada a 0,5 ponto na validação, a sombra sobe 1,7 a 2,7 pontos no teste e a máscara não muda de
+   forma distinguível, nos 8 modelos. Com a constante de maior nota de sombra, a sombra sobe 3,5 a 4,5 e a máscara cai 1,0 a 2,7. A Focal Tversky, um jeito comum de achar mais classe rara, faz a mesma troca com 30 épocas: sombra +1,7 a +2,7, máscara
+   −0,6 a −1,2 (E18, E22, E26).
+2. **A máscara perde onde há pouco céu limpo.** Num patch, a nota da máscara cai quando a constante gasta mais pixel limpo por contaminado do que a razão entre os dois naquele patch. Ela gasta 1,3 a 1,9, e 62% a 72% dos patches têm razão menor. Onde o céu
+   limpo ocupa até 10% do patch, a queda mediana é de 5 a 9 pontos; acima de 75%, a nota sobe perto de 1. Com os pixels somados, a queda total é de só 0,2 a 0,7. Números do CloudSEN12+; no KappaSet a ordem das faixas falha na primeira (E26).
+3. **Se compensa, depende do preço de um pixel contaminado.** No CloudSEN12+, a constante de maior nota de sombra ganha de não somar nada a partir de 1,3 a 1,9 pixel limpo por contaminado, e é a melhor entre 2,1 e 3,5. No KappaSet, a partir de 0,9 a 1,2, e é a melhor
+   entre 1,2 e 1,7 (E23).
 
-**O que muda para o leitor:** quem propõe um modelo relata a coluna da máscara (válido/inválido) junto da de sombra, com a área prevista e o ponto de operação. Quem usa um modelo
-diz primeiro quantos pixels limpos aceita perder por pixel contaminado e escolhe a constante por esse custo, na validação. Com 2 a 3, a da nota de sombra é quase a melhor; com 1, não some nada.
+**No KappaSet,** a queda da máscara se repete e é maior (2,5 a 3,4). O limite de 0,5 não se transfere: com ele, a máscara ainda cai 0,5 a 1,0. E o ganho em sombra com a constante maior depende de como se contam os patches sem sombra (E20, E22, E26).
+
+**O que muda para o leitor:** quem propõe um modelo relata a coluna da máscara (válido/inválido) junto da de sombra e diz como escolheu o ponto de operação. Quem usa um modelo escolhe a constante na validação com um limite para a perda da máscara, ou
+pelo preço que aceita pagar, e confere o limite nos dados dele.
 
 **O que o artigo não diz:**
-- que a constante é ruim. Para quem aceita perder 2 a 3 pixels limpos por pixel contaminado, ela é quase a melhor escolha (E23);
-- que a máscara fica pior em qualquer critério. O F1 dela cai pouco no CloudSEN12+ (0,16 a 0,64) e fica igual ou sobe até 0,26 no KappaSet. É uma troca entre pixel limpo e contaminação;
-- que o BOA está errado, ou que "não mostra" ganho de precisão;
+- que a constante é ruim. Até certo ponto ela é quase de graça, e depois depende do preço;
+- que a máscara fica pior em qualquer critério. O F1 dela cai pouco no CloudSEN12+ (0,16 a 0,64) e fica igual ou sobe até 0,26 no KappaSet;
+- que o BOA está errado;
+- que a Focal Tversky sempre faz essa troca. Com 60 épocas e uma seed, os sinais se repetem, mas a queda da máscara só se sustenta em uma rede;
 - que a raridade é a única causa.
 
 **Tipo, leitor e veículo:** comparação de modelos com foco em avaliação; leitores de sensoriamento remoto. **Veículo: IEEE JSTARS**
@@ -35,14 +36,15 @@ diz primeiro quantos pixels limpos aceita perder por pixel contaminado e escolhe
 
 **Suposições:**
 - artigo em inglês. No texto, "balanced accuracy" por extenso: para quem usa Sentinel-2, BOA é a reflectância na base da atmosfera;
-- resultado principal nas 13 bandas em L1C, que treinaram com o recorte corrigido;
+- "constant" no texto e nos eixos, nunca "bias";
+- resultado principal nas 13 bandas em L1C, que treinaram com o recorte corrigido. "Sentinel-2 Level-1C" aparece no resumo;
 - R-G-NIR como material complementar, com a limitação L1 declarada.
 
-Título provisório: "One constant, two verdicts: why a better cloud-shadow score can mean a worse-scoring cloud mask"
+Título provisório: "Raising the cloud-shadow score can lower the cloud-mask score: hidden error prices in Sentinel-2 benchmarks"
 
 Títulos alternativos:
-- "False shadow is cheap: what median balanced accuracy rewards in Sentinel-2 cloud masks"
-- "The price of a missed shadow: what balanced accuracy rewards in cloud-shadow segmentation" (o anterior)
+- "One constant, two verdicts: why a better cloud-shadow score can mean a worse-scoring cloud mask" (o anterior)
+- "How much cloud shadow can a mask afford? Error prices in Sentinel-2 cloud benchmarks"
 
 ---
 
@@ -52,14 +54,14 @@ Títulos alternativos:
 
 | Resultado | Números | Onde |
 |---|---|---|
-| Comparação controlada com entropia cruzada, 13 bandas | OCM − Swin por ROI: sombra +0,78 [0,42; 1,15], p < 0,0001; clear +0,25; cloud +0,32 | E07 |
+| Comparação controlada com entropia cruzada, 13 bandas | OCM − Swin por ROI: sombra +0,78 [0,42; 1,15], só com regiões; com seeds, [0,20; 1,40]; clear +0,25; cloud +0,32 | E07 |
 | A mesma comparação em R-G-NIR (complementar) | OCM − Swin em sombra +1,73 por ROI | E06 (recorte antigo, L1) |
-| Ablação da perda nas 4 redes | Focal Tversky − entropia cruzada em sombra: +0,93 (OCM) a +2,83 (Swin) por ROI; clear e cloud ~−0,5 | E11 |
+| Ablação da perda nas 4 redes | Focal Tversky − entropia cruzada em sombra: +0,93 (OCM) a +2,83 (Swin) por ROI; clear e cloud perto de −0,5, menos no Swin (−0,14 e −0,25) | E11 |
 | A troca precisão × revocação | Sombra: revocação +2 a +6,5; precisão −5 a −7; F1 igual (Swin, 79,13 → 79,00) ou menor (OCM, 79,58 → 78,12) | E11, `class-metrics-l1c13-ce-vs-ft.csv` |
 | O ranking muda com a perda | Com Focal Tversky, OCM − Swin em sombra = −1,12 [−1,60; −0,68], p 0,004; diferença mediana −0,10; OCM vence em 48% das ROIs. Só com 30 épocas: não se repete com 60 (E19) | E11 |
 | Cauda e falhas completas | O Swin com Focal Tversky tem a melhor cauda de sombra e 0,30% de falhas completas, contra 0,80% com entropia cruzada | E09, E11 |
 | Referência externa ao protocolo | OmniCloudMask 1.0 a 4.0 no mesmo teste | E06 |
-| **Perda × arquitetura, testada diretamente** | A Focal Tversky muda OCM − Swin em sombra em −1,90 ponto de BOA por ROI, IC com ROIs e seeds [−2,63; −1,19]; em F1 agregado, −1,33 [−2,27; −0,38]. Com 60 épocas, seed 0: +0,45 [−0,17; 1,03] de BOA por ROI | E12, E19 |
+| **Perda × arquitetura, testada diretamente** | A Focal Tversky muda OCM − Swin em sombra em −1,90 ponto de BOA por ROI, IC com ROIs e seeds [−2,64; −1,15]; em F1 agregado, −1,33 [−2,32; −0,39]. Com 60 épocas, seed 0: +0,45 [−0,17; 1,03] de BOA por ROI | E12, E19 |
 | **Inversão por seed** | Com uma seed por modelo, o vencedor OCM × Swin em sombra muda em 32% das escolhas (entropia cruzada) e 4% (Focal Tversky) | E12 |
 | **Concordância entre métricas** | Em sombra, τ entre BOA mediano e F1 = −0,21 nas 8 redes; o 1º em BOA (Swin, Focal Tversky) é o 3º em F1, e o 1º em F1 (OCM, entropia cruzada) é o 5º em BOA | E12 |
 | **Tabelas exatas** | Precisão, revocação, F1 e IoU dos 16 modelos | E12, `class-metrics-all-models-l1c-test.csv` |
@@ -67,10 +69,10 @@ Títulos alternativos:
 | **OCM − Swin no mesmo ponto de operação** | Com entropia cruzada, +0,78 vira 0,00 [−0,49; 0,48] a 80% de revocação | E13 |
 | **O BOA mediano premia excesso de sombra** | Um viés constante leva o OCM de 89,8 a 93,5 de BOA mediano, com a precisão indo de 82% a 65% e o F1 de 79,6 a 75,7 | E13 |
 | **Validação externa, KappaSet** (9.237 sub-tiles, 1.077 produtos) | O viés do CloudSEN12+ sobe o BOA mediano do OCM de 90,6 para 92,1 e derruba o F1 de 66,0 para 56,9; OCM − Swin com entropia cruzada = +0,29 [−0,14; 0,73]; a Focal Tversky perde ~2 pontos de F1 nas quatro redes e não separa melhor em nenhuma; τ entre BOA mediano e F1 = −0,36 | E14 |
-| **O preço embutido no BOA** | No patch mediano com sombra (12,3% dos pixels), 1 pixel perdido pesa como 7,2 falsos; 304 dos 975 patches não têm sombra e ficam fora do BOA de sombra, com 13% dos falsos positivos do OCM | E15 |
+| **O preço embutido no BOA** | No patch mediano com sombra (12,3% dos pixels), 1 pixel perdido pesa como 7,2 falsos (9,4 com os pixels somados); 304 dos 975 patches não têm sombra e ficam fora do BOA de sombra, com 13% dos falsos positivos do OCM | E15 |
 | **Nuvem como controle** | O viés escolhido rende −0,06 a +0,07 de BOA mediano em nuvem, contra +3,7 a +4,2 em sombra | E16 |
 | **Viés por raridade** | O melhor viés cai da classe rara para a comum nos três casos; em nuvem vai de +1,5 a +2,2 no grupo mais raro a −1,4 a −1,6 no mais comum; em sombra varia menos que o previsto. A queda tem intervalo acima de 0 em todas as redes, menos na regnety no KappaSet | E16, E18, `vies-previsto-e-melhor.png` |
-| **OmniCloudMask 1.0 a 4.0** | O viés rende +3,5 a +4,5 de BOA e tira 17 a 23 de precisão. Na mesma revocação, 3.0 − 2.0 (mesmas redes, mais dados): precisão +3,01 [1,86; 4,10], BOA mediano +0,17 [−0,37; 0,53]; 2.0 − 1.0 (outra rede, mesmos dados): +0,92 e −0,54, não sustentadas depois da correção (E18); 4.0 − 3.0: −0,05 e +0,27 | E16 |
+| **OmniCloudMask 1.0 a 4.0** | A constante rende +3,5 a +4,5 de BOA e tira 17 a 23 de precisão. As diferenças entre versões na mesma revocação valem as de E22, abaixo | E16 |
 | **KappaSet sem áreas repetidas** | Conclusões de E14 mantidas; OCM − Swin na mesma revocação passa a +0,48 [0,01; 0,93] de BOA por produto, com precisão inconclusiva | E16 |
 | **Intervalos e testes** | Os três resultados centrais se sustentam com reamostragem de regiões e seeds e correção de Holm. Ganho em sombra menos ganho em nuvem, no OCM: +3,72 [3,14; 4,35] de BOA mediano | E18 |
 | **Dobro de épocas**, seed 0 | OCM com entropia cruzada: a constante rende +3,50 de BOA mediano (30 épocas: +3,74) e tira 15,94 de precisão. OCM − Swin na mesma revocação: −0,30 [−0,70; 0,15] de BOA por ROI. Focal Tversky − entropia cruzada no OCM: precisão −0,93 [−1,88; 0,08], contra −3,03 [−3,99; −2,08] com 30 épocas; F1 empatado em 80,08 | E19 |
@@ -78,19 +80,24 @@ Títulos alternativos:
 | **Máscara final**, 29/12/2026 | A constante de sombra derruba o BOA mediano de nuvem + sombra: OCM −1,03 [−1,80; −0,37], OmniCloudMask 1.0 −2,72 [−3,63; −1,50]; KappaSet, −2,50 a −3,41. Sustentada nos 12 casos e nas quatro formas de contar | E22, `final-mask.csv` |
 | **Pixel limpo retirado** | CloudSEN12+: de 4,5–6,7% para 7,0–10,0%. KappaSet: de 9,2–14,2% para 12,3–18,1% | E22, `clear-pixel-cost.csv` |
 | **Ganho sem custo** | Constante de maior F1 na validação: +0,55 a +1,59 de BOA mediano em sombra, F1 igual ou maior | E22, `shadow-gain-split.csv` |
-| **Revocação exata, 70% a 90%** | 3.0 − 2.0 a 80%: precisão +3,32 [1,60; 5,28], BOA de todos os pixels +0,22 [0,10; 0,36], BOA mediano +0,04 [−0,66; 0,59]. Corrige os valores de E16 para 4.0 − 3.0 e 2.0 − 1.0 | E22, `exact-recall.csv` |
+| **Revocação exata, 70% a 90%** | 3.0 − 2.0 a 80%: precisão +3,32 [1,60; 5,28], BOA de todos os pixels +0,22 [0,10; 0,36], BOA mediano +0,04 [−0,66; 0,59]. 4.0 − 3.0: +0,82 [−0,20; 1,83] e −0,09; 2.0 − 1.0: +0,32 [−1,06; 1,62] e −0,16, em precisão e BOA mediano. Corrige os valores de E16 (na constante da validação, 3.0 − 2.0 era +3,01) | E22, `exact-recall.csv` |
 | **Curva de custo**, 30/12/2026 | A constante da nota de sombra ganha de não somar nada acima de 1,3 a 1,9 pixel limpo por pixel contaminado (KappaSet, 0,9 a 1,2) e é a melhor entre 2,1 e 3,5 (KappaSet, 1,2 a 1,7). As três previsões registradas falharam, no todo ou em parte | E23, `cost-curve-prices.csv` |
-| **Cenas reais**, 30/12/2026 | Três cenas escolhidas por regra escrita antes. Na mais comum (56% dos patches), sombra 91,7 → 94,0 e máscara 94,0 → 91,6 no OCM | E24, `fig5.pdf`, `figs3.pdf` |
-| **Sem as bordas do rótulo**, 30/12/2026 | Sem 20 m de cada lado, a contradição se sustenta nos 8 modelos: sombra +1,87 a +2,36 (era +3,45 a +4,50), máscara −0,91 a −2,65 (era −1,00 a −2,65). Também com 10 e 50 m. No teste inteiro, 56% a 63% do pixel limpo perdido está a mais de 50 m de qualquer borda | E25, `label-edges-scores.csv`, `figs4.pdf` |
+| **Cenas reais**, 30/12/2026 | Três cenas escolhidas por regra escrita antes. Na mais comum (56% dos patches), sombra 91,7 → 94,0 e máscara 94,0 → 91,6 no OCM | E24, `fig3.pdf`, `figs2.pdf` |
+| **Sem as bordas do rótulo**, 30/12/2026 | Sem 20 m de cada lado, a contradição se sustenta nos 8 modelos: sombra +1,87 a +2,36 (era +3,45 a +4,50), máscara −0,91 a −2,65 (era −1,00 a −2,65), nos patches que ainda têm nota sem as bordas. Também com 10 e 50 m. No teste inteiro, 56% a 63% do pixel limpo perdido está a mais de 50 m de qualquer borda | E25, `label-edges-scores.csv`, `figs3.pdf` |
+| **A troca ao longo da constante**, 30/12/2026 | Perda da máscara limitada a 0,5 na validação: sombra +1,66 a +2,74, máscara −0,31 a +0,02, nenhuma distinguível de 0. KappaSet: sombra +0,98 a +1,27, máscara −0,54 a −0,96, sustentadas | E26, `trade-off-changes.csv`, `fig2.pdf` |
+| **O preço de cada patch** | Mudança da máscara por céu limpo: −5,2 a −9,4 até 10%; +0,9 a +1,2 acima de 75%. Sobe de faixa em faixa nos 8 modelos; no KappaSet, não na primeira | E26, `trade-off-by-clear.csv` |
+| **Quatro formas de somar a máscara** | CloudSEN12+: mediana −1,0 a −2,7; média dos patches −1,9 a −3,5; média das regiões e todos os pixels −0,2 a −0,7, com o OCM tocando o 0 | E26, `trade-off-ways.csv` |
+| **Focal Tversky nas duas notas** | 30 épocas: sombra +1,71 a +2,71, máscara −0,56 a −1,23, as oito sustentadas. Com a mesma nota de sombra, perde 0,8 a 1,1 de máscara a mais que uma constante em três redes (exploratório) | E26, `trade-off-loss.csv`, `trade-off-same-shadow.csv` |
 | Protocolo auditado | Divisão por ROI sem vazamento; LR e checkpoint escolhidos na validação; defeito do recorte corrigido | E02, E03, E05 |
 
-### Falta, em ordem (tudo opcional)
+### Falta, em ordem
 
 | # | O quê | Que crítica responde | Custo |
 |---|---|---|---|
-| 1 | **Varredura de nuvem nas versões publicadas** | "O controle só cobre as redes de vocês" | Só inferência; opcional |
-| 2 | **Onde cai a sombra falsa:** água, solo escuro, relevo. Ganhou peso com E25, porque a maior parte do pixel limpo perdido está longe das bordas | "Que superfícies confundem?" | Inferência e um mapa de cobertura; opcional |
-| 3 | **Uma segunda perda, a Dice**, e **PixBox S2** | Críticas que perderam peso com o novo centro | Opcional; não recomendado agora |
+| 1 | **A constante contra a dilatação da máscara** (E27, regra e previsões registradas) | "Por que não só alargar a máscara, como todo mundo faz?" | Só inferência, em [`dilation_molab.py`](../../notebooks/05_l1c13_training/dilation_molab.py) |
+| 2 | **Onde cai a sombra falsa:** água, solo escuro, relevo. A maior parte do pixel limpo perdido está longe das bordas do rótulo (E25) | "Que superfícies confundem?" | Inferência e um mapa de cobertura; opcional |
+| 3 | **Um teste de uso:** poucas séries temporais sem constante, com a limitada e com a maior | "Que preço é realista?" | Imagens novas e inferência; opcional, e o que mais aumenta a chance depois de E27 `[SUGESTÃO DE IA]` |
+| 4 | **Varredura de nuvem nas versões publicadas**; uma segunda perda; PixBox S2 | Críticas que perderam peso | Opcional; não recomendado agora |
 
 O dobro de épocas e a sobreposição com os dados do OmniCloudMask 3.0 e 4.0 já rodaram, em
 [`double_epochs_molab.py`](../../notebooks/05_l1c13_training/double_epochs_molab.py) (E17 e E19).
@@ -125,7 +132,7 @@ e mostra o resultado de 60 como teste de sensibilidade, sem treinar mais seeds.
 | Previsão | Resultado |
 |---|---|
 | Em nuvem, o melhor viés fica perto de 0,2 e o ganho é menor que 1 ponto | Confirmada: viés de −0,3 a 0,1, ganho de −0,06 a +0,07 |
-| O melhor viés cai da classe mais rara para a mais comum, em sombra e em nuvem, e fica negativo onde a nuvem cobre quase tudo | Confirmada na direção. Em sombra a queda é bem menor que a prevista. Dois grupos saem da ordem: um no Swin, no CloudSEN12+, e um no OCM, no KappaSet, por 0,04 |
+| O melhor viés cai da classe mais rara para a mais comum, em sombra e em nuvem, e fica negativo onde a nuvem cobre quase tudo | Confirmada na direção. Em sombra a queda é bem menor que a prevista. Dois grupos saem da ordem: um no Swin, no CloudSEN12+, por 0,30, e um no OCM, no KappaSet, por 0,04 |
 | No KappaSet, a raridade prevê um viés maior que o medido | Confirmada, menos no grupo em que a sombra é mais comum, onde os dois quase coincidem |
 
 Complementos baratos, mantidos do plano de 10/12:
@@ -153,7 +160,13 @@ Tabela completa em [novidade-artigo-1.md](../literatura/novidade-artigo-1.md). E
   - o ótimo do erro balanceado é um viés constante: [Menon 2021](https://arxiv.org/abs/2007.07314);
   - **escolher pela acurácia balanceada é escolher por custo, com um preço que muda com a frequência da classe:** [Smits 2010](https://doi.org/10.1186/1471-2288-10-89), lido na íntegra, para o índice de
     Youden. A curva de custo é de [Drummond e Holte 2006](https://doi.org/10.1007/s10994-006-8199-5);
-  - um algoritmo pode achar mais sombra e ter a pior separação entre limpo e não limpo: [Tarrio 2020](https://doi.org/10.1016/j.srs.2020.100010), com o Tmask. É o precedente mais próximo do nosso centro;
+  - **as notas podem discordar entre modelos:** em [Luo 2025](https://doi.org/10.1016/j.srs.2025.100278) (só o resumo lido), o modelo com o maior F1 de céu limpo e de nuvem fica atrás do CloudS2Mask em sombra (0,691 contra 0,743). É o
+    precedente mais próximo. Em [Tarrio 2020](https://doi.org/10.1016/j.srs.2020.100010), o conjunto condicional acha mais sombra que a floresta aleatória (71,9% contra 62,4%) e fica atrás em limpo contra não limpo (90,3% contra 91,9%). Nenhum
+    dos dois isola uma mudança só;
+  - **a curva de custo tem um par na medicina,** a curva de decisão: [Vickers e Elkin 2006](https://doi.org/10.1177/0272989x06295361);
+  - **alargar a máscara é prática comum,** e máscaras divergem também pela margem usada: [Zekoll 2021](https://doi.org/10.3390/rs13010137), [Hughes e Hayes 2014](https://doi.org/10.3390/rs6064907);
+  - **quem usa a imagem recebe a máscara junta:** [Baetens 2019](https://doi.org/10.3390/rs11040433) valida nuvem e sombra como uma classe só, e o [Cloud Score+](https://doi.org/10.1109/cvprw59228.2023.00206) entrega uma nota contínua com
+    limiar do usuário;
   - avaliar pela média das classes já equivale a supor outra frequência delas: [Tian 2020](https://doi.org/10.48550/arXiv.2010.11820), lido em trechos;
   - corrigir a decisão pela raridade acha mais da classe rara e aumenta os falsos positivos: [Chan 2019](https://doi.org/10.48550/arXiv.1901.08394) e a
     [continuação](https://doi.org/10.48550/arXiv.1912.07420), lidos em trechos;
@@ -167,16 +180,18 @@ Tabela completa em [novidade-artigo-1.md](../literatura/novidade-artigo-1.md). E
     com um ranking de métodos por BOA mediano; [Fugihara 2026](https://openreview.net/forum?id=0X7yZncUk6). Nenhum trata do que o BOA paga, no que foi lido;
   - várias seeds no CloudSEN12+: [GEO-Bench-2](https://doi.org/10.48550/arXiv.2511.15658). O nosso protocolo segue o dele.
 - **O que não encontrei** (OpenAlex, SciSpace, Lacuna e web, 25, 29 e 30/12/2026; não prova ineditismo): quanto o BOA do CloudSEN12 paga por
-  prever sombra demais, e uma mesma mudança que suba a nota de sombra e derrube a da máscara final. A segunda parte teve busca própria em 30/12, quase toda por título e resumo.
+  prever sombra demais, e uma mesma mudança que suba a nota de sombra e derrube a da máscara final, medida ao longo do caminho. A segunda parte teve busca própria em 30/12, quase toda por título e resumo.
 - **Ler antes de submeter:** "Make more pixels usable", ISPRS Journal 2026 (https://doi.org/10.1016/j.isprsjprs.2026.04.039). O resumo fala de um índice com limiar ajustável pelo usuário, não de métrica. E, achados por um agente e ainda não lidos por nós,
   [Foody 2023](https://doi.org/10.1371/journal.pone.0291908) (raridade e rótulo imperfeito),
-  [Luo 2025](https://doi.org/10.1016/j.srs.2025.100278) (sombra no CloudSEN12+ em F1) e [Aybar 2023](https://doi.org/10.1109/IGARSS52108.2023.10282381) (rótulos do KappaSet).
+  Luo 2025 (o texto inteiro) e [Aybar 2023](https://doi.org/10.1109/IGARSS52108.2023.10282381) (rótulos do KappaSet).
 - **O BOA já era usado em nuvem:** o CMIX ([Skakun 2022](https://doi.org/10.1016/j.rse.2022.112990)) o usa porque os conjuntos tinham nuvem e céu limpo
   desbalanceados. Mas a primeira edição do CMIX só avalia nuvem e deixa a sombra de fora (a segunda a avalia, segundo um agente: conferir). O CloudSEN12 usa a mesma métrica também em sombra, que é bem mais rara.
+- **A preferência que existe está na anotação:** no CloudSEN12+ ([Aybar 2024](https://doi.org/10.1016/j.dib.2024.110852)), os anotadores otimizaram a F2, que pesa mais o que se deixa passar. As colunas do benchmark usam o BOA e não trazem essa escolha.
 - **Por que importa:** o CloudSEN12 ([Aybar 2022](https://doi.org/10.1038/s41597-022-01878-2)) justifica o BOA como equilíbrio entre os dois
   erros, uma revisão recente indica BOA ou mIoU para classes desbalanceadas ([Anzalone 2024](https://doi.org/10.3390/app14072887)), e o avanço
   publicado em sombra é dado em BOA: +2,8% no CloudS2Mask ([Wright 2024](https://doi.org/10.1016/j.rse.2024.114122)), menos que o que
   uma constante rende aqui. São rótulos e modelos diferentes, então a comparação dá a escala; não diz que aquele ganho é falso.
+- **Várias seeds em nuvem:** [Xia e Xia 2026](https://doi.org/10.1080/01431161.2026.2753684), em Landsat-8, não acham ganho sustentado de nenhum ajuste do decodificador dentro do conjunto (só o resumo lido).
 - **Comparações de nuvem com uma rodada por modelo:** MSCloudCAM ([arXiv 2510.10802](https://doi.org/10.48550/arXiv.2510.10802)) e
   Cloud-Adapter ([Zou 2025](https://doi.org/10.1109/TGRS.2025.3597410)). [López-Puigdollers 2021](https://doi.org/10.3390/rs13050992)
   treinou 10 cópias de cada modelo, mas não tratou sombra à parte.
@@ -193,83 +208,80 @@ Tabela completa em [novidade-artigo-1.md](../literatura/novidade-artigo-1.md). E
 
 ## 3. Roteiro
 
-### 1. Introdução (cerca de 900 palavras)
-Função: o leitor entende que uma nota maior em sombra pode vir com uma máscara pior avaliada.
+### 1. Introdução (cerca de 850 palavras)
+Função: o leitor entende que uma nota maior em sombra pode vir com uma máscara pior avaliada, e que isso tem um ponto de virada.
 
-- P1: quem usa Sentinel-2 aplica nuvem e sombra como uma máscara só. A sombra é a parte difícil: tem 9,6% dos pixels do teste, contra 37,6% de nuvem `[AUTOR: E21]`, e os algoritmos avaliados
+- P1: quem usa Sentinel-2 aplica nuvem e sombra como uma máscara só `[FONTE: Baetens 2019]`. A sombra é a parte difícil: tem 9,6% dos pixels do teste, contra 37,6% de nuvem `[AUTOR: E21]`, e os algoritmos avaliados
   no CloudSEN12 deixam muita dela de fora `[FONTE: Aybar 2022]`.
-- P2: por isso o avanço em sombra é medido à parte, em BOA mediano, a métrica do benchmark `[FONTE: Aybar 2022; Wright 2024]`. O CloudSEN12 e o CloudS2Mask publicam também a coluna válido/inválido, mas as duas são
-  lidas lado a lado sem dizer que podem discordar `[FONTE: Aybar 2022]`. Um sinal já existia: em Tarrio 2020, o algoritmo que mais acha sombra é o pior em separar limpo de não limpo `[FONTE: Tarrio 2020]`.
-- P3: mas dar o mesmo peso a uma classe rara e ao resto equivale a pôr um preço nos erros, que muda com a frequência da classe `[FONTE: Smits 2010; Tian 2020]`, e o ótimo passa a ser prever a rara a mais `[FONTE: Menon 2021; Reinke 2024]`. Em
-  segmentação, isso acha mais da classe rara e aumenta os falsos positivos `[FONTE: Chan 2019]`, e o limiar ótimo já foi ligado à raridade `[FONTE: Bice 2021]`.
-- P4: portanto, perguntamos o que essa preferência faz com a máscara que o usuário aplica. Não encontramos quem medisse isso no CloudSEN12. Contribuição, os três resultados e o recurso aberto
-  (contagens por patch e por constante).
+- P2: por isso o avanço em sombra é medido à parte, em BOA mediano, a métrica do benchmark `[FONTE: Aybar 2022; Wright 2024]`. O CloudSEN12 e o CloudS2Mask publicam também a coluna válido/inválido. As duas podem discordar: em Luo 2025, o
+  modelo com o maior F1 de céu limpo fica atrás em sombra `[FONTE: Luo 2025, resumo]`. Mas ali os modelos são diferentes, então não se sabe por quê.
+- P3: dar o mesmo peso a uma classe rara e ao resto equivale a pôr um preço nos erros, que muda com a frequência da classe `[FONTE: Smits 2010; Tian 2020]`, e o ótimo passa a ser prever a rara a mais `[FONTE: Menon 2021; Reinke 2024]`.
+  Métodos feitos para achar mais da classe rara seguem esse caminho `[FONTE: Salehi 2017; Chan 2019]`.
+- P4: portanto, isolamos uma mudança só, uma constante no escore de sombra, e medimos as duas notas ao longo dela. Não encontramos quem fizesse isso. Contribuição: a troca e a receita, a explicação pelo preço de cada patch, o preço a partir do
+  qual compensa, e as contagens por patch abertas.
 
-### 2. Dados e protocolo (cerca de 1.100 palavras)
-Função: mostrar que a comparação é justa e reprodutível.
+### 2. Dados e protocolo (cerca de 900 palavras)
+Função: mostrar que a comparação é justa e reprodutível. **Tabela 1:** os dois conjuntos, com patches, regiões, fração de nuvem, sombra e céu limpo, e as versões do OmniCloudMask.
 
-- P1: CloudSEN12+ p509 de alta qualidade (8.490 / 535 / 975 patches; 195 ROIs no teste). Divisão por ROI auditada, sem vazamento. Recorte de 509 corrigido `[AUTOR: E02, E05]`.
-- P2: KappaSet como conjunto externo: 9.237 blocos, 1.077 produtos, sem os 2 produtos repetidos `[AUTOR: E14]`.
-- P3: modelos publicados: OmniCloudMask 1.0 a 4.0. Uma tabela diz o que mudou em cada versão. Elas são comparadas entre si e nunca com os nossos modelos `[AUTOR: E06, E16, D20]`.
-- P4: redes treinadas aqui: regnety_004 e convnextv2_nano em U-Net, o ensemble das duas (OCM) e Swin-T + UPerNet; 13 bandas L1C, primeira camada adaptada pelo timm `[AUTOR: E07, D18]`.
-- P5: protocolo único: fine_tune 15 + 15 épocas, lote efetivo 128, aumentos do OCM, entropia cruzada, LR buscado por rede na validação, 5 seeds `[AUTOR: E03, E04]`.
-- Material complementar: a Focal Tversky, com a convenção por extenso: peso 0,7 no falso negativo, 0,3 no falso positivo e expoente 0,75 `[FONTE: Abraham 2019; Salehi 2017]`.
+- P1: CloudSEN12+ p509 de alta qualidade (8.490 / 535 / 975 patches; 195 ROIs no teste). Divisão por ROI auditada, sem vazamento. Recorte de 509 corrigido `[AUTOR: E02, E05]`. É onde o efeito foi achado, então vale como exploratório.
+- P2: KappaSet como conjunto externo: 9.237 blocos, 1.077 produtos, sem os 2 produtos repetidos `[AUTOR: E14]`. Serve de confirmação só para a queda da máscara, prevista antes de rodar `[AUTOR: E22]`.
+- P3: modelos publicados: OmniCloudMask 1.0 a 4.0, comparados entre si e nunca com os nossos `[AUTOR: E06, E16, D20]`.
+- P4: redes treinadas aqui: regnety_004 e convnextv2_nano em U-Net, o ensemble das duas (OCM) e Swin-T + UPerNet; 13 bandas L1C; 30 épocas, LR buscado por rede na validação, 5 seeds; entropia cruzada e, como segundo treino, Focal Tversky
+  com peso 0,7 no falso negativo, 0,3 no falso positivo e expoente 0,75 `[AUTOR: E03, E04, E07, E11]` `[FONTE: Abraham 2019; Salehi 2017]`. O resto do protocolo vai para o material complementar.
 
 ### 3. Avaliação (cerca de 1.000 palavras)
 Função: definir cada medida e teste antes dos resultados.
 
-- P1: BOA por patch e a mediana, nas três colunas do CloudSEN12: nuvem, sombra e válido/inválido. Patches sem a classe ficam de fora, como no código do CloudSEN12 `[FONTE: github.com/cloudsen12/figures]`;
-  outras três formas no material complementar `[AUTOR: E20]`.
-- P2: a conta: um pixel perdido vale (1 − π)/π falsos, com π a fração da classe; daí o preço que o BOA embute `[FONTE: Smits 2010]` e a constante esperada, ln((1 − π)/π) `[FONTE: Menon 2021]` `[AUTOR: E15]`. O custo da
-  máscara: pixel limpo retirado mais k vezes a contaminação deixada, com k declarado `[FONTE: Drummond e Holte 2006]` `[AUTOR: E23]`. Na mesma revocação, o BOA só muda
-  por metade da queda de falsos positivos `[AUTOR: E22]`.
-- P3: a constante: escolhida na validação pelo BOA mediano de sombra, lida no teste. O que se mede com ela: as duas colunas, precisão, F1, pixel limpo retirado, contaminação deixada e área prevista sobre a
-  anotada `[AUTOR: E13, E22]`.
-- P4: comparação na mesma revocação, igualada de forma exata no teste, de 70% a 90% `[AUTOR: E22]`.
-- P5: incerteza: bootstrap de ROIs e seeds; teste por troca dentro da ROI, com Holm em cada tabela. Há diferença quando o intervalo exclui 0 e o p corrigido fica abaixo de 0,05. O menor p possível
-  é limitado pelos 10.000 sorteios, e a escolha da constante não entra no intervalo `[AUTOR: E12, E18]`.
+- P1: BOA por patch e a mediana, nas colunas do CloudSEN12: nuvem, sombra e válido/inválido. Patches sem a classe ficam de fora, como no código do CloudSEN12 `[FONTE: github.com/cloudsen12/figures]`; outras três formas no material
+  complementar `[AUTOR: E20]`.
+- P2: a constante e as duas regras para escolhê-la, sempre na validação: (a) maior nota de sombra; (b) maior nota de sombra com a máscara perdendo no máximo 0,5 ponto. O que se mede com elas: as duas colunas, precisão, F1, pixel limpo
+  retirado, contaminação deixada e área prevista sobre a anotada `[AUTOR: E13, E22, E26]`.
+- P3: o preço de um patch. A mudança do BOA da máscara num patch é 50 × (contaminado recuperado ÷ contaminado − limpo perdido ÷ limpo). Portanto ela cai quando o limpo perdido por contaminado recuperado passa da razão entre limpo e contaminado do
+  patch. A mesma conta com os pixels somados dá o preço da coluna inteira `[FONTE: Smits 2010]` `[AUTOR: E26]`.
+- P4: o custo da máscara: pixel limpo retirado mais k vezes a contaminação deixada, com k declarado `[FONTE: Drummond e Holte 2006; Vickers e Elkin 2006]` `[AUTOR: E23]`.
+- P5: incerteza: bootstrap de ROIs e seeds; teste por troca dentro da ROI, com Holm em cada tabela. Há diferença quando o intervalo exclui 0 e o p corrigido fica abaixo de 0,05. Para a constante limitada, um segundo intervalo refaz também a
+  escolha na validação `[AUTOR: E12, E18, E26]`.
 
 ### 4. Resultados (cerca de 2.200 palavras)
-Função: mostrar a contradição, o preço dela e a causa.
+Função: mostrar a troca, explicar de onde vem e dizer quando compensa. **Tabela 2:** 12 linhas (8 modelos e as 4 redes no KappaSet), com as duas notas, precisão e F1 de sombra, pixel limpo retirado e contaminação deixada, sem constante e com as duas.
 
-- P1: a mesma constante sobe uma coluna e derruba a outra. OCM: sombra de 89,8 para 93,5, máscara de 91,5 para 90,5. Nos oito modelos, sombra +3,5 a +4,5 e máscara −1,0 a −2,7
-  `[AUTOR: E18, E22]`. Figura 1a e b: [`fig1.pdf`](figuras/fig1.pdf). Patch a patch, as notas se separam em 56% deles, sobem juntas em 32% e caem juntas em 12,5%; elas discordam mais onde há pouco céu limpo
-  `[AUTOR: E24]`. Figura 5, com cenas reais: [`fig5.pdf`](figuras/fig5.pdf); as mesmas com o OmniCloudMask 4.0, no material complementar ([`figs3.pdf`](figuras/figs3.pdf)). A contradição não vem
-  só das bordas do rótulo: sem 20 m de cada lado ela continua nos oito modelos, o ganho em sombra cai à metade e a queda da máscara não muda `[AUTOR: E25]` ([`figs4.pdf`](figuras/figs4.pdf), complementar).
-- P2: e não é particularidade do conjunto: no KappaSet, sombra +0,9 a +1,7 e máscara −2,5 a −3,4, previsto antes de rodar. A queda da máscara vale nas quatro formas de contar; o ganho em sombra, não
-  `[AUTOR: E20, E22]`.
-- P3: porque a nota de sombra cobra pouco pelo pixel limpo. A máscara passa a retirar de 4,5% a 6,7% para 7,0% a 10,0% do que é limpo, e deixa passar 1,6 a 2,3 pontos a menos de contaminação. O F1 da máscara
-  quase não muda `[AUTOR: E22]`. Figura 1c.
-- P4: mas parte do ganho é legítima. Os modelos preveem 0,89 a 0,95 da área de sombra; a constante de maior F1 corrige isso, rende 0,6 a 1,6 e não custa F1. O resto leva a área a 1,34 a 1,53
-  `[AUTOR: E22]`.
-- P5: a causa está na conta: somando os pixels, a constante prevista (2,24) bate com a medida (2,0 a 2,4), e em nuvem as duas ficam perto de 0,5 `[AUTOR: E22]`. Por patch, a melhor constante cai da
-  classe rara para a comum, em sombra e em nuvem. A raridade não é tudo: com a mesma fração, sombra ainda pede constante maior `[AUTOR: E16, E18, E22]`. Figura 2: [`fig2.pdf`](figuras/fig2.pdf).
-- P6: portanto as duas colunas discordam porque cobram preços diferentes. A de válido/inválido embute 1,1 pixel limpo por pixel contaminado; a constante da nota de sombra só compensa acima de 1,3 a 1,9 e é a melhor
-  entre 2,1 e 3,5. Mais da metade dos pixels que viram sombra (51% a 55%) já tinha saído como nuvem: mudam a nota de sombra, e na máscara não mudam nada `[AUTOR: E23]`. Figura 4: [`fig4.pdf`](figuras/fig4.pdf).
-- P7: pela mesma conta, a métrica comprime ganho de precisão. O OmniCloudMask 3.0 tem 3,3 pontos a mais que o 2.0 na mesma revocação, e isso vale 0,22 de BOA. Como publicado, o BOA mediano separa os
-  dois (+0,88), porque ali a 3.0 também tem mais revocação `[AUTOR: E16, E22]`. Figura 3: [`fig3.pdf`](figuras/fig3.pdf).
-- P8: portanto a ordem dos modelos em sombra é frágil: os oito cabem em 1,4 ponto, e uma constante de 0,1 a 0,4 em um só o põe na frente. A vantagem do OCM sobre o Swin some na mesma revocação
-  `[AUTOR: E13, E22]`.
-- Material complementar: precisão, F1 e nuvem ao longo da constante ([`figs1.pdf`](figuras/figs1.pdf)); redes e perdas na mesma revocação ([`figs2.pdf`](figuras/figs2.pdf)), com a Focal Tversky em 30 e 60 épocas e o aviso
-  de que o BOA maior dela só aparece na mediana; dobro de épocas (E19), inclusive OCM − Swin = −0,40 [−0,79; −0,04] de BOA mediano; formas de contar (E20); custo das redes (E21); inversão por seed, τ entre
-  métricas, cauda e R-G-NIR (E06, E09, E12, E14). Legendas em [`legendas.md`](figuras/legendas.md).
+- P1: a mesma constante pode subir uma coluna e derrubar a outra. Com a de maior nota de sombra, no OCM a sombra vai de 89,8 para 93,5 e a máscara de 91,5 para 90,5. Nos oito modelos, sombra +3,5 a +4,5 e máscara −1,0 a −2,7; no KappaSet, +0,9 a +1,7
+  e −2,5 a −3,4 `[AUTOR: E18, E22]`. Figura 1: [`fig1.pdf`](figuras/fig1.pdf). Precisão e F1 ao longo da constante no complementar ([`figs1.pdf`](figuras/figs1.pdf)).
+- P2: mas a troca não é igual no caminho todo. Com a perda limitada a 0,5 na validação, a sombra ganha 1,7 a 2,7 no teste, de 39% a 65% do ganho máximo, e a máscara muda de −0,31 a +0,02, sem diferença distinguível. O resto do ganho custa quase
+  toda a queda. No KappaSet o limite não se transfere: a máscara ainda cai 0,5 a 1,0 `[AUTOR: E26]`. Figura 2a e b: [`fig2.pdf`](figuras/fig2.pdf).
+- P3: e isso não é artifício da constante. A Focal Tversky, treinada para achar mais da classe rara, sobe a sombra em 1,7 a 2,7 e baixa a máscara em 0,6 a 1,2 nas quatro redes, com 30 épocas. Para a mesma nota de sombra, ela perde 0,8 a 1,1 de máscara a mais
+  que uma constante em três redes; no Swin a diferença não se distingue de 0. Essa segunda leitura é exploratória. Com 60 épocas e uma seed, os sinais se repetem com intervalos mais largos `[AUTOR: E11, E19, E26]`. Figura 2a.
+- P4: a máscara perde onde há pouco céu limpo, porque ali um pixel limpo vale mais. A constante gasta 1,3 a 1,9 pixel limpo por contaminado; 62% a 72% dos patches têm razão menor que essa. A mudança mediana vai de −5 a −9 pontos nos patches com até 10% de céu limpo a
+  cerca de +1 acima de 75%, e sobe de faixa em faixa nos oito modelos. Com os pixels somados a queda é de só 0,2 a 0,7, e no OCM ela não se distingue de 0. Tudo isso é no CloudSEN12+; no KappaSet a faixa de até 10% cai menos que a seguinte, fora da ordem `[AUTOR: E26]`. Figura 2c.
+- P5: em cenas reais, as notas se separam em 56% dos 608 patches que têm as duas (média dos oito modelos), sobem juntas em 32% e caem juntas em 12,5% `[AUTOR: E24]`. Figura 3: [`fig3.pdf`](figuras/fig3.pdf); as mesmas cenas com o OmniCloudMask 4.0 no
+  complementar ([`figs2.pdf`](figuras/figs2.pdf)). A discordância não vem só das bordas do rótulo: sem 20 m de cada lado ela continua nos oito modelos `[AUTOR: E25]` ([`figs3.pdf`](figuras/figs3.pdf), complementar).
+- P6: se compensa, depende do preço. No CloudSEN12+, a constante de maior nota de sombra ganha de não somar nada a partir de 1,3 a 1,9 pixel limpo por contaminado e é a melhor entre 2,1 e 3,5; no KappaSet, a partir de 0,9 a 1,2 e entre 1,2 e 1,7. A máscara
+  passa a retirar de 4,5% a 6,7% para 7,0% a 10,0% do que é limpo, e deixa passar 1,6 a 2,3 pontos a menos de contaminação `[AUTOR: E22, E23]`. Figura 4: [`fig4.pdf`](figuras/fig4.pdf). O preço tracejado é o dos pixels somados.
+- P7: e por que a nota de sombra empurra para tão longe? Porque ela cobra pouco pela sombra falsa, tanto menos quanto mais rara a sombra. A melhor constante cai da classe rara para a comum, em sombra e em nuvem; a exceção é a regnety no KappaSet, cujo intervalo inclui 0. A
+  raridade dá a direção, não o tamanho `[AUTOR: E16, E18, E22]`. Figura 5: [`fig5.pdf`](figuras/fig5.pdf). Mais da metade dos pixels que viram sombra (51% a 55%, no CloudSEN12+) já tinha saído como nuvem, e na máscara não muda nada `[AUTOR: E23]`.
+- P8: a constante contra a dilatação da máscara, no mesmo céu limpo perdido e no mesmo preço `[FALTA: E27, regra e previsões registradas]`. A frase final e a recomendação dependem deste resultado.
+- Material complementar: modelos na mesma revocação, com a vantagem do OCM sobre o Swin sumindo ([`figs4.pdf`](figuras/figs4.pdf)); quanto um ganho de precisão vale em cada forma de somar o BOA ([`figs5.pdf`](figuras/figs5.pdf)): 3,3 pontos de precisão valem 0,22 no BOA de
+  todos os pixels e +0,04 [−0,66; 0,59] no mediano; parte legítima do ganho (E22); limites de 0,25 e 1,0 (E26); dobro de épocas (E19); formas de contar (E20); custo das redes (E21); inversão por seed, cauda e R-G-NIR (E06, E09, E12, E14).
+  Legendas em [`legendas.md`](figuras/legendas.md).
 
 ### 5. Discussão (cerca de 1.100 palavras)
-- P1: o que relatar, em um quadro `[SUGESTÃO DE IA]`: as três colunas; precisão e revocação de sombra; área prevista sobre a anotada; como o ponto de operação foi escolhido; a forma de contar patches sem a
-  classe; seeds.
-- P2: quando a constante é a escolha certa: se um pixel contaminado vale 2 a 3 pixels limpos, o que combina com quem prefere perder observação limpa a deixar contaminação
-  `[FONTE: Tarrio 2020]`. Com k = 2, não somar nada custa 4% a 8% mais que o possível; a constante, no máximo 2,5% `[AUTOR: E23]`. O preço precisa ser declarado, não herdado da raridade.
-- P3: para quem usa: escolher k, achar a constante de menor custo na validação e conferir a coluna da máscara. A regra ln k só serve até k ≈ 2, porque os modelos não são calibrados `[AUTOR: E23]`. O valor não se transfere: no KappaSet, a constante de maior F1 é negativa no OCM `[AUTOR: E14]`.
+- P1: a receita para quem usa: somar uma constante escolhida na validação com um limite para a perda da máscara. No CloudSEN12+ ela não custou nada que se distinga de 0. O limite precisa ser conferido nos dados de quem usa, porque não se transferiu
+  para o KappaSet `[AUTOR: E26]`. Quem sabe o seu preço escolhe a de menor custo; a regra ln k só serve até k ≈ 2 `[AUTOR: E23]`.
+- P2: o que relatar, em um quadro `[SUGESTÃO DE IA]`: as três colunas; precisão e revocação de sombra; área prevista sobre a anotada; como o ponto de operação foi escolhido; a forma de contar patches sem a classe; seeds.
+- P3: quando ir além do limite: no CloudSEN12+, com k = 2 a constante de maior nota de sombra custa no máximo 2,6% mais que o possível, e não somar nada, 4% a 8%. No KappaSet, 0,6% a 3,7% com k = 2 e 5,7% a 11,9% com k = 3 `[AUTOR: E23]`. Preferir perder observação limpa a deixar
+  contaminação é comum `[FONTE: Tarrio 2020]`, e os anotadores do CloudSEN12+ também pesaram mais a omissão, com a F2 `[FONTE: Aybar 2024]`. As colunas do benchmark não trazem essa escolha.
 - P4: limites que pesam:
   - um conjunto de treino e um externo, com rótulos de protocolos diferentes; o KappaSet tem 7% de sombra e cerca de 62% de pixels contaminados;
+  - os preços são os desta amostra. Os patches do CloudSEN12+ foram escolhidos por cobertura de nuvem, então 1,1 não é a prevalência de uso;
+  - a queda depende de dar o mesmo peso a cada patch. É assim que o benchmark lê a coluna, mas quem soma pixels vê uma queda pequena;
   - a máscara é julgada pela mesma métrica que o artigo discute, por isso relatamos também pixel limpo e contaminação;
-  - cada versão publicada é um modelo só, muda mais de uma coisa por vez, e o artigo não diz por que uma é mais precisa;
-  - a borda do rótulo é ambígua: metade dos pontos que a nota de sombra ganha está a até 20 m dela. A queda da máscara, não `[AUTOR: E25]`. O teste não cobre uma nuvem fina ou uma sombra inteira mal rotulada, nem foi feito no KappaSet.
-- Os demais limites vão para o material complementar: 5 seeds com divisão e busca de LR fixas (Bouthillier 2021), orçamento de épocas da Focal Tversky, sobreposição com dados sem índice público (E17), nuvem fina e
-  espessa somadas, revocação exata lida com os rótulos do teste.
+  - um preço por pixel ignora a revisita: um pixel limpo perdido custa pouco na seca e muito em região sempre nublada. Não medimos o efeito numa série temporal;
+  - a borda do rótulo é ambígua: metade dos pontos que a nota de sombra ganha está a até 20 m dela, em parte porque sem as bordas a nota já começa mais alta `[AUTOR: E25]`;
+  - a comparação com a Focal Tversky usa um ajuste dela e 30 épocas.
+- Os demais limites vão para o material complementar: 5 seeds com divisão e busca de LR fixas (Bouthillier 2021), sobreposição com dados sem índice público (E17), nuvem fina e espessa somadas, revocação exata lida com os rótulos do teste.
 
 ### 6. Conclusão (cerca de 300 palavras)
-- P1: a contribuição em uma frase, os três números que a sustentam e o quadro do que relatar.
+- P1: a contribuição em uma frase, a receita, os números que a sustentam e o quadro do que relatar.
 
 ---
 
@@ -277,26 +289,32 @@ Função: mostrar a contradição, o preço dela e a causa.
 
 **"Isso já se sabe: limiar troca precisão por revocação, e acurácia balanceada engana com classe rara."**
 
-Resposta: o princípio, sim, e o artigo cita quem mostrou (Menon 2021, Tian 2020, Chan 2019, Bice 2021, Reinke 2024, Choi 2026). O que não encontramos é a consequência: a mesma mudança recebe notas opostas em duas
-colunas do benchmark que a área usa, em modelos publicados e em outro conjunto. O tamanho também é novo: 3,5 a 4,5 pontos, mais que o espaço de 1,4 entre os oito modelos.
+Resposta: o princípio, sim, e o artigo cita quem mostrou (Menon 2021, Tian 2020, Chan 2019, Bice 2021, Reinke 2024, Choi 2026). O que não encontramos é a medida: quanto a nota de sombra sobe antes de a da máscara cair, em que patches ela cai e
+a que preço compensa, em modelos publicados e em outro conjunto.
 
-**"Vocês usam a mesma métrica que criticam."** De propósito. O argumento é que duas colunas da mesma tabela se contradizem, sem dizer que uma está certa. Precisão, F1, pixel limpo e contaminação são relatados ao lado.
+**"Ninguém escolheria a constante do extremo."** O extremo é o ponto que a coluna de sombra premia, por isso ele é mostrado. Mas o centro é o caminho até ele, e uma perda usada na área já anda nesse caminho.
 
-**"O F1 da máscara quase não muda, então não há problema."** Certo, a máscara não fica pior em tudo. Ela troca 1,3 a 1,9 pixel limpo por pixel contaminado. O problema é uma nota de sombra 4 pontos maior ser lida como avanço.
+**"A queda é um efeito da mediana dos patches."** É, em boa parte, e o artigo mostra as quatro formas de somar. A mediana é a leitura do próprio benchmark. Com os pixels somados a queda é de 0,2 a 0,7, e no OCM não se distingue de 0.
 
-**"Para mim, perder sombra é muito pior."** Então a constante compensa, e o artigo diz a partir de quando: 1,3 a 1,9 pixel limpo por pixel contaminado. Acima de 3,5, uma constante ainda maior é melhor (E23). O que ele pede é que esse preço seja declarado.
+**"Por que não só dilatar a máscara?"** É a pergunta de E27 `[FALTA]`. A regra já diz: se a dilatação ganhar, o artigo a recomenda para a máscara e deixa a constante para quem precisa da classe sombra.
 
-**"Smits já mostrou isso em 2010."** Mostrou o princípio, para testes médicos, e o artigo parte dele. Aqui ele explica por que duas colunas de um benchmark em uso se contradizem, com os dois preços medidos em oito modelos.
+**"Vocês usam a mesma métrica que criticam."** De propósito. O argumento é que duas colunas da mesma tabela discordam, sem dizer que uma está certa. Precisão, F1, pixel limpo e contaminação são relatados ao lado.
 
-**"A troca está toda na borda, onde o rótulo é duvidoso."** Não está. Sem 20 m de cada lado das bordas, a contradição se sustenta nos oito modelos, e a queda da máscara é a mesma (E25). O que mora em boa parte ali é o ganho em sombra: ele cai à metade.
+**"O F1 da máscara quase não muda, então não há problema."** A máscara não fica pior em tudo. O problema é uma nota de sombra 4 pontos maior ser lida como avanço quando cerca de metade dela sai quase de graça e a outra metade é uma escolha de preço.
 
-**"Só vale para os seus modelos."** O OmniCloudMask 1.0 a 4.0 cobre modelos de terceiros, e o KappaSet, outro conjunto (E16, E22).
+**"Para mim, perder sombra é muito pior."** Então a constante maior compensa, e o artigo diz a partir de quando em cada conjunto. O que ele pede é que esse preço seja declarado.
 
-**"O efeito vem da sua forma de contar patches."** A forma é a do código do CloudSEN12. A queda da máscara aparece nas quatro formas, nos dois conjuntos. O ganho em sombra no KappaSet depende da forma, e o artigo diz (E20, E22).
+**"Smits já mostrou isso em 2010."** Mostrou o princípio, para testes médicos, e o artigo parte dele. Aqui ele vira o preço de cada patch e explica onde a máscara perde.
 
-**"Então o BOA está errado?"** Não. Ele responde a uma pergunta em que perder sombra custa cerca de 7 vezes mais. O problema é não dizer isso.
+**"A troca está toda na borda, onde o rótulo é duvidoso."** Não está. Sem 20 m de cada lado das bordas, a discordância se sustenta nos oito modelos, e a queda da máscara não se distingue da original (E25).
 
-**"Estão subtreinados."** Com 60 épocas, o ganho com a constante no OCM vai de +3,74 para +3,50 (E19). O efeito na máscara não foi refeito com 60 épocas.
+**"Só vale para os seus modelos."** O OmniCloudMask 1.0 a 4.0 cobre modelos de terceiros, e o KappaSet, outro conjunto (E16, E22, E26).
+
+**"O efeito vem da sua forma de contar patches."** A forma é a do código do CloudSEN12. A queda da máscara aparece nas quatro formas, nos dois conjuntos. O ganho em sombra no KappaSet depende da forma: em duas ele vira perda, sustentada em 3 das 4 redes (E20, E22).
+
+**"Então o BOA está errado?"** Não. Ele responde a uma pergunta em que perder sombra custa cerca de 7 vezes mais no patch mediano, e 9,4 com os pixels somados. O problema é não dizer isso.
+
+**"Estão subtreinados."** Com 60 épocas, o ganho com a constante no OCM vai de +3,74 para +3,50 (E19). O efeito da constante na máscara não foi refeito com 60 épocas.
 
 **"O OCM de vocês não é o OmniCloudMask atual."** Certo. O artigo chama o nosso de "OCM (redes da 1.0), treinado aqui" e não o compara com as versões publicadas.
 
@@ -304,11 +322,11 @@ colunas do benchmark que a área usa, em modelos publicados e em outro conjunto.
 
 ## 5. Verificações de IA
 
-- **Contribuição principal:** comparação de modelos com foco em avaliação. Com isso, agora sabemos que uma mesma mudança, sem treino, recebe notas opostas em duas colunas do benchmark, porque cada uma embute um preço, e a partir de que preço ela compensa.
+- **Contribuição principal:** comparação de modelos com foco em avaliação. Com isso, agora sabemos quanto a nota de sombra sobe antes de a da máscara cair, em que patches ela cai e a partir de que preço compensa.
 - **O que continua válido com novos modelos:** o protocolo de relato, a análise de ponto de operação e as contagens por patch abertas, que servem para reavaliar qualquer modelo novo.
 - **Riscos de evidência:**
   - separação de dados: OK (por ROI, auditada);
-  - uso do teste: OK (constante escolhida só na validação); a revocação exata usa os rótulos do teste, só para comparar modelos, e isso precisa ser dito;
+  - uso do teste: OK (constantes escolhidas só na validação); a revocação exata e o par da Focal Tversky com a constante usam os rótulos do teste, só para comparar, e isso precisa ser dito. O limite de 0,5 foi fixado depois de ver mudanças sem intervalo nos dois conjuntos (E26), então não é um teste cego;
   - comparação justa: OK (mesmo protocolo, LR buscado por rede e por perda);
   - métrica: OK (BOA, F1, IoU, cauda, concordância em E12);
   - variação: OK (5 seeds, nos intervalos de E12, E13, E14 e E18; Holm e equivalência em E18); 5 seeds ainda subestimam a variação;
@@ -331,17 +349,17 @@ colunas do benchmark que a área usa, em modelos publicados e em outro conjunto.
 
 | Alternativa | Por que não agora |
 |---|---|
-| Remote Sensing (MDPI) | Publicou o precedente mais próximo (López-Puigdollers 2021), então é o plano B. Taxa de CHF 2.700, e não encontrei acordo da CAPES que a cubra |
+| Remote Sensing (MDPI) | Publicou um trabalho próximo de comparação (López-Puigdollers 2021), então é o plano B. Taxa de CHF 2.700, e não encontrei acordo da CAPES que a cubra |
 | IEEE GRSL | Máximo de 5 páginas; serve só se o artigo for reduzido à perda e às métricas |
 | IEEE TGRS | Coberto pelo acordo, mas espera contribuição de método, e aqui a contribuição é de avaliação `[SUGESTÃO DE IA]` |
 
 | Critério | Situação | O que fazer |
 |---|---|---|
 | Encaixe | Pendente | O JSTARS publica trabalho aplicado de sensoriamento remoto; conferir com o orientador |
-| Contribuição | Pendente | Buscas em 25, 28, 29 e 30/12/2026, sem trabalho igual; Tarrio 2020 é o mais próximo. Falta ler o artigo do ISPRS Journal e ouvir o orientador |
-| Evidência | OK | Números feitos, com intervalos, testes, conjunto externo, formas de contar e curva de custo (E16, E18, E19, E20, E22, E23), figura com cenas reais (E24) e teste das bordas do rótulo (E25) |
+| Contribuição | Pendente | Buscas em 25, 28, 29 e 30/12/2026, sem trabalho igual; Luo 2025 é o mais próximo. Faltam ler Luo 2025 e o artigo do ISPRS Journal e ouvir o orientador |
+| Evidência | Pendente | Falta a dilatação (E27). O resto está feito, com intervalos, testes, conjunto externo, formas de contar, curva de custo, cenas reais, bordas do rótulo e a troca ao longo da constante (E16 a E26) |
 | Viabilidade | OK | Nada obrigatório exige treino novo |
-| Ética e direitos | OK para publicar | CloudSEN12+ CC BY; KappaSet CC BY 4.0. Pesos do OmniCloudMask conferidos em 28/12/2026: 2.0 a 4.0 MIT, 1.0 CC BY-NC 4.0. O artigo publica contagens, números e, nas figuras 5 e S3, três imagens com os mapas; as imagens pedem o crédito ao CloudSEN12+ e ao Copernicus. Nenhuma licença impede. **Se os nossos pesos forem abertos, tratar como não comerciais:** o convnextv2_nano pré-treinado que usamos é CC BY-NC 4.0, o mesmo motivo que os autores dão para a 1.0. PixBox: conferir só se entrar |
+| Ética e direitos | OK para publicar | CloudSEN12+ CC BY; KappaSet CC BY 4.0. Pesos do OmniCloudMask conferidos em 28/12/2026: 2.0 a 4.0 MIT, 1.0 CC BY-NC 4.0. O artigo publica contagens, números e, nas figuras 3 e S2, três imagens com os mapas; as imagens pedem o crédito ao CloudSEN12+ e ao Copernicus. Nenhuma licença impede. **Se os nossos pesos forem abertos, tratar como não comerciais:** o convnextv2_nano pré-treinado que usamos é CC BY-NC 4.0, o mesmo motivo que os autores dão para a 1.0. PixBox: conferir só se entrar |
 | Formato | Pendente | Regras lidas em 28/12/2026, na lista abaixo da tabela. Limite de páginas e cobrança por página não constam: perguntar à revista `[A VERIFICAR]` |
 | Uso de IA | Pendente | O IEEE exige declarar, nos agradecimentos, o conteúdo gerado por IA, inclusive código, com o sistema e as seções |
 
@@ -367,16 +385,17 @@ Uso de IA a declarar:
 - código de treino e avaliação escrito com assistência de IA (Claude), revisado e executado pelo autor;
 - cálculo das tabelas de precisão e revocação a partir das contagens;
 - código das figuras e rascunho das legendas;
-- crítica do roteiro por quatro agentes e as contas de E22 e E23;
+- crítica do roteiro por agentes, duas vezes, e as contas de E22, E23 e E26;
 - este roteiro.
 
 ---
 
 ## 7. Antes de escrever (ordem)
 
-1. Mostrar a frase da contribuição ao orientador e confirmar o veículo e o acordo CAPES–IEEE.
-2. Ler o artigo do ISPRS Journal (precisa do PDF) e Foody 2023.
-3. Escrever.
+1. Rodar E27 no molab e aplicar a regra registrada.
+2. Mostrar a frase da contribuição ao orientador e confirmar o veículo e o acordo CAPES–IEEE.
+3. Ler Luo 2025, o artigo do ISPRS Journal (precisam do PDF) e Foody 2023.
+4. Escrever.
 
 ---
 
@@ -391,7 +410,14 @@ Uso de IA a declarar:
 
 ## Fontes
 - Smits, N. (2010). A note on Youden's J and its cost ratio. BMC Medical Research Methodology 10, 89. https://doi.org/10.1186/1471-2288-10-89 (lido na íntegra)
-- Tarrio, K. et al. (2020). Comparison of cloud detection algorithms for Sentinel-2 imagery. Science of Remote Sensing 2, 100010. https://doi.org/10.1016/j.srs.2020.100010 (texto completo, por resumo automático: conferir os números na tabela antes de citar)
+- Tarrio, K. et al. (2020). Comparison of cloud detection algorithms for Sentinel-2 imagery. Science of Remote Sensing 2, 100010. https://doi.org/10.1016/j.srs.2020.100010 (tabelas 2 e 3 conferidas na cópia da NASA; o resto, por resumo automático)
+- Luo, D. et al. (2025). A globally applicable deep learning model for Sentinel-2 cloud and shadow detection. Science of Remote Sensing 12, 100278. https://doi.org/10.1016/j.srs.2025.100278 (só o resumo)
+- Baetens, L.; Desjardins, C.; Hagolle, O. (2019). Validation of Copernicus Sentinel-2 cloud masks obtained from MAJA, Sen2Cor, and FMask processors. Remote Sensing 11(4), 433. https://doi.org/10.3390/rs11040433 (texto completo, por resumo automático)
+- Pasquarella, V. J. et al. (2023). Comprehensive quality assessment of optical satellite imagery using weakly supervised video learning (Cloud Score+). CVPRW 2023, 2125–2135. https://doi.org/10.1109/cvprw59228.2023.00206 (só o resumo)
+- Vickers, A. J.; Elkin, E. B. (2006). Decision curve analysis: a novel method for evaluating prediction models. Medical Decision Making 26(6), 565–574. https://doi.org/10.1177/0272989x06295361 (só o resumo)
+- Zekoll, V. et al. (2021). Comparison of masking algorithms for Sentinel-2 imagery. Remote Sensing 13(1), 137. https://doi.org/10.3390/rs13010137 (só o resumo)
+- Hughes, M. J.; Hayes, D. J. (2014). Automated detection of cloud and cloud shadow in single-date Landsat imagery using neural networks and spatial post-processing. Remote Sensing 6(6), 4907–4926. https://doi.org/10.3390/rs6064907 (lido em trecho)
+- Xia, L.; Xia, X. (2026). Revisiting decoder-side improvements in Landsat-8 cloud detection. International Journal of Remote Sensing. https://doi.org/10.1080/01431161.2026.2753684 (só o resumo)
 - Drummond, C.; Holte, R. C. (2006). Cost curves: an improved method for visualizing classifier performance. Machine Learning 65. https://doi.org/10.1007/s10994-006-8199-5 (não lido na íntegra)
 - Tian, J. et al. (2020). Posterior re-calibration for imbalanced datasets. NeurIPS 2020. https://doi.org/10.48550/arXiv.2010.11820 (lido em trechos)
 - Chan, R. et al. (2019). Application of decision rules for handling class imbalance in semantic segmentation. arXiv 1901.08394. https://doi.org/10.48550/arXiv.1901.08394 (preprint, lido em trechos)

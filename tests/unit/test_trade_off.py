@@ -1,0 +1,180 @@
+import numpy as np
+import pytest
+
+from cloudband.eval import operating_point as op
+from cloudband.pipelines import final_mask, significance
+from cloudband.pipelines import trade_off as pipeline
+from cloudband.pipelines.l1c13_eval import LABELS
+from cloudband.pipelines.phase2_eval import library_label, published_name
+from tests.unit.test_significance import few_draws, saved  # noqa: F401
+
+ZERO = pipeline.ZERO
+
+
+@pytest.fixture
+def counts():
+    rng = np.random.default_rng(0)
+    return rng.integers(1, 500, (12, len(op.BIASES), 3, 3)).astype(np.int32)
+
+
+def test_the_limit_keeps_the_best_shadow_score_that_the_mask_can_pay_for():
+    shadow = 80 + np.arange(len(op.BIASES), dtype=float) / 10
+    mask = np.full(len(op.BIASES), 90.0)
+    mask[ZERO + 1 :] -= 0.1 * np.arange(1, len(op.BIASES) - ZERO)
+    for limit in (0.25, 0.5, 1.0):
+        at = pipeline.within_limit(shadow, mask, limit)
+        assert op.BIASES[at] == pytest.approx(np.floor(limit * 10) / 10)
+        assert mask[at] >= mask[ZERO] - limit - 1e-9
+    assert pipeline.within_limit(shadow, mask, np.inf) == len(op.BIASES) - 1
+
+
+def test_among_equal_scores_the_bias_closest_to_zero_is_taken():
+    flat = np.full((3, len(op.BIASES)), 85.0)
+    assert (pipeline.within_limit(flat, flat, 0.5) == ZERO).all()
+
+
+def test_the_scores_of_a_patch_are_those_of_the_other_tables(counts):
+    found = pipeline.patch_scores(counts)
+    for score, read in pipeline.READ.items():
+        for position in (ZERO, ZERO + 7):
+            expected = pipeline._patch_boa(read([counts], [position]))[0]
+            assert np.allclose(found[score][:, position], expected)
+
+
+def test_the_mask_of_a_patch_falls_when_it_loses_more_clear_than_its_price():
+    rng = np.random.default_rng(1)
+    clear, contaminated = rng.integers(100, 900, (2, 200))
+    lost = rng.integers(0, clear // 2)
+    recovered = rng.integers(0, contaminated // 2)
+    # all clear before; the mask then takes lost clear pixels and recovered contaminated ones
+    counts = np.zeros((200, len(op.BIASES), 3, 3), dtype=np.int32)
+    counts[:, :, 0, 0], counts[:, :, 2, 0] = clear[:, None], contaminated[:, None]
+    counts[:, ZERO + 1 :, 0, 0] -= lost[:, None]
+    counts[:, ZERO + 1 :, 0, 2] += lost[:, None]
+    counts[:, ZERO + 1 :, 2, 0] -= recovered[:, None]
+    counts[:, ZERO + 1 :, 2, 2] += recovered[:, None]
+    mask = pipeline.patch_scores(counts)["mask"]
+    price = pipeline.patch_price(counts)
+    assert np.allclose(price, clear / contaminated)
+    fell = mask[:, ZERO + 1] < mask[:, ZERO] - 1e-9
+    assert 0 < fell.sum() < 200
+    assert np.array_equal(fell, lost > price * recovered + 1e-9)
+
+
+def test_medians_in_blocks_are_the_same_medians():
+    rng = np.random.default_rng(2)
+    values, weights = rng.normal(size=40), rng.integers(0, 3, (1203, 40)).astype(np.float32)
+    assert np.array_equal(
+        pipeline.medians(values, weights), op.weighted_medians(values, weights)
+    )
+
+
+@pytest.fixture(scope="module")
+def changes(saved):  # noqa: F811
+    return pipeline.table_changes(saved.shadow, saved.published, saved.external, draws=60)
+
+
+def test_the_bias_of_best_shadow_score_gives_the_change_of_the_final_mask(saved, changes):  # noqa: F811
+    expected = final_mask.table_final_mask(saved.shadow, saved.published, saved.external)
+    expected = expected["diff"].xs("median BOA", level="metric")
+    got = changes["diff"].loc[pipeline.BEST_SHADOW].xs("mask", level="score")
+    assert len(got) == 12 and np.allclose(got, expected.loc[got.index])
+
+
+def test_each_way_to_choose_the_bias_is_a_family_of_24_tests(changes):
+    sizes = changes.groupby(level="constant").size()
+    assert len(sizes) == 1 + len(pipeline.LIMITS) + len(pipeline.FIXED) and (sizes == 24).all()
+    family = changes.loc[pipeline.limit_name(0.5)]
+    assert np.allclose(family["p holm"].astype(float), pipeline.holm(family["p"]))
+    assert (changes["ci95 low"][changes["small loss"]] > -significance.NEGLIGIBLE).all()
+
+
+def test_the_limit_holds_on_the_validation_and_grows_with_it(saved, changes):  # noqa: F811
+    for _, _, validation, _, _ in final_mask.cases(saved.shadow, saved.published):
+        found = pipeline.positions(validation)
+        for limit in pipeline.LIMITS:
+            for counts, at in zip(validation, found[pipeline.limit_name(limit)], strict=True):
+                mask = np.nanmedian(pipeline.patch_scores(counts)["mask"], axis=0)
+                assert mask[at] >= mask[ZERO] - limit - 1e-9
+
+
+def test_choosing_again_starts_from_the_same_bias_and_change(saved, changes):  # noqa: F811
+    table = pipeline.table_choice(saved.shadow, saved.published, saved.external, draws=30)
+    # the search goes from no bias up, so it is compared where the other did not go below 0
+    for name in (pipeline.BEST_SHADOW, pipeline.limit_name(pipeline.MAIN_LIMIT)):
+        both = table.loc[name].join(changes.loc[name], rsuffix=" kept")
+        same = both[np.isclose(both["bias"].astype(float), both["bias kept"].astype(float))]
+        assert len(same) and np.allclose(
+            same["diff"].astype(float), same["diff kept"].astype(float)
+        )
+    assert (table["bias low"] <= table["bias high"]).all()
+
+
+def test_the_groups_of_clear_sky_hold_every_patch_with_a_score(saved):  # noqa: F811
+    table = pipeline.table_by_clear(saved.shadow, saved.published, saved.external, draws=20)
+    label = library_label(4.0)
+    test = saved.published[4.0, "test"].of(published_name(4.0))
+    assert table["patches"].xs(label, level="model").sum() == (
+        ~np.isnan(pipeline.patch_price(test))
+    ).sum()
+    prices = pipeline.table_prices(saved.shadow, saved.published, saved.external)
+    assert len(prices) == 12 and prices["patches priced below that (%)"].between(0, 100).all()
+
+
+def test_the_median_is_one_of_the_four_ways(saved, changes):  # noqa: F811
+    table = pipeline.table_ways(saved.shadow, saved.published, saved.external, draws=20)
+    names = [pipeline.BEST_SHADOW, pipeline.limit_name(pipeline.MAIN_LIMIT)]
+    got = table["diff"].xs("median of the patches", level="way")
+    assert np.allclose(got, changes["diff"].loc[names].loc[got.index])
+    at = final_mask.chosen([saved.published[4.0, "validation"].of(published_name(4.0))])
+    test = [saved.published[4.0, "test"].of(published_name(4.0))]
+    moved, still = (final_mask.invalid_at(test, p) for p in (at, [ZERO]))
+    expected = op.contrast([(1, moved), (-1, still)], saved.published[4.0, "test"].rois, draws=2)
+    row = table["diff"].loc[
+        pipeline.BEST_SHADOW, significance.PUBLISHED, library_label(4.0), "mask"
+    ]
+    assert row["mean of the regions"] == pytest.approx(expected["diff"]["BOA per ROI"])
+
+
+def test_the_loss_is_read_without_a_bias(saved):  # noqa: F811
+    longer = {s: saved.shadow[s, 0, "test"] for s in ("", pipeline.FT_SUFFIX)}
+    table = pipeline.table_loss(saved.shadow, longer, draws=40)
+    assert len(table) == 2 * 4 * 2
+    row = table.loc[("30 epochs, 5 seeds", LABELS["swin"], "mask")]
+    expected = [
+        np.mean([
+            np.nanmedian(pipeline.patch_scores(saved.shadow[s, k, "test"].of("swin"))["mask"][:, ZERO])
+            for k in range(5)
+        ])
+        for s in (pipeline.FT_SUFFIX, "")
+    ]
+    assert row["diff"] == pytest.approx(expected[0] - expected[1])
+    assert row["Focal Tversky"] - row["cross entropy"] == pytest.approx(row["diff"])
+
+
+def test_the_way_starts_at_no_change(saved):  # noqa: F811
+    path = pipeline.table_path(saved.shadow, saved.published)
+    start = path.xs(0.0, level="bias")
+    assert len(start) == 8 and np.allclose(start, 0)
+
+
+def test_the_value_is_read_where_the_curve_first_reaches_the_level():
+    along = np.array([[80.0, 82, 84, 83]] * 3)
+    value = np.array([[90.0, 89, 85, 80]] * 3)
+    got = pipeline._at_level(np.array([80.0, 83.0, 85.0]), along, value)
+    assert got[:2] == pytest.approx([90, 87]) and np.isnan(got[2])
+
+
+def test_a_loss_is_compared_with_the_bias_that_gives_the_same_shadow_score(saved):  # noqa: F811
+    moved = dict(saved.shadow)
+    for seed in range(5):
+        before = saved.shadow["", seed, "test"]
+        counts = before.counts.copy()
+        counts[:, :, ZERO] = counts[:, :, ZERO + 5]
+        moved[pipeline.FT_SUFFIX, seed, "test"] = op.Sweep(
+            before.models, before.scenes, before.rois, before.biases, counts
+        )
+    # a loss that is only that bias loses nothing more, when the curve still rises there
+    table = pipeline.table_same_shadow(moved, draws=20).astype(float)
+    same = table[np.isclose(table["bias"], 0.5)]
+    assert len(table) == 4 and len(same) and np.allclose(same["diff"], 0, atol=1e-6)

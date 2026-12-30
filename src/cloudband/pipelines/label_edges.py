@@ -125,28 +125,26 @@ def split_widths(found: sweep.Sweep, widths: Sequence[int] = WIDTHS) -> dict[int
 # ---- inference -------------------------------------------------------------------------
 
 
-def _with_edges(path: Path) -> Path:
-    return path.with_name(f"{path.stem}-edges.npz")
-
-
-def paths(results_dir: Path) -> dict[tuple[str, float, str], Path]:
+def paths(results_dir: Path, ending: str = "edges") -> dict[tuple[str, float, str], Path]:
     """Where each seed and each published version is saved."""
+
+    def named(path: Path) -> Path:
+        return path.with_name(f"{path.stem}-{ending}.npz")
+
     trained = {
-        ("seed", seed, split): _with_edges(sweep_path(results_dir, EXPERIMENT, seed, split))
+        ("seed", seed, split): named(sweep_path(results_dir, EXPERIMENT, seed, split))
         for seed in boa_price.seeds() for split in SPLITS
     }
     published = {
-        ("version", version, split): _with_edges(
-            boa_price.published_path(results_dir, version, split)
-        )
+        ("version", version, split): named(boa_price.published_path(results_dir, version, split))
         for version in PUBLISHED_VERSIONS for split in SPLITS
     }
     return published | trained
 
 
-def pending(results_dir: Path) -> list[Path]:
+def pending(results_dir: Path, ending: str = "edges") -> list[Path]:
     """The sweeps still to be made. With none, neither the patches nor the GPU are needed."""
-    return [path for path in paths(results_dir).values() if not path.exists()]
+    return [path for path in paths(results_dir, ending).values() if not path.exists()]
 
 
 def _free() -> None:
@@ -166,11 +164,14 @@ def run(
     load: Callable[[int], Mapping[str, torch.nn.Module]] | None = None,
     scores: Callable[[float, str], Callable] = boa_price._published_scores,
     log: Log = print,
+    ending: str = "edges",
+    make: Callable[..., sweep.Sweep] = sweep_widths,
 ) -> None:
     """Makes the sweeps that are missing. fetch receives the checkpoints of a seed before
-    they are read, and saved each file just written, to send it to the shared folder."""
+    they are read, and saved each file just written, to send it to the shared folder. make
+    turns the patches into a sweep, saved under a name with this ending."""
     load = load or (lambda seed: l1c13_eval.load_members(store, seed, device, EXPERIMENT))
-    everything = paths(results_dir)
+    everything = paths(results_dir, ending)
     for kind, one in dict.fromkeys((kind, one) for kind, one, _ in everything):
         missing = {
             split: everything[kind, one, split] for split in SPLITS
@@ -188,21 +189,23 @@ def run(
             score = sweep.member_scores(members, ENSEMBLES, device)
             del members
         for split, path in missing.items():
-            sweep_widths(cache.samples(split, tables[split]), score, names, device).save(path)
+            make(cache.samples(split, tables[split]), score, names, device).save(path)
             saved([path])
             log(f"{kind} {one}, {split}: swept and saved")
         del score
         _free()
 
 
-def load_sweeps(results_dir: Path) -> EdgeSweeps:
+def load_sweeps(
+    results_dir: Path, ending: str = "edges", widths: Sequence[int] = WIDTHS
+) -> EdgeSweeps:
     """What run has saved, as {width: (networks trained here, published versions)}."""
-    missing = [path.name for path in pending(results_dir)]
+    missing = [path.name for path in pending(results_dir, ending)]
     if missing:
         raise FileNotFoundError(f"sweeps are left to make: {missing}")
-    found: EdgeSweeps = {width: ({}, {}) for width in WIDTHS}
-    for (kind, one, split), path in paths(results_dir).items():
-        for width, at_width in split_widths(sweep.Sweep.load(path)).items():
+    found: EdgeSweeps = {width: ({}, {}) for width in widths}
+    for (kind, one, split), path in paths(results_dir, ending).items():
+        for width, at_width in split_widths(sweep.Sweep.load(path), widths).items():
             trained, published = found[width]
             if kind == "seed":
                 trained["", one, split] = at_width

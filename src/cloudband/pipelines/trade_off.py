@@ -1,0 +1,455 @@
+"""What the shadow score gains and the score of the mask loses along the bias.
+
+E26 in docs/experimentos.md, with the rule and the predictions written before the
+intervals. final_mask reads the bias of highest shadow score, the far end of the curve.
+Here the whole way to it is read, with four questions:
+
+- how much shadow score is left when the mask may lose only a little on the validation;
+- where the mask loses: in one patch its BOA falls when the clear pixels lost for each
+  contaminated one recovered exceed the clear pixels that the patch has for each
+  contaminated one. That ratio is the price the patch puts on a contaminated pixel, and
+  the pooled one, (1 - p) / p over all pixels, only speaks for the pooled BOA;
+- how the change depends on the way patches are added up;
+- whether a loss made to find more shadow, Focal Tversky, makes the same exchange.
+
+Everything comes from counts saved before; no model is run.
+"""
+
+from __future__ import annotations
+
+import itertools
+from collections.abc import Mapping, Sequence
+
+import numpy as np
+import pandas as pd
+
+from cloudband.eval import operating_point as sweep
+from cloudband.eval.phase2 import holm
+from cloudband.pipelines import kappaset, operating_point, significance
+from cloudband.pipelines.boa_price import PublishedSweeps
+from cloudband.pipelines.final_mask import cases, chosen, invalid_at
+from cloudband.pipelines.kappaset import External
+from cloudband.pipelines.l1c13_eval import FT_SUFFIX, LABELS, TRAINED
+from cloudband.pipelines.label_edges import (
+    _interval,
+    _over_seeds,
+    _patch_boa,
+    _roi_weights,
+)
+from cloudband.pipelines.operating_point import Sweeps
+
+LIMITS = (0.25, 0.5, 1.0)  # points of median BOA the mask may lose on the validation
+MAIN_LIMIT = 0.5
+FIXED = (0.5, 1.0)
+CLEAR_EDGES = (0, 10, 25, 50, 75, 100)  # % of the patch
+READ = {"shadow": sweep.shadow_at, "mask": invalid_at}
+BEST_SHADOW = "best shadow score"
+CHOICE_DRAWS = 1000
+CHUNK = 500
+ZERO = int(np.flatnonzero(sweep.BIASES == 0)[0])
+
+
+def limit_name(limit: float) -> str:
+    return f"mask loss up to {limit:g}"
+
+
+def fixed_name(bias: float) -> str:
+    return f"bias of {bias:g}"
+
+
+# ---- choosing the bias -----------------------------------------------------------------
+
+
+def patch_scores(counts: np.ndarray) -> dict[str, np.ndarray]:
+    """The BOA of every patch at every bias, [patch, bias], of the shadow and of the mask of
+    cloud and shadow. The BOA of the mask is that of clear, its complement."""
+    return {
+        "shadow": sweep._boa(sweep.binary_counts(counts, "shadow")),
+        "mask": sweep._boa(sweep.binary_counts(counts, "clear")),
+    }
+
+
+def within_limit(shadow: np.ndarray, mask: np.ndarray, limit: float) -> np.ndarray:
+    """Position of the bias of highest shadow score among those whose mask score is at most
+    limit below the one with no bias, from [..., bias]; among equals, the closest to 0."""
+    order = np.argsort(np.abs(sweep.BIASES), kind="stable")
+    allowed = mask >= mask[..., [ZERO]] - limit - 1e-9
+    return order[np.where(allowed, shadow, -np.inf)[..., order].argmax(axis=-1)]
+
+
+def positions(validation: Sequence[np.ndarray]) -> dict[str, list[int]]:
+    """The biases that are compared, each as one position per seed."""
+    found = {BEST_SHADOW: chosen(validation)}
+    medians = [
+        {name: np.nanmedian(boa, axis=0) for name, boa in patch_scores(v).items()}
+        for v in validation
+    ]
+    for limit in LIMITS:
+        found[limit_name(limit)] = [
+            int(within_limit(m["shadow"], m["mask"], limit)) for m in medians
+        ]
+    for bias in FIXED:
+        at = int(np.flatnonzero(sweep.BIASES == bias)[0])
+        found[fixed_name(bias)] = [at] * len(validation)
+    return found
+
+
+# ---- the change of the two scores ------------------------------------------------------
+
+
+def medians(values: np.ndarray, weights: np.ndarray) -> np.ndarray:
+    """sweep.weighted_medians in blocks of draws, to keep the memory low."""
+    return np.concatenate([
+        sweep.weighted_medians(values, weights[i : i + CHUNK])
+        for i in range(0, len(weights), CHUNK)
+    ])
+
+
+def _supported(table: pd.DataFrame, families: list[str]) -> pd.DataFrame:
+    table["p holm"] = table.groupby(level=families)["p"].transform(holm)
+    apart = (table["ci95 low"] > 0) | (table["ci95 high"] < 0)
+    table["supported"] = apart & (table["p holm"] < significance.LEVEL)
+    table["small loss"] = table["ci95 low"] > -significance.NEGLIGIBLE
+    return table
+
+
+def table_changes(
+    cloudsen12: Sweeps,
+    published: PublishedSweeps,
+    external: External | None = None,
+    draws: int | None = None,
+    seed: int = 0,
+) -> pd.DataFrame:
+    """The change of the two median BOA for each bias, with its interval over ROIs and
+    seeds and the p-value of the swap test, adjusted over the models, settings and scores of
+    one way to choose the bias."""
+    draws = draws or significance.INTERVAL_DRAWS
+    rows = {}
+    for setting, model, validation, test, units in cases(cloudsen12, published, external):
+        weights = _roi_weights(units, draws, seed)
+        still = [ZERO] * len(test)
+        for score, read in READ.items():
+            before_counts = read(test, still)
+            before = _over_seeds([medians(b, weights) for b in _patch_boa(before_counts)], seed)
+            for name, at in positions(validation).items():
+                after_counts = read(test, at)
+                after = _over_seeds(
+                    [medians(b, weights) for b in _patch_boa(after_counts)], seed
+                )
+                rows[name, setting, model, score] = {
+                    "bias": float(np.mean(sweep.BIASES[at])),
+                    "without": before[0], "with": after[0], **_interval(after - before),
+                    "p": sweep.swap_test(after_counts, before_counts, units)["median BOA"],
+                }
+    table = pd.DataFrame(rows).T.rename_axis(["constant", "setting", "model", "score"])
+    return _supported(table, ["constant"])
+
+
+def table_choice(
+    cloudsen12: Sweeps,
+    published: PublishedSweeps,
+    external: External | None = None,
+    draws: int = CHOICE_DRAWS,
+    seed: int = 0,
+) -> pd.DataFrame:
+    """The same changes with the bias chosen again in every draw: the ROIs of the validation
+    are resampled, the bias is chosen on them, and the change is read on resampled ROIs of
+    the test. "bias low" and "bias high" hold 95% of the biases, the mean of the seeds."""
+    limits = {BEST_SHADOW: np.inf, limit_name(MAIN_LIMIT): MAIN_LIMIT}
+    of_validation = cloudsen12["", kappaset.seeds()[0], "validation"].rois
+    rows = {}
+    along = np.flatnonzero(sweep.BIASES >= 0)
+    for setting, model, validation, test, units in cases(cloudsen12, published, external):
+        weights = {
+            "validation": _roi_weights(of_validation, draws, seed + 1),
+            "test": _roi_weights(units, draws, seed),
+        }
+        curves = {
+            split: [
+                {
+                    score: np.stack([medians(boa[:, b], weights[split]) for b in along], axis=1)
+                    for score, boa in patch_scores(counts).items()
+                }
+                for counts in seeds
+            ]
+            for split, seeds in (("validation", validation), ("test", test))
+        }
+        for name, limit in limits.items():
+            # on along, position 0 is no bias and the closest to 0 comes first
+            at = [
+                np.where(c["mask"] >= c["mask"][:, :1] - limit - 1e-9, c["shadow"], -np.inf)
+                .argmax(axis=1)
+                for c in curves["validation"]
+            ]
+            biases = _over_seeds([sweep.BIASES[along][a] for a in at], seed)
+            low, high = np.percentile(biases[1:], [2.5, 97.5])
+            for score in READ:
+                change = _over_seeds([
+                    np.take_along_axis(c[score], a[:, None], axis=1)[:, 0] - c[score][:, 0]
+                    for c, a in zip(curves["test"], at, strict=True)
+                ], seed)
+                rows[name, setting, model, score] = {
+                    "bias": biases[0], "bias low": low, "bias high": high, **_interval(change),
+                }
+    return pd.DataFrame(rows).T.rename_axis(["constant", "setting", "model", "score"])
+
+
+# ---- where and how the mask loses ------------------------------------------------------
+
+
+def patch_price(counts: np.ndarray) -> np.ndarray:
+    """Clear pixels per contaminated one of every patch, from [patch, bias, ...]; nan in the
+    patches with only one of the two, whose mask has no BOA."""
+    annotated = counts[:, ZERO].sum(axis=-1, dtype=np.int64)
+    clear, contaminated = annotated[:, sweep.CLEAR], annotated[:, sweep.CLEAR + 1 :].sum(axis=1)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        price = clear / contaminated
+    return np.where((clear > 0) & (contaminated > 0), price, np.nan)
+
+
+def _exchange(test: Sequence[np.ndarray], at: Sequence[int]) -> float:
+    """Clear pixels lost per contaminated one recovered, over the test, mean of the seeds."""
+    rates = []
+    for counts, position in zip(test, at, strict=True):
+        summed = counts.sum(axis=0, dtype=np.int64)
+        change = (summed[ZERO] - summed[position])[:, sweep.CLEAR].astype(float)
+        rates.append(change[sweep.CLEAR] / change[sweep.CLEAR + 1 :].sum())
+    return float(np.mean(rates))
+
+
+def table_by_clear(
+    cloudsen12: Sweeps,
+    published: PublishedSweeps,
+    external: External | None = None,
+    draws: int | None = None,
+    seed: int = 0,
+) -> pd.DataFrame:
+    """The median, over the patches of each group of clear sky, of the change that the bias
+    of best shadow score makes in the BOA of the mask."""
+    draws = draws or significance.INTERVAL_DRAWS
+    rows = {}
+    for setting, model, validation, test, units in cases(cloudsen12, published, external):
+        weights = _roi_weights(units, draws, seed)
+        price = patch_price(test[0])
+        clear = 100 * price / (1 + price)
+        group = pd.cut(clear, CLEAR_EDGES, labels=False)
+        moved, still = (
+            _patch_boa(invalid_at(test, p)) for p in (chosen(validation), [ZERO] * len(test))
+        )
+        for number, (low, high) in enumerate(itertools.pairwise(CLEAR_EDGES)):
+            inside = group == number
+            if not inside.any():
+                continue
+            change = [(a - b)[inside] for a, b in zip(moved, still, strict=True)]
+            drawn = _over_seeds([medians(c, weights[:, inside]) for c in change], seed)
+            rows[setting, model, f"{low}-{high}"] = {
+                "patches": int(inside.sum()), **_interval(drawn),
+                "falls in (% of patches)": 100 * np.mean([(c < -1e-9).mean() for c in change]),
+                "price, median": float(np.nanmedian(price[inside])),
+            }
+    return pd.DataFrame(rows).T.rename_axis(["setting", "model", "clear sky (%)"])
+
+
+def table_prices(
+    cloudsen12: Sweeps, published: PublishedSweeps, external: External | None = None
+) -> pd.DataFrame:
+    """The price of the pooled pixels and those of the patches, beside the clear pixels that
+    each model loses for a contaminated one."""
+    rows = {}
+    for setting, model, validation, test, _ in cases(cloudsen12, published, external):
+        annotated = test[0][:, 0].sum(axis=(0, 2), dtype=np.int64)
+        price = patch_price(test[0])
+        price = price[~np.isnan(price)]
+        rate = _exchange(test, chosen(validation))
+        rows[setting, model] = {
+            "price, all pixels": annotated[sweep.CLEAR] / annotated[sweep.CLEAR + 1 :].sum(),
+            "price, median patch": np.median(price),
+            "clear lost per contaminated recovered": rate,
+            "patches priced below that (%)": 100 * (price < rate).mean(),
+        }
+    return pd.DataFrame(rows).T.rename_axis(["setting", "model"])
+
+
+def _ways(counts: np.ndarray, weights: np.ndarray, units: Sequence[str]) -> dict[str, np.ndarray]:
+    """The BOA of one seed added up in four ways, for every draw, from [patch, 4]."""
+    boa = _patch_boa(counts)
+    defined = ~np.isnan(boa)
+    codes, names = pd.factorize(np.asarray(units))
+    by_unit = np.stack([np.bincount(codes, c, minlength=len(names)) for c in counts.T], axis=1)
+    of_unit = _patch_boa(by_unit)
+    whole = ~np.isnan(of_unit)
+    first = np.unique(codes, return_index=True)[1][whole]
+    pooled = weights @ counts.astype(np.float64)
+    return {
+        "median of the patches": medians(boa, weights),
+        "mean of the patches": weights[:, defined] @ boa[defined] / weights[:, defined].sum(axis=1),
+        "mean of the regions": weights[:, first] @ of_unit[whole] / weights[:, first].sum(axis=1),
+        "all pixels": _patch_boa(pooled),
+    }
+
+
+def table_ways(
+    cloudsen12: Sweeps,
+    published: PublishedSweeps,
+    external: External | None = None,
+    draws: int | None = None,
+    seed: int = 0,
+) -> pd.DataFrame:
+    """The change of the two scores with the patches added up in four ways, for the bias of
+    best shadow score and for the one with a limit."""
+    draws = draws or significance.INTERVAL_DRAWS
+    rows = {}
+    for setting, model, validation, test, units in cases(cloudsen12, published, external):
+        weights = _roi_weights(units, draws, seed)
+        biases = positions(validation)
+        for score, read in READ.items():
+            still = [_ways(c, weights, units) for c in read(test, [ZERO] * len(test))]
+            for name in (BEST_SHADOW, limit_name(MAIN_LIMIT)):
+                moved = [_ways(c, weights, units) for c in read(test, biases[name])]
+                for way in still[0]:
+                    drawn = _over_seeds(
+                        [m[way] - s[way] for m, s in zip(moved, still, strict=True)], seed
+                    )
+                    rows[name, setting, model, score, way] = _interval(drawn)
+    return pd.DataFrame(rows).T.rename_axis(["constant", "setting", "model", "score", "way"])
+
+
+# ---- a loss that makes the same exchange -----------------------------------------------
+
+
+def _loss_rows(
+    tversky: Mapping[str, Sequence[np.ndarray]],
+    entropy: Mapping[str, Sequence[np.ndarray]],
+    units: Sequence[str],
+    draws: int,
+) -> dict[tuple[str, str], dict[str, float]]:
+    rows = {}
+    for model in entropy:
+        for score, read in READ.items():
+            a, b = (read(c[model], [ZERO] * len(c[model])) for c in (tversky, entropy))
+            found = sweep.contrast([(1, a), (-1, b)], units, draws=draws).loc["median BOA"]
+            rows[LABELS[model], score] = {
+                "cross entropy": float(np.nanmedian(_patch_boa(b), axis=1).mean()),
+                "Focal Tversky": float(np.nanmedian(_patch_boa(a), axis=1).mean()),
+                **found, "p": sweep.swap_test(a, b, units)["median BOA"],
+            }
+    return rows
+
+
+def table_loss(
+    cloudsen12: Sweeps,
+    longer: Mapping[str, sweep.Sweep] | None = None,
+    draws: int | None = None,
+) -> pd.DataFrame:
+    """Focal Tversky minus cross entropy in the two scores, no bias, on the test. longer
+    holds the sweeps of 60 epochs by loss suffix, one seed each: their interval has the ROIs
+    only and their p-values are adjusted apart."""
+    draws = draws or significance.INTERVAL_DRAWS
+    units = operating_point._rois(cloudsen12)
+
+    def of(suffix: str) -> dict[str, list[np.ndarray]]:
+        return {
+            m: [cloudsen12[suffix, s, "test"].of(m) for s in kappaset.seeds()] for m in TRAINED
+        }
+
+    tables = {"30 epochs, 5 seeds": _loss_rows(of(FT_SUFFIX), of(""), units, draws)}
+    if longer is not None:
+        shared = [m for m in TRAINED if m in longer[""].models]
+        tversky, entropy = ({m: [longer[s].of(m)] for m in shared} for s in (FT_SUFFIX, ""))
+        tables["60 epochs, seed 0"] = _loss_rows(tversky, entropy, longer[""].rois, draws)
+    table = pd.concat(
+        {name: pd.DataFrame(rows).T for name, rows in tables.items()},
+        names=["training", "model", "score"],
+    )
+    return _supported(table, ["training"])
+
+
+def _at_level(level: np.ndarray, along: np.ndarray, value: np.ndarray) -> np.ndarray:
+    """value where along first reaches level, [draw] and [draw, bias], between its two
+    nearest biases; nan where it never does."""
+    out = np.full(len(level), np.nan)
+    for draw, (wanted, curve, read) in enumerate(zip(level, along, value, strict=True)):
+        reached = np.flatnonzero(curve >= wanted)
+        if len(reached) and curve[0] <= wanted:
+            after = reached[0]
+            before = max(after - 1, 0)
+            step = curve[after] - curve[before]
+            share = (wanted - curve[before]) / step if step > 0 else 0.0
+            out[draw] = read[before] + share * (read[after] - read[before])
+    return out
+
+
+def table_same_shadow(
+    cloudsen12: Sweeps,
+    longer: Mapping[str, sweep.Sweep] | None = None,
+    draws: int = CHOICE_DRAWS,
+    seed: int = 0,
+) -> pd.DataFrame:
+    """The mask score of Focal Tversky minus that of cross entropy with the bias that gives
+    it the same shadow score, both read on the test, since the question is which of the two
+    loses less and not which bias to use. The match is made again in every draw. "bias" is
+    the one that matches."""
+    along = np.flatnonzero(sweep.BIASES >= 0)
+    rows = {}
+
+    def read(training: str, tversky, entropy, units: Sequence[str]) -> None:
+        weights = _roi_weights(units, draws, seed)
+        for model in entropy:
+            curve = {name: [] for name in READ}
+            loss = {name: [] for name in READ}
+            for ce, ft in zip(entropy[model], tversky[model], strict=True):
+                ours, theirs = patch_scores(ce), patch_scores(ft)
+                for name in READ:
+                    curve[name].append(
+                        np.stack([medians(ours[name][:, b], weights) for b in along], axis=1)
+                    )
+                    loss[name].append(medians(theirs[name][:, ZERO], weights))
+            path = {
+                name: np.stack([
+                    _over_seeds([c[:, b] for c in curves], seed) for b in range(len(along))
+                ], axis=1) for name, curves in curve.items()
+            }
+            level = {name: _over_seeds(found, seed + 1) for name, found in loss.items()}
+            matched = _at_level(level["shadow"], path["shadow"], path["mask"])
+            bias = np.broadcast_to(sweep.BIASES[along], path["shadow"].shape)
+            change = level["mask"] - matched
+            low, high = np.nanpercentile(change[1:], [2.5, 97.5])
+            rows[training, LABELS[model]] = {
+                "shadow score": level["shadow"][0], "mask, Focal Tversky": level["mask"][0],
+                "mask, cross entropy and bias": matched[0],
+                "bias": _at_level(level["shadow"], path["shadow"], bias)[0],
+                "diff": change[0], "ci95 low": low, "ci95 high": high,
+                "draws with no match (%)": 100 * np.isnan(change[1:]).mean(),
+            }
+
+    def of(suffix: str) -> dict[str, list[np.ndarray]]:
+        return {
+            m: [cloudsen12[suffix, s, "test"].of(m) for s in kappaset.seeds()] for m in TRAINED
+        }
+
+    read("30 epochs, 5 seeds", of(FT_SUFFIX), of(""), operating_point._rois(cloudsen12))
+    if longer is not None:
+        shared = [m for m in TRAINED if m in longer[""].models]
+        tversky, entropy = ({m: [longer[s].of(m)] for m in shared} for s in (FT_SUFFIX, ""))
+        read("60 epochs, seed 0", tversky, entropy, longer[""].rois)
+    return pd.DataFrame(rows).T.rename_axis(["training", "model"])
+
+
+# ---- the whole way ---------------------------------------------------------------------
+
+
+def table_path(
+    cloudsen12: Sweeps, published: PublishedSweeps, external: External | None = None
+) -> pd.DataFrame:
+    """The change of the two median BOA at every bias from 0, mean of the seeds."""
+    rows = {}
+    along = np.flatnonzero(sweep.BIASES >= 0)
+    for setting, model, _, test, _ in cases(cloudsen12, published, external):
+        found = [
+            {name: np.nanmedian(boa[:, along], axis=0) for name, boa in patch_scores(c).items()}
+            for c in test
+        ]
+        change = {n: np.mean([f[n] - f[n][0] for f in found], axis=0) for n in READ}
+        for i, bias in enumerate(sweep.BIASES[along]):
+            rows[setting, model, bias] = {n: change[n][i] for n in READ}
+    return pd.DataFrame(rows).T.rename_axis(["setting", "model", "bias"])

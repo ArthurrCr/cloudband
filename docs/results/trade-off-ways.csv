@@ -1,0 +1,193 @@
+constant,setting,model,score,way,diff,ci95 low,ci95 high
+best shadow score,"shadow, 13 bands",regnety 13 bands,shadow,median of the patches,4.015826443312451,3.35602049920858,4.708182041500916
+best shadow score,"shadow, 13 bands",regnety 13 bands,shadow,mean of the patches,5.351800113922965,4.773218049553622,5.954863182070712
+best shadow score,"shadow, 13 bands",regnety 13 bands,shadow,mean of the regions,5.483966946156679,4.8907721754709295,6.089236280179257
+best shadow score,"shadow, 13 bands",regnety 13 bands,shadow,all pixels,5.587701945238635,4.996036040570432,6.195598935366439
+mask loss up to 0.5,"shadow, 13 bands",regnety 13 bands,shadow,median of the patches,2.4618576875874396,1.8111466067090567,3.1570350374451506
+mask loss up to 0.5,"shadow, 13 bands",regnety 13 bands,shadow,mean of the patches,2.9738539481024757,2.151700503124797,3.719704667794915
+mask loss up to 0.5,"shadow, 13 bands",regnety 13 bands,shadow,mean of the regions,2.994363171802206,2.1573733185789,3.745817944532847
+mask loss up to 0.5,"shadow, 13 bands",regnety 13 bands,shadow,all pixels,2.9961742494708603,2.1581148262840566,3.7603832706450775
+best shadow score,"shadow, 13 bands",regnety 13 bands,mask,median of the patches,-1.3574079330565554,-2.1805928116014557,-0.8216443992477693
+best shadow score,"shadow, 13 bands",regnety 13 bands,mask,mean of the patches,-2.5403310190562367,-2.9041379140981967,-2.174826341814197
+best shadow score,"shadow, 13 bands",regnety 13 bands,mask,mean of the regions,-0.36286822351535475,-0.5432475964867405,-0.18285774986220824
+best shadow score,"shadow, 13 bands",regnety 13 bands,mask,all pixels,-0.35325677683746337,-0.5293737657278016,-0.18208517970447688
+mask loss up to 0.5,"shadow, 13 bands",regnety 13 bands,mask,median of the patches,-0.1529398390925735,-0.6105370910796157,0.17161179701134344
+mask loss up to 0.5,"shadow, 13 bands",regnety 13 bands,mask,mean of the patches,-0.6594580193432392,-0.9240227658892581,-0.4066814250302894
+mask loss up to 0.5,"shadow, 13 bands",regnety 13 bands,mask,mean of the regions,0.022427594390615015,-0.052684209731103875,0.09622828151112109
+mask loss up to 0.5,"shadow, 13 bands",regnety 13 bands,mask,all pixels,0.02567544102955708,-0.04612068478243934,0.0963135408579365
+best shadow score,"shadow, 13 bands",convnext 13 bands,shadow,median of the patches,3.8944217433279817,3.1462396695389536,4.651751573346328
+best shadow score,"shadow, 13 bands",convnext 13 bands,shadow,mean of the patches,5.210048249929582,4.4118143720804675,5.983526665767501
+best shadow score,"shadow, 13 bands",convnext 13 bands,shadow,mean of the regions,5.2441796706023975,4.436597195006922,6.033115418616187
+best shadow score,"shadow, 13 bands",convnext 13 bands,shadow,all pixels,5.188922278611457,4.367975651694651,5.982518087852889
+mask loss up to 0.5,"shadow, 13 bands",convnext 13 bands,shadow,median of the patches,2.400023293310525,1.981230156271587,2.8586767562011977
+mask loss up to 0.5,"shadow, 13 bands",convnext 13 bands,shadow,mean of the patches,2.9922707292454276,2.6170790145975538,3.4294406284980656
+mask loss up to 0.5,"shadow, 13 bands",convnext 13 bands,shadow,mean of the regions,2.946036562785389,2.564386877416709,3.401725985174846
+mask loss up to 0.5,"shadow, 13 bands",convnext 13 bands,shadow,all pixels,2.8874277949808858,2.51125183506545,3.318653625186767
+best shadow score,"shadow, 13 bands",convnext 13 bands,mask,median of the patches,-1.3419982551625993,-2.2049158035772742,-0.6646589491204855
+best shadow score,"shadow, 13 bands",convnext 13 bands,mask,mean of the patches,-2.45697499402076,-2.973341771606044,-1.9048195499193403
+best shadow score,"shadow, 13 bands",convnext 13 bands,mask,mean of the regions,-0.23388000828156805,-0.44815063565627206,-0.018504529997655176
+best shadow score,"shadow, 13 bands",convnext 13 bands,mask,all pixels,-0.2265773848774188,-0.43627602901899726,-0.015738771789032675
+mask loss up to 0.5,"shadow, 13 bands",convnext 13 bands,mask,median of the patches,-0.1806255948531316,-0.5094083460872592,0.133323922516217
+mask loss up to 0.5,"shadow, 13 bands",convnext 13 bands,mask,mean of the patches,-0.5563672384902446,-0.7492111293255624,-0.3772117131929786
+mask loss up to 0.5,"shadow, 13 bands",convnext 13 bands,mask,mean of the regions,0.09202720674153397,0.02283381850113365,0.16265009012773476
+mask loss up to 0.5,"shadow, 13 bands",convnext 13 bands,mask,all pixels,0.091296132685045,0.02383880312419649,0.15930838702741792
+best shadow score,"shadow, 13 bands",OCM 13 bands (ensemble),shadow,median of the patches,3.676387588762799,3.1311423301801256,4.272059698701699
+best shadow score,"shadow, 13 bands",OCM 13 bands (ensemble),shadow,mean of the patches,5.1496835808620745,4.603532880327856,5.7214882374198
+best shadow score,"shadow, 13 bands",OCM 13 bands (ensemble),shadow,mean of the regions,5.148143100434711,4.609444176565686,5.717886402762129
+best shadow score,"shadow, 13 bands",OCM 13 bands (ensemble),shadow,all pixels,5.191941245422152,4.640511942120511,5.769501410223177
+mask loss up to 0.5,"shadow, 13 bands",OCM 13 bands (ensemble),shadow,median of the patches,2.0182852262398425,1.4604040189463001,2.5961355872369185
+mask loss up to 0.5,"shadow, 13 bands",OCM 13 bands (ensemble),shadow,mean of the patches,2.531669319864193,1.786931006655195,3.233844910458733
+mask loss up to 0.5,"shadow, 13 bands",OCM 13 bands (ensemble),shadow,mean of the regions,2.5122356381425335,1.7680673126866382,3.2113186821058277
+mask loss up to 0.5,"shadow, 13 bands",OCM 13 bands (ensemble),shadow,all pixels,2.4907877502118083,1.7473182446120554,3.189204323508063
+best shadow score,"shadow, 13 bands",OCM 13 bands (ensemble),mask,median of the patches,-1.0280912006418788,-1.8222943694283078,-0.3547206806742597
+best shadow score,"shadow, 13 bands",OCM 13 bands (ensemble),mask,mean of the patches,-2.042105710619751,-2.4910503282181957,-1.6201710177492827
+best shadow score,"shadow, 13 bands",OCM 13 bands (ensemble),mask,mean of the regions,-0.17338302514779685,-0.36062442154876606,0.004576649397941189
+best shadow score,"shadow, 13 bands",OCM 13 bands (ensemble),mask,all pixels,-0.16856404171501255,-0.3524151591631695,0.0034397310802006635
+mask loss up to 0.5,"shadow, 13 bands",OCM 13 bands (ensemble),mask,median of the patches,-0.13577688897701706,-0.4150437087450858,0.12564618148012033
+mask loss up to 0.5,"shadow, 13 bands",OCM 13 bands (ensemble),mask,mean of the patches,-0.41760441720978747,-0.633296824313565,-0.22638343185989107
+mask loss up to 0.5,"shadow, 13 bands",OCM 13 bands (ensemble),mask,mean of the regions,0.07701820449433398,0.015565513509001797,0.1420049971226304
+mask loss up to 0.5,"shadow, 13 bands",OCM 13 bands (ensemble),mask,all pixels,0.07570526191701106,0.015842492937256765,0.13851420510874823
+best shadow score,"shadow, 13 bands",Swin-T + UPerNet 13 bands,shadow,median of the patches,4.23322459236573,3.581941040073004,4.907640089488956
+best shadow score,"shadow, 13 bands",Swin-T + UPerNet 13 bands,shadow,mean of the patches,5.858662004040883,5.22923797481968,6.547439440623045
+best shadow score,"shadow, 13 bands",Swin-T + UPerNet 13 bands,shadow,mean of the regions,5.934915115316923,5.297899021223512,6.5988202143929
+best shadow score,"shadow, 13 bands",Swin-T + UPerNet 13 bands,shadow,all pixels,5.822453588007829,5.190722749483325,6.50106090538956
+mask loss up to 0.5,"shadow, 13 bands",Swin-T + UPerNet 13 bands,shadow,median of the patches,2.739560539338774,2.362365943230438,3.0520477220447355
+mask loss up to 0.5,"shadow, 13 bands",Swin-T + UPerNet 13 bands,shadow,mean of the patches,3.236917955867864,2.947374728369031,3.5227778913972583
+mask loss up to 0.5,"shadow, 13 bands",Swin-T + UPerNet 13 bands,shadow,mean of the regions,3.222801048426413,2.916449560707379,3.526323774758499
+mask loss up to 0.5,"shadow, 13 bands",Swin-T + UPerNet 13 bands,shadow,all pixels,3.102365800913728,2.7818925728306882,3.4395997533670433
+best shadow score,"shadow, 13 bands",Swin-T + UPerNet 13 bands,mask,median of the patches,-1.7128616131613796,-2.4318904875299676,-0.921388379140323
+best shadow score,"shadow, 13 bands",Swin-T + UPerNet 13 bands,mask,mean of the patches,-2.675707625001897,-3.130773408525091,-2.22076614727587
+best shadow score,"shadow, 13 bands",Swin-T + UPerNet 13 bands,mask,mean of the regions,-0.3162338399368849,-0.5088741399679335,-0.1292872277568421
+best shadow score,"shadow, 13 bands",Swin-T + UPerNet 13 bands,mask,all pixels,-0.3056393162192393,-0.4905777932360755,-0.12514120948087726
+mask loss up to 0.5,"shadow, 13 bands",Swin-T + UPerNet 13 bands,mask,median of the patches,-0.22878421827256545,-0.5631327868655592,0.055135261734455786
+mask loss up to 0.5,"shadow, 13 bands",Swin-T + UPerNet 13 bands,mask,mean of the patches,-0.6716697479106642,-0.8620962582947639,-0.5018050882159395
+mask loss up to 0.5,"shadow, 13 bands",Swin-T + UPerNet 13 bands,mask,mean of the regions,0.056059218350091554,-0.01984624740309833,0.12830012590647707
+mask loss up to 0.5,"shadow, 13 bands",Swin-T + UPerNet 13 bands,mask,all pixels,0.056155104903541544,-0.012717485746803802,0.12583355080367462
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),shadow,median of the patches,4.509132158769319,3.624635904167775,5.13798171934175
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),shadow,mean of the patches,5.982112225036715,5.423410918705114,6.562410296206291
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),shadow,mean of the regions,6.079094752504275,5.464904156984813,6.6993545649976705
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),shadow,all pixels,6.159478164971645,5.533372229234185,6.826434596569069
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),shadow,median of the patches,2.6765936267494794,2.1028533479934457,2.9394025840958027
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),shadow,mean of the patches,3.0359525833645904,2.8376977972793496,3.240030335496103
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),shadow,mean of the regions,2.946156237042402,2.729788590537424,3.1643878617374863
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),shadow,all pixels,2.925734628527053,2.7277262301562857,3.132454516107464
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),mask,median of the patches,-2.719796250797941,-3.6251555793872825,-1.502949739034303
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),mask,mean of the patches,-3.522662195615709,-3.9790207110508575,-3.088655427708365
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),mask,mean of the regions,-0.6749824554181316,-0.8766719790358785,-0.47905763931720313
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),mask,all pixels,-0.6578157631914934,-0.8521597537609125,-0.4667430729064059
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),mask,median of the patches,-0.3085154699173671,-0.6538717916211851,0.035928759788052635
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),mask,mean of the patches,-0.6177042500369652,-0.7631330279848847,-0.4779682034670195
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),mask,mean of the regions,0.007156385390331366,-0.05385275630501525,0.06665876839169477
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),mask,all pixels,0.004914411463147417,-0.05399986198052815,0.0622391739063392
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),shadow,median of the patches,4.277330646533386,3.2491423822886607,4.804234644178389
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),shadow,mean of the patches,5.531164312194576,4.944719646522395,6.134419601697435
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),shadow,mean of the regions,5.672437273669686,5.068546045298516,6.293522021402553
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),shadow,all pixels,5.721297258888271,5.063225669930461,6.408123075581607
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),shadow,median of the patches,1.6603172428489188,1.0591259520274434,1.8251119902118058
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),shadow,mean of the patches,1.524115620638952,1.4117062231037,1.640619993002435
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),shadow,mean of the regions,1.5089404697633597,1.3901909474069716,1.636105880971143
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),shadow,all pixels,1.4886566925204932,1.3709696636194966,1.6144852068468647
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),mask,median of the patches,-2.3333725129916587,-3.2367155992373426,-1.1863597980333906
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),mask,mean of the patches,-2.988762770583989,-3.43029510777001,-2.5717251498434255
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),mask,mean of the regions,-0.6449419931511784,-0.8564136189737646,-0.4332269022335564
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),mask,all pixels,-0.65021874472761,-0.8535189205015176,-0.44851194608538203
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),mask,median of the patches,0.023668748931441996,-0.2878802327850085,0.19876196313164485
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),mask,mean of the patches,-0.29215948127553304,-0.42120036382233933,-0.19022750147852216
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),mask,mean of the regions,0.014045814211911534,-0.024378968208786135,0.05225364989990452
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),mask,all pixels,0.011677036833091847,-0.022711761040254783,0.04646278338880236
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),shadow,median of the patches,3.4595936689541134,2.9533367619279627,4.306660711813677
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),shadow,mean of the patches,5.462876582461135,4.932436762373948,6.002061654151612
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),shadow,mean of the regions,5.318585985298213,4.708752550851335,5.956203587462638
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),shadow,all pixels,4.937424928859713,4.42555768480994,5.483136990949015
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),shadow,median of the patches,2.260534038781884,1.8520296033992572,2.756935708444587
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),shadow,mean of the patches,2.9545380840047812,2.6992627456380496,3.2155965538348683
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),shadow,mean of the regions,2.8385093176706704,2.5645744602825102,3.135522425596248
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),shadow,all pixels,2.6588402038184142,2.4340969959028627,2.9008396969808268
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),mask,median of the patches,-1.0512217931623553,-1.7164675001598364,-0.33682206439226836
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),mask,mean of the patches,-1.944629478324245,-2.337943979581144,-1.5834772252580949
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),mask,mean of the regions,-0.22100550218357284,-0.3892382446965474,-0.055732599183629085
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),mask,all pixels,-0.2325257399948697,-0.3938578534468185,-0.07779590910324506
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),mask,median of the patches,-0.03140600735655141,-0.48194716454034675,0.17795458956947963
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),mask,mean of the patches,-0.516423077634812,-0.6569057904975413,-0.38344126855231236
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),mask,mean of the regions,0.015581394447238495,-0.047521046144655084,0.07510523470610017
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),mask,all pixels,0.00961760345713003,-0.050044078694419625,0.06662496702568024
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),shadow,median of the patches,3.998775113414112,3.4039471502819496,4.9291781132137436
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),shadow,mean of the patches,5.948560457173912,5.379507964785204,6.530834417438379
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),shadow,mean of the regions,6.055972297280746,5.377738572657737,6.781435097725254
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),shadow,all pixels,5.7557618641090755,5.1503649890666345,6.3962116600863
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),shadow,median of the patches,2.3809331097044435,2.08231819681665,3.0723722667621147
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),shadow,mean of the patches,3.15227535823918,2.8999718656995124,3.4158513861169983
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),shadow,mean of the regions,3.072336185735878,2.805818397575228,3.35903690121516
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),shadow,all pixels,2.94156122397321,2.690910703785355,3.210099826032332
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),mask,median of the patches,-1.6941412314047,-2.2197383637504595,-1.0928838177136626
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),mask,mean of the patches,-2.6126128458523254,-3.0487363871650883,-2.190877741060026
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),mask,mean of the regions,-0.4303209294984782,-0.6198397740690709,-0.24676757922098286
+best shadow score,"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),mask,all pixels,-0.42382779693828354,-0.6019771761443717,-0.24669298678117357
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),mask,median of the patches,-0.11635469736174286,-0.4006266260178023,0.20574507177560478
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),mask,mean of the patches,-0.5539268805930391,-0.7101995983903354,-0.40263603616689786
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),mask,mean of the regions,0.027039048368138197,-0.045868049687747,0.09617339709032638
+mask loss up to 0.5,"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),mask,all pixels,0.024711629197327056,-0.04548590031017987,0.09179941151765901
+best shadow score,"shadow, KappaSet",regnety 13 bands,shadow,median of the patches,0.9273109218000087,0.5497624815001966,1.369003750830662
+best shadow score,"shadow, KappaSet",regnety 13 bands,shadow,mean of the patches,2.465616833128439,2.043768302300293,2.923459340156805
+best shadow score,"shadow, KappaSet",regnety 13 bands,shadow,mean of the regions,3.553615284918169,3.0491743695376847,4.10139132065334
+best shadow score,"shadow, KappaSet",regnety 13 bands,shadow,all pixels,2.7379038589873206,2.029293461748217,3.6640123558678384
+mask loss up to 0.5,"shadow, KappaSet",regnety 13 bands,shadow,median of the patches,0.9768749910492233,0.7208993434682213,1.3713156299728566
+mask loss up to 0.5,"shadow, KappaSet",regnety 13 bands,shadow,mean of the patches,1.6275447823929425,1.1810693326079333,2.0840792355697584
+mask loss up to 0.5,"shadow, KappaSet",regnety 13 bands,shadow,mean of the regions,2.1372861242047576,1.512378587244196,2.7224252195230547
+mask loss up to 0.5,"shadow, KappaSet",regnety 13 bands,shadow,all pixels,1.6650628150584281,1.1694469749741971,2.2998588065932792
+best shadow score,"shadow, KappaSet",regnety 13 bands,mask,median of the patches,-3.4113156641291993,-4.267221881771355,-2.6586336555269257
+best shadow score,"shadow, KappaSet",regnety 13 bands,mask,mean of the patches,-2.5233780715648777,-2.921846009186398,-2.094810139987738
+best shadow score,"shadow, KappaSet",regnety 13 bands,mask,mean of the regions,-2.4623397506721547,-2.7887190932024084,-2.147821888926382
+best shadow score,"shadow, KappaSet",regnety 13 bands,mask,all pixels,-0.9449949644541249,-1.2995505976047779,-0.6292424030198055
+mask loss up to 0.5,"shadow, KappaSet",regnety 13 bands,mask,median of the patches,-0.9616582197984769,-1.4593448895536731,-0.5664240613386362
+mask loss up to 0.5,"shadow, KappaSet",regnety 13 bands,mask,mean of the patches,-0.740092988761711,-1.028667143218772,-0.46295721341105855
+mask loss up to 0.5,"shadow, KappaSet",regnety 13 bands,mask,mean of the regions,-0.7641820197311404,-1.0301054161018872,-0.5050966215476986
+mask loss up to 0.5,"shadow, KappaSet",regnety 13 bands,mask,all pixels,-0.2209212388083074,-0.3793997939335714,-0.09712303253869999
+best shadow score,"shadow, KappaSet",convnext 13 bands,shadow,median of the patches,1.686951568066192,1.2230316409300708,2.3260153365814467
+best shadow score,"shadow, KappaSet",convnext 13 bands,shadow,mean of the patches,2.9277927237971797,2.358221753892651,3.496009437621302
+best shadow score,"shadow, KappaSet",convnext 13 bands,shadow,mean of the regions,3.8294250166069785,3.245582229588503,4.424065464381361
+best shadow score,"shadow, KappaSet",convnext 13 bands,shadow,all pixels,2.9450594584460275,2.1448164504290923,3.9109510045854923
+mask loss up to 0.5,"shadow, KappaSet",convnext 13 bands,shadow,median of the patches,1.2744665732693903,1.0072369615376668,1.7148662564615216
+mask loss up to 0.5,"shadow, KappaSet",convnext 13 bands,shadow,mean of the patches,1.758945176651301,1.496377219526032,2.0401618541419926
+mask loss up to 0.5,"shadow, KappaSet",convnext 13 bands,shadow,mean of the regions,2.1532708004894774,1.9032020906757705,2.4272034948426953
+mask loss up to 0.5,"shadow, KappaSet",convnext 13 bands,shadow,all pixels,1.6972578079534344,1.3414558507217447,2.1272521573983734
+best shadow score,"shadow, KappaSet",convnext 13 bands,mask,median of the patches,-2.618069066382705,-3.511890173806423,-1.7480610013755553
+best shadow score,"shadow, KappaSet",convnext 13 bands,mask,mean of the patches,-2.1488126575390196,-2.6545271849764043,-1.600196929389164
+best shadow score,"shadow, KappaSet",convnext 13 bands,mask,mean of the regions,-2.1284626424151183,-2.5842917200783373,-1.6288094480497328
+best shadow score,"shadow, KappaSet",convnext 13 bands,mask,all pixels,-0.49739335403471047,-0.8384582210904149,-0.1978467420329735
+mask loss up to 0.5,"shadow, KappaSet",convnext 13 bands,mask,median of the patches,-0.6734844447916316,-0.9338144341300926,-0.3815703498252847
+mask loss up to 0.5,"shadow, KappaSet",convnext 13 bands,mask,mean of the patches,-0.6022445960212963,-0.7577429776879432,-0.4338433905568062
+mask loss up to 0.5,"shadow, KappaSet",convnext 13 bands,mask,mean of the regions,-0.6677447092541058,-0.8419825269835823,-0.5103040411160271
+mask loss up to 0.5,"shadow, KappaSet",convnext 13 bands,mask,all pixels,-0.07614732866845486,-0.18654165561768138,0.02203248628708578
+best shadow score,"shadow, KappaSet",OCM 13 bands (ensemble),shadow,median of the patches,1.4709461801745847,1.0501353456421132,1.8225951745613969
+best shadow score,"shadow, KappaSet",OCM 13 bands (ensemble),shadow,mean of the patches,2.8194369625258475,2.38672980878311,3.226978671928686
+best shadow score,"shadow, KappaSet",OCM 13 bands (ensemble),shadow,mean of the regions,3.6983374139610903,3.2758207175021337,4.143084288617815
+best shadow score,"shadow, KappaSet",OCM 13 bands (ensemble),shadow,all pixels,2.904950958870748,2.1875936512762726,3.7697361158206695
+mask loss up to 0.5,"shadow, KappaSet",OCM 13 bands (ensemble),shadow,median of the patches,1.0214439091834606,0.716971822674091,1.3428720207635996
+mask loss up to 0.5,"shadow, KappaSet",OCM 13 bands (ensemble),shadow,mean of the patches,1.5116380671482346,1.074031490315854,1.959064929848337
+mask loss up to 0.5,"shadow, KappaSet",OCM 13 bands (ensemble),shadow,mean of the regions,1.83271100891466,1.2830601909069057,2.350807580740102
+mask loss up to 0.5,"shadow, KappaSet",OCM 13 bands (ensemble),shadow,all pixels,1.4775825912097418,1.009248632527024,2.0467813225794296
+best shadow score,"shadow, KappaSet",OCM 13 bands (ensemble),mask,median of the patches,-2.4951567523085116,-3.470046831046367,-1.6877372879081598
+best shadow score,"shadow, KappaSet",OCM 13 bands (ensemble),mask,mean of the patches,-1.923570091125032,-2.4150667464842606,-1.447478322161883
+best shadow score,"shadow, KappaSet",OCM 13 bands (ensemble),mask,mean of the regions,-2.061784848552867,-2.498119720500399,-1.6620318110721197
+best shadow score,"shadow, KappaSet",OCM 13 bands (ensemble),mask,all pixels,-0.6305580164172057,-0.9837459069362215,-0.3307652651000233
+mask loss up to 0.5,"shadow, KappaSet",OCM 13 bands (ensemble),mask,median of the patches,-0.5395199316634489,-0.9669192551055671,-0.26602246332563323
+mask loss up to 0.5,"shadow, KappaSet",OCM 13 bands (ensemble),mask,mean of the patches,-0.4654927252780027,-0.7039769824122745,-0.24709202882999706
+mask loss up to 0.5,"shadow, KappaSet",OCM 13 bands (ensemble),mask,mean of the regions,-0.5612724731834874,-0.8069996126158554,-0.3293312867471023
+mask loss up to 0.5,"shadow, KappaSet",OCM 13 bands (ensemble),mask,all pixels,-0.11307580527509913,-0.23734180581716216,-0.019085782209095688
+best shadow score,"shadow, KappaSet",Swin-T + UPerNet 13 bands,shadow,median of the patches,1.342321588107137,0.9985050126725946,1.7598877367204178
+best shadow score,"shadow, KappaSet",Swin-T + UPerNet 13 bands,shadow,mean of the patches,2.71487134648996,2.288882978065566,3.149717446791467
+best shadow score,"shadow, KappaSet",Swin-T + UPerNet 13 bands,shadow,mean of the regions,3.7846007319989554,3.3083316625578862,4.268373278570364
+best shadow score,"shadow, KappaSet",Swin-T + UPerNet 13 bands,shadow,all pixels,2.696692301060142,2.0072520462001164,3.5810802222287026
+mask loss up to 0.5,"shadow, KappaSet",Swin-T + UPerNet 13 bands,shadow,median of the patches,1.2003524929829268,0.9778558569285418,1.4499382572726074
+mask loss up to 0.5,"shadow, KappaSet",Swin-T + UPerNet 13 bands,shadow,mean of the patches,1.697567915714157,1.466827141922435,1.9467672980160429
+mask loss up to 0.5,"shadow, KappaSet",Swin-T + UPerNet 13 bands,shadow,mean of the regions,2.117807837359069,1.8361784132570413,2.388919881325899
+mask loss up to 0.5,"shadow, KappaSet",Swin-T + UPerNet 13 bands,shadow,all pixels,1.6195407950339615,1.3005925061759445,2.0330154544533876
+best shadow score,"shadow, KappaSet",Swin-T + UPerNet 13 bands,mask,median of the patches,-2.932540785218822,-3.8587783086965364,-2.1436287218648875
+best shadow score,"shadow, KappaSet",Swin-T + UPerNet 13 bands,mask,mean of the patches,-2.355401757170978,-2.8118774486662663,-1.8966301069664224
+best shadow score,"shadow, KappaSet",Swin-T + UPerNet 13 bands,mask,mean of the regions,-2.361025138866637,-2.786103376120247,-1.9484719742611707
+best shadow score,"shadow, KappaSet",Swin-T + UPerNet 13 bands,mask,all pixels,-0.7031547941724113,-1.0280830940133148,-0.4172273272666213
+mask loss up to 0.5,"shadow, KappaSet",Swin-T + UPerNet 13 bands,mask,median of the patches,-0.7537345966871527,-1.0523364973087361,-0.5102259492319755
+mask loss up to 0.5,"shadow, KappaSet",Swin-T + UPerNet 13 bands,mask,mean of the patches,-0.6602703270875822,-0.8205490316485712,-0.4993315735505753
+mask loss up to 0.5,"shadow, KappaSet",Swin-T + UPerNet 13 bands,mask,mean of the regions,-0.6980889028033233,-0.8555973351578736,-0.55062334446065
+mask loss up to 0.5,"shadow, KappaSet",Swin-T + UPerNet 13 bands,mask,all pixels,-0.1346699145130799,-0.23756534568180937,-0.04266422441339473

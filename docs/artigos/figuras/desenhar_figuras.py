@@ -1,9 +1,9 @@
-"""Figures 1 to 5 and S1 to S4 of article 1, drawn from the files in docs/results.
+"""Figures 1 to 5 and S1 to S5 of article 1, drawn from the files in docs/results.
 
     python docs/artigos/figuras/desenhar_figuras.py [output folder]
 
 Vector PDF, two IEEE columns wide (7.16 in), text of 7.5 pt or more, fonts embedded.
-Figures 5 and S3 hold pictures (600 dpi) and need the cloudband package installed.
+Figures 3 and S2 hold pictures (600 dpi) and need the cloudband package installed.
 The captions are in legendas.md.
 """
 
@@ -21,7 +21,8 @@ HERE = Path(__file__).resolve().parent
 RESULTS = HERE.parents[1] / "results"
 WIDTH = 7.16
 
-BLUE, RUST = "#1c5cab", "#a8431b"
+BLUE, RUST = "#1c5cab", "#a8431b"  # the shadow score and the score of the mask
+OURS, THEIRS = "#4a3a78", "#1b7f6b"  # networks trained here and published versions
 DASHES = ["-", (0, (5, 1.6)), (0, (1.2, 1.4)), (0, (5, 1.4, 1.2, 1.4))]
 TRAINED = ["OCM ensemble", "RegNetY U-Net", "ConvNeXt V2 U-Net", "Swin-T UPerNet"]
 PUBLISHED = [f"OmniCloudMask {v}" for v in ("1.0", "2.0", "3.0", "4.0")]
@@ -93,7 +94,7 @@ def figure_1():
             a.plot(at, np.interp(at, line["bias"], line["median BOA"]), marker, ms=4.8, color=color,
                    mec="white", mew=0.6, zorder=5)
     a.axvline(0, color="0.75", lw=0.8, zorder=0)
-    a.set(xlabel="Bias added to the shadow score", ylabel="Median balanced accuracy (%)",
+    a.set(xlabel="Constant added to the shadow score", ylabel="Median balanced accuracy (%)",
           xlim=(-0.55, 3.05), xticks=range(4), ylim=(84.5, 95))
     a.grid(axis="y", color="0.92", lw=0.6)
     a.set_axisbelow(True)
@@ -102,6 +103,9 @@ def figure_1():
         plt.Line2D([], [], color=RUST, marker="s", ms=4.8, mec="white", label="Cloud + shadow mask"),
         plt.Line2D([], [], color="0.3", ls="-", label="OCM ensemble"),
         plt.Line2D([], [], color="0.3", ls=(0, (5, 1.6)), label="OmniCloudMask 4.0"),
+        plt.Line2D([], [], ls="", marker="o", ms=4.6, mfc="white", mec="0.25", mew=1,
+                   label="Without the constant (c)"),
+        plt.Line2D([], [], ls="", marker="o", ms=4.6, color="0.25", label="With it (c)"),
     ]
 
     b.axvline(0, color="0.6", lw=0.8, zorder=0)
@@ -109,10 +113,9 @@ def figure_1():
     _interval(b, final.loc[order], y + 0.13, "s", RUST)
     b.set(xlabel="Change in median balanced\naccuracy (points)", xlim=(-4.8, 6), xticks=range(-4, 7, 2))
     c.hlines(y, clear.loc[order, "before"], clear.loc[order, "after"], color="0.6", lw=1.2, zorder=1)
-    c.plot(clear.loc[order, "before"], y, "o", ms=4.6, mfc="white", mec="0.25", mew=1, label="No bias")
-    c.plot(clear.loc[order, "after"], y, "o", ms=4.6, color="0.25", label="With the bias")
+    c.plot(clear.loc[order, "before"], y, "o", ms=4.6, mfc="white", mec="0.25", mew=1)
+    c.plot(clear.loc[order, "after"], y, "o", ms=4.6, color="0.25")
     c.set(xlabel="Clear pixels removed\nby the mask (%)", xlim=(3, 19.5), xticks=range(5, 20, 5))
-    c.legend(loc="lower right", bbox_to_anchor=(1.04, 0.33), handletextpad=0.1, borderpad=0)
     for ax in (b, c):
         ax.set_ylim(position - 0.4, -0.5)
         ax.tick_params(axis="y", length=0)
@@ -125,12 +128,79 @@ def figure_1():
     c.set_yticks([])
     for ax, name in ((a, "a"), (b, "b"), (c, "c")):
         letter(ax, name, -12)
-    fig.legend(handles=handles, loc="outside lower center", ncols=4, handlelength=2.6,
+    fig.legend(handles=handles, loc="outside lower center", ncols=3, handlelength=2.6,
                columnspacing=1.6)
     return fig
 
 
-def figure_3():
+def figure_2():
+    """What the shadow score gains and the mask loses along the constant, and where."""
+    path = pd.read_csv(RESULTS / "trade-off-path.csv")
+    changes = pd.read_csv(RESULTS / "trade-off-changes.csv")
+    changes = changes.pivot(index=["constant", "setting", "model"], columns="score", values="diff")
+    bias = pd.read_csv(RESULTS / "trade-off-changes.csv").groupby(
+        ["constant", "setting", "model"])["bias"].first()
+    loss = pd.read_csv(RESULTS / "trade-off-loss.csv").query("training == '30 epochs, 5 seeds'")
+    loss = loss.pivot(index="model", columns="score", values="diff")
+    by_clear = pd.read_csv(RESULTS / "trade-off-by-clear.csv")
+    far, near = "best shadow score", "mask loss up to 0.5"
+
+    fig, (a, b, c) = plt.subplots(1, 3, figsize=(WIDTH, 3.5), width_ratios=(1.25, 0.85, 1.25))
+    planes = [
+        (a, "CloudSEN12+", ("shadow, 13 bands", "shadow, OmniCloudMask"), (-0.2, 5)),
+        (b, "KappaSet", ("shadow, KappaSet",), (-0.1, 2.6)),
+    ]
+    for ax, title, settings, limits in planes:
+        ax.axhline(0, color="0.6", lw=0.8, zorder=0)
+        for setting in settings:
+            color = THEIRS if "OmniCloudMask" in setting else OURS
+            for model, line in path[path["setting"] == setting].groupby("model"):
+                line = line[line["bias"] <= bias[far, setting, model] + 0.05]
+                ax.plot(line["shadow"], line["mask"], color=color, lw=0.9, alpha=0.75)
+                for constant, marker, face in ((near, "o", "white"), (far, "s", color)):
+                    at = changes.loc[(constant, setting, model)]
+                    ax.plot(at["shadow"], at["mask"], marker, ms=4.8, mfc=face, mec=color, mew=1,
+                            zorder=4)
+        ax.set(xlim=limits, ylim=(-3.8, 0.6), xlabel="Change in the\nshadow score (points)")
+        ax.set_title(title)
+        ax.grid(color="0.92", lw=0.6)
+        ax.set_axisbelow(True)
+    a.plot(loss["shadow"], loss["mask"], "^", ms=5.8, color="#d08a00", mec="black", mew=0.5, zorder=5)
+    a.set_ylabel("Change in the mask score (points)")
+    a.set_xticks(range(6))
+    b.set_xticks(range(3))
+
+    groups = ["0-10", "10-25", "25-50", "50-75", "75-100"]
+    models = [*((m, OURS) for m in NETWORKS), *((f"{v} (library)", THEIRS) for v in PUBLISHED)]
+    c.axhline(0, color="0.6", lw=0.8, zorder=0)
+    for i, (model, color) in enumerate(models):
+        rows = by_clear[(by_clear["model"] == model) & (by_clear["setting"] != "shadow, KappaSet")]
+        rows = rows.set_index("clear sky (%)").loc[groups]
+        c.errorbar(np.arange(5) + (i - 3.5) * 0.09, rows["diff"],
+                   yerr=[rows["diff"] - rows["ci95 low"], rows["ci95 high"] - rows["diff"]],
+                   fmt="osD^"[i % 4], ms=3.4, color=color, mec="white", mew=0.3, elinewidth=0.7)
+    c.set_xticks(range(5), [g.replace("-", "\u2013") for g in groups])
+    c.set(xlabel="Clear sky in the patch (%)", ylabel="Change in the mask score (points)")
+    c.set_title("CloudSEN12+, by patch")
+    c.tick_params(axis="x", length=0)
+    c.grid(axis="y", color="0.92", lw=0.6)
+    c.set_axisbelow(True)
+    for ax, name in ((a, "a"), (b, "b"), (c, "c")):
+        letter(ax, name, -14)
+    handles = [
+        plt.Line2D([], [], color=OURS, lw=2, label="Trained here"),
+        plt.Line2D([], [], color=THEIRS, lw=2, label="OmniCloudMask 1.0 to 4.0"),
+        plt.Line2D([], [], ls="", marker="o", ms=4.8, mfc="white", mec="0.25",
+                   label="Mask loss limited to 0.5"),
+        plt.Line2D([], [], ls="", marker="s", ms=4.8, color="0.25", label="Best shadow score"),
+        plt.Line2D([], [], ls="", marker="^", ms=5.8, color="#d08a00", mec="black", mew=0.5,
+                   label="Focal Tversky, no constant"),
+    ]
+    fig.legend(handles=handles, loc="outside lower center", ncols=3, columnspacing=1.6)
+    return fig
+
+
+def figure_s5():
     """What a more precise model earns at the same recall."""
     table = pd.read_csv(RESULTS / "exact-recall.csv")
     pairs = [
@@ -186,7 +256,7 @@ def figure_4():
            label="Expected if calibrated")
     for ax in (a, b):
         ax.axvline(of_mask, color="0.45", lw=1.1, ls=(0, (1.2, 1.4)), zorder=0,
-                   label="Price in the valid/invalid score" if ax is a else None)
+                   label="Price in valid/invalid, all pixels" if ax is a else None)
         ax.set_xscale("log")
         ax.set(xlim=(0.5, 10), xlabel="Clear pixels one accepts to lose\nper contaminated pixel removed")
         ax.set_xticks([0.5, 1, 2, 3, 5, 10], ["0.5", "1", "2", "3", "5", "10"])
@@ -216,7 +286,7 @@ def figure_s1():
     ]
     for ax, name, (target, metric, label, limits) in zip(axes.flat, "abcd", panels):
         ax.axvline(0, color="0.75", lw=0.8, zorder=0)
-        groups = [(TRAINED, BLUE, "o"), (PUBLISHED, RUST, "s")]
+        groups = [(TRAINED, OURS, "o"), (PUBLISHED, THEIRS, "s")]
         for models, color, marker in groups:
             for model, dash in zip(models, DASHES):
                 line = curves[(curves["class"] == target) & (curves["model"] == model)]
@@ -227,7 +297,7 @@ def figure_s1():
                 at = chosen[(chosen["class"] == target) & (chosen["model"] == model)]
                 ax.plot(at["bias"], at[metric], marker, ms=4.6, color=color, mec="white", mew=0.6,
                         zorder=5)
-        ax.set(ylabel=label, xlabel=f"Bias added to the {target} score", ylim=limits,
+        ax.set(ylabel=label, xlabel=f"Constant added to the {target} score", ylim=limits,
                xlim=(-1.05, 3.05), xticks=range(-1, 4))
         ax.tick_params(labelbottom=True)
         ax.grid(axis="y", color="0.92", lw=0.6)
@@ -242,7 +312,7 @@ def figure_s1():
     return fig
 
 
-def figure_2():
+def figure_5():
     table = pd.read_csv(RESULTS / "boa-price-by-share.csv")
     networks = {
         "regnety 13 bands": ("RegNetY U-Net", "o", "#1c5cab"),
@@ -271,8 +341,8 @@ def figure_2():
         ax.set(xlim=(-3, 5.7), ylim=(-2.8, 5.6), xticks=range(-2, 6), yticks=range(-2, 6))
         ax.set_title(title)
         letter(ax, name, -14)
-    axes[1].set_xlabel("Bias expected from how rare the class is")
-    axes[0].set_ylabel("Bias with the highest\nmedian balanced accuracy")
+    axes[1].set_xlabel("Constant expected from how rare the class is")
+    axes[0].set_ylabel("Constant with the highest\nmedian balanced accuracy")
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="outside lower center", ncols=5, handletextpad=0.4,
                columnspacing=1.2)
@@ -288,20 +358,21 @@ def _row(file, metric, **where):
     return row["diff"], row["ci95 low"], row["ci95 high"]
 
 
-def figure_s2():
-    versions = "boa-price-published-at-equal-recall.csv"
+def figure_s4():
+    versions, exact = "boa-price-published-at-equal-recall.csv", "exact-recall.csv"
     networks = "operating-point-architecture-at-equal-recall.csv"
     losses = "operating-point-loss-at-equal-recall.csv"
     kappaset = "boa-price-kappaset-apart-loss-at-equal-recall.csv"
     rows = [
         ("OmniCloudMask 2.0 vs 1.0\n(new backbone, same data)", versions,
-         {"OmniCloudMask": "2.0 - 1.0"}, "point", ("as published", "recall 80%")),
+         {"OmniCloudMask": "2.0 - 1.0"}, "point", ("as published", (exact, "OmniCloudMask 2.0 (library) - OmniCloudMask 1.0 (library)"))),
         ("OmniCloudMask 3.0 vs 2.0\n(same backbones, more data)", versions,
-         {"OmniCloudMask": "3.0 - 2.0"}, "point", ("as published", "recall 80%")),
+         {"OmniCloudMask": "3.0 - 2.0"}, "point", ("as published", (exact, "OmniCloudMask 3.0 (library) - OmniCloudMask 2.0 (library)"))),
         ("OmniCloudMask 4.0 vs 3.0\n(same backbones, more data)", versions,
-         {"OmniCloudMask": "4.0 - 3.0"}, "point", ("as published", "recall 80%")),
+         {"OmniCloudMask": "4.0 - 3.0"}, "point", ("as published", (exact, "OmniCloudMask 4.0 (library) - OmniCloudMask 3.0 (library)"))),
         ("OCM ensemble vs Swin-T\n(trained here)", networks,
-         {"OCM_-_Swin": "cross entropy"}, "point", ("as trained", "recall 80%")),
+         {"OCM_-_Swin": "cross entropy"}, "point",
+         ("as trained", (exact, f"{ENSEMBLE} - Swin-T + UPerNet 13 bands"))),
         ("Focal Tversky vs cross entropy\n(OCM ensemble, CloudSEN12+)", losses,
          {"network": ENSEMBLE}, "cross_entropy", ("as trained", "equal recall")),
         ("Focal Tversky vs cross entropy\n(OCM ensemble, KappaSet)", kappaset,
@@ -318,7 +389,11 @@ def figure_s2():
         ax.axhline(-2.5, color="0.85", lw=0.7, zorder=0)
         for i, (_, file, where, column, points) in enumerate(rows):
             for metric, label, shift, marker, color in marks:
-                diff, low, high = _row(file, metric, **where, **{column: points[which]})
+                if isinstance(points[which], tuple):
+                    other, pair = points[which]
+                    diff, low, high = _row(other, metric, comparison=pair, recall=80)
+                else:
+                    diff, low, high = _row(file, metric, **where, **{column: points[which]})
                 ax.errorbar(diff, -i + shift, xerr=[[diff - low], [high - diff]], fmt=marker, ms=5,
                             color=color, mec="white", mew=0.5, elinewidth=1.1,
                             label=label if i == 0 else None)
@@ -341,17 +416,17 @@ def _scenes(which):
     return scenes.figure(scenes.load(RESULTS / "scenes.npz"), picked, getattr(scenes, which))
 
 
-def figure_5():
+def figure_3():
     """The constant on real scenes, with the ensemble trained here."""
     return _scenes("OURS")
 
 
-def figure_s3():
+def figure_s2():
     """The same scenes with OmniCloudMask 4.0."""
     return _scenes("PUBLISHED")
 
 
-def figure_s4():
+def figure_s3():
     """The change caused by the constant in the two scores, without the pixels near an edge."""
     table = pd.read_csv(RESULTS / "label-edges-scores.csv")
     table = table[
@@ -359,8 +434,8 @@ def figure_s4():
     ]
     widths = [0, 1, 2, 5]
     models = [
-        *((name, label, BLUE) for name, label in NETWORKS.items()),
-        *((f"{label} (library)", label, RUST) for label in PUBLISHED),
+        *((name, label, OURS) for name, label in NETWORKS.items()),
+        *((f"{label} (library)", label, THEIRS) for label in PUBLISHED),
     ]
     panels = [
         ("shadow", "Cloud shadow", (0, 5.6)),
@@ -399,7 +474,7 @@ def main(folder=HERE):
     with plt.rc_context(STYLE):
         for name, draw in (("1", figure_1), ("2", figure_2), ("3", figure_3), ("4", figure_4),
                            ("5", figure_5), ("s1", figure_s1), ("s2", figure_s2),
-                           ("s3", figure_s3), ("s4", figure_s4)):
+                           ("s3", figure_s3), ("s4", figure_s4), ("s5", figure_s5)):
             figures[name] = draw()
             figures[name].savefig(Path(folder) / f"fig{name}.pdf", dpi=600,
                                   metadata={"CreationDate": None})

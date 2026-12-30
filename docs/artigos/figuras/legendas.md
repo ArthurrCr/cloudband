@@ -1,20 +1,21 @@
 # Figuras do artigo 1
 
-Arquivos prontos para o JSTARS: PDF, duas colunas (7,16 pol.), fontes embutidas, texto de 7,5 pt ou mais, nome em minúsculas. As figuras 1 a 4, S1, S2 e S4 são vetoriais; a 5 e a S3 têm imagens a 600 dpi.
+Arquivos prontos para o JSTARS: PDF, duas colunas (7,16 pol.), fontes embutidas, texto de 7,5 pt ou mais, nome em minúsculas. São vetoriais, menos a 3 e a S2, que têm imagens a 600 dpi. Numeração na ordem de citação do roteiro (mudou em 30/12/2026).
 O código que as desenha é [`desenhar_figuras.py`](desenhar_figuras.py), que lê só os arquivos de `docs/results`. Legendas escritas com assistência
 de IA (Claude), a revisar pelo autor. O texto usa "balanced accuracy" por extenso, porque BOA também é reflectância na base da atmosfera.
 
 | Arquivo | Resultado que sustenta | Tabelas |
 |---|---|---|
-| [`fig1.pdf`](fig1.pdf) | 1 e 2, uma constante e duas colunas opostas, e o pixel limpo que ela custa (E22) | `bias-curves.csv`, `bias-curves-final-mask.csv`, `bias-curves-chosen.csv`, `significance-gain.csv`, `final-mask.csv`, `clear-pixel-cost.csv` |
-| [`fig2.pdf`](fig2.pdf) | 3, a raridade explica a direção (E16, E18) | `boa-price-by-share.csv` |
-| [`fig3.pdf`](fig3.pdf) | 3, o que um ganho de precisão vale (E22) | `exact-recall.csv` |
-| [`fig4.pdf`](fig4.pdf) | 3 e discussão, o preço embutido em cada coluna e para quem a constante vale a pena (E23) | `cost-by-price.csv`, `cost-curve-prices.csv` |
-| [`fig5.pdf`](fig5.pdf) | 1 e 2, a troca vista em três cenas reais (E24) | `scenes.npz`, `scene-chosen.csv`, `scene-scores.csv` |
+| [`fig1.pdf`](fig1.pdf) | 1, uma constante e duas colunas que discordam, e o pixel limpo que ela custa (E22) | `bias-curves.csv`, `bias-curves-final-mask.csv`, `bias-curves-chosen.csv`, `significance-gain.csv`, `final-mask.csv`, `clear-pixel-cost.csv` |
+| [`fig2.pdf`](fig2.pdf) | 1 e 2, a troca ao longo da constante, a Focal Tversky, e onde a máscara perde (E26) | `trade-off-path.csv`, `trade-off-changes.csv`, `trade-off-loss.csv`, `trade-off-by-clear.csv` |
+| [`fig3.pdf`](fig3.pdf) | 1, a troca vista em três cenas reais (E24) | `scenes.npz`, `scene-chosen.csv`, `scene-scores.csv` |
+| [`fig4.pdf`](fig4.pdf) | 3, para quem a constante vale a pena (E23) | `cost-by-price.csv`, `cost-curve-prices.csv` |
+| [`fig5.pdf`](fig5.pdf) | por que a nota de sombra empurra para longe: a raridade dá a direção (E16, E18) | `boa-price-by-share.csv` |
 | [`figs1.pdf`](figs1.pdf) | complementar: precisão, F1 e nuvem ao longo da constante (E13, E16) | `bias-curves.csv`, `bias-curves-chosen.csv` |
-| [`figs2.pdf`](figs2.pdf) | complementar: redes e perdas na mesma revocação (E13, E16) | `boa-price-published-at-equal-recall.csv`, `operating-point-*-at-equal-recall.csv`, `boa-price-kappaset-apart-loss-at-equal-recall.csv` |
-| [`figs3.pdf`](figs3.pdf) | complementar: as mesmas cenas com o OmniCloudMask 4.0 (E24) | `scenes.npz`, `scene-chosen.csv`, `scene-scores.csv` |
-| [`figs4.pdf`](figs4.pdf) | complementar: as duas notas sem os pixels junto das bordas do rótulo (E25) | `label-edges-scores.csv` |
+| [`figs2.pdf`](figs2.pdf) | complementar: as mesmas cenas com o OmniCloudMask 4.0 (E24) | `scenes.npz`, `scene-chosen.csv`, `scene-scores.csv` |
+| [`figs3.pdf`](figs3.pdf) | complementar: as duas notas sem os pixels junto das bordas do rótulo (E25) | `label-edges-scores.csv` |
+| [`figs4.pdf`](figs4.pdf) | complementar: modelos e perdas na mesma revocação (E13, E16, E22) | `boa-price-published-at-equal-recall.csv`, `exact-recall.csv`, `operating-point-*-at-equal-recall.csv`, `boa-price-kappaset-apart-loss-at-equal-recall.csv` |
+| [`figs5.pdf`](figs5.pdf) | complementar: o que um ganho de precisão vale (E22) | `exact-recall.csv` |
 
 `scenes.npz` guarda as três imagens, os rótulos e os mapas dos dois modelos. Imagens e rótulos vêm do CloudSEN12+ (CC BY) e contêm dados Copernicus Sentinel modificados.
 
@@ -25,44 +26,50 @@ KappaSet) and, for the networks trained here, over five seeds. (c) Clear pixels 
 retrained. The networks trained here use the 13 Level-1C bands and cross entropy; the OCM ensemble averages the RegNetY and ConvNeXt V2 U-Nets. Medians cover the patches that hold
 the class and something else. KappaSet uses the constants chosen on CloudSEN12+.
 
-**Fig. 2.** The best constant falls as the class becomes more common. Constant with the highest median balanced accuracy against the one
+**Fig. 2.** Part of the shadow gain leaves the mask score nearly unchanged, and the mask loses where clear sky is scarce. (a, b) Change in the median balanced accuracy of the mask that joins cloud and shadow against the change in that of
+cloud shadow, as the constant grows from zero (origin) to the one of highest shadow score. One line per model; networks trained here are means of five seeds. Both constants marked were chosen on the CloudSEN12+ validation split: circles, the highest
+shadow score among those that lower the mask score by at most 0.5 points there; squares, the highest shadow score. Triangles are the same four networks trained with Focal Tversky loss instead of cross entropy (30 epochs), with no constant. On
+KappaSet the limit set on CloudSEN12+ no longer holds. (c) Median change in the balanced accuracy of the mask with the constant marked by squares, over the CloudSEN12+ test patches grouped by their share of clear pixels (97, 127, 187, 146 and
+152 patches), with 95% bootstrap intervals over regions of interest and, for the networks trained here, over seeds. Within each group, from left to right: OCM ensemble, RegNetY U-Net, ConvNeXt V2 U-Net, Swin-T UPerNet, and OmniCloudMask 1.0, 2.0, 3.0 and 4.0.
+
+**Fig. 3.** The same constant on three Sentinel-2 scenes from the CloudSEN12+ test split, for the OCM ensemble trained here (one seed). The 608 test patches in which both scores exist were grouped by whether
+the shadow score and the mask score rise or fall with the constant, in the mean of eight models, and each row is the most typical patch of its group, chosen by a rule written before any image was seen:
+(a) shadow rises and the mask falls, (b) both rise, (c) both fall. The percentage is the share of the patches in the group; one more patch does the opposite of (a). Numbers above the maps are the balanced accuracy, in percent, of cloud
+shadow and of the mask that joins cloud and shadow in that patch. The last column shows the pixels that the constant turned into shadow, over a grey version of the image. Lost: clear pixels that the
+mask now removes. Recovered: cloud or shadow that it used to leave in. Both are percentages of the patch. Pixels in yellow had already been removed as cloud, so they do not change the mask. The losses hug the label edges more here than in the
+whole test split, where 21% of the clear pixels lost by this network (mean of five seeds) lie within 20 m of an edge, against 33% in these scenes. Images are true colour (B4, B3, B2), each
+stretched between its 2nd and 98th percentiles; patches are 5.09 km wide. Contains modified Copernicus Sentinel data.
+
+**Fig. 4.** Whether the constant is worth it depends on the price of a contaminated pixel. The cost of a mask is the number of clear pixels it removes plus the price times the number of cloud and
+shadow pixels it leaves in, on the CloudSEN12+ test split. (a) Cost above the lowest one reachable with any constant from −4 to 4, without a constant and with the constant chosen on the validation
+split for the highest median balanced accuracy in shadow; the axis stops at 45%, and lines that leave it go on rising. (b) Constant of lowest cost on the validation split, and the one expected if the scores were calibrated, the logarithm of the price; 4 is
+the largest constant tested. Thin lines are the eight models (the four trained here are means of five seeds) and thick lines are their median. The dotted line is the price at which
+choosing by the balanced accuracy of the valid/invalid mask is choosing by cost when all pixels are summed: (1 − π)/π, where π is the share of cloud and shadow. Each patch has a price of its own (Fig. 2c), with a median of 0.69. Prices are on a logarithmic scale.
+
+**Fig. 5.** The best constant falls as the class becomes more common. Constant with the highest median balanced accuracy against the one
 expected from class rarity, the median of ln[(1 − π)/π] over the patches of a group, where π is the share of the patch covered by the class. (a) Cloud and
 (b) cloud shadow on the CloudSEN12+ test split; (c) cloud shadow on KappaSet. Patches were split into five equal groups by π. Points are means of
 five seeds and bars span the lowest to the highest seed; networks are offset horizontally for legibility. The best constant is read on the same
 patches, so it shows what the metric rewards and is not a tuned result.
 
-**Fig. 3.** Several points of shadow precision are worth a fraction of a point of balanced accuracy. Difference between two versions of OmniCloudMask read at
-exactly the same shadow recall on the CloudSEN12+ test split. Precision and the balanced accuracy of all pixels sum the split; the median is over the patches that hold shadow. Bars are
-95% bootstrap intervals over regions of interest. Symbols are offset horizontally for legibility.
-
-**Fig. 4.** Whether the constant is worth it depends on the price of a contaminated pixel. The cost of a mask is the number of clear pixels it removes plus the price times the number of cloud and
-shadow pixels it leaves in, on the CloudSEN12+ test split. (a) Cost above the lowest one reachable with any constant from −4 to 4, without a constant and with the constant chosen on the validation
-split for the highest median balanced accuracy in shadow. (b) Constant of lowest cost on the validation split, and the one expected if the scores were calibrated, the logarithm of the price; 4 is
-the largest constant tested. Thin lines are the eight models (the four trained here are means of five seeds) and thick lines are their median. The dotted line is the price at which
-choosing by the balanced accuracy of the valid/invalid mask, over all pixels, is choosing by cost: (1 − π)/π, where π is the share of cloud and shadow. Prices are on a logarithmic scale.
-
-**Fig. 5.** The same constant on three Sentinel-2 scenes from the CloudSEN12+ test split, for the OCM ensemble trained here (one seed). The 608 test patches in which both scores exist were grouped by whether
-the shadow score and the mask score rise or fall with the constant, in the mean of eight models, and each row is the most typical patch of its group, chosen by a rule written before any image was seen:
-(a) shadow rises and the mask falls, (b) both rise, (c) both fall. The percentage is the share of the patches in the group; one more patch does the opposite of (a). Numbers above the maps are the balanced accuracy, in percent, of cloud
-shadow and of the mask that joins cloud and shadow in that patch. The last column shows the pixels that the constant turned into shadow, over a grey version of the image. Lost: clear pixels that the
-mask now removes. Recovered: cloud or shadow that it used to leave in. Both are percentages of the patch. Pixels in yellow had already been removed as cloud, so they do not change the mask. The losses hug the label edges more here than in the
-whole test split, where 21% of the clear pixels lost by this model lie within 20 m of an edge, against 33% in these scenes. Images are true colour (B4, B3, B2), each
-stretched between its 2nd and 98th percentiles; patches are 5.09 km wide. Contains modified Copernicus Sentinel data.
-
-**Fig. S1.** Metrics along the constant. (a) Median balanced accuracy in cloud shadow, (b) the same metric in cloud, (c) precision and (d) F1 in cloud shadow. Blue: networks
-trained here, mean of five seeds. Red: published OmniCloudMask versions, one model each. Markers show the constant with the highest median balanced accuracy on the validation split.
+**Fig. S1.** Metrics along the constant. (a) Median balanced accuracy in cloud shadow, (b) the same metric in cloud, (c) precision and (d) F1 in cloud shadow. Purple: networks
+trained here, mean of five seeds. Green: published OmniCloudMask versions, one model each. Markers show the constant with the highest median balanced accuracy on the validation split.
 The published versions were not swept in cloud.
 
-**Fig. S2.** Difference between the first and the second model of each pair in cloud shadow, (a) as published or trained and (b) after a constant brought both to the same
-recall: 80% for the OmniCloudMask versions and for the OCM ensemble against Swin-T, and the recall of the Focal Tversky model for the two loss
-comparisons. The constant was chosen on the validation split for CloudSEN12+, which leaves up to one point of recall on the test, and on the KappaSet labels for KappaSet. Bars are 95%
+**Fig. S2.** The scenes of Fig. 3 with OmniCloudMask 4.0 and its own constant. Groups are those of the mean of eight models, so one model can differ: in (c) the shadow score of this model rises by 0.3 points instead of falling.
+Contains modified Copernicus Sentinel data.
+
+**Fig. S3.** The disagreement is not confined to the edges of the labels. Change in median balanced accuracy caused by the constant of Fig. 1 on the CloudSEN12+ test split, for (a) cloud shadow and (b) the mask that joins cloud and
+shadow, when both scores leave out the pixels within a given distance of a pixel labelled as another class (clear, cloud or shadow). The class maps are the same at every distance. Bars are 95% bootstrap intervals over regions of
+interest and, for the networks trained here (purple, means of five seeds), over seeds; published versions (green) are one model each. Patches left without the class, or with nothing else, have no score: 668 to 671 patches count in (a)
+and 705 to 709 in (b). Without the edges the shadow score starts higher, which leaves less to gain. Symbols are offset horizontally for legibility.
+
+**Fig. S4.** Difference between the first and the second model of each pair in cloud shadow, (a) as published or trained and (b) after a constant brought both to the same
+recall: exactly 80% on the test split for the OmniCloudMask versions and for the OCM ensemble against Swin-T, and the recall of the Focal Tversky model for the two loss
+comparisons. For the losses the constant was chosen on the validation split for CloudSEN12+, which leaves up to one point of recall on the test, and on the KappaSet labels for KappaSet. Bars are 95%
 bootstrap intervals over regions of interest (products on KappaSet), and also over seeds for the models trained here. The loss comparison holds for 30 training epochs. KappaSet
 excludes products in grid squares shared with CloudSEN12+.
 
-**Fig. S3.** The scenes of Fig. 5 with OmniCloudMask 4.0 and its own constant. Groups are those of the mean of eight models, so one model can differ: in (c) the shadow score of this model rises by 0.2 points instead of falling.
-Contains modified Copernicus Sentinel data.
-
-**Fig. S4.** The contradiction is not confined to the edges of the labels. Change in median balanced accuracy caused by the constant of Fig. 1 on the CloudSEN12+ test split, for (a) cloud shadow and (b) the mask that joins cloud and
-shadow, when both scores leave out the pixels within a given distance of a pixel labelled as another class (clear, cloud or shadow). The class maps are the same at every distance. Bars are 95% bootstrap intervals over regions of
-interest and, for the networks trained here (blue, means of five seeds), over seeds; published versions (red) are one model each. Patches left without the class, or with nothing else, have no score: 668 to 671 patches count in (a)
-and 705 to 709 in (b). Without the edges the shadow score starts higher, which leaves less to gain. Symbols are offset horizontally for legibility.
+**Fig. S5.** Several points of shadow precision are worth a fraction of a point of balanced accuracy. Difference between two versions of OmniCloudMask read at
+exactly the same shadow recall on the CloudSEN12+ test split. Precision and the balanced accuracy of all pixels sum the split; the median is over the patches that hold shadow. Bars are
+95% bootstrap intervals over regions of interest. Symbols are offset horizontally for legibility.
