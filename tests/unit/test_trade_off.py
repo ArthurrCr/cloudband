@@ -156,3 +156,25 @@ def test_the_way_starts_at_no_change(saved):  # noqa: F811
     path = pipeline.table_path(saved.shadow, saved.published)
     start = path.xs(0.0, level="bias")
     assert len(start) == 8 and np.allclose(start, 0)
+
+
+def test_the_value_is_read_where_the_curve_first_reaches_the_level():
+    along = np.array([[80.0, 82, 84, 83]] * 3)
+    value = np.array([[90.0, 89, 85, 80]] * 3)
+    got = pipeline._at_level(np.array([80.0, 83.0, 85.0]), along, value)
+    assert got[:2] == pytest.approx([90, 87]) and np.isnan(got[2])
+
+
+def test_a_loss_is_compared_with_the_bias_that_gives_the_same_shadow_score(saved):  # noqa: F811
+    moved = dict(saved.shadow)
+    for seed in range(5):
+        before = saved.shadow["", seed, "test"]
+        counts = before.counts.copy()
+        counts[:, :, ZERO] = counts[:, :, ZERO + 5]
+        moved[pipeline.FT_SUFFIX, seed, "test"] = op.Sweep(
+            before.models, before.scenes, before.rois, before.biases, counts
+        )
+    # a loss that is only that bias loses nothing more, when the curve still rises there
+    table = pipeline.table_same_shadow(moved, draws=20).astype(float)
+    same = table[np.isclose(table["bias"], 0.5)]
+    assert len(table) == 4 and len(same) and np.allclose(same["diff"], 0, atol=1e-6)

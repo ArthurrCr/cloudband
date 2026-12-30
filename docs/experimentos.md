@@ -43,7 +43,7 @@ Atualizado em 30/12/2026.
 | E23 | 30/12/2026 | Para quem a constante de sombra vale a pena: custo da máscara conforme o preço de um pixel contaminado | A constante escolhida pela nota de sombra ganha de não somar nada quando um pixel contaminado vale mais que 1,3 a 1,9 pixel limpo, e é quase a melhor possível entre 2 e 3. A nota de válido/inválido embute 1,1. As três previsões falharam, no todo ou em parte |
 | E24 | 30/12/2026 | A constante em três cenas reais, escolhidas por regra escrita antes | Em 56% dos patches a nota de sombra sobe e a da máscara cai; em 32% as duas sobem; em 12,5% as duas caem. Na cena típica do primeiro grupo, sombra 91,7 → 94,0 e máscara 94,0 → 91,6. Nessas cenas, o que muda fica junto das bordas; no teste inteiro, não (E25) |
 | E25 | 30/12/2026 | As duas notas sem os pixels junto das bordas do rótulo | A contradição se sustenta nos 8 modelos, com 10, 20 e 50 m de faixa. A queda da máscara não muda; o ganho em sombra cai à metade sem 20 m e a cerca de um quarto ou menos sem 50 m. Corrige E24: no teste inteiro, a maior parte do pixel limpo perdido está longe das bordas |
-| E26 | 30/12/2026 (registrado) | A troca ao longo da constante, o preço de cada patch, um limite para a perda da máscara e a Focal Tversky | Regra e previsões escritas antes dos intervalos |
+| E26 | 30/12/2026 | A troca ao longo da constante, o preço de cada patch, um limite para a perda da máscara e a Focal Tversky | Com perda limitada a 0,5 na validação, sombra +1,7 a +2,7 e máscara sem mudança distinguível nos 8 modelos do CloudSEN12+; no KappaSet a máscara cai 0,5 a 1,0. A queda da máscara vem dos patches com pouco céu limpo; com os pixels somados é de 0,2 a 0,7. A Focal Tversky faz a mesma troca com 30 épocas |
 | E27 | 30/12/2026 (registrado) | A constante ou a dilatação da máscara: o que cada uma deixa passar, com o mesmo céu limpo perdido | Regra e previsões escritas antes de rodar; falta rodar no molab |
 
 ---
@@ -699,7 +699,7 @@ falsos positivos do OCM com entropia cruzada e 14,2% com Focal Tversky.
 
 **2. Viés por raridade.** Patches em cinco grupos iguais, da classe mais rara à mais comum; o melhor viés é lido nos próprios patches do
 grupo, então mostra o que a métrica premia, não um resultado ajustado.
-- Em nuvem, o melhor viés vai de +1,5 a +2,2 no grupo mais raro (8,8% do patch) a −1,4 a −1,6 no mais comum (89%), nas quatro redes.
+- Em nuvem, o melhor viés vai de +1,5 a +2,2 no grupo mais raro (8,7% do patch) a −1,4 a −1,6 no mais comum (89%), nas quatro redes.
 - Em sombra ele também cai com a raridade, mas menos do que a conta prevê: no CloudSEN12+ de 2,2 a 2,7 para 1,4 a 1,6 (previsto: de 3,5
   para 1,0); no KappaSet de 1,5 a 2,0 para 0,7 a 1,0 (previsto: de 4,9 para 0,9).
 - Portanto, a raridade explica a direção nos três casos. O tamanho ela só acerta bem em nuvem.
@@ -1076,7 +1076,7 @@ no KappaSet) e seeds; teste por troca dentro da ROI, com Holm em cada tabela. As
 | OmniCloudMask 2.0 | +4,28 | −2,33 [−3,24; −1,19] | 6,7 → 10,0 | 5,9 → 4,0 |
 | OmniCloudMask 3.0 | +3,46 | −1,05 [−1,72; −0,34] | 5,2 → 7,3 | 6,5 → 4,9 |
 | OmniCloudMask 4.0 | +4,00 | −1,69 [−2,22; −1,09] | 4,5 → 7,4 | 6,8 → 4,8 |
-| KappaSet, OCM | +1,47 | −2,50 [−3,47; −1,71] | 10,4 → 13,5 | 10,7 → 8,8 |
+| KappaSet, OCM | +1,47 | −2,50 [−3,47; −1,71] | 10,3 → 13,5 | 10,7 → 8,8 |
 | KappaSet, regnety | +0,93 | −3,41 [−4,25; −2,66] | 14,2 → 18,1 | 9,5 → 7,4 |
 | KappaSet, convnext | +1,69 | −2,62 [−3,52; −1,74] | 9,2 → 12,3 | 11,9 → 9,8 |
 | KappaSet, Swin | +1,34 | −2,93 [−3,86; −2,16] | 10,3 → 13,7 | 10,9 → 8,9 |
@@ -1125,7 +1125,7 @@ E16 é do BOA por patch e da mediana.
 - nuvem fina e espessa estão somadas nas contagens.
 
 **Fontes:** `results/final-mask.csv`, `final-mask-absent-class.csv`, `clear-pixel-cost.csv`, `shadow-gain-split.csv`, `exact-recall.csv`, `bias-to-lead.csv`, `pooled-optimum.csv` e
-`bias-curves-final-mask.csv`; código em `pipelines/final_mask.py`; figuras `artigos/figuras/fig1.pdf` e `fig3.pdf`.
+`bias-curves-final-mask.csv`; código em `pipelines/final_mask.py`; figuras `artigos/figuras/fig1.pdf` e `figs5.pdf`.
 
 ---
 
@@ -1162,17 +1162,17 @@ ROIs (produtos) e seeds; teste por troca dentro da ROI, com Holm na tabela intei
 
 | Modelo | Ganha acima de k = | É a melhor em k = |
 |---|---|---|
-| OCM | 1,30 [1,11; 1,52] | 2,4 [2,0; 2,8] |
-| regnety | 1,49 [1,30; 1,72] | 2,6 [2,3; 3,2] |
-| convnext | 1,34 [1,13; 1,55] | 2,3 [2,0; 2,6] |
+| OCM | 1,30 [1,11; 1,52] | 2,4 [2,0; 2,7] |
+| regnety | 1,49 [1,30; 1,72] | 2,6 [2,2; 3,2] |
+| convnext | 1,34 [1,13; 1,55] | 2,2 [2,0; 2,6] |
 | Swin | 1,43 [1,23; 1,66] | 2,6 [2,1; 3,2] |
-| OmniCloudMask 1.0 | 1,81 [1,58; 2,09] | 3,4 [2,8; 3,9] |
+| OmniCloudMask 1.0 | 1,81 [1,58; 2,09] | 3,4 [2,7; 3,9] |
 | OmniCloudMask 2.0 | 1,88 [1,60; 2,19] | 3,5 [2,9; 4,3] |
 | OmniCloudMask 3.0 | 1,44 [1,22; 1,70] | 2,1 [1,8; 2,5] |
-| OmniCloudMask 4.0 | 1,60 [1,38; 1,84] | 2,8 [2,4; 3,4] |
+| OmniCloudMask 4.0 | 1,60 [1,38; 1,84] | 2,7 [2,4; 3,4] |
 | KappaSet, quatro redes | 0,93 a 1,19 | 1,2 a 1,7 |
 
-**2. O tamanho.** No CloudSEN12+, com k = 2, não somar nada custa 4% a 8% mais que o menor custo possível, e a constante do BOA, no máximo 2,5%. Com k = 3, 10% a 17% contra no máximo 1,7%.
+**2. O tamanho.** No CloudSEN12+, com k = 2, não somar nada custa 4% a 8% mais que o menor custo possível, e a constante do BOA, no máximo 2,6%. Com k = 3, 10% a 16% contra no máximo 1,6%.
 Com k = 1 a ordem se inverte: a constante custa 6% a 13% mais que o menor custo possível, e não somar nada, menos de 1%.
 
 **3. Por que as duas colunas discordam.** Cada uma cobra um preço. O BOA de válido/inválido equivale a k = 1,12 (no KappaSet, 0,63), e nesse preço o melhor é não somar quase nada. Abaixo do ponto em que a
@@ -1238,7 +1238,7 @@ BOA do patch, em %; perdido e recuperado, em % do patch:
 | c, as duas caem | OCM, seed 0 | 88,7 → 88,6 | 90,5 → 87,4 | 2,5 | 1,9 | 5,7 |
 | | OmniCloudMask 4.0 | 88,9 → 89,1 | 92,1 → 88,4 | 2,9 | 2,2 | 5,7 |
 
-O grupo é o da média dos oito modelos. Na cena c, a nota de sombra do OmniCloudMask 4.0 sobe 0,2 em vez de cair; a legenda diz isso.
+O grupo é o da média dos oito modelos. Na cena c, a nota de sombra do OmniCloudMask 4.0 sobe 0,3 em vez de cair; a legenda diz isso.
 
 **Achado depois de ver as imagens, em três cenas só:** a constante alarga as bordas, em vez de inventar manchas novas. Do pixel limpo perdido, 33% (OCM) e 39% (4.0) está a até 2 pixels (20 m) da borda da máscara no rótulo, e 69%
 e 79% a até 5 pixels. Do pixel limpo em geral, são 7% e 18%. Como a borda da sombra é a parte mais incerta do rótulo, uma parte da troca pode estar onde o próprio rótulo é duvidoso. As contagens salvas não têm a posição
@@ -1246,7 +1246,7 @@ dos pixels, então medir isso no teste inteiro exige inferência nova.
 
 **Corrigido por E25:** isso não vale para o teste inteiro. Lá, só 19% a 23% do pixel limpo perdido está a até 20 m de uma borda, e 56% a 63% está a mais de 50 m.
 
-**Fontes:** `results/scene-changes.csv` (todos os patches), `scene-chosen.csv`, `scene-scores.csv` e `scenes.npz` (imagens, rótulos e mapas); figuras `fig5.pdf` e `figs3.pdf`; código em `pipelines/scenes.py`.
+**Fontes:** `results/scene-changes.csv` (todos os patches), `scene-chosen.csv`, `scene-scores.csv` e `scenes.npz` (imagens, rótulos e mapas); figuras `fig3.pdf` e `figs2.pdf`; código em `pipelines/scenes.py`.
 
 ---
 
@@ -1326,9 +1326,9 @@ até 20 m. As três cenas de E24 davam 33% a 39% e 69% a 79% para o pixel limpo:
 **4. Constante escolhida de novo sem as bordas.** Na validação sem 20 m ela cai de 1,3–1,9 para 1,0–1,4, embora a sombra fique um pouco mais rara (8,9% → 7,7%). As bordas pedem, portanto, parte da constante. Com ela, a contradição se sustenta nos
 oito com 20 e com 50 m, e em sete com 10 m (no OmniCloudMask 2.0 o intervalo da máscara inclui 0). A queda da máscara é menor, 0,63 a 1,15 com 20 m.
 
-**Conclusão:** pela tabela acima, "5 a 8 modelos": a contradição não vem só das bordas do rótulo. O teste vai para o material complementar (`figs4.pdf`), com uma frase nos resultados.
+**Conclusão:** pela tabela acima, "5 a 8 modelos": a contradição não vem só das bordas do rótulo. O teste vai para o material complementar (`figs3.pdf`), com uma frase nos resultados.
 
-**Fontes:** `results/label-edges-scores.csv`, `label-edges-verdict.csv`, `label-edges-where.csv` e `label-edges-check.csv`; código em `pipelines/label_edges.py`; figura `artigos/figuras/figs4.pdf`.
+**Fontes:** `results/label-edges-scores.csv`, `label-edges-verdict.csv`, `label-edges-where.csv` e `label-edges-check.csv`; código em `pipelines/label_edges.py`; figura `artigos/figuras/figs3.pdf`.
 
 ---
 
@@ -1364,6 +1364,93 @@ faixa de céu limpo no OCM e na 4.0; e o BOA mediano de sombra e de céu limpo d
 - se a previsão 1 falhar em sombra no CloudSEN12+, a constante com limite não é recomendada;
 - se a perda não for pequena no KappaSet, o artigo diz que o limite escolhido num conjunto não se transfere;
 - se a queda da máscara com a Focal Tversky se sustentar em menos de três redes, ela volta para o material complementar.
+
+#### Resultado (30/12/2026)
+
+As tabelas novas repetem os valores de E18 e E22 para a constante de maior nota de sombra.
+
+**1. Constante com limite.** Limite de 0,5 ponto na validação:
+
+| Modelo | Constante | Sombra | Máscara | Máscara, com a escolha refeita | Parte do ganho máximo |
+|---|---|---|---|---|---|
+| OCM | 0,48 | +2,02 [1,46; 2,60] | −0,14 [−0,42; 0,13] | [−0,68; 0,13] | 55% |
+| regnety | 0,64 | +2,46 [1,81; 3,16] | −0,15 [−0,61; 0,17] | [−0,79; 0,14] | 61% |
+| convnext | 0,66 | +2,40 [1,98; 2,86] | −0,18 [−0,51; 0,13] | [−0,68; 0,10] | 62% |
+| Swin | 0,62 | +2,74 [2,36; 3,05] | −0,23 [−0,56; 0,06] | [−0,96; 0,04] | 65% |
+| OmniCloudMask 1.0 | 0,60 | +2,68 [2,10; 2,94] | −0,31 [−0,65; 0,04] | [−0,94; 0,07] | 59% |
+| OmniCloudMask 2.0 | 0,30 | +1,66 [1,06; 1,83] | +0,02 [−0,29; 0,20] | [−0,56; 0,20] | 39% |
+| OmniCloudMask 3.0 | 0,60 | +2,26 [1,85; 2,76] | −0,03 [−0,48; 0,18] | [−0,68; 0,14] | 65% |
+| OmniCloudMask 4.0 | 0,60 | +2,38 [2,08; 3,07] | −0,12 [−0,40; 0,21] | [−0,54; 0,21] | 60% |
+| KappaSet, OCM | 0,48 | +1,02 [0,72; 1,34] | −0,54 [−0,97; −0,27] | [−1,75; −0,26] | 69% |
+| KappaSet, regnety | 0,64 | +0,98 [0,72; 1,37] | −0,96 [−1,46; −0,57] | [−2,12; −0,45] | 105% |
+| KappaSet, convnext | 0,66 | +1,27 [1,01; 1,71] | −0,67 [−0,93; −0,38] | [−1,53; −0,30] | 76% |
+| KappaSet, Swin | 0,62 | +1,20 [0,98; 1,45] | −0,75 [−1,05; −0,51] | [−1,81; −0,36] | 89% |
+
+- O ganho em sombra se sustenta nos 12 casos.
+- No CloudSEN12+, nenhuma das oito mudanças da máscara se distingue de 0, e os oito intervalos ficam acima de −1, também com a escolha da constante refeita em cada reamostragem.
+- No KappaSet, as quatro quedas se sustentam, de 0,54 a 0,96. O intervalo fica acima de −1 em duas redes; com a escolha refeita, em nenhuma.
+- Limite de 0,25: sombra +1,17 a +2,09 e máscara −0,16 a +0,04 no CloudSEN12+; no KappaSet, máscara −0,35 a −0,72. Limite de 1,0: sombra +2,90 a +3,57 e máscara −0,24 a −0,64; no KappaSet, −1,27 a −1,60.
+- Uma constante de 0,5 para todos, sem escolha, dá quase o mesmo: sombra +1,96 a +2,42 e máscara −0,05 a −0,22 no CloudSEN12+.
+
+**2. Onde a máscara perde,** com a constante de maior nota de sombra (mediana dos patches de cada faixa, oito modelos do CloudSEN12+):
+
+| Céu limpo no patch | Patches | Mudança da máscara | Preço mediano do patch |
+|---|---|---|---|
+| 0–10% | 97 | −9,43 a −5,22 | 0,05 |
+| 10–25% | 127 | −6,36 a −2,97 | 0,19 |
+| 25–50% | 187 | −2,59 a −1,27 | 0,54 |
+| 50–75% | 146 | −0,40 a +0,01 | 1,66 |
+| 75–100% | 152 | +0,85 a +1,18 | 6,09 |
+
+A constante gasta 1,3 a 1,9 pixel limpo por contaminado recuperado. De 62% a 72% dos patches têm preço menor que isso. No KappaSet a primeira faixa cai menos que a segunda (−1,02 a −1,85 contra −2,96 a −3,90): a ordem não vale lá.
+
+**3. Quatro formas de somar a máscara,** mesma constante:
+
+| | Mediana dos patches | Média dos patches | Média das regiões | Todos os pixels |
+|---|---|---|---|---|
+| CloudSEN12+ | −1,03 a −2,72 | −1,94 a −3,52 | −0,17 a −0,67 | −0,17 a −0,66 |
+| KappaSet | −2,50 a −3,41 | −1,92 a −2,52 | −2,06 a −2,46 | −0,50 a −0,94 |
+
+As quedas têm intervalo sem o 0 em todas as formas, menos uma: o OCM no CloudSEN12+, na média das regiões (−0,17 [−0,36; 0,00]) e em todos os pixels (−0,17 [−0,35; 0,00]). A média das regiões junta os pixels de cada região antes da conta.
+Com a constante limitada, a soma dos pixels fica igual ou sobe até 0,09 no CloudSEN12+.
+
+**4. Focal Tversky menos entropia cruzada,** sem constante:
+
+| Rede | Sombra, 30 épocas | Máscara, 30 épocas | Sombra, 60 épocas, seed 0 | Máscara, 60 épocas, seed 0 |
+|---|---|---|---|---|
+| OCM | +1,71 [1,31; 2,10] | −0,92 [−1,65; −0,30] | +2,01 [1,56; 2,32] | −0,30 [−1,02; 0,27] |
+| regnety | +2,30 [1,92; 2,77] | −0,89 [−1,56; −0,33] | +2,17 [1,68; 2,60] | −0,59 [−1,48; −0,10] |
+| convnext | +1,95 [1,39; 2,43] | −1,23 [−1,94; −0,66] | +2,68 [2,18; 3,10] | −0,72 [−1,39; 0,04] |
+| Swin | +2,71 [2,05; 3,32] | −0,56 [−1,30; −0,05] | +1,19 [0,79; 1,48] | −0,58 [−1,10; 0,16] |
+
+Com 30 épocas, as oito mudanças se sustentam. Com 60, a queda da máscara só se sustenta na regnety.
+
+**5. Visto só depois, no gráfico, sem previsão:** a Focal Tversky perde mais máscara do que uma constante que dá a mesma nota de sombra. Pareando pela nota de sombra do teste (constante de 0,31 a 0,71), a máscara da Focal Tversky fica abaixo em:
+
+| Rede | 30 épocas, 5 seeds | 60 épocas, seed 0 |
+|---|---|---|
+| OCM | −0,82 [−1,50; −0,29] | −0,19 [−0,82; 0,28] |
+| regnety | −0,78 [−1,38; −0,28] | −0,60 [−1,22; −0,08] |
+| convnext | −1,13 [−1,75; −0,64] | −0,63 [−1,28; 0,00] |
+| Swin | −0,31 [−0,98; 0,18] | −0,61 [−1,07; 0,04] |
+
+É exploratório: sem teste com correção, e o par é feito com os rótulos do teste.
+
+**Previsões:**
+
+| # | O que deu |
+|---|---|
+| 1 | Confirmada em sombra (12 de 12) e na máscara do CloudSEN12+ (8 de 8). No KappaSet, a perda não é pequena em 2 das 4 redes, não nas 4 como previsto; com a escolha refeita, em nenhuma ela é pequena |
+| 2 | Confirmada nos oito modelos do CloudSEN12+. No KappaSet, fora da previsão, a ordem falha na primeira faixa |
+| 3 | Falhou por um: 7 dos 8 modelos; no OCM o intervalo toca o 0 |
+| 4 | Confirmada: 4 de 4 nas duas notas com 30 épocas; os mesmos sinais com 60 |
+
+**O que muda no artigo, pela regra acima:**
+- a constante com limite vira a recomendação prática, com um aviso: o limite escolhido no CloudSEN12+ não se transfere para o KappaSet;
+- a explicação passa a ser o preço de cada patch. O preço de 1,12 só vale para os pixels somados, onde a queda é de 0,2 a 0,7;
+- a Focal Tversky entra no texto principal como exemplo de um método que faz a mesma troca, com 30 épocas; com 60, só os sinais se repetem.
+
+**Fontes:** `results/trade-off-changes.csv`, `trade-off-choice.csv`, `trade-off-by-clear.csv`, `trade-off-prices.csv`, `trade-off-ways.csv`, `trade-off-loss.csv`, `trade-off-same-shadow.csv` e `trade-off-path.csv`; código em `pipelines/trade_off.py`; figura `artigos/figuras/fig2.pdf`.
 
 ---
 

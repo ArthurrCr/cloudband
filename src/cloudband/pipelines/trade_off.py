@@ -364,6 +364,77 @@ def table_loss(
     return _supported(table, ["training"])
 
 
+def _at_level(level: np.ndarray, along: np.ndarray, value: np.ndarray) -> np.ndarray:
+    """value where along first reaches level, [draw] and [draw, bias], between its two
+    nearest biases; nan where it never does."""
+    out = np.full(len(level), np.nan)
+    for draw, (wanted, curve, read) in enumerate(zip(level, along, value, strict=True)):
+        reached = np.flatnonzero(curve >= wanted)
+        if len(reached) and curve[0] <= wanted:
+            after = reached[0]
+            before = max(after - 1, 0)
+            step = curve[after] - curve[before]
+            share = (wanted - curve[before]) / step if step > 0 else 0.0
+            out[draw] = read[before] + share * (read[after] - read[before])
+    return out
+
+
+def table_same_shadow(
+    cloudsen12: Sweeps,
+    longer: Mapping[str, sweep.Sweep] | None = None,
+    draws: int = CHOICE_DRAWS,
+    seed: int = 0,
+) -> pd.DataFrame:
+    """The mask score of Focal Tversky minus that of cross entropy with the bias that gives
+    it the same shadow score, both read on the test, since the question is which of the two
+    loses less and not which bias to use. The match is made again in every draw. "bias" is
+    the one that matches."""
+    along = np.flatnonzero(sweep.BIASES >= 0)
+    rows = {}
+
+    def read(training: str, tversky, entropy, units: Sequence[str]) -> None:
+        weights = _roi_weights(units, draws, seed)
+        for model in entropy:
+            curve = {name: [] for name in READ}
+            loss = {name: [] for name in READ}
+            for ce, ft in zip(entropy[model], tversky[model], strict=True):
+                ours, theirs = patch_scores(ce), patch_scores(ft)
+                for name in READ:
+                    curve[name].append(
+                        np.stack([medians(ours[name][:, b], weights) for b in along], axis=1)
+                    )
+                    loss[name].append(medians(theirs[name][:, ZERO], weights))
+            path = {
+                name: np.stack([
+                    _over_seeds([c[:, b] for c in curves], seed) for b in range(len(along))
+                ], axis=1) for name, curves in curve.items()
+            }
+            level = {name: _over_seeds(found, seed + 1) for name, found in loss.items()}
+            matched = _at_level(level["shadow"], path["shadow"], path["mask"])
+            bias = np.broadcast_to(sweep.BIASES[along], path["shadow"].shape)
+            change = level["mask"] - matched
+            low, high = np.nanpercentile(change[1:], [2.5, 97.5])
+            rows[training, LABELS[model]] = {
+                "shadow score": level["shadow"][0], "mask, Focal Tversky": level["mask"][0],
+                "mask, cross entropy and bias": matched[0],
+                "bias": _at_level(level["shadow"], path["shadow"], bias)[0],
+                "diff": change[0], "ci95 low": low, "ci95 high": high,
+                "draws with no match (%)": 100 * np.isnan(change[1:]).mean(),
+            }
+
+    def of(suffix: str) -> dict[str, list[np.ndarray]]:
+        return {
+            m: [cloudsen12[suffix, s, "test"].of(m) for s in kappaset.seeds()] for m in TRAINED
+        }
+
+    read("30 epochs, 5 seeds", of(FT_SUFFIX), of(""), operating_point._rois(cloudsen12))
+    if longer is not None:
+        shared = [m for m in TRAINED if m in longer[""].models]
+        tversky, entropy = ({m: [longer[s].of(m)] for m in shared} for s in (FT_SUFFIX, ""))
+        read("60 epochs, seed 0", tversky, entropy, longer[""].rois)
+    return pd.DataFrame(rows).T.rename_axis(["training", "model"])
+
+
 # ---- the whole way ---------------------------------------------------------------------
 
 
