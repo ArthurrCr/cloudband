@@ -181,10 +181,12 @@ OPERATING_POINT = NOTEBOOK.with_name("operating_point_l1c13_molab.py")
 KAPPASET = NOTEBOOK.with_name("kappaset_l1c13_molab.py")
 BOA_PRICE = NOTEBOOK.with_name("boa_price_molab.py")
 DOUBLE_EPOCHS = NOTEBOOK.with_name("double_epochs_molab.py")
+SCENES = NOTEBOOK.with_name("scenes_molab.py")
 
 
 @pytest.mark.parametrize(
-    "notebook", [OPERATING_POINT, KAPPASET, BOA_PRICE, DOUBLE_EPOCHS], ids=lambda path: path.stem
+    "notebook", [OPERATING_POINT, KAPPASET, BOA_PRICE, DOUBLE_EPOCHS, SCENES],
+    ids=lambda path: path.stem,
 )
 def test_an_inference_notebook_defines_every_name_once_and_every_name_it_reads(notebook):
     """marimo refuses a name defined by two cells, and a cell reads others' by argument."""
@@ -264,6 +266,20 @@ def test_the_double_epochs_notebook_checks_the_overlap_before_it_asks_for_a_gpu(
     assert "google.colab" not in text and "session.device" not in text
     assert "mo.ui.button" not in text and "run_button" not in text
     assert "BREAK_LOCKS = False" in text
+
+
+def test_the_scenes_notebook_checks_the_choice_before_it_reads_a_picture():
+    text = SCENES.read_text()
+    steps = [
+        "scenes.choose(scenes.ranked(changes))", '"docs/results/scene-chosen.csv"',
+        "drive_mirror.pull(", "scenes.load_scores(store, DEVICE)", "scenes.collect(",
+        "scenes.table_scenes(", "scenes.figure(arrays, picked, scenes.OURS)", "scenes.save(",
+        "drive_mirror.push_all()",
+    ]
+    positions = [text.index(step) for step in steps]
+    assert positions == sorted(positions)
+    assert f"omnicloudmask[legacy]=={PINNED_VERSION}" in text and "ocm.check_version()" in text
+    assert "google.colab" not in text and "run_button" not in text
 
 
 def test_every_molab_notebook_installs_the_versions_the_models_were_trained_with():

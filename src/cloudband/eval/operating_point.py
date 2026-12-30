@@ -158,18 +158,13 @@ def sweep_scores(
     )
 
 
-def sweep_models(
-    samples: Iterable[Sample],
+def member_scores(
     members: Mapping[str, torch.nn.Module],
     ensembles: Mapping[str, tuple[str, ...]],
     device: str = "cpu",
-    biases: np.ndarray = BIASES,
-    experiment: str = "shadow",
-) -> Sweep:
-    """The sweep of every member and ensemble, with the scoring of eval/phase2.score_models.
-
-    An ensemble's score is the log of its members' mean softmax.
-    """
+) -> Callable[[np.ndarray], dict[str, torch.Tensor]]:
+    """From a patch to the (4, H, W) log-probabilities of every member and ensemble. An
+    ensemble's score is the log of its members' mean softmax."""
     for model in members.values():
         model.to(device).eval()
 
@@ -183,6 +178,19 @@ def sweep_models(
                 scores[name] = mean.log()
         return scores
 
+    return score
+
+
+def sweep_models(
+    samples: Iterable[Sample],
+    members: Mapping[str, torch.nn.Module],
+    ensembles: Mapping[str, tuple[str, ...]],
+    device: str = "cpu",
+    biases: np.ndarray = BIASES,
+    experiment: str = "shadow",
+) -> Sweep:
+    """The sweep of every member and ensemble, with the scoring of eval/phase2.score_models."""
+    score = member_scores(members, ensembles, device)
     return sweep_scores(samples, score, (*members, *ensembles), device, biases, experiment)
 
 

@@ -41,6 +41,7 @@ Atualizado em 30/12/2026.
 | E21 | 28/12/2026 | Custo das redes: parâmetros, operações e tempo em CPU | O ensemble OCM tem menos parâmetros que o Swin (50,7 contra 59,0 milhões), mas faz mais operações (317 contra 236 G) e leva 2,4 vezes o tempo em CPU |
 | E22 | 29/12/2026 | O que a constante de sombra faz com a máscara final (nuvem e sombra juntas), e o tamanho real dos ganhos | A mesma constante sobe o BOA mediano de sombra em 3,5 a 4,5 e derruba o da máscara final em 1,0 a 2,7, nos oito modelos; no KappaSet, −2,5 a −3,4. O pixel limpo retirado passa a 1,4 a 1,6 vez o de antes. Corrige leituras de E13, E15 e E16 |
 | E23 | 30/12/2026 | Para quem a constante de sombra vale a pena: custo da máscara conforme o preço de um pixel contaminado | A constante escolhida pela nota de sombra ganha de não somar nada quando um pixel contaminado vale mais que 1,3 a 1,9 pixel limpo, e é quase a melhor possível entre 2 e 3. A nota de válido/inválido embute 1,1. As três previsões falharam, no todo ou em parte |
+| E24 | 30/12/2026 | A constante em três cenas reais, escolhidas por regra escrita antes | Cenas escolhidas; falta rodar a inferência (`scenes_molab.py`). Em 56% dos patches a nota de sombra sobe e a da máscara cai; em 32% as duas sobem; em 12,5% as duas caem |
 
 ---
 
@@ -1208,7 +1209,23 @@ da mesma tabela usam preços diferentes, e nenhuma diz qual.
 6. **Sem troca por gosto.** Uma cena só é trocada pela seguinte da lista se a imagem não puder ser lida ou se a região (ROI) já estiver na figura, e a troca é anotada aqui.
 7. **Modelos:** o ensemble OCM, seed 0, no texto principal; o OmniCloudMask 4.0, nas mesmas cenas, no material complementar. Cada um com a sua constante, escolhida na validação.
 
-**Previsão:** o grupo em que a sombra sobe e a máscara cai é o mais comum.
+**Previsão:** o grupo em que a sombra sobe e a máscara cai é o mais comum. **Confirmada.**
+
+**O que a regra deu** (30/12/2026, sobre as contagens salvas, sem ver imagem): 608 patches concorrem.
+
+| Grupo | Patches | Sombra, mudança mediana | Máscara, mudança mediana | Céu limpo, mediana | Cena escolhida |
+|---|---|---|---|---|---|
+| Sombra sobe, máscara cai | 339 (55,8%) | +3,6 | −2,3 | 27% | `ROI_00085__20190623T182921_20190623T183717_T11TPJ` |
+| As duas sobem | 192 (31,6%) | +6,5 | +1,4 | 78% | `ROI_00106__20200304T152639_20200304T153356_T18LTN` |
+| As duas caem | 76 (12,5%) | −1,4 | −5,0 | 29% | `ROI_07063__20191108T075131_20191108T081042_T35JNK` |
+| Sombra cai, máscara sobe | 1 (0,2%) | | | | não aparece |
+
+As duas notas sobem juntas onde há muito céu limpo, e discordam onde há pouco. É o que E23 leva a esperar: com pouco céu limpo, cada pixel limpo perdido pesa mais no BOA da máscara. Essa leitura
+foi feita depois de ver os números.
+
+**Falta:** rodar [`scenes_molab.py`](../notebooks/05_l1c13_training/scenes_molab.py), que lê as três imagens, confere cada mapa com as contagens salvas e desenha a figura.
+
+**Fontes:** `results/scene-changes.csv` (todos os patches) e `scene-chosen.csv`; código em `pipelines/scenes.py`.
 
 ---
 
