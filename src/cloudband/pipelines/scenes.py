@@ -273,6 +273,8 @@ STYLE = {
     "font.family": "sans-serif",
     "font.sans-serif": ["Arial", "Helvetica", "Liberation Sans", "DejaVu Sans"],
     "font.size": 8, "axes.titlesize": 8.5, "legend.fontsize": 8, "pdf.fonttype": 42,
+    "axes.titlelocation": "center", "axes.spines.top": True, "axes.spines.right": True,
+    "figure.constrained_layout.use": False,
 }
 
 
@@ -347,7 +349,7 @@ def figure(arrays: Mapping[str, np.ndarray], picked: pd.DataFrame, model: str = 
                     ax.set_title(COLUMNS[j], pad=27)
             axes[i, 0].text(
                 0, 1.03,
-                f"{'abcdefgh'[i]}  {row['group'].capitalize()}\n{shares[scene]:.0f}% of patches",
+                f"{'abcdefgh'[i]}  {row['group'].capitalize()}\n{shares[scene]:.1f}% of patches",
                 transform=axes[i, 0].transAxes, va="bottom", fontsize=8, fontweight="bold",
             )
             for ax, name in ((axes[i, 2], "without"), (axes[i, 3], "with")):

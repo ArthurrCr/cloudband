@@ -41,7 +41,7 @@ Atualizado em 30/12/2026.
 | E21 | 28/12/2026 | Custo das redes: parâmetros, operações e tempo em CPU | O ensemble OCM tem menos parâmetros que o Swin (50,7 contra 59,0 milhões), mas faz mais operações (317 contra 236 G) e leva 2,4 vezes o tempo em CPU |
 | E22 | 29/12/2026 | O que a constante de sombra faz com a máscara final (nuvem e sombra juntas), e o tamanho real dos ganhos | A mesma constante sobe o BOA mediano de sombra em 3,5 a 4,5 e derruba o da máscara final em 1,0 a 2,7, nos oito modelos; no KappaSet, −2,5 a −3,4. O pixel limpo retirado passa a 1,4 a 1,6 vez o de antes. Corrige leituras de E13, E15 e E16 |
 | E23 | 30/12/2026 | Para quem a constante de sombra vale a pena: custo da máscara conforme o preço de um pixel contaminado | A constante escolhida pela nota de sombra ganha de não somar nada quando um pixel contaminado vale mais que 1,3 a 1,9 pixel limpo, e é quase a melhor possível entre 2 e 3. A nota de válido/inválido embute 1,1. As três previsões falharam, no todo ou em parte |
-| E24 | 30/12/2026 | A constante em três cenas reais, escolhidas por regra escrita antes | Cenas escolhidas; falta rodar a inferência (`scenes_molab.py`). Em 56% dos patches a nota de sombra sobe e a da máscara cai; em 32% as duas sobem; em 12,5% as duas caem |
+| E24 | 30/12/2026 | A constante em três cenas reais, escolhidas por regra escrita antes | Em 56% dos patches a nota de sombra sobe e a da máscara cai; em 32% as duas sobem; em 12,5% as duas caem. Na cena típica do primeiro grupo, sombra 91,7 → 94,0 e máscara 94,0 → 91,6. O que muda fica quase todo junto das bordas |
 
 ---
 
@@ -1223,9 +1223,25 @@ da mesma tabela usam preços diferentes, e nenhuma diz qual.
 As duas notas sobem juntas onde há muito céu limpo, e discordam onde há pouco. É o que E23 leva a esperar: com pouco céu limpo, cada pixel limpo perdido pesa mais no BOA da máscara. Essa leitura
 foi feita depois de ver os números.
 
-**Falta:** rodar [`scenes_molab.py`](../notebooks/05_l1c13_training/scenes_molab.py), que lê as três imagens, confere cada mapa com as contagens salvas e desenha a figura.
+**O que as cenas mostram** (inferência em [`scenes_molab.py`](../notebooks/05_l1c13_training/scenes_molab.py), 30/12/2026). Os 12 mapas batem pixel a pixel com as contagens salvas (diferença 0), e nenhuma cena precisou ser trocada.
+BOA do patch, em %; perdido e recuperado, em % do patch:
 
-**Fontes:** `results/scene-changes.csv` (todos os patches) e `scene-chosen.csv`; código em `pipelines/scenes.py`.
+| Cena | Modelo | Sombra | Máscara | Limpo perdido | Recuperado | Já fora como nuvem |
+|---|---|---|---|---|---|---|
+| a, sombra sobe e máscara cai | OCM, seed 0 | 91,7 → 94,0 | 94,0 → 91,6 | 1,6 | 0,7 | 2,6 |
+| | OmniCloudMask 4.0 | 89,5 → 94,1 | 94,2 → 91,4 | 1,9 | 1,0 | 3,4 |
+| b, as duas sobem | OCM, seed 0 | 88,7 → 93,9 | 88,8 → 90,6 | 1,1 | 1,2 | 0,7 |
+| | OmniCloudMask 4.0 | 85,5 → 92,5 | 89,0 → 90,9 | 1,2 | 1,3 | 1,1 |
+| c, as duas caem | OCM, seed 0 | 88,7 → 88,6 | 90,5 → 87,4 | 2,5 | 1,9 | 5,7 |
+| | OmniCloudMask 4.0 | 88,9 → 89,1 | 92,1 → 88,4 | 2,9 | 2,2 | 5,7 |
+
+O grupo é o da média dos oito modelos. Na cena c, a nota de sombra do OmniCloudMask 4.0 sobe 0,2 em vez de cair; a legenda diz isso.
+
+**Achado depois de ver as imagens, em três cenas só:** a constante alarga as bordas, em vez de inventar manchas novas. Do pixel limpo perdido, 33% (OCM) e 39% (4.0) está a até 2 pixels (20 m) da borda da máscara no rótulo, e 69%
+e 79% a até 5 pixels. Do pixel limpo em geral, são 7% e 18%. Como a borda da sombra é a parte mais incerta do rótulo, uma parte da troca pode estar onde o próprio rótulo é duvidoso. As contagens salvas não têm a posição
+dos pixels, então medir isso no teste inteiro exige inferência nova.
+
+**Fontes:** `results/scene-changes.csv` (todos os patches), `scene-chosen.csv`, `scene-scores.csv` e `scenes.npz` (imagens, rótulos e mapas); figuras `fig5.pdf` e `figs3.pdf`; código em `pipelines/scenes.py`.
 
 ---
 

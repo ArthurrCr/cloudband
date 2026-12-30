@@ -1,8 +1,9 @@
-"""Figures 1 to 4 and S1 and S2 of article 1, drawn from the tables in docs/results.
+"""Figures 1 to 5 and S1 to S3 of article 1, drawn from the files in docs/results.
 
     python docs/artigos/figuras/desenhar_figuras.py [output folder]
 
 Vector PDF, two IEEE columns wide (7.16 in), text of 7.5 pt or more, fonts embedded.
+Figures 5 and S3 hold pictures (600 dpi) and need the cloudband package installed.
 The captions are in legendas.md.
 """
 
@@ -332,13 +333,32 @@ def figure_s2():
     return fig
 
 
+def _scenes(which):
+    """The three scenes of E24, with the maps of one of the two models of the figure."""
+    from cloudband.pipelines import scenes
+
+    picked = pd.read_csv(RESULTS / "scene-chosen.csv")
+    return scenes.figure(scenes.load(RESULTS / "scenes.npz"), picked, getattr(scenes, which))
+
+
+def figure_5():
+    """The constant on real scenes, with the ensemble trained here."""
+    return _scenes("OURS")
+
+
+def figure_s3():
+    """The same scenes with OmniCloudMask 4.0."""
+    return _scenes("PUBLISHED")
+
+
 def main(folder=HERE):
     figures = {}
     with plt.rc_context(STYLE):
         for name, draw in (("1", figure_1), ("2", figure_2), ("3", figure_3), ("4", figure_4),
-                           ("s1", figure_s1), ("s2", figure_s2)):
+                           ("5", figure_5), ("s1", figure_s1), ("s2", figure_s2),
+                           ("s3", figure_s3)):
             figures[name] = draw()
-            figures[name].savefig(Path(folder) / f"fig{name}.pdf",
+            figures[name].savefig(Path(folder) / f"fig{name}.pdf", dpi=600,
                                   metadata={"CreationDate": None})
     return figures
 

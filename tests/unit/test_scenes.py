@@ -117,5 +117,5 @@ def test_the_figure_shows_every_scene_with_its_scores(one_scene):
     assert found == pytest.approx(wanted)
     for model in scenes.FIGURE_MODELS:
         texts = [t.get_text() for ax in scenes.figure(arrays, picked, model).axes for t in ax.texts]
-        assert "a  Shadow up, mask down\n56% of patches" in texts
+        assert "a  Shadow up, mask down\n56.0% of patches" in texts
         assert any(f"Shadow {found:.1f}" in t for t in texts)
