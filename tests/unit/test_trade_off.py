@@ -235,3 +235,51 @@ def test_what_is_spent_agrees_with_the_patches_that_lose(saved):  # noqa: F811
     column = "spends over the price (% of the patches)"
     assert row[column] == pytest.approx(100 * np.mean(fell[1] < fell[0] - 1e-12))
 
+
+def test_the_versions_are_compared_two_by_two(saved):  # noqa: F811
+    table = pipeline.table_version_pairs(saved.published, draws=20)
+    versions = {version for version, _ in saved.published}
+    assert len(table) == len(versions) * (len(versions) - 1)
+    points = pipeline.table_operating_points(saved.shadow, saved.published, saved.external)
+    for version, column in ((3.0, "earlier"), (4.0, "later")):
+        expected = points.loc[
+            (pipeline.AS_TRAINED, final_mask.PUBLISHED, library_label(version)), "mask score"
+        ]
+        assert table.loc[("4.0 - 3.0", "mask"), column] == pytest.approx(float(expected))
+
+
+def test_the_longer_training_is_read_at_the_constant_that_is_given(saved):  # noqa: F811
+    test = saved.shadow["", 0, "test"]
+    table = pipeline.table_long_training(
+        {"30 epochs": test}, {("ocm", "30 epochs"): 1.3}, draws=20
+    ).astype(float)
+    at = int(np.flatnonzero(op.BIASES == 1.3)[0])
+    scores = pipeline.patch_scores(test.of("ocm"))
+    for score, boa in scores.items():
+        row = table.loc[(LABELS["ocm"], "30 epochs", score)]
+        assert row["with"] == pytest.approx(np.nanmedian(boa[:, at]))
+        assert row["without"] == pytest.approx(np.nanmedian(boa[:, ZERO]))
+
+
+def test_the_price_tells_every_sign_when_the_model_spends_the_same_everywhere(saved):  # noqa: F811
+    clear = np.arange(20, 420, 20)
+    contaminated = 420 - clear
+    counts = np.zeros((20, len(op.BIASES), 3, 3), dtype=np.int32)
+    counts[:, :, 0, 0], counts[:, :, 2, 0] = clear[:, None], 15
+    counts[:, :, 1, 1] = contaminated[:, None] - 15
+    # the best bias is the first above 0; there each patch loses 13 clear for 10 shadow
+    after = slice(ZERO + 1, None)
+    counts[:, after, 0, 0] -= 13
+    counts[:, after, 0, 2] += 13
+    counts[:, after, 2, 0] -= 10
+    counts[:, after, 2, 2] += 10
+    units = tuple(f"r{i}" for i in range(20))
+    published = {
+        (version, split): op.Sweep(
+            (published_name(version),), units, units, op.BIASES, counts[None]
+        ) for version in (1.0, 2.0, 3.0, 4.0) for split in ("validation", "test")
+    }
+    table = pipeline.table_price_predicts(saved.shadow, published)
+    table = table.loc[final_mask.PUBLISHED]
+    assert (table["sign told by the price (%)"] == 100).all()
+    assert np.allclose(table["rank correlation"].astype(float), 1)

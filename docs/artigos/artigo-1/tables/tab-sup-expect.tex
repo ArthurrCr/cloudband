@@ -22,14 +22,28 @@ Patches without shadow & The shadow gain shrinks but stays positive when they ar
  & In cloud, the change stays within one point & Held \\
  & At the same recall, versions 3.0 and 2.0 differ by less than one point under every convention & Failed with a recall of 0: $-1.27$ \\
 \addlinespace
-Mask score on \ks & Falls in the four networks with the shadow-optimal constant & Held \\
+Mask score on \ks$^{\dagger}$ & Falls in the four networks with the shadow-optimal constant & Held \\
 \addlinespace
-Cost curve & The best constant is within 0.5 of $\ln\lambda$ at prices of 2, 3, 5, and 10 & Held only at a price of 2 \\
+Cost curve$^{\dagger}$ & The best constant is within 0.5 of $\ln\lambda$ at prices of 2, 3, 5, and 10 & Held only at a price of 2; the expectation was derived incorrectly (see text) \\
  & The shadow-optimal constant is the best only at prices from 5 to 13 & Failed: 2.1 to 3.5 \\
  & At prices of 2 and 3 a smaller constant costs less in the eight models & Failed: supported in 2 of 16 cases \\
 \addlinespace
 Real scenes & Shadow up and mask down is the most common group & Held \\
-\addlinespace
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}\parbox{0.95\textwidth}{\footnotesize $^{\dagger}$Expectations and results were pushed together, so the order cannot be verified by others.}
+\end{table*}
+
+\begin{table*}[!t]
+\caption{Expectations Written Before Each Run and Their Outcome, Continued}
+\label{tab:sup-expect2}
+\centering
+\footnotesize
+\begin{tabular}{@{}p{0.15\textwidth}p{0.47\textwidth}p{0.31\textwidth}@{}}
+\toprule
+Experiment & Expectation & Outcome \\
+\midrule
 Label edges & Without 20~m, shadow still rises and the mask still falls in the eight models & Held \\
  & Both changes become smaller & Held for shadow, failed for the mask \\
  & Both changes are supported in at least five models & Held in eight \\

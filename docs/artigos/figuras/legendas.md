@@ -1,6 +1,6 @@
 # Figuras do artigo 1
 
-Arquivos prontos para o JSTARS: PDF, duas colunas (7,16 pol.), fontes embutidas, texto de 7,5 pt ou mais, nome em minúsculas. São vetoriais, menos a 3 e a S2, que têm imagens a 600 dpi. Numeração na ordem de citação do roteiro (mudou em 30/12/2026).
+Arquivos prontos para o JSTARS: PDF, duas colunas (7,16 pol.), fontes embutidas, texto de 7,5 pt ou mais, nome em minúsculas. São vetoriais, menos a 3 e a S2, que têm imagens a 600 dpi. Numeração na ordem de citação do roteiro (mudou em 31/12/2026: a da raridade virou S6).
 O código que as desenha é [`desenhar_figuras.py`](desenhar_figuras.py), que lê só os arquivos de `docs/results`. Legendas escritas com assistência
 de IA (Claude), a revisar pelo autor. O texto usa "balanced accuracy" por extenso, porque BOA também é reflectância na base da atmosfera.
 
@@ -12,9 +12,9 @@ de IA (Claude), a revisar pelo autor. O texto usa "balanced accuracy" por extens
 | [`fig2.pdf`](fig2.pdf) | 1 e 2, a troca ao longo da constante, a Focal Tversky, e onde a máscara perde (E26) | `trade-off-path.csv`, `trade-off-changes.csv`, `trade-off-loss.csv`, `trade-off-by-clear.csv` |
 | [`fig3.pdf`](fig3.pdf) | 1, a troca vista em três cenas reais (E24) | `scenes.npz`, `scene-chosen.csv`, `scene-scores.csv` |
 | [`fig4.pdf`](fig4.pdf) | 3, para quem a constante vale a pena (E23) | `cost-by-price.csv`, `cost-curve-prices.csv` |
-| [`fig5.pdf`](fig5.pdf) | por que a nota de sombra empurra para longe: a raridade dá a direção (E16, E18) | `boa-price-by-share.csv` |
-| [`fig6.pdf`](fig6.pdf) | 3, para a máscara, a constante e a dilatação se equivalem (E27) | `dilation-path.csv`, `dilation-same-clear.csv`, `dilation-cost.csv` |
-| [`fig7.pdf`](fig7.pdf) | 4, o que a constante faz com uma imagem sem nuvem (E29) | `composite-recipes.csv`, `composite-views.csv`, `composite-regions.csv` |
+| [`figs6.pdf`](figs6.pdf) | por que a nota de sombra empurra para longe: a raridade dá a direção (E16, E18) | `boa-price-by-share.csv` |
+| [`fig5.pdf`](fig5.pdf) | 3, para a máscara, nenhuma vantagem da constante sobre a dilatação foi detectada (E27) | `dilation-path.csv`, `dilation-same-clear.csv`, `dilation-cost.csv` |
+| [`fig6.pdf`](fig6.pdf) | 4, o que a constante faz com uma imagem sem nuvem (E29) | `composite-recipes.csv`, `composite-views.csv`, `composite-regions.csv` |
 | [`figs1.pdf`](figs1.pdf) | complementar: precisão, F1 e nuvem ao longo da constante (E13, E16) | `bias-curves.csv`, `bias-curves-chosen.csv` |
 | [`figs2.pdf`](figs2.pdf) | complementar: as mesmas cenas com o OmniCloudMask 4.0 (E24) | `scenes.npz`, `scene-chosen.csv`, `scene-scores.csv` |
 | [`figs3.pdf`](figs3.pdf) | complementar: as duas notas sem os pixels junto das bordas do rótulo (E25) | `label-edges-scores.csv` |
@@ -50,17 +50,17 @@ split for the highest median balanced accuracy in shadow; the axis stops at 45%,
 the largest constant tested. Thin lines are the eight models (the four trained here are means of five seeds) and thick lines are their median. The dotted line is the price at which
 choosing by the balanced accuracy of the valid/invalid mask is choosing by cost when all pixels are summed: (1 − π)/π, where π is the share of cloud and shadow. Each patch has a price of its own (Fig. 2c), with a median of 0.69. Prices are on a logarithmic scale.
 
-**Fig. 5.** The best constant falls as the class becomes more common. Constant with the highest median balanced accuracy against the one
+**Fig. S6.** The best constant falls as the class becomes more common. Constant with the highest median balanced accuracy against the one
 expected from class rarity, the median of ln[(1 − π)/π] over the patches of a group, where π is the share of the patch covered by the class. (a) Cloud and
 (b) cloud shadow on the CloudSEN12+ test split; (c) cloud shadow on KappaSet. Patches were split into five equal groups by π. Points are means of
 five seeds and bars span the lowest to the highest seed; networks are offset horizontally for legibility. The best constant is read on the same
 patches, so it shows what the metric rewards and is not a tuned result.
 
-**Fig. 6.** For the mask, the constant does what widening it does. (a) Share of the cloud and shadow pixels that the mask leaves in against the share of the clear pixels that it removes, on the CloudSEN12+ test split, as the constant grows (lines) and as the mask with no constant is
+**Fig. 5.** For the mask, the constant does what widening it does. (a) Share of the cloud and shadow pixels that the mask leaves in against the share of the clear pixels that it removes, on the CloudSEN12+ test split, as the constant grows (lines) and as the mask with no constant is
 widened by a disc of 10, 20, 30, 40 and 60 m (circles). (b) Share left in by the constant minus the share left in by 20 m of dilation, when both remove the same number of clear pixels; the pairing is redone in every resample. (c) Cost of the mask at a price of 3 clear pixels per contaminated one, for the
 constant alone and for constant and dilation together, minus the cost of dilation alone; each recipe was chosen on the validation split. Below zero, the recipe does better than dilation. Bars are 95% bootstrap intervals over regions of interest and, for the networks trained here, over five seeds.
 
-**Fig. 7.** The constant that raises the shadow score most moves a cloud-free image away from the one made with the annotators' mask. In each of the 195 regions of the CloudSEN12+ test split, an image was made from five dates by taking, in each pixel, the median of the
+**Fig. 6.** The constant that raises the shadow score most moves a cloud-free image away from the one made with the annotators' mask. In each of the 195 regions of the CloudSEN12+ test split, an image was made from five dates by taking, in each pixel, the median of the
 dates that a mask calls clear; a pixel with none takes the median of all its dates. Distance is the mean absolute difference in reflectance over bands B02, B03, B04 and B08, in points of reflectance (reflectance × 100), to the image made with the annotators' mask. (a) Change in distance caused by the
 two constants of Fig. 2; above zero, the image is farther from the reference. (b) The same change for the constant of highest shadow score, by the number of dates that the annotators call clear in the pixel; symbols are offset horizontally for legibility. (c) Share of the 194 regions with
 both scores in which a score rises and the image gets closer, or falls and the image gets farther. The shadow score rises in 95 to 97% of the regions. Bars are 95% bootstrap intervals over regions and, for the networks trained here, over five seeds. Panels (b) and (c) were not planned before the run.

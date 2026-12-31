@@ -43,11 +43,19 @@ A patch without shadow has no recall in shadow. The code released with CloudSEN1
 \section{Sensitivity to the Limit}
 \input{tables/tab-sup-limits}
 \input{tables/tab-sup-squares}
-Table~\ref{tab:sup-limits} varies the limit on the loss of the mask score. A constant of 0.5 for every model, with nothing chosen, gives nearly the same result on \cs{} as the limit used in the article. Table~\ref{tab:sup-squares} shows how the choice on \ks{} depends on the number of grid squares that make it. Leaving out the grid square with the most blocks, 494 of 9237, changes the average loss of the mask score by at most 0.02 points with a full half (exploratory).
+Table~\ref{tab:sup-limits} varies the limit on the loss of the mask score. A constant of 0.5 for every model, with nothing chosen, gives nearly the same result on \cs{} as the limit used in the article. 
 
-\section{Loss Function and Training Length}
+For the choice on \ks{} itself, the data set was split 1000 times into two halves by Sentinel-2 grid square, of about 110~km on a side, so that no place falls in both. One half chose the limited constant and the other was only read. On average the limit then holds: the mask score loses 0.44 to 0.47 points and the shadow score gains 0.7 to 1.1. The constants are 0.33 to 0.50, against 0.48 to 0.66 for those brought from \cs. Each half has about 470 grid squares, or 4500 blocks, and even then 33\% to 40\% of the choices exceed the limit of 0.5 points, though only 1\% to 2\% lose more than one. Table~\ref{tab:sup-squares} shows how the choice depends on the number of grid squares that make it. With 25 to 100 squares, or roughly 190 to 820 blocks, the average loss is about 0.6 points and 13\% to 21\% of the choices lose more than one. For two of the four networks, that average is no better than with the constant brought from \cs{} (exploratory). Leaving out the grid square with the most blocks, 494 of 9237, changes the average loss of the mask score by at most 0.02 points with a full half (exploratory).
+
+\section{Loss Function, Training Length, and Published Versions}
 \input{tables/tab-sup-loss}
-Table~\ref{tab:sup-loss} gives the comparison between losses. The best epoch of several networks fell near the end of the 30 epochs, so one seed of every network was trained again for 60. The shadow-optimal constant still raises the shadow score, by 3.50 points in the U-Net ensemble and 3.01 in Swin-T, against 3.74 and 3.84 for the same seed at 30 epochs. The comparison between losses is less stable, and the article limits it to 30 epochs. The effect of the constant on the mask score was not measured at 60 epochs.
+\input{tables/tab-sup-pairs}
+\input{tables/tab-sup-long}
+Table~\ref{tab:sup-loss} gives the comparison between losses. In three of the four networks, the focal Tversky loss lowered the mask score by 0.8 to 1.1 points more than a constant with the same shadow score; for Swin-T the interval includes zero. With 60 epochs and a single seed, all signs are the same, but the fall of the mask score is supported in one network only.
+
+The best epoch of several networks fell near the end of the 30 epochs, so one seed of every network was trained again for 60. Table~\ref{tab:sup-long} shows that the shadow-optimal constant, chosen on the validation split of the longer training, still raises the shadow score and lowers the mask score in the four networks. The comparison between losses is less stable, and the article limits it to 30 epochs.
+
+Table~\ref{tab:sup-pairs} compares the published versions of \ocm{} in pairs, as distributed. In no pair do the two scores move to opposite sides with both changes supported.
 
 \section{A Second Model on the Same Scenes, and Label Edges}
 Fig.~\ref{fig:s-scenes} shows the scenes of the article with \ocm{} 4.0, and Fig.~\ref{fig:s-edges} repeats the main result without the pixels near a label edge.
@@ -67,7 +75,7 @@ Fig.~\ref{fig:s-scenes} shows the scenes of the article with \ocm{} 4.0, and Fig
 \end{figure*}
 
 \section{Models at the Same Shadow Recall}
-Since a constant moves every model along its own curve, two models can be compared at the same recall. The article gives the difference between the U-Net ensemble and Swin-T in balanced accuracy per ROI, with the recall set to 80\% on the validation split. Fig.~\ref{fig:s-recall} shows the median over patches instead, with the recall of these two networks and of the published versions matched exactly on the test split: the difference is $+0.66$, from $-0.04$ to 1.32, as trained, and $+0.08$, from $-0.47$ to 0.59, at the same recall. Fig.~\ref{fig:s-worth} shows the opposite case, a gain in precision that the shadow score hardly registers: at the same recall, \ocm{} 3.0 is 3.3 points more precise than 2.0, which is worth 0.22 points of balanced accuracy over all pixels and 0.04, with an interval from $-0.66$ to 0.59, in the median over patches.
+Since a constant moves every model along its own curve, two models can be compared at the same recall. As trained, the U-Net ensemble leads Swin-T in shadow by 0.78 points of balanced accuracy per ROI, with an interval from 0.20 to 1.40. When constants bring both to a recall of 80\%, set on the validation split, the difference is 0.00, from $-0.49$ to 0.48. The operating point therefore decides this comparison. Fig.~\ref{fig:s-recall} shows the median over patches instead, with the recall of these two networks and of the published versions matched exactly on the test split: the difference is $+0.66$, from $-0.04$ to 1.32, as trained, and $+0.08$, from $-0.47$ to 0.59, at the same recall. Fig.~\ref{fig:s-worth} shows the opposite case, a gain in precision that the shadow score hardly registers: at the same recall, \ocm{} 3.0 is 3.3 points more precise than 2.0, which is worth 0.22 points of balanced accuracy over all pixels and 0.04, with an interval from $-0.66$ to 0.59, in the median over patches.
 
 \begin{figure*}[!t]
 \centering
@@ -83,15 +91,26 @@ Since a constant moves every model along its own curve, two models can be compar
 \label{fig:s-worth}
 \end{figure*}
 
-\section{A Metric That Discounts the Class Share}
+\section{Class Rarity, and a Metric That Discounts It}
+Fig.~\ref{fig:s-rarity} compares the constant that maximizes balanced accuracy with the one expected from the share of the class, in five groups of patches. In cloud and in cloud shadow, the best constant falls as the class becomes more common. The interval of the difference between the rarest and the most common group excludes zero in every network and data set except RegNetY on \ks. For cloud as a whole, which covers 46\% of the median patch in which it occurs, the constant chosen on the validation split is between $-0.3$ and 0.1 and changes the score by less than 0.1 point. Rarity explains the direction but not the size: in shadow, the best constant varies less than the share of the class predicts.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs6}
+\caption{The best constant falls as the class becomes more common. Constant with the highest median balanced accuracy against the one expected from class rarity, the median of $\ln[(1-\pi)/\pi]$ over the patches of a group, where $\pi$ is the share of the patch covered by the class. (a) Cloud and (b) cloud shadow on the \cs{} test split. (c) Cloud shadow on \ks. Patches were split into five equal groups by $\pi$. Points are means of five seeds and bars span the lowest to the highest seed. The best constant is read on the same patches, so it shows what the metric rewards and is not a tuned result.}
+\label{fig:s-rarity}
+\end{figure*}
+
 \input{tables/tab-sup-efficacy}
-Table~\ref{tab:sup-efficacy} reads the constants with the efficacy of Tang \emph{et al.} (IEEE Trans. Geosci. Remote Sens., vol. 62, 2024). Our implementation reproduces the second case of their first experiment. Efficacy contains the precision and therefore charges for false shadow, which balanced accuracy divides by all the pixels that are not shadow. Part of the distance between the constants chosen by the two metrics may come from the median over patches, because the choice by pooled balanced accuracy was not made.
+Table~\ref{tab:sup-efficacy} reads the constants with the efficacy of Tang \emph{et al.} (IEEE Trans. Geosci. Remote Sens., vol. 62, 2024). Our implementation reproduces the second case of their first experiment. With the shadow-optimal constant, efficacy in shadow falls by 2.0 to 3.3 points in all eight models, while the balanced accuracy of the same pooled pixels rises by 4.9 to 6.2 (exploratory). This does not make efficacy the right metric. It sets another weight between the two errors, which is equally implicit. Efficacy contains the precision and therefore charges for false shadow, which balanced accuracy divides by all the pixels that are not shadow. Part of the distance between the constants chosen by the two metrics may come from the median over patches, because the choice by pooled balanced accuracy was not made.
 
 \section{Overlap Between the Test Split and Later Training Data}
 Versions 3.0 and 4.0 of \ocm{} added training data. We compared the 975 test patches with the parts of \cs{} that have scribbles (10\,000 patches) or patches of 2000 pixels (847), by ground position, by satellite image, and by grid square. Five test patches share ground with the second set and none with the first; twelve share a satellite image with the first. No test patch shares an image with \ks. The other sources of these versions could not be checked. Leaving out every test patch in a shared grid square, 158 of 975, does not change the gain in precision from version 2.0 to 3.0 at the same recall by more than 0.4 points.
 
 \section{Expectations Written Before the Runs}
 \input{tables/tab-sup-expect}
-Table~\ref{tab:sup-expect} lists what was written to the project repository before each run and what came out. The record is our own, in the dated history of that repository. For the last five experiments, the rules also said what each outcome would change in the article. For the limited constant, changes without intervals had already been seen on both data sets when the rule was written.
+Tables~\ref{tab:sup-expect} and~\ref{tab:sup-expect2} list what was written down before each run and what came out. The record is our own, in the dated history of the development repository. For all experiments but two, the hosting service shows that the expectations were pushed before the results. For the mask score on \ks{} and for the cost curve, expectations and results were pushed together, so their order rests on the dates that we set ourselves. For the last five experiments, the rules also said what each outcome would change in the article. For the limited constant, changes without intervals had already been seen on both data sets when the rule was written.
+
+One expectation of the cost curve was derived incorrectly. We took $\ln\lambda$ as the best constant for a price of $\lambda$ under calibrated probabilities. That holds for a decision between two classes, or for a constant added to the sum of all contaminated classes, but not for a constant on shadow alone. For example, with probabilities of 0.6 for clear, 0.2 for shadow, and 0.2 for thin cloud, a price of two favors masking the pixel ($2\times0.4>0.6$), but adding $\ln2$ to shadow leaves it clear ($0.4<0.6$). The failure of this expectation above a price of two therefore says nothing about calibration.
 
 \end{document}
