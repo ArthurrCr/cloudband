@@ -1,16 +1,16 @@
 # Artigo 1: a nota de sombra contra a nota da máscara
 
-Revisão de 31/12/2026, com a comparação com a dilatação (E27), e de 30/12/2026, depois do parecer de quatro agentes de IA. O centro continua o mesmo, mas a história mudou em três pontos: a troca é mostrada ao longo da constante, e não só no extremo; a explicação usa o preço de cada
+Revisão de 31/12/2026, com a comparação com a dilatação (E27) e a [avaliação da revista](avaliacao-revista-artigo-1.md), e de 30/12/2026, depois do parecer de quatro agentes de IA. O centro continua o mesmo, mas a história mudou em três pontos: a troca é mostrada ao longo da constante, e não só no extremo; a explicação usa o preço de cada
 patch; e a Focal Tversky volta como exemplo real (E26). `[SUGESTÃO DE IA, aprovada pelo autor em 30/12/2026; falta o orientador]`. Comparação com a literatura: [o que já foi publicado](../literatura/novidade-artigo-1.md).
 
-**Veredito:** pronto com pendências. Os números e as figuras estão feitos. Falta conversar com o orientador. Luo 2025 foi lido inteiro em 31/12; "Make more pixels usable" é fechado e não foi obtido.
+**Veredito:** pronto com pendências. Os números e as figuras estão feitos. Falta conversar com o orientador, ler Tang 2024 e Xiao 2024 e, de preferência, testar a escolha do limite no KappaSet. Luo 2025 foi lido inteiro em 31/12; "Make more pixels usable" é fechado e não foi obtido.
 
 **Contribuição, em uma frase:** no CloudSEN12+, medimos quanto a nota de sombra pode subir antes de a nota da máscara final cair, mostramos que a queda vem dos patches com pouco céu limpo, e que o ganho em sombra dá à
 máscara o mesmo que alargá-la em poucos pixels. Damos também uma receita, sem treinar nada, para ficar do lado barato dessa troca.
 
 **Os três resultados que a sustentam:**
-1. **As duas notas se separam a partir de um ponto.** Uma constante somada ao escore de sombra move o modelo ao longo da troca. Com a perda da máscara limitada a 0,5 ponto na validação, a sombra sobe 1,7 a 2,7 pontos no teste e a máscara não muda de
-   forma distinguível, nos 8 modelos. Com a constante de maior nota de sombra, a sombra sobe 3,5 a 4,5 e a máscara cai 1,0 a 2,7. A Focal Tversky, um jeito comum de achar mais classe rara, faz a mesma troca com 30 épocas: sombra +1,7 a +2,7, máscara
+1. **As duas notas se separam a partir de um ponto.** Uma constante somada ao escore de sombra move o modelo ao longo da troca. Com a perda da máscara limitada a 0,5 ponto na validação, a sombra sobe 1,7 a 2,7 pontos no teste e a mediana da máscara não muda de
+   forma distinguível, nos 8 modelos. Pela média dos patches, ela cai 0,3 a 0,7; com os pixels somados, fica igual. Com a constante de maior nota de sombra, a sombra sobe 3,5 a 4,5 e a máscara cai 1,0 a 2,7. A Focal Tversky, um jeito comum de achar mais classe rara, faz a mesma troca com 30 épocas: sombra +1,7 a +2,7, máscara
    −0,6 a −1,2 (E18, E22, E26).
 2. **A máscara perde onde há pouco céu limpo.** Num patch, a nota da máscara cai quando a constante gasta mais pixel limpo por contaminado do que a razão entre os dois naquele patch. Ela gasta 1,3 a 1,9, e 62% a 72% dos patches têm razão menor. Onde o céu
    limpo ocupa até 10% do patch, a queda mediana é de 5 a 9 pontos; acima de 75%, a nota sobe perto de 1. Com os pixels somados, a queda total é de só 0,2 a 0,7. Números do CloudSEN12+; no KappaSet a ordem das faixas falha na primeira (E26).
@@ -24,7 +24,8 @@ máscara o mesmo que alargá-la em poucos pixels. Damos também uma receita, sem
 pelo preço que aceita pagar, e confere o limite nos dados dele. Quem só usa a máscara pode trocar a constante por uma dilatação de mesmo custo; a constante serve a quem precisa da classe sombra.
 
 **O que o artigo não diz:**
-- que a constante é ruim. Até certo ponto ela é quase de graça, e depois depende do preço;
+- que a constante é ruim. Até certo ponto ela custa pouco, e depois depende do preço;
+- que a constante limitada é de graça. Ela não muda a mediana de forma distinguível, mas baixa a média dos patches em 0,3 a 0,7;
 - que a máscara fica pior em qualquer critério. O F1 dela cai pouco no CloudSEN12+ (0,16 a 0,64) e fica igual ou sobe até 0,26 no KappaSet;
 - que o BOA está errado;
 - que a Focal Tversky sempre faz essa troca. Com 60 épocas e uma seed, os sinais se repetem, mas a queda da máscara só se sustenta em uma rede;
@@ -86,9 +87,9 @@ Títulos alternativos:
 | **Curva de custo**, 30/12/2026 | A constante da nota de sombra ganha de não somar nada acima de 1,3 a 1,9 pixel limpo por pixel contaminado (KappaSet, 0,9 a 1,2) e é a melhor entre 2,1 e 3,5 (KappaSet, 1,2 a 1,7). As três previsões registradas falharam, no todo ou em parte | E23, `cost-curve-prices.csv` |
 | **Cenas reais**, 30/12/2026 | Três cenas escolhidas por regra escrita antes. Na mais comum (56% dos patches), sombra 91,7 → 94,0 e máscara 94,0 → 91,6 no OCM | E24, `fig3.pdf`, `figs2.pdf` |
 | **Sem as bordas do rótulo**, 30/12/2026 | Sem 20 m de cada lado, a contradição se sustenta nos 8 modelos: sombra +1,87 a +2,36 (era +3,45 a +4,50), máscara −0,91 a −2,65 (era −1,00 a −2,65), nos patches que ainda têm nota sem as bordas. Também com 10 e 50 m. No teste inteiro, 56% a 63% do pixel limpo perdido está a mais de 50 m de qualquer borda | E25, `label-edges-scores.csv`, `figs3.pdf` |
-| **A troca ao longo da constante**, 30/12/2026 | Perda da máscara limitada a 0,5 na validação: sombra +1,66 a +2,74, máscara −0,31 a +0,02, nenhuma distinguível de 0. KappaSet: sombra +0,98 a +1,27, máscara −0,54 a −0,96, sustentadas | E26, `trade-off-changes.csv`, `fig2.pdf` |
+| **A troca ao longo da constante**, 30/12/2026 | Perda da máscara limitada a 0,5 na validação: sombra +1,66 a +2,74, máscara −0,31 a +0,02, nenhuma distinguível de 0 pela mediana; pela média dos patches, −0,29 a −0,67, as oito com intervalo abaixo de 0. KappaSet: sombra +0,98 a +1,27, máscara −0,54 a −0,96, sustentadas | E26, `trade-off-changes.csv`, `fig2.pdf` |
 | **O preço de cada patch** | Mudança da máscara por céu limpo: −5,2 a −9,4 até 10%; +0,9 a +1,2 acima de 75%. Sobe de faixa em faixa nos 8 modelos; no KappaSet, não na primeira | E26, `trade-off-by-clear.csv` |
-| **Quatro formas de somar a máscara** | CloudSEN12+: mediana −1,0 a −2,7; média dos patches −1,9 a −3,5; média das regiões e todos os pixels −0,2 a −0,7, com o OCM tocando o 0 | E26, `trade-off-ways.csv` |
+| **Quatro formas de somar a máscara** | CloudSEN12+: mediana −1,0 a −2,7; média dos patches −1,9 a −3,5; média das regiões e todos os pixels −0,2 a −0,7, com o OCM tocando o 0. Com a constante limitada: média dos patches −0,3 a −0,7; pixels somados 0,0 a +0,1 | E26, `trade-off-ways.csv` |
 | **Focal Tversky nas duas notas** | 30 épocas: sombra +1,71 a +2,71, máscara −0,56 a −1,23, as oito sustentadas. Com a mesma nota de sombra, perde 0,8 a 1,1 de máscara a mais que uma constante em três redes (exploratório) | E26, `trade-off-loss.csv`, `trade-off-same-shadow.csv` |
 | **A constante contra a dilatação**, 31/12/2026 | Com o céu limpo que 20 m de dilatação tiram, a constante deixa −0,05 a +0,18 da contaminação a mais. Custo sem diferença sustentada com preço 2 e 3. As duas juntas custam 1,0% a 3,4% menos que só dilatar, com preço 2 e 3. Na máscara já dilatada a constante ainda baixa a nota: −2,4 a −3,7 com 20 m | E27, `dilation-same-clear.csv`, `dilation-cost.csv`, `fig6.pdf` |
 | Protocolo auditado | Divisão por ROI sem vazamento; LR e checkpoint escolhidos na validação; defeito do recorte corrigido | E02, E03, E05 |
@@ -97,10 +98,11 @@ Títulos alternativos:
 
 | # | O quê | Que crítica responde | Custo |
 |---|---|---|---|
-| 1 | **Onde cai a sombra falsa:** água, solo escuro, relevo. A maior parte do pixel limpo perdido está longe das bordas do rótulo (E25) | "Que superfícies confundem?" | Inferência e um mapa de cobertura; opcional |
-| 2 | **Um teste de uso:** poucas séries temporais sem constante, com a limitada e com a maior | "Que preço é realista?" | Imagens novas e inferência; opcional, e o que mais aumenta a chance agora. Modelo pronto: suavidade da série (TSI) e número de observações limpas, como em Luo 2025 `[SUGESTÃO DE IA]` |
-| 3 | **A dilatação no KappaSet** | "O empate vale fora do CloudSEN12+?" | Só inferência; opcional |
-| 4 | **Varredura de nuvem nas versões publicadas**; uma segunda perda; PixBox S2 | Críticas que perderam peso | Opcional; não recomendado agora |
+| 1 | **Escolher o limite no próprio KappaSet:** metade dos produtos para escolher a constante, a outra para ler, 200 divisões | "O conselho de conferir o limite nos seus dados funciona?" | Contagens salvas, sem GPU; recomendado antes de escrever `[SUGESTÃO DE IA]` |
+| 2 | **Um teste de uso:** composição sem nuvem com as 5 datas de cada região do teste, com cada máscara, comparada com a da máscara humana | "Que preço é realista?" | Inferência, sem treino; o que mais aumenta a chance. Uma série temporal como a de Luo 2025 fica para a revisão `[SUGESTÃO DE IA]` |
+| 3 | **Onde cai a sombra falsa:** água, solo escuro, relevo. A maior parte do pixel limpo perdido está longe das bordas do rótulo (E25) | "Que superfícies confundem?" | Inferência e um mapa de cobertura; opcional |
+| 4 | **A dilatação no KappaSet** | "O empate vale fora do CloudSEN12+?" | Só inferência; opcional |
+| 5 | **Varredura de nuvem nas versões publicadas**; uma segunda perda; PixBox S2 | Críticas que perderam peso | Opcional; não recomendado agora |
 
 O dobro de épocas e a sobreposição com os dados do OmniCloudMask 3.0 e 4.0 já rodaram, em
 [`double_epochs_molab.py`](../../notebooks/05_l1c13_training/double_epochs_molab.py) (E17 e E19).
@@ -182,11 +184,13 @@ Tabela completa em [novidade-artigo-1.md](../literatura/novidade-artigo-1.md). E
     nuvem e para nuvem com sombra juntas; [Cal 2026](https://doi.org/10.1016/j.rsase.2026.101990), para sombra sozinha, também pelo IoU, e
     com um ranking de métodos por BOA mediano; [Fugihara 2026](https://openreview.net/forum?id=0X7yZncUk6). Nenhum trata do que o BOA paga, no que foi lido;
   - várias seeds no CloudSEN12+: [GEO-Bench-2](https://doi.org/10.48550/arXiv.2511.15658). O nosso protocolo segue o dele.
+- **Raridade da classe e notas em sensoriamento remoto, a separar do nosso** (só os resumos lidos; ler os dois primeiros antes de submeter): [Tang 2024](https://doi.org/10.1109/tgrs.2024.3446950) propõe métricas que descontam a frequência da classe;
+  [Xiao 2024](https://doi.org/10.1016/j.jag.2024.104256) fixa o mapa e varia a proporção de classes do teste. Aqui o teste e os pesos ficam fixos e o que muda é a decisão. [Golgiyaz 2026](https://doi.org/10.1088/2632-2153/aeb9a4) liga o ótimo da acurácia balanceada à frequência da classe: citar com Smits e Menon.
 - **O que não encontrei** (OpenAlex, SciSpace, Lacuna e web, 25, 29 e 30/12/2026; não prova ineditismo): quanto o BOA do CloudSEN12 paga por
   prever sombra demais, e uma mesma mudança que suba a nota de sombra e derrube a da máscara final, medida ao longo do caminho. A segunda parte teve busca própria em 30/12, quase toda por título e resumo.
 - **Fechado, não obtido:** "Make more pixels usable", ISPRS Journal 2026 (https://doi.org/10.1016/j.isprsjprs.2026.04.039). O resumo fala de um índice com limiar ajustável pelo usuário, não de métrica. Será citado só por isso, sem afirmar nada do texto. Se aparecer (portal da CAPES ou autores), ler antes de submeter.
 - **Ler antes de submeter,** achados por um agente e ainda não lidos por nós,
-  [Foody 2023](https://doi.org/10.1371/journal.pone.0291908) (raridade e rótulo imperfeito),
+  [Foody 2023](https://doi.org/10.1371/journal.pone.0291908) (raridade e rótulo imperfeito)
   e [Aybar 2023](https://doi.org/10.1109/IGARSS52108.2023.10282381) (rótulos do KappaSet).
 - **O BOA já era usado em nuvem:** o CMIX ([Skakun 2022](https://doi.org/10.1016/j.rse.2022.112990)) o usa porque os conjuntos tinham nuvem e céu limpo
   desbalanceados. Mas a primeira edição do CMIX só avalia nuvem e deixa a sombra de fora (a segunda a avalia, segundo um agente: conferir). O CloudSEN12 usa a mesma métrica também em sombra, que é bem mais rara.
@@ -251,7 +255,7 @@ Função: mostrar a troca, explicar de onde vem e dizer quando compensa. **Tabel
 
 - P1: a mesma constante pode subir uma coluna e derrubar a outra. Com a de maior nota de sombra, no OCM a sombra vai de 89,8 para 93,5 e a máscara de 91,5 para 90,5. Nos oito modelos, sombra +3,5 a +4,5 e máscara −1,0 a −2,7; no KappaSet, +0,9 a +1,7
   e −2,5 a −3,4 `[AUTOR: E18, E22]`. Figura 1: [`fig1.pdf`](figuras/fig1.pdf). Precisão e F1 ao longo da constante no complementar ([`figs1.pdf`](figuras/figs1.pdf)).
-- P2: mas a troca não é igual no caminho todo. Com a perda limitada a 0,5 na validação, a sombra ganha 1,7 a 2,7 no teste, de 39% a 65% do ganho máximo, e a máscara muda de −0,31 a +0,02, sem diferença distinguível. O resto do ganho custa quase
+- P2: mas a troca não é igual no caminho todo. Com a perda limitada a 0,5 na validação, a sombra ganha 1,7 a 2,7 no teste, de 39% a 65% do ganho máximo, e a mediana da máscara muda de −0,31 a +0,02, sem diferença distinguível. A média dos patches cai 0,3 a 0,7 e os pixels somados não perdem: dizer as três. O resto do ganho custa quase
   toda a queda. No KappaSet o limite não se transfere: a máscara ainda cai 0,5 a 1,0 `[AUTOR: E26]`. Figura 2a e b: [`fig2.pdf`](figuras/fig2.pdf).
 - P3: e isso não é artifício da constante. A Focal Tversky, treinada para achar mais da classe rara, sobe a sombra em 1,7 a 2,7 e baixa a máscara em 0,6 a 1,2 nas quatro redes, com 30 épocas. Para a mesma nota de sombra, ela perde 0,8 a 1,1 de máscara a mais
   que uma constante em três redes; no Swin a diferença não se distingue de 0. Essa segunda leitura é exploratória. Com 60 épocas e uma seed, os sinais se repetem com intervalos mais largos `[AUTOR: E11, E19, E26]`. Figura 2a.
@@ -271,7 +275,7 @@ Função: mostrar a troca, explicar de onde vem e dizer quando compensa. **Tabel
   Legendas em [`legendas.md`](figuras/legendas.md).
 
 ### 5. Discussão (cerca de 1.100 palavras)
-- P1: a receita para quem usa: somar uma constante escolhida na validação com um limite para a perda da máscara. No CloudSEN12+ ela não custou nada que se distinga de 0. O limite precisa ser conferido nos dados de quem usa, porque não se transferiu
+- P1: a receita para quem usa: somar uma constante escolhida na validação com um limite para a perda da máscara. No CloudSEN12+ ela não mudou a mediana da máscara de forma distinguível e custou 0,3 a 0,7 na média dos patches. O limite precisa ser conferido nos dados de quem usa, porque não se transferiu
   para o KappaSet `[AUTOR: E26]`. Quem sabe o seu preço escolhe a de menor custo; a regra ln k só serve até k ≈ 2 `[AUTOR: E23]`.
   Quem só usa a máscara junta pode dilatá-la com o mesmo resultado, e somar as duas a partir de k = 2 dá um ganho pequeno `[AUTOR: E27]`.
 - P2: o que relatar, em um quadro `[SUGESTÃO DE IA]`: as três colunas; precisão e revocação de sombra; área prevista sobre a anotada; como o ponto de operação foi escolhido; a forma de contar patches sem a classe; seeds.
@@ -285,6 +289,8 @@ Função: mostrar a troca, explicar de onde vem e dizer quando compensa. **Tabel
   - um preço por pixel ignora a revisita: um pixel limpo perdido custa pouco na seca e muito em região sempre nublada. Não medimos o efeito numa série temporal;
   - a borda do rótulo é ambígua: metade dos pontos que a nota de sombra ganha está a até 20 m dela, em parte porque sem as bordas a nota já começa mais alta `[AUTOR: E25]`;
   - a comparação com a Focal Tversky usa um ajuste dela e 30 épocas;
+  - os oito modelos não são independentes: três redes, a junção de duas delas e quatro versões de uma família;
+  - o empate com a dilatação é no total de pixels, não no lugar deles;
   - a dilatação só foi medida no CloudSEN12+, com um disco e a máscara inteira; produtos em uso dilatam nuvem e sombra com margens diferentes.
 - Os demais limites vão para o material complementar: 5 seeds com divisão e busca de LR fixas (Bouthillier 2021), sobreposição com dados sem índice público (E17), nuvem fina e espessa somadas, revocação exata lida com os rótulos do teste.
 
@@ -308,7 +314,7 @@ a que preço compensa, em modelos publicados e em outro conjunto.
 
 **"Vocês usam a mesma métrica que criticam."** De propósito. O argumento é que duas colunas da mesma tabela discordam, sem dizer que uma está certa. Precisão, F1, pixel limpo e contaminação são relatados ao lado.
 
-**"O F1 da máscara quase não muda, então não há problema."** A máscara não fica pior em tudo. O problema é uma nota de sombra 4 pontos maior ser lida como avanço quando cerca de metade dela sai quase de graça e a outra metade é uma escolha de preço.
+**"O F1 da máscara quase não muda, então não há problema."** A máscara não fica pior em tudo. O problema é uma nota de sombra 4 pontos maior ser lida como avanço quando cerca de metade dela custa pouco e a outra metade é uma escolha de preço.
 
 **"Para mim, perder sombra é muito pior."** Então a constante maior compensa, e o artigo diz a partir de quando em cada conjunto. O que ele pede é que esse preço seja declarado.
 
@@ -347,23 +353,24 @@ a que preço compensa, em modelos publicados e em outro conjunto.
 
 ## 6. Veículo e condições de publicação
 
-**Decisão: IEEE JSTARS.** Motivos, em ordem de peso:
-1. **Custo.** O acordo CAPES–IEEE cobre a taxa em periódicos híbridos e totalmente abertos do IEEE, para artigos aceitos entre
-   05/11/2024 e 30/10/2027 com autor correspondente de instituição participante. O JSTARS é totalmente aberto (APC de US$ 1.800
-   sem o acordo). `[A VERIFICAR: se a instituição do autor está na lista e se o JSTARS está na lista de títulos]`
-2. **Espaço.** O argumento precisa de seeds, métricas, perda, ponto de operação e validação externa. Não cabe nas 5 páginas do
-   GRSL.
-3. **Encaixe.** Já publicou a perda para nuvem e sombra mais próxima daqui (Mohajerani 2021).
+**Decisão: IEEE JSTARS,** reavaliada em 31/12/2026 com cinco agentes de IA. Comparação completa em [avaliacao-revista-artigo-1.md](avaliacao-revista-artigo-1.md). Motivos, em ordem de peso:
+1. **Encaixe.** Publica artigos só de avaliação, sem rede nova: achamos 10 entre 2022 e 2026, como [Gong 2026](https://doi.org/10.1109/jstars.2026.3740972), que mede uma troca com 8 seeds. Nenhum é de máscara de nuvem.
+2. **Custo.** Está na lista de títulos do acordo CAPES–IEEE de dezembro de 2026, que paga a taxa (US$ 1.800) de artigos aceitos até 30/10/2027 com autor correspondente de instituição participante. `[A VERIFICAR: se a instituição do autor está na lista]`
+3. **Espaço.** O argumento não cabe nas 5 páginas do GRSL, e o JSTARS não informa limite.
+
+**Plano B: International Journal of Remote Sensing,** que publicou em 2026 Cal e Tiscornia e Xia e Xia. `[A VERIFICAR: publicar por assinatura, sem taxa]`
 
 | Alternativa | Por que não agora |
 |---|---|
-| Remote Sensing (MDPI) | Publicou um trabalho próximo de comparação (López-Puigdollers 2021), então é o plano B. Taxa de CHF 2.700, e não encontrei acordo da CAPES que a cubra |
-| IEEE GRSL | Máximo de 5 páginas; serve só se o artigo for reduzido à perda e às métricas |
+| Remote Sensing (MDPI) | Bom encaixe, mas CHF 2.700, e não encontrei acordo da CAPES que a cubra |
+| Science of Remote Sensing | Publicou Tarrio 2020 e Luo 2025, mas é de acesso aberto pago, e o acordo CAPES–Elsevier cobre só revistas híbridas |
+| Remote Sensing of Environment | Risco alto sem um teste de uso |
+| IEEE GRSL | Máximo de 5 páginas |
 | IEEE TGRS | Coberto pelo acordo, mas espera contribuição de método, e aqui a contribuição é de avaliação `[SUGESTÃO DE IA]` |
 
 | Critério | Situação | O que fazer |
 |---|---|---|
-| Encaixe | Pendente | O JSTARS publica trabalho aplicado de sensoriamento remoto; conferir com o orientador |
+| Encaixe | OK, a confirmar com o orientador | O JSTARS publica avaliação sem rede nova, mas pede trabalho aplicado: abrir pela decisão de quem usa a máscara |
 | Contribuição | Pendente | Buscas em 25, 28, 29 e 30/12/2026, sem trabalho igual; Luo 2025 é o mais próximo, lido inteiro. O artigo do ISPRS Journal é fechado e fica como risco declarado. Falta ouvir o orientador |
 | Evidência | OK | Números feitos, com intervalos, testes, conjunto externo, formas de contar, curva de custo, cenas reais, bordas do rótulo, a troca ao longo da constante e a dilatação (E16 a E27) |
 | Viabilidade | OK | Nada obrigatório exige treino novo |
@@ -393,7 +400,7 @@ Uso de IA a declarar:
 - código de treino e avaliação escrito com assistência de IA (Claude), revisado e executado pelo autor;
 - cálculo das tabelas de precisão e revocação a partir das contagens;
 - código das figuras e rascunho das legendas;
-- crítica do roteiro por agentes, duas vezes, e as contas de E22, E23, E26 e E27;
+- crítica do roteiro por agentes, três vezes, a última com a avaliação das revistas, e as contas de E22, E23, E26 e E27;
 - este roteiro.
 
 ---
@@ -401,8 +408,10 @@ Uso de IA a declarar:
 ## 7. Antes de escrever (ordem)
 
 1. Mostrar a frase da contribuição ao orientador e confirmar o veículo e o acordo CAPES–IEEE.
-2. Ler Foody 2023 e Aybar 2023; o artigo do ISPRS Journal, se for obtido.
-3. Escrever.
+2. Ler Tang 2024 e Xiao 2024, depois Foody 2023 e Aybar 2023; o artigo do ISPRS Journal, se for obtido.
+3. Testar a escolha do limite no KappaSet, com a previsão escrita antes.
+4. Decidir se o teste de uso entra já.
+5. Escrever.
 
 ---
 
@@ -416,6 +425,10 @@ Uso de IA a declarar:
 ---
 
 ## Fontes
+- Tang, L. et al. (2024). Bolstering performance evaluation of image segmentation models with efficacy metrics in the absence of a gold standard. IEEE TGRS 62. https://doi.org/10.1109/tgrs.2024.3446950 (só o resumo)
+- Xiao, Y. et al. (2024). The illusion of success: test set disproportion causes inflated accuracy in remote sensing mapping research. JAG 135, 104256. https://doi.org/10.1016/j.jag.2024.104256 (só o resumo)
+- Golgiyaz, S. (2026). Evaluation metrics under class imbalance in machine learning: a methodological analysis. Machine Learning: Science and Technology 7(6), 065013. https://doi.org/10.1088/2632-2153/aeb9a4 (só o resumo)
+- Gong, S.-H. et al. (2026). Multilooking trade-offs in deep-learning SAR ship detection. IEEE JSTARS 19. https://doi.org/10.1109/jstars.2026.3740972 (só o resumo)
 - Smits, N. (2010). A note on Youden's J and its cost ratio. BMC Medical Research Methodology 10, 89. https://doi.org/10.1186/1471-2288-10-89 (lido na íntegra)
 - Tarrio, K. et al. (2020). Comparison of cloud detection algorithms for Sentinel-2 imagery. Science of Remote Sensing 2, 100010. https://doi.org/10.1016/j.srs.2020.100010 (tabelas 2 e 3 conferidas na cópia da NASA; o resto, por resumo automático)
 - Luo, D. et al. (2025). A globally applicable deep learning model for Sentinel-2 cloud and shadow detection. Science of Remote Sensing 12, 100278. https://doi.org/10.1016/j.srs.2025.100278 (lido na íntegra)
