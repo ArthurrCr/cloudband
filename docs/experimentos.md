@@ -1412,7 +1412,7 @@ A constante gasta 1,3 a 1,9 pixel limpo por contaminado recuperado. De 62% a 72%
 | KappaSet | −2,50 a −3,41 | −1,92 a −2,52 | −2,06 a −2,46 | −0,50 a −0,94 |
 
 As quedas têm intervalo sem o 0 em todas as formas, menos uma: o OCM no CloudSEN12+, na média das regiões (−0,17 [−0,36; 0,00]) e em todos os pixels (−0,17 [−0,35; 0,00]). A média das regiões junta os pixels de cada região antes da conta.
-Com a constante limitada, a soma dos pixels fica igual ou sobe até 0,09 no CloudSEN12+.
+Com a constante limitada, no CloudSEN12+, a soma dos pixels fica igual ou sobe até 0,09, mas a **média dos patches cai 0,29 a 0,67 nos oito modelos, com os oito intervalos abaixo de 0** (acrescentado em 31/12/2026; o valor já estava na tabela). "Não se distingue de 0" vale para a mediana, a leitura do benchmark, e não para toda forma de somar.
 
 **4. Focal Tversky menos entropia cruzada,** sem constante:
 
