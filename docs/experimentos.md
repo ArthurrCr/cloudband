@@ -45,6 +45,7 @@ Atualizado em 30/12/2026.
 | E25 | 30/12/2026 | As duas notas sem os pixels junto das bordas do rótulo | A contradição se sustenta nos 8 modelos, com 10, 20 e 50 m de faixa. A queda da máscara não muda; o ganho em sombra cai à metade sem 20 m e a cerca de um quarto ou menos sem 50 m. Corrige E24: no teste inteiro, a maior parte do pixel limpo perdido está longe das bordas |
 | E26 | 30/12/2026 | A troca ao longo da constante, o preço de cada patch, um limite para a perda da máscara e a Focal Tversky | Com perda limitada a 0,5 na validação, sombra +1,7 a +2,7 e máscara sem mudança distinguível nos 8 modelos do CloudSEN12+; no KappaSet a máscara cai 0,5 a 1,0. A queda da máscara vem dos patches com pouco céu limpo; com os pixels somados é de 0,2 a 0,7. A Focal Tversky faz a mesma troca com 30 épocas |
 | E27 | 31/12/2026 | A constante ou a dilatação da máscara: o que cada uma deixa passar, com o mesmo céu limpo perdido | Empate: na máscara, a constante de maior nota de sombra equivale a dilatar 23 a 30 m. As duas juntas custam 1% a 3% menos a partir de preço 2. A constante ainda baixa a nota da máscara já dilatada |
+| E28 | 31/12/2026 | Escolher o limite da máscara no próprio KappaSet | Regra registrada; ainda não rodou |
 
 ---
 
@@ -1536,6 +1537,39 @@ O ganho de usar as duas é pequeno: 1,0% a 2,2% do custo da dilatação com pre�
 **Limite:** só no CloudSEN12+. No KappaSet a dilatação não foi medida.
 
 **Fontes:** `results/dilation-check.csv`, `dilation-same-clear.csv`, `dilation-cost.csv`, `dilation-mask-score.csv`, `dilation-sum-published.csv` e `dilation-path.csv`; figura `artigos/figuras/fig6.pdf`.
+
+### E28. Escolher o limite no próprio KappaSet
+
+**Data:** regra registrada em 31/12/2026, antes de rodar.
+
+**Pergunta:** o artigo aconselha escolher a constante com um limite para a perda da máscara e conferir esse limite nos próprios dados. O conselho funciona? E quantas imagens anotadas são precisas?
+
+**De onde veio:** em E26 a constante escolhida no CloudSEN12+ com limite de 0,5 passou do limite no KappaSet (−0,54 a −0,96). Na avaliação da revista (31/12/2026), um agente apontou que a receita nunca foi testada com a escolha feita no conjunto de quem usa.
+
+**Já visto antes desta regra:** as mudanças de E26 no KappaSet com as constantes do CloudSEN12+ e com 0,5 e 1,0 fixas, e a curva das duas notas ao longo da constante (figura 2). Portanto, já se sabia que uma constante menor perde menos. Não se sabia se o limite escolhido em uma parte vale na outra, nem quanto sobra de sombra.
+
+**Regra** `[SUGESTÃO DE IA]`. Tudo sai de contagens salvas:
+1. **Modelos:** as quatro redes de 13 bandas, entropia cruzada, 5 seeds, nos 9.237 blocos do KappaSet.
+2. **Divisão:** 1.000 divisões ao acaso em duas metades, por quadrado da grade do Sentinel-2, para que o mesmo lugar não caia nas duas. Uma metade escolhe a constante, a outra só é lida.
+3. **Escolha:** por seed, a mesma de E26: a maior nota mediana de sombra entre as constantes de 0 a 4 que baixam a nota mediana da máscara em no máximo 0,5 ponto.
+4. **Leitura:** mudança das duas notas na outra metade, média das seeds. O valor relatado é a média das divisões. A faixa de 95% vem das divisões, com as seeds sorteadas de novo em cada uma. A variação entre metades tem o tamanho da de uma amostra inteira, então ela serve de intervalo aproximado.
+5. **Comparação:** a constante de E26, trazida do CloudSEN12+, lida nas mesmas metades.
+6. **Formas de somar a máscara:** mediana dos blocos (principal), média dos blocos e todos os pixels.
+7. **Quantas imagens:** a escolha refeita com só 10, 25, 50, 100 ou 200 quadrados da primeira metade. Mede-se em que parte das escolhas, uma por seed e divisão, a máscara perde mais de 0,5 e mais de 1 ponto.
+
+**Previsões** `[SUGESTÃO DE IA]`:
+1. com a escolha local, a perda média da máscara fica em até 0,5 nas quatro redes, e a faixa de 95% fica acima de −1 em pelo menos três;
+2. a nota de sombra sobe nas quatro, com a faixa acima de 0, mas menos que com a constante trazida;
+3. a constante local é menor que a trazida nas quatro;
+4. a média dos blocos ainda cai nas quatro, menos que com a constante trazida;
+5. com 25 quadrados, mais de 10% das escolhas perdem mais de 1 ponto; com a metade inteira, menos de 5%.
+
+**O que cada resultado muda no artigo, decidido antes:**
+- se a previsão 1 valer e a sombra subir nas quatro, a receita fica, com "escolha nos seus dados" e o número de imagens que isso pede;
+- se a perda média ficar em até 0,5 mas a faixa passar de −1 em duas ou mais redes, o artigo diz que o limite vale em média, sem garantia, e mostra com que frequência falha;
+- se a perda média passar de 0,5 em duas ou mais redes, a receita sai do artigo e fica só o diagnóstico.
+
+**Onde roda:** aqui, sem GPU. Código em `src/cloudband/pipelines/local_limit.py`.
 
 ---
 
