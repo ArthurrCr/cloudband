@@ -1,4 +1,4 @@
-"""Figures 1 to 6 and S1 to S5 of article 1, drawn from the files in docs/results.
+"""Figures 1 to 7 and S1 to S5 of article 1, drawn from the files in docs/results.
 
     python docs/artigos/figuras/desenhar_figuras.py [output folder]
 
@@ -330,6 +330,73 @@ def figure_6():
     return fig
 
 
+def figure_7():
+    """What the constant does to a cloud-free image made with the mask."""
+    recipes = pd.read_csv(RESULTS / "composite-recipes.csv")
+    recipes = recipes[recipes["measure"] == "distance (points of reflectance)"]
+    views = pd.read_csv(RESULTS / "composite-views.csv").query(
+        "mask == 'best shadow score' and reference == 'annotated mask'"
+    )
+    regions = pd.read_csv(RESULTS / "composite-regions.csv").set_index("model")
+    names = {**NETWORKS, **{f"{v} (library)": v for v in PUBLISHED}}
+    places = {model: -i for i, model in enumerate(names)}
+    fig, (a, b, c) = plt.subplots(1, 3, figsize=(WIDTH - 0.08, 3.7), width_ratios=(1.05, 1.25, 0.85))
+
+    for recipe, marker, color, shift in (
+        ("mask loss up to 0.5", "D", "0.6", 0.17), ("best shadow score", "D", "0.2", -0.17)
+    ):
+        rows = recipes[recipes["mask"] == recipe].set_index("model").loc[list(names)]
+        _interval(a, rows, [places[m] + shift for m in rows.index], marker, color)
+    a.set_yticks(list(places.values()), list(names.values()))
+    a.set(xlabel="Change in distance to the\nreference image (points)", xlim=(-0.03, 0.225))
+    a.set_xticks([0, 0.1, 0.2])
+
+    for i, (model, label) in enumerate(names.items()):
+        rows = views[views["model"] == model]
+        b.errorbar(
+            rows["clear dates"] + (i - 3.5) * 0.09, rows["diff"],
+            yerr=[rows["diff"] - rows["ci95 low"], rows["ci95 high"] - rows["diff"]],
+            fmt="osD^"[i % 4], ms=3.8, color=OURS if i < 4 else THEIRS, mec="white", mew=0.4,
+            elinewidth=0.8, label=label,
+        )
+    b.axhline(0, color="0.6", lw=0.8, zorder=0)
+    b.set(xlabel="Clear dates of the pixel,\nout of five", xticks=range(1, 6), ylim=(-0.5, 0.5),
+          ylabel="Change in distance (points)")
+    b.tick_params(axis="x", length=0)
+
+    at = [places[m] for m in names]
+    c.plot(regions.loc[list(names), "shadow score right (%)"], at, "o", ms=4.8, color=BLUE,
+           mec="white", mew=0.5)
+    c.plot(regions.loc[list(names), "mask score right (%)"], at, "s", ms=4.8, color=RUST,
+           mec="white", mew=0.5)
+    c.set(xlabel="Regions where the score\nand the image agree (%)", xlim=(0, 100))
+    c.set_xticks([0, 50, 100])
+    c.set_yticks(at, [])
+    for ax in (a, c):
+        ax.set_ylim(-7.6, 0.6)
+        ax.tick_params(axis="y", length=0)
+        ax.grid(axis="x", color="0.92", lw=0.6)
+        ax.set_axisbelow(True)
+    a.axvline(0, color="0.6", lw=0.8, zorder=0)
+    b.grid(axis="y", color="0.92", lw=0.6)
+    b.set_axisbelow(True)
+    letter(a, "a", -14)
+    letter(b, "b", -14)
+    letter(c, "c", -10)
+    handles = [
+        plt.Line2D([], [], ls="", marker="D", ms=4.6, color="0.6", label="Limited constant (a)"),
+        plt.Line2D([], [], ls="", marker="D", ms=4.6, color="0.2",
+                   label="Constant of highest shadow score (a)"),
+        plt.Line2D([], [], ls="", marker="o", ms=4.8, color=BLUE, label="Shadow score (c)"),
+        plt.Line2D([], [], ls="", marker="s", ms=4.8, color=RUST, label="Mask score (c)"),
+        *(plt.Line2D([], [], ls="", marker="osD^"[i % 4], ms=4.4, label=f"{label} (b)",
+                     color=OURS if i < 4 else THEIRS) for i, label in enumerate(names.values())),
+    ]
+    fig.legend(handles=handles, loc="outside lower center", ncols=3, columnspacing=1.4,
+               handletextpad=0.3)
+    return fig
+
+
 def figure_s1():
     curves = pd.read_csv(RESULTS / "bias-curves.csv")
     chosen = pd.read_csv(RESULTS / "bias-curves-chosen.csv")
@@ -529,7 +596,7 @@ def main(folder=HERE):
     figures = {}
     with plt.rc_context(STYLE):
         for name, draw in (("1", figure_1), ("2", figure_2), ("3", figure_3), ("4", figure_4),
-                           ("5", figure_5), ("6", figure_6), ("s1", figure_s1),
+                           ("5", figure_5), ("6", figure_6), ("7", figure_7), ("s1", figure_s1),
                            ("s2", figure_s2), ("s3", figure_s3), ("s4", figure_s4),
                            ("s5", figure_s5)):
             figures[name] = draw()

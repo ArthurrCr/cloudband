@@ -204,6 +204,42 @@ def test_the_changes_by_clear_dates_add_up_to_the_whole(made):
     assert np.allclose(added[whole.index], whole.astype(float))
 
 
+def test_the_views_can_be_read_with_the_other_bias_and_reference(made):
+    limited = pipeline.table_by_views(
+        made.models, made.masks, draws=20, recipe=pipeline.LIMITED, against=pipeline.REFERENCES[1]
+    )
+    label = next(iter(made.models))
+    model, masks = made.models[label], made.masks[label]
+    moved, still = (
+        pipeline._at_seeds(model.sums, masks[r])[:, :, 1] for r in (pipeline.LIMITED, pipeline.NONE)
+    )
+    at, pixels = AT["distance, 2 clear"], AT["pixels, 2 clear"]
+    expected = 100 * (moved - still)[..., at].sum() / still[..., pixels].sum()
+    assert float(limited.loc[(label, 2), "diff"]) == pytest.approx(expected)
+
+
+def test_the_regions_add_up_and_say_which_score_goes_with_the_image(made):
+    table = pipeline.table_regions(made.models, made.trained, made.published, heaviest=(1,))
+    whole = pipeline.table_recipes(made.models, made.masks, draws=5)["diff"].xs(
+        (pipeline.BEST_SHADOW, pipeline.DISTANCE), level=("mask", "measure")
+    )
+    assert np.allclose(table["change"].astype(float), whole[table.index].astype(float))
+    share = table.filter(like="(%)")
+    assert ((share >= 0) & (share <= 100)).all(axis=None)
+    # the score of a region is that of its dates added up
+    label = pipeline.LABELS["swin"]
+    test = [made.trained["", s, "test"].of("swin") for s in range(5)]
+    rois = made.trained["", 0, "test"].rois
+    masks = made.masks[label][pipeline.BEST_SHADOW]
+    got = pipeline._region_scores(test, rois, masks)["mask"][0]
+    expected = []
+    for counts, at in zip(test, masks, strict=True):
+        summed = counts[np.array(rois) == rois[0]].sum(axis=0, dtype=np.int64)
+        boa = op._boa(op.binary_counts(summed, "clear"))
+        expected.append(boa[pipeline.ZERO + at] - boa[pipeline.ZERO])
+    assert got == pytest.approx(np.mean(expected))
+
+
 def test_the_examples_are_the_composites_of_the_tables(made):
     picked = pipeline.pick_regions(made.models, made.masks)
     assert len(picked) == 3 and picked.index.is_unique

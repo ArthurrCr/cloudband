@@ -536,15 +536,18 @@ def table_by_views(
     models: Mapping[str, Model],
     chosen_masks: Mapping[str, Mapping[str, Sequence[int]]],
     draws: int | None = None,
+    recipe: str = BEST_SHADOW,
+    against: str = REFERENCES[0],
 ) -> pd.DataFrame:
-    """The change of the distance with the bias of best shadow score, by the number of dates
-    that the annotator calls clear in the pixel."""
-    draws = draws or significance.INTERVAL_DRAWS
+    """The change of the distance with a bias, by the number of dates that the annotator
+    calls clear in the pixel."""
+    draws, of_reference = draws or significance.INTERVAL_DRAWS, REFERENCES.index(against)
     rows = {}
     for label, model in models.items():
         read = _Drawn(model, draws)
         moved, still = (
-            _at_seeds(model.sums, chosen_masks[label][r])[:, :, 0] for r in (BEST_SHADOW, NONE)
+            _at_seeds(model.sums, chosen_masks[label][r])[:, :, of_reference]
+            for r in (recipe, NONE)
         )
         for n in range(1, DATES + 1):
             pixels = read.total(still[..., AT[f"pixels, {n} clear"]])
@@ -557,6 +560,61 @@ def table_by_views(
                 **_interval(change),
             }
     return pd.DataFrame(rows).T.rename_axis(["model", "clear dates"])
+
+
+def _region_scores(
+    test: Sequence[np.ndarray], units: Sequence[str], at: Sequence[int]
+) -> dict[str, np.ndarray]:
+    """The change of the BOA of each region, its dates added up, in shadow and in the mask of
+    cloud and shadow; mean of the seeds."""
+    codes, names = pd.factorize(np.asarray(units))
+    changes: dict[str, list[np.ndarray]] = {"shadow": [], "mask": []}
+    for counts, position in zip(test, at, strict=True):
+        summed = np.zeros((len(names), 2, sweep.CLASSES, sweep.CLASSES))
+        np.add.at(summed, codes, counts[:, [ZERO, ZERO + position]])
+        for score, target in (("shadow", "shadow"), ("mask", "clear")):
+            boa = sweep._boa(sweep.binary_counts(summed, target))
+            changes[score].append(boa[:, 1] - boa[:, 0])
+    return {score: np.mean(values, axis=0) for score, values in changes.items()}
+
+
+def table_regions(
+    models: Mapping[str, Model],
+    cloudsen12: Sweeps,
+    published: PublishedSweeps,
+    heaviest: Sequence[int] = (10, 20),
+) -> pd.DataFrame:
+    """How the change of the distance with the bias of best shadow score spreads over the
+    regions, and which of the two scores goes with it. Not in the rule of E29."""
+    chosen_masks = recipes(cloudsen12, published)
+    rows = {}
+    for _, label, _, test, units in cases(cloudsen12, published):
+        model, masks_of = models[label], chosen_masks[label]
+        moved, still = (
+            _main_distance(_at_seeds(model.sums, masks_of[recipe])[:, :, 0]).mean(axis=0)
+            for recipe in (BEST_SHADOW, NONE)
+        )
+        pixels = model.sums[0, :, 0, 0, AT["pixels"]]
+        change, order = moved - still, np.argsort(-np.abs(moved - still))
+        scores = _region_scores(test, units, masks_of[BEST_SHADOW])
+        both = ~np.isnan(scores["shadow"]) & ~np.isnan(scores["mask"]) & (pixels > 0)
+        per_pixel = pd.Series((change / np.maximum(pixels, 1))[both])
+        rows[label] = {
+            "change": 100 * change.sum() / pixels.sum(),
+            "change (% of the distance)": 100 * change.sum() / still.sum(),
+            **{f"change without the {n} heaviest": 100 * change[order[n:]].sum()
+               / pixels[order[n:]].sum() for n in heaviest},
+            "regions": int(both.sum()),
+            "farther (%)": 100 * (per_pixel > 0).mean(),
+            "shadow score rises (%)": 100 * (scores["shadow"][both] > 0).mean(),
+            "mask score falls (%)": 100 * (scores["mask"][both] < 0).mean(),
+            "shadow score right (%)":
+                100 * np.mean((scores["shadow"][both] > 0) == (per_pixel < 0)),
+            "mask score right (%)": 100 * np.mean((scores["mask"][both] > 0) == (per_pixel < 0)),
+            **{f"rank correlation, {score}": per_pixel.corr(pd.Series(v[both]), "spearman")
+               for score, v in scores.items()},
+        }
+    return pd.DataFrame(rows).T.rename_axis("model")
 
 
 # ---- examples --------------------------------------------------------------------------

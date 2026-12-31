@@ -52,11 +52,11 @@ Os dois dariam "revisão grande". Ninguém achou trabalho que mostre uma só mud
 |---|---|---|---|
 | 1 | Correções de texto (feitas no plano) e leitura de Tang e Xiao | Fecha a crítica mais grave e o "já se sabia" | Sem GPU |
 | 2 | **Escolher o limite no próprio KappaSet.** Feito em 31/12/2026 (E28): o conselho funciona em média, mas pede centenas de lugares anotados | O artigo aconselhava "confira o limite nos seus dados" sem ter testado | Feito, sem GPU |
-| 3 | **Teste de uso com as 5 datas de cada região do teste:** composição sem nuvem com cada máscara, comparada com a feita com a máscara humana | O JSTARS pede artigo aplicado; é o que mais aumenta a chance | Inferência, sem treino |
+| 3 | **Teste de uso com as 5 datas de cada região do teste.** Feito em 31/12/2026 (E29): a constante que sobe a nota de sombra afasta a imagem sem nuvem da feita com a máscara do anotador, nos 8 modelos | O JSTARS pede artigo aplicado; era o que mais aumentava a chance | Feito, sem treino |
 | 4 | Resultado por superfície (água, floresta, cidade) | Cal e Tiscornia fazem | Falta o mapa de cobertura; por patch, sem GPU |
 | 5 | Dilatação no KappaSet | Diz se o empate vale fora do CloudSEN12+ | Inferência |
 
-O item 2 já foi feito. O 3 é o de maior efeito e pode entrar antes da submissão. Os itens 4 e 5 podem esperar os revisores.
+Os itens 2 e 3 já foram feitos. Os itens 4 e 5 podem esperar os revisores.
 
 ## O que não foi conferido
 
