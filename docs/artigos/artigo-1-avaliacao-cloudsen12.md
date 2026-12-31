@@ -116,6 +116,7 @@ Títulos alternativos:
 
 | # | O quê | Que crítica responde | Custo |
 |---|---|---|---|
+| 0 | **A constante em toda a máscara e o KappaSet (E32):** contra a constante só na sombra e a dilatação | "Por que não mexer direto no limite do céu limpo?" | Só inferência; notebook pronto. **Fazer antes de submeter** |
 | 1 | **Onde cai a sombra falsa:** água, solo escuro, relevo. A maior parte do pixel limpo perdido está longe das bordas do rótulo (E25) | "Que superfícies confundem?" | Inferência e um mapa de cobertura; opcional |
 | 2 | **A dilatação no KappaSet** | "O empate vale fora do CloudSEN12+?" | Só inferência; opcional |
 | 3 | **Varredura de nuvem nas versões publicadas**; uma segunda perda; PixBox S2 | Críticas que perderam peso | Opcional; não recomendado agora |
@@ -194,7 +195,7 @@ Tabela completa em [novidade-artigo-1.md](../literatura/novidade-artigo-1.md). E
   - recalibrar sistemas publicados, sem mudar a ordem dos pixels, inverte comparações em eventos raros, com outra métrica (CSI): [Munim 2026](https://doi.org/10.48550/arXiv.2609.33457). Em segmentação
     comum, quase nada muda. Lido por resumo automático;
   - a acurácia balanceada esconde falsos positivos em classe rara: [Reinke 2024](https://doi.org/10.1038/s41592-023-02150-0), na
-    Figura S6a. O trabalho irmão, [Metrics reloaded](https://doi.org/10.1038/s41592-023-02151-z), aponta que ela não olha a precisão, ao contrário
+    Figura 5a. O trabalho irmão, [Metrics reloaded](https://doi.org/10.1038/s41592-023-02151-z), aponta que ela não olha a precisão, ao contrário
     do MCC, e recomenda relatar também a matriz de confusão inteira;
   - ajustar limiar no CloudSEN12: [Cal e Tiscornia 2026](https://doi.org/10.1080/01431161.2026.2747320), em produtos prontos, pelo IoU mediano, para
     nuvem e para nuvem com sombra juntas; [Cal 2026](https://doi.org/10.1016/j.rsase.2026.101990), para sombra sozinha, também pelo IoU, e
@@ -288,14 +289,14 @@ Função: mostrar a troca, explicar de onde vem e dizer quando compensa. **Tabel
 - P9: por fim, qual coluna acerta quando a máscara é usada? Numa imagem sem nuvem feita com 5 datas, a constante de maior nota de sombra afasta o resultado da referência nos oito modelos, +0,07 a +0,13 ponto de reflectância, porque o que se perde de data limpa (+0,18 a +0,25) pesa mais que a contaminação evitada
   (−0,10 a −0,14). A limitada não muda de forma sustentada `[AUTOR: E29]`. Figura 6a: [`fig6.pdf`](figuras/fig6.pdf).
 - P10: mas isso depende de quantas datas limpas há, e aqui a leitura é exploratória. Onde o pixel tem uma só, a constante aproxima a imagem da referência; com três ou mais, a mediana já descarta a contaminação, e a constante só tira data boa. Por região, a nota da máscara vai para o mesmo lado que a imagem
-  em 81% a 87% dos casos, e a de sombra em 26% a 39% `[AUTOR: E29]`. Figura 7b e c.
+  em 81% a 87% dos casos, e a de sombra em 26% a 39% `[AUTOR: E29]`. Figura 6b e c.
 - Material complementar: modelos na mesma revocação, com a vantagem do OCM sobre o Swin sumindo ([`figs4.pdf`](figuras/figs4.pdf)); quanto um ganho de precisão vale em cada forma de somar o BOA ([`figs5.pdf`](figuras/figs5.pdf)): 3,3 pontos de precisão valem 0,22 no BOA de
   todos os pixels e +0,04 [−0,66; 0,59] no mediano; parte legítima do ganho (E22); limites de 0,25 e 1,0 (E26); a eficácia de Tang 2024 com as mesmas constantes (E30); perda da máscara pelo número de lugares que escolhem (E28); dobro de épocas (E19); formas de contar (E20); custo das redes (E21); inversão por seed, cauda e R-G-NIR (E06, E09, E12, E14).
   Legendas em [`legendas.md`](figuras/legendas.md).
 
 ### 5. Discussão (cerca de 1.100 palavras)
 - P1: a receita para quem usa: somar uma constante escolhida na validação com um limite para a perda da máscara. No CloudSEN12+ ela não mudou a mediana da máscara de forma distinguível e custou 0,3 a 0,7 na média dos patches. O limite precisa ser escolhido nos dados de quem usa, porque não se transferiu
-  para o KappaSet, mas valeu quando escolhido lá. O preço disso são centenas de lugares anotados; com 25 a 100, não é melhor em média que a constante trazida em duas das quatro redes `[AUTOR: E26, E28]`. Quem sabe o seu preço escolhe a de menor custo; a regra ln k só serve até k ≈ 2 `[AUTOR: E23]`.
+  para o KappaSet, mas valeu quando escolhido lá. O preço disso são centenas de lugares anotados; com 25 a 100, não é melhor em média que a constante trazida em duas das quatro redes `[AUTOR: E26, E28]`. Quem sabe o seu preço escolhe a de menor custo; ln k não é a regra ótima para uma constante só na sombra `[AUTOR: E23, E32]`.
   Quem só usa a máscara junta pode dilatá-la com o mesmo resultado, e somar as duas a partir de k = 2 dá um ganho pequeno `[AUTOR: E27]`.
 - P2: o que relatar, em um quadro `[SUGESTÃO DE IA]`: as três colunas; precisão e revocação de sombra; área prevista sobre a anotada; como o ponto de operação foi escolhido; a forma de contar patches sem a classe; seeds.
 - P3: quando ir além do limite: no CloudSEN12+, com k = 2 a constante de maior nota de sombra custa no máximo 2,6% mais que o possível, e não somar nada, 4% a 8%. No KappaSet, 0,6% a 3,7% com k = 2 e 5,7% a 11,9% com k = 3 `[AUTOR: E23]`. Preferir perder observação limpa a deixar
@@ -330,7 +331,7 @@ a que preço compensa, em modelos publicados e em outro conjunto.
 
 **"A queda é um efeito da mediana dos patches."** É, em boa parte, e o artigo mostra as quatro formas de somar. A mediana é a leitura do próprio benchmark. Com os pixels somados a queda é de 0,2 a 0,7, e no OCM não se distingue de 0.
 
-**"Por que não só dilatar a máscara?"** Para a máscara junta, dá no mesmo, e o artigo diz (E27). Isso reforça o ponto: 3,5 a 4,5 pontos a mais na coluna de sombra dão à máscara o que uma borda de 23 a 30 m já daria. A constante continua útil para quem precisa da classe sombra.
+**"Por que não só dilatar a máscara?"** Para a máscara junta, não detectamos vantagem da constante, e o artigo diz (E27). Isso reforça o ponto: 3,5 a 4,5 pontos a mais na coluna de sombra dão à máscara o que uma borda de 23 a 30 m já daria. A constante continua útil para quem precisa da classe sombra.
 
 **"Vocês usam a mesma métrica que criticam."** De propósito. O argumento é que duas colunas da mesma tabela discordam, sem dizer que uma está certa. Precisão, F1, pixel limpo e contaminação são relatados ao lado.
 
@@ -354,7 +355,7 @@ a que preço compensa, em modelos publicados e em outro conjunto.
 
 **"Então o BOA está errado?"** Não. Ele responde a uma pergunta em que perder sombra custa cerca de 7 vezes mais no patch mediano, e 9,4 com os pixels somados. O problema é não dizer isso.
 
-**"Estão subtreinados."** Com 60 épocas, o ganho com a constante no OCM vai de +3,74 para +3,50 (E19). O efeito da constante na máscara não foi refeito com 60 épocas.
+**"Estão subtreinados."** Com 60 épocas, o ganho com a constante no OCM vai de +3,74 para +3,50 (E19), e a máscara ainda cai 0,7 a 1,9 nas quatro redes, com uma seed (E33).
 
 **"O OCM de vocês não é o OmniCloudMask atual."** Certo. O artigo chama o nosso de "OCM (redes da 1.0), treinado aqui" e não o compara com as versões publicadas.
 
