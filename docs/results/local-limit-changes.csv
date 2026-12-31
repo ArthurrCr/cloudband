@@ -1,0 +1,41 @@
+model,bias from,score,way,mean,ci95 low,ci95 high
+regnety 13 bands,chosen on KappaSet,bias,,0.3329,0.2200,0.4800
+regnety 13 bands,chosen on KappaSet,shadow,median of the tiles,0.6752,0.4730,1.0189
+regnety 13 bands,chosen on KappaSet,mask,median of the tiles,-0.4435,-0.8053,-0.1832
+regnety 13 bands,chosen on KappaSet,mask,mean of the tiles,-0.3271,-0.5594,-0.1695
+regnety 13 bands,chosen on KappaSet,mask,all pixels,-0.0908,-0.1940,-0.0267
+regnety 13 bands,chosen on CloudSEN12+,bias,,0.6400,0.4400,0.8000
+regnety 13 bands,chosen on CloudSEN12+,shadow,median of the tiles,1.0196,0.7184,1.4061
+regnety 13 bands,chosen on CloudSEN12+,mask,median of the tiles,-0.9844,-1.4669,-0.5981
+regnety 13 bands,chosen on CloudSEN12+,mask,mean of the tiles,-0.7403,-1.0354,-0.4626
+regnety 13 bands,chosen on CloudSEN12+,mask,all pixels,-0.2252,-0.3800,-0.1030
+convnext 13 bands,chosen on KappaSet,bias,,0.4984,0.3200,0.6800
+convnext 13 bands,chosen on KappaSet,shadow,median of the tiles,1.0829,0.6952,1.6332
+convnext 13 bands,chosen on KappaSet,mask,median of the tiles,-0.4650,-0.9025,-0.1617
+convnext 13 bands,chosen on KappaSet,mask,mean of the tiles,-0.4336,-0.7307,-0.2058
+convnext 13 bands,chosen on KappaSet,mask,all pixels,-0.0514,-0.1620,0.0199
+convnext 13 bands,chosen on CloudSEN12+,bias,,0.6600,0.6000,0.7400
+convnext 13 bands,chosen on CloudSEN12+,shadow,median of the tiles,1.3256,1.0052,1.7804
+convnext 13 bands,chosen on CloudSEN12+,mask,median of the tiles,-0.6559,-0.9397,-0.4062
+convnext 13 bands,chosen on CloudSEN12+,mask,mean of the tiles,-0.6017,-0.7668,-0.4465
+convnext 13 bands,chosen on CloudSEN12+,mask,all pixels,-0.0797,-0.2063,0.0100
+OCM 13 bands (ensemble),chosen on KappaSet,bias,,0.4025,0.2400,0.5600
+OCM 13 bands (ensemble),chosen on KappaSet,shadow,median of the tiles,0.9223,0.5837,1.2641
+OCM 13 bands (ensemble),chosen on KappaSet,mask,median of the tiles,-0.4577,-0.8903,-0.1478
+OCM 13 bands (ensemble),chosen on KappaSet,mask,mean of the tiles,-0.3685,-0.6564,-0.1582
+OCM 13 bands (ensemble),chosen on KappaSet,mask,all pixels,-0.0834,-0.2144,-0.0047
+OCM 13 bands (ensemble),chosen on CloudSEN12+,bias,,0.4800,0.3395,0.6200
+OCM 13 bands (ensemble),chosen on CloudSEN12+,shadow,median of the tiles,1.0295,0.7367,1.3803
+OCM 13 bands (ensemble),chosen on CloudSEN12+,mask,median of the tiles,-0.5819,-0.9716,-0.2739
+OCM 13 bands (ensemble),chosen on CloudSEN12+,mask,mean of the tiles,-0.4659,-0.7048,-0.2627
+OCM 13 bands (ensemble),chosen on CloudSEN12+,mask,all pixels,-0.1164,-0.2393,-0.0261
+Swin-T + UPerNet 13 bands,chosen on KappaSet,bias,,0.3961,0.2600,0.5405
+Swin-T + UPerNet 13 bands,chosen on KappaSet,shadow,median of the tiles,0.8545,0.5556,1.1616
+Swin-T + UPerNet 13 bands,chosen on KappaSet,mask,median of the tiles,-0.4474,-0.8346,-0.1985
+Swin-T + UPerNet 13 bands,chosen on KappaSet,mask,mean of the tiles,-0.3938,-0.6681,-0.2060
+Swin-T + UPerNet 13 bands,chosen on KappaSet,mask,all pixels,-0.0754,-0.1910,-0.0101
+Swin-T + UPerNet 13 bands,chosen on CloudSEN12+,bias,,0.6200,0.5600,0.6800
+Swin-T + UPerNet 13 bands,chosen on CloudSEN12+,shadow,median of the tiles,1.2009,0.9732,1.4738
+Swin-T + UPerNet 13 bands,chosen on CloudSEN12+,mask,median of the tiles,-0.7721,-1.0749,-0.5351
+Swin-T + UPerNet 13 bands,chosen on CloudSEN12+,mask,mean of the tiles,-0.6599,-0.8217,-0.5109
+Swin-T + UPerNet 13 bands,chosen on CloudSEN12+,mask,all pixels,-0.1382,-0.2478,-0.0486

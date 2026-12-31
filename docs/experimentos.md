@@ -45,7 +45,7 @@ Atualizado em 30/12/2026.
 | E25 | 30/12/2026 | As duas notas sem os pixels junto das bordas do rótulo | A contradição se sustenta nos 8 modelos, com 10, 20 e 50 m de faixa. A queda da máscara não muda; o ganho em sombra cai à metade sem 20 m e a cerca de um quarto ou menos sem 50 m. Corrige E24: no teste inteiro, a maior parte do pixel limpo perdido está longe das bordas |
 | E26 | 30/12/2026 | A troca ao longo da constante, o preço de cada patch, um limite para a perda da máscara e a Focal Tversky | Com perda limitada a 0,5 na validação, sombra +1,7 a +2,7 e máscara sem mudança distinguível nos 8 modelos do CloudSEN12+; no KappaSet a máscara cai 0,5 a 1,0. A queda da máscara vem dos patches com pouco céu limpo; com os pixels somados é de 0,2 a 0,7. A Focal Tversky faz a mesma troca com 30 épocas |
 | E27 | 31/12/2026 | A constante ou a dilatação da máscara: o que cada uma deixa passar, com o mesmo céu limpo perdido | Empate: na máscara, a constante de maior nota de sombra equivale a dilatar 23 a 30 m. As duas juntas custam 1% a 3% menos a partir de preço 2. A constante ainda baixa a nota da máscara já dilatada |
-| E28 | 31/12/2026 | Escolher o limite da máscara no próprio KappaSet | Regra registrada; ainda não rodou |
+| E28 | 31/12/2026 | Escolher o limite da máscara no próprio KappaSet | Escolhido em metade do KappaSet, o limite de 0,5 vale em média na outra metade: máscara −0,44 a −0,46 e sombra +0,7 a +1,1, nas 4 redes. Mas pede centenas de lugares anotados: com 25 a 100, a perda média é de cerca de 0,6, e 13% a 21% das escolhas perdem mais de 1 ponto |
 
 ---
 
@@ -1570,6 +1570,56 @@ O ganho de usar as duas é pequeno: 1,0% a 2,2% do custo da dilatação com pre�
 - se a perda média passar de 0,5 em duas ou mais redes, a receita sai do artigo e fica só o diagnóstico.
 
 **Onde roda:** aqui, sem GPU. Código em `src/cloudband/pipelines/local_limit.py`.
+
+#### Resultado (31/12/2026)
+
+São 939 quadrados da grade; cada metade tem cerca de 470, ou 4.500 blocos.
+
+**1. O limite escolhido no KappaSet vale na outra metade, em média.** Média das 1.000 divisões e faixa de 95%:
+
+| Rede | Origem da constante | Constante | Sombra | Máscara, mediana | Máscara, média dos blocos | Máscara, todos os pixels |
+|---|---|---|---|---|---|---|
+| OCM | KappaSet | 0,40 | +0,92 [0,58; 1,26] | −0,46 [−0,89; −0,15] | −0,37 [−0,66; −0,16] | −0,08 |
+| OCM | CloudSEN12+ | 0,48 | +1,03 [0,74; 1,38] | −0,58 [−0,97; −0,27] | −0,47 [−0,70; −0,26] | −0,12 |
+| regnety | KappaSet | 0,33 | +0,68 [0,47; 1,02] | −0,44 [−0,81; −0,18] | −0,33 [−0,56; −0,17] | −0,09 |
+| regnety | CloudSEN12+ | 0,64 | +1,02 [0,72; 1,41] | −0,98 [−1,47; −0,60] | −0,74 [−1,04; −0,46] | −0,23 |
+| convnext | KappaSet | 0,50 | +1,08 [0,70; 1,63] | −0,46 [−0,90; −0,16] | −0,43 [−0,73; −0,21] | −0,05 |
+| convnext | CloudSEN12+ | 0,66 | +1,33 [1,01; 1,78] | −0,66 [−0,94; −0,41] | −0,60 [−0,77; −0,45] | −0,08 |
+| Swin | KappaSet | 0,40 | +0,85 [0,56; 1,16] | −0,45 [−0,83; −0,20] | −0,39 [−0,67; −0,21] | −0,08 |
+| Swin | CloudSEN12+ | 0,62 | +1,20 [0,97; 1,47] | −0,77 [−1,07; −0,54] | −0,66 [−0,82; −0,51] | −0,14 |
+
+O limite é gasto quase por inteiro, então ele é um alvo, não uma garantia: mesmo com a metade inteira, 33% a 40% das escolhas perdem mais de 0,5.
+
+**2. Pede muitas imagens.** Faixa das quatro redes, cada escolha sendo uma seed em uma divisão:
+
+| Quadrados que escolhem | Blocos (mediana) | Perda média da máscara | Escolhas que perdem mais de 1 ponto | Escolhas em que a sombra não sobe |
+|---|---|---|---|---|
+| 10 | 73 | 0,82 a 0,90 | 26% a 30% | 10% a 14% |
+| 25 | 186 | 0,59 a 0,67 | 16% a 21% | 6% a 9% |
+| 50 | 384 | 0,57 a 0,65 | 13% a 15% | 2% a 4% |
+| 100 | 821 | 0,57 a 0,65 | 14% a 15% | 0% a 1% |
+| 200 | 1.927 | 0,49 a 0,54 | 7% a 13% | 0,2% ou menos |
+| 469 | 4.542 | 0,44 a 0,46 | 1% a 2% | 0% |
+
+**Previsões:** as cinco se confirmaram.
+
+| # | O que deu |
+|---|---|
+| 1 | Perda média de 0,44 a 0,46; as quatro faixas acima de −1 |
+| 2 | Sombra +0,68 a +1,08, contra +1,02 a +1,33 com a constante trazida |
+| 3 | 0,33 a 0,50, contra 0,48 a 0,66 |
+| 4 | Média dos blocos −0,33 a −0,43, contra −0,47 a −0,74 |
+| 5 | Com 25 quadrados, 16% a 21% perdem mais de 1 ponto; com a metade inteira, 1% a 2% |
+
+**Visto depois, sem previsão:**
+- Sem o quadrado com mais blocos (494 dos 9.237), nada muda: perda média de 0,46 a 0,48 com a metade inteira, e 15% a 22% das escolhas com 25 a 100 quadrados perdem mais de 1 ponto.
+- Com 25 a 100 quadrados, a perda média (0,57 a 0,67) é parecida com a da constante trazida no OCM e na convnext (0,58 e 0,66). Poucas imagens não bastam para corrigir a transferência.
+
+**O que muda no artigo, pela regra acima:** a receita fica, com "escolha nos seus dados" e com o número de imagens: centenas de lugares anotados. Sem isso, a constante pequena é uma aposta com perda esperada de 0,6 a 1,0 ponto na máscara, e o artigo diz.
+
+**Limites:** um só conjunto externo; os blocos do KappaSet se concentram em poucos quadrados; a nota de sombra usa a contagem do CloudSEN12, que deixa fora os blocos sem sombra, e em E20 o ganho lá dependia dessa escolha, com a constante maior.
+
+**Fontes:** `results/local-limit-changes.csv` e `local-limit-squares.csv`; os mesmos com `-without-largest`.
 
 ---
 

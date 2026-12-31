@@ -1,9 +1,9 @@
 # Artigo 1: a nota de sombra contra a nota da máscara
 
-Revisão de 31/12/2026, com a comparação com a dilatação (E27) e a [avaliação da revista](avaliacao-revista-artigo-1.md), e de 30/12/2026, depois do parecer de quatro agentes de IA. O centro continua o mesmo, mas a história mudou em três pontos: a troca é mostrada ao longo da constante, e não só no extremo; a explicação usa o preço de cada
+Revisão de 31/12/2026, com a comparação com a dilatação (E27), a escolha do limite no KappaSet (E28) e a [avaliação da revista](avaliacao-revista-artigo-1.md), e de 30/12/2026, depois do parecer de quatro agentes de IA. O centro continua o mesmo, mas a história mudou em três pontos: a troca é mostrada ao longo da constante, e não só no extremo; a explicação usa o preço de cada
 patch; e a Focal Tversky volta como exemplo real (E26). `[SUGESTÃO DE IA, aprovada pelo autor em 30/12/2026; falta o orientador]`. Comparação com a literatura: [o que já foi publicado](../literatura/novidade-artigo-1.md).
 
-**Veredito:** pronto com pendências. Os números e as figuras estão feitos. Falta conversar com o orientador, ler Tang 2024 e Xiao 2024 e, de preferência, testar a escolha do limite no KappaSet. Luo 2025 foi lido inteiro em 31/12; "Make more pixels usable" é fechado e não foi obtido.
+**Veredito:** pronto com pendências. Os números e as figuras estão feitos. Falta conversar com o orientador e ler Tang 2024 e Xiao 2024. A escolha do limite foi testada no KappaSet em 31/12 (E28). Luo 2025 foi lido inteiro em 31/12; "Make more pixels usable" é fechado e não foi obtido.
 
 **Contribuição, em uma frase:** no CloudSEN12+, medimos quanto a nota de sombra pode subir antes de a nota da máscara final cair, mostramos que a queda vem dos patches com pouco céu limpo, e que o ganho em sombra dá à
 máscara o mesmo que alargá-la em poucos pixels. Damos também uma receita, sem treinar nada, para ficar do lado barato dessa troca.
@@ -18,15 +18,16 @@ máscara o mesmo que alargá-la em poucos pixels. Damos também uma receita, sem
    Se compensa, depende do preço de um pixel contaminado. No CloudSEN12+, a constante de maior nota de sombra ganha de não somar nada a partir de 1,3 a 1,9 pixel limpo por contaminado, e é a melhor entre 2,1 e 3,5. No KappaSet, a partir de 0,9 a 1,2, e é a melhor
    entre 1,2 e 1,7 (E23).
 
-**No KappaSet,** a queda da máscara se repete e é maior (2,5 a 3,4). O limite de 0,5 não se transfere: com ele, a máscara ainda cai 0,5 a 1,0. E o ganho em sombra com a constante maior depende de como se contam os patches sem sombra (E20, E22, E26).
+**No KappaSet,** a queda da máscara se repete e é maior (2,5 a 3,4). O limite de 0,5 não se transfere: com ele, a máscara ainda cai 0,5 a 1,0. Escolhido em metade do próprio KappaSet, ele vale na outra metade: máscara −0,44 a −0,46 em média, com sombra +0,7 a +1,1. Mas isso pede centenas de lugares anotados (E28). E o ganho em sombra com a constante maior depende de como se contam os patches sem sombra (E20, E22, E26).
 
 **O que muda para o leitor:** quem propõe um modelo relata a coluna da máscara (válido/inválido) junto da de sombra e diz como escolheu o ponto de operação. Quem usa um modelo escolhe a constante na validação com um limite para a perda da máscara, ou
-pelo preço que aceita pagar, e confere o limite nos dados dele. Quem só usa a máscara pode trocar a constante por uma dilatação de mesmo custo; a constante serve a quem precisa da classe sombra.
+pelo preço que aceita pagar, com centenas de lugares anotados dos próprios dados: com 25 a 100, a perda média fica perto de 0,6, e 13% a 21% das escolhas perdem mais de 1 ponto (E28). Quem só usa a máscara pode trocar a constante por uma dilatação de mesmo custo; a constante serve a quem precisa da classe sombra.
 
 **O que o artigo não diz:**
 - que a constante é ruim. Até certo ponto ela custa pouco, e depois depende do preço;
 - que a constante limitada é de graça. Ela não muda a mediana de forma distinguível, mas baixa a média dos patches em 0,3 a 0,7;
 - que a máscara fica pior em qualquer critério. O F1 dela cai pouco no CloudSEN12+ (0,16 a 0,64) e fica igual ou sobe até 0,26 no KappaSet;
+- que o limite é uma garantia. Ele vale em média; mesmo com cerca de 470 lugares, um terço ou mais das escolhas passa de 0,5, mas só 1% a 2% passam de 1 ponto (E28);
 - que o BOA está errado;
 - que a Focal Tversky sempre faz essa troca. Com 60 épocas e uma seed, os sinais se repetem, mas a queda da máscara só se sustenta em uma rede;
 - que a constante é melhor que dilatar a máscara, ou pior. No CloudSEN12+ elas empatam; no KappaSet não medimos;
@@ -92,17 +93,17 @@ Títulos alternativos:
 | **Quatro formas de somar a máscara** | CloudSEN12+: mediana −1,0 a −2,7; média dos patches −1,9 a −3,5; média das regiões e todos os pixels −0,2 a −0,7, com o OCM tocando o 0. Com a constante limitada: média dos patches −0,3 a −0,7; pixels somados 0,0 a +0,1 | E26, `trade-off-ways.csv` |
 | **Focal Tversky nas duas notas** | 30 épocas: sombra +1,71 a +2,71, máscara −0,56 a −1,23, as oito sustentadas. Com a mesma nota de sombra, perde 0,8 a 1,1 de máscara a mais que uma constante em três redes (exploratório) | E26, `trade-off-loss.csv`, `trade-off-same-shadow.csv` |
 | **A constante contra a dilatação**, 31/12/2026 | Com o céu limpo que 20 m de dilatação tiram, a constante deixa −0,05 a +0,18 da contaminação a mais. Custo sem diferença sustentada com preço 2 e 3. As duas juntas custam 1,0% a 3,4% menos que só dilatar, com preço 2 e 3. Na máscara já dilatada a constante ainda baixa a nota: −2,4 a −3,7 com 20 m | E27, `dilation-same-clear.csv`, `dilation-cost.csv`, `fig6.pdf` |
+| **O limite escolhido no KappaSet**, 31/12/2026 | Escolhido em uma metade e lido na outra, 1.000 divisões: máscara −0,44 a −0,46 e sombra +0,68 a +1,08, nas 4 redes; as cinco previsões se confirmaram. Com 25 a 100 lugares, 13% a 21% das escolhas perdem mais de 1 ponto; com 470, 1% a 2% | E28, `local-limit-changes.csv`, `local-limit-squares.csv` |
 | Protocolo auditado | Divisão por ROI sem vazamento; LR e checkpoint escolhidos na validação; defeito do recorte corrigido | E02, E03, E05 |
 
 ### Falta, em ordem (nada obrigatório)
 
 | # | O quê | Que crítica responde | Custo |
 |---|---|---|---|
-| 1 | **Escolher o limite no próprio KappaSet:** metade dos produtos para escolher a constante, a outra para ler, 200 divisões | "O conselho de conferir o limite nos seus dados funciona?" | Contagens salvas, sem GPU; recomendado antes de escrever `[SUGESTÃO DE IA]` |
-| 2 | **Um teste de uso:** composição sem nuvem com as 5 datas de cada região do teste, com cada máscara, comparada com a da máscara humana | "Que preço é realista?" | Inferência, sem treino; o que mais aumenta a chance. Uma série temporal como a de Luo 2025 fica para a revisão `[SUGESTÃO DE IA]` |
-| 3 | **Onde cai a sombra falsa:** água, solo escuro, relevo. A maior parte do pixel limpo perdido está longe das bordas do rótulo (E25) | "Que superfícies confundem?" | Inferência e um mapa de cobertura; opcional |
-| 4 | **A dilatação no KappaSet** | "O empate vale fora do CloudSEN12+?" | Só inferência; opcional |
-| 5 | **Varredura de nuvem nas versões publicadas**; uma segunda perda; PixBox S2 | Críticas que perderam peso | Opcional; não recomendado agora |
+| 1 | **Um teste de uso:** composição sem nuvem com as 5 datas de cada região do teste, com cada máscara, comparada com a da máscara humana | "Que preço é realista?" | Inferência, sem treino; o que mais aumenta a chance. Uma série temporal como a de Luo 2025 fica para a revisão `[SUGESTÃO DE IA]` |
+| 2 | **Onde cai a sombra falsa:** água, solo escuro, relevo. A maior parte do pixel limpo perdido está longe das bordas do rótulo (E25) | "Que superfícies confundem?" | Inferência e um mapa de cobertura; opcional |
+| 3 | **A dilatação no KappaSet** | "O empate vale fora do CloudSEN12+?" | Só inferência; opcional |
+| 4 | **Varredura de nuvem nas versões publicadas**; uma segunda perda; PixBox S2 | Críticas que perderam peso | Opcional; não recomendado agora |
 
 O dobro de épocas e a sobreposição com os dados do OmniCloudMask 3.0 e 4.0 já rodaram, em
 [`double_epochs_molab.py`](../../notebooks/05_l1c13_training/double_epochs_molab.py) (E17 e E19).
@@ -256,7 +257,7 @@ Função: mostrar a troca, explicar de onde vem e dizer quando compensa. **Tabel
 - P1: a mesma constante pode subir uma coluna e derrubar a outra. Com a de maior nota de sombra, no OCM a sombra vai de 89,8 para 93,5 e a máscara de 91,5 para 90,5. Nos oito modelos, sombra +3,5 a +4,5 e máscara −1,0 a −2,7; no KappaSet, +0,9 a +1,7
   e −2,5 a −3,4 `[AUTOR: E18, E22]`. Figura 1: [`fig1.pdf`](figuras/fig1.pdf). Precisão e F1 ao longo da constante no complementar ([`figs1.pdf`](figuras/figs1.pdf)).
 - P2: mas a troca não é igual no caminho todo. Com a perda limitada a 0,5 na validação, a sombra ganha 1,7 a 2,7 no teste, de 39% a 65% do ganho máximo, e a mediana da máscara muda de −0,31 a +0,02, sem diferença distinguível. A média dos patches cai 0,3 a 0,7 e os pixels somados não perdem: dizer as três. O resto do ganho custa quase
-  toda a queda. No KappaSet o limite não se transfere: a máscara ainda cai 0,5 a 1,0 `[AUTOR: E26]`. Figura 2a e b: [`fig2.pdf`](figuras/fig2.pdf).
+  toda a queda. No KappaSet o limite não se transfere: a máscara ainda cai 0,5 a 1,0. Escolhido lá mesmo, em uma metade, ele vale na outra: −0,44 a −0,46, com sombra +0,7 a +1,1 `[AUTOR: E26, E28]`. Figura 2a e b: [`fig2.pdf`](figuras/fig2.pdf).
 - P3: e isso não é artifício da constante. A Focal Tversky, treinada para achar mais da classe rara, sobe a sombra em 1,7 a 2,7 e baixa a máscara em 0,6 a 1,2 nas quatro redes, com 30 épocas. Para a mesma nota de sombra, ela perde 0,8 a 1,1 de máscara a mais
   que uma constante em três redes; no Swin a diferença não se distingue de 0. Essa segunda leitura é exploratória. Com 60 épocas e uma seed, os sinais se repetem com intervalos mais largos `[AUTOR: E11, E19, E26]`. Figura 2a.
 - P4: a máscara perde onde há pouco céu limpo, porque ali um pixel limpo vale mais. A constante gasta 1,3 a 1,9 pixel limpo por contaminado; 62% a 72% dos patches têm razão menor que essa. A mudança mediana vai de −5 a −9 pontos nos patches com até 10% de céu limpo a
@@ -271,12 +272,12 @@ Função: mostrar a troca, explicar de onde vem e dizer quando compensa. **Tabel
   maior nota de sombra corresponde a 23 a 30 m de dilatação (leitura feita depois, sem previsão). As duas juntas custam um pouco menos que só dilatar, 1,0% a 2,2% com preço 2 e 1,8% a 3,4% com preço 3. E numa máscara já dilatada a constante ainda baixa a nota, mais do que antes `[AUTOR: E27]`.
   Figura 6: [`fig6.pdf`](figuras/fig6.pdf).
 - Material complementar: modelos na mesma revocação, com a vantagem do OCM sobre o Swin sumindo ([`figs4.pdf`](figuras/figs4.pdf)); quanto um ganho de precisão vale em cada forma de somar o BOA ([`figs5.pdf`](figuras/figs5.pdf)): 3,3 pontos de precisão valem 0,22 no BOA de
-  todos os pixels e +0,04 [−0,66; 0,59] no mediano; parte legítima do ganho (E22); limites de 0,25 e 1,0 (E26); dobro de épocas (E19); formas de contar (E20); custo das redes (E21); inversão por seed, cauda e R-G-NIR (E06, E09, E12, E14).
+  todos os pixels e +0,04 [−0,66; 0,59] no mediano; parte legítima do ganho (E22); limites de 0,25 e 1,0 (E26); perda da máscara pelo número de lugares que escolhem (E28); dobro de épocas (E19); formas de contar (E20); custo das redes (E21); inversão por seed, cauda e R-G-NIR (E06, E09, E12, E14).
   Legendas em [`legendas.md`](figuras/legendas.md).
 
 ### 5. Discussão (cerca de 1.100 palavras)
-- P1: a receita para quem usa: somar uma constante escolhida na validação com um limite para a perda da máscara. No CloudSEN12+ ela não mudou a mediana da máscara de forma distinguível e custou 0,3 a 0,7 na média dos patches. O limite precisa ser conferido nos dados de quem usa, porque não se transferiu
-  para o KappaSet `[AUTOR: E26]`. Quem sabe o seu preço escolhe a de menor custo; a regra ln k só serve até k ≈ 2 `[AUTOR: E23]`.
+- P1: a receita para quem usa: somar uma constante escolhida na validação com um limite para a perda da máscara. No CloudSEN12+ ela não mudou a mediana da máscara de forma distinguível e custou 0,3 a 0,7 na média dos patches. O limite precisa ser escolhido nos dados de quem usa, porque não se transferiu
+  para o KappaSet, mas valeu quando escolhido lá. O preço disso são centenas de lugares anotados; com 25 a 100, não é melhor em média que a constante trazida em duas das quatro redes `[AUTOR: E26, E28]`. Quem sabe o seu preço escolhe a de menor custo; a regra ln k só serve até k ≈ 2 `[AUTOR: E23]`.
   Quem só usa a máscara junta pode dilatá-la com o mesmo resultado, e somar as duas a partir de k = 2 dá um ganho pequeno `[AUTOR: E27]`.
 - P2: o que relatar, em um quadro `[SUGESTÃO DE IA]`: as três colunas; precisão e revocação de sombra; área prevista sobre a anotada; como o ponto de operação foi escolhido; a forma de contar patches sem a classe; seeds.
 - P3: quando ir além do limite: no CloudSEN12+, com k = 2 a constante de maior nota de sombra custa no máximo 2,6% mais que o possível, e não somar nada, 4% a 8%. No KappaSet, 0,6% a 3,7% com k = 2 e 5,7% a 11,9% com k = 3 `[AUTOR: E23]`. Preferir perder observação limpa a deixar
@@ -372,7 +373,7 @@ a que preço compensa, em modelos publicados e em outro conjunto.
 |---|---|---|
 | Encaixe | OK, a confirmar com o orientador | O JSTARS publica avaliação sem rede nova, mas pede trabalho aplicado: abrir pela decisão de quem usa a máscara |
 | Contribuição | Pendente | Buscas em 25, 28, 29 e 30/12/2026, sem trabalho igual; Luo 2025 é o mais próximo, lido inteiro. O artigo do ISPRS Journal é fechado e fica como risco declarado. Falta ouvir o orientador |
-| Evidência | OK | Números feitos, com intervalos, testes, conjunto externo, formas de contar, curva de custo, cenas reais, bordas do rótulo, a troca ao longo da constante e a dilatação (E16 a E27) |
+| Evidência | OK | Números feitos, com intervalos, testes, conjunto externo, formas de contar, curva de custo, cenas reais, bordas do rótulo, a troca ao longo da constante, a dilatação e a escolha local do limite (E16 a E28) |
 | Viabilidade | OK | Nada obrigatório exige treino novo |
 | Ética e direitos | OK para publicar | CloudSEN12+ CC BY; KappaSet CC BY 4.0. Pesos do OmniCloudMask conferidos em 28/12/2026: 2.0 a 4.0 MIT, 1.0 CC BY-NC 4.0. O artigo publica contagens, números e, nas figuras 3 e S2, três imagens com os mapas; as imagens pedem o crédito ao CloudSEN12+ e ao Copernicus. Nenhuma licença impede. **Se os nossos pesos forem abertos, tratar como não comerciais:** o convnextv2_nano pré-treinado que usamos é CC BY-NC 4.0, o mesmo motivo que os autores dão para a 1.0. PixBox: conferir só se entrar |
 | Formato | Pendente | Regras lidas em 28/12/2026, na lista abaixo da tabela. Limite de páginas e cobrança por página não constam: perguntar à revista `[A VERIFICAR]` |
@@ -400,7 +401,7 @@ Uso de IA a declarar:
 - código de treino e avaliação escrito com assistência de IA (Claude), revisado e executado pelo autor;
 - cálculo das tabelas de precisão e revocação a partir das contagens;
 - código das figuras e rascunho das legendas;
-- crítica do roteiro por agentes, três vezes, a última com a avaliação das revistas, e as contas de E22, E23, E26 e E27;
+- crítica do roteiro por agentes, três vezes, a última com a avaliação das revistas, e as contas de E22, E23, E26, E27 e E28;
 - este roteiro.
 
 ---
@@ -409,9 +410,8 @@ Uso de IA a declarar:
 
 1. Mostrar a frase da contribuição ao orientador e confirmar o veículo e o acordo CAPES–IEEE.
 2. Ler Tang 2024 e Xiao 2024, depois Foody 2023 e Aybar 2023; o artigo do ISPRS Journal, se for obtido.
-3. Testar a escolha do limite no KappaSet, com a previsão escrita antes.
-4. Decidir se o teste de uso entra já.
-5. Escrever.
+3. Decidir se o teste de uso entra já.
+4. Escrever.
 
 ---
 
