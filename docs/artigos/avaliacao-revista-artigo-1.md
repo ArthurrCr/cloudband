@@ -43,20 +43,20 @@ Os dois dariam "revisão grande". Ninguém achou trabalho que mostre uma só mud
 2. **A coluna da máscara pune qualquer máscara cautelosa.** Nas quatro redes daqui, uma dilatação que tira o mesmo céu limpo baixa a nota da máscara em 0,96 a 1,74; a constante, em 1,03 a 1,71. Conta por interpolação entre raios, sem intervalo.
 3. **Quem já dilata muito aceita um preço maior.** Nas quatro redes, passar a dilatação de 40 m para 60 m custa 3,9 a 4,6 pixels limpos por contaminado; a constante de maior nota de sombra custa 1,3 a 1,9. Também sem intervalo.
 4. **O empate com a dilatação é no total de pixels, não no lugar deles.** Mais da metade do céu limpo perdido com a constante está a mais de 50 m das bordas (E25).
-5. **Trabalhos que faltava citar:** [Tang 2024](https://doi.org/10.1109/tgrs.2024.3446950) e [Xiao 2024](https://doi.org/10.1016/j.jag.2024.104256), sobre raridade da classe e notas em sensoriamento remoto, e [Golgiyaz 2026](https://doi.org/10.1088/2632-2153/aeb9a4), que liga o ótimo da acurácia balanceada à frequência da classe. Pelos resumos, nenhum tira a contribuição. Tang e Xiao precisam ser lidos inteiros.
+5. **Trabalhos que faltava citar:** [Tang 2024](https://doi.org/10.1109/tgrs.2024.3446950) e [Xiao 2024](https://doi.org/10.1016/j.jag.2024.104256), sobre raridade da classe e notas em sensoriamento remoto, e [Golgiyaz 2026](https://doi.org/10.1088/2632-2153/aeb9a4), que liga o ótimo da acurácia balanceada à frequência da classe. Tang e Xiao foram lidos inteiros em 31/12/2026 e não tiram a contribuição: Xiao varia o teste com o mapa fixo, e Tang propõe outra métrica, que calculamos nos nossos modelos (E30). Golgiyaz, só o resumo.
 6. **"Oito modelos" são menos independentes do que parecem:** três redes, a junção de duas delas e quatro versões de uma mesma família.
 
 ## O que falta, em ordem
 
 | # | O quê | Por quê | Custo |
 |---|---|---|---|
-| 1 | Correções de texto (feitas no plano) e leitura de Tang e Xiao | Fecha a crítica mais grave e o "já se sabia" | Sem GPU |
+| 1 | Correções de texto (feitas no plano) e leitura de Tang e Xiao. Feitas em 31/12/2026 | Fecha a crítica mais grave e o "já se sabia" | Feito, sem GPU |
 | 2 | **Escolher o limite no próprio KappaSet.** Feito em 31/12/2026 (E28): o conselho funciona em média, mas pede centenas de lugares anotados | O artigo aconselhava "confira o limite nos seus dados" sem ter testado | Feito, sem GPU |
 | 3 | **Teste de uso com as 5 datas de cada região do teste.** Feito em 31/12/2026 (E29): a constante que sobe a nota de sombra afasta a imagem sem nuvem da feita com a máscara do anotador, nos 8 modelos | O JSTARS pede artigo aplicado; era o que mais aumentava a chance | Feito, sem treino |
 | 4 | Resultado por superfície (água, floresta, cidade) | Cal e Tiscornia fazem | Falta o mapa de cobertura; por patch, sem GPU |
 | 5 | Dilatação no KappaSet | Diz se o empate vale fora do CloudSEN12+ | Inferência |
 
-Os itens 2 e 3 já foram feitos. Os itens 4 e 5 podem esperar os revisores.
+Os itens 1 a 3 já foram feitos. Os itens 4 e 5 podem esperar os revisores.
 
 ## O que não foi conferido
 

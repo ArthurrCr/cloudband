@@ -3,7 +3,7 @@
 Revisão de 31/12/2026, com a comparação com a dilatação (E27), a escolha do limite no KappaSet (E28), o teste de uso (E29) e a [avaliação da revista](avaliacao-revista-artigo-1.md), e de 30/12/2026, depois do parecer de quatro agentes de IA. O centro continua o mesmo, mas a história mudou em três pontos: a troca é mostrada ao longo da constante, e não só no extremo; a explicação usa o preço de cada
 patch; e a Focal Tversky volta como exemplo real (E26). `[SUGESTÃO DE IA, aprovada pelo autor em 30/12/2026; falta o orientador]`. Comparação com a literatura: [o que já foi publicado](../literatura/novidade-artigo-1.md).
 
-**Veredito:** pronto com pendências. Os números e as figuras estão feitos. Falta conversar com o orientador e ler Tang 2024 e Xiao 2024. A escolha do limite (E28) e o teste de uso (E29) foram feitos em 31/12. Luo 2025 foi lido inteiro em 31/12; "Make more pixels usable" é fechado e não foi obtido.
+**Veredito:** pronto com pendências. Os números e as figuras estão feitos. Falta conversar com o orientador. A escolha do limite (E28) e o teste de uso (E29) foram feitos em 31/12. Luo 2025, Tang 2024 e Xiao 2024 foram lidos inteiros em 31/12; "Make more pixels usable" é fechado e não foi obtido.
 
 **Contribuição, em uma frase:** no CloudSEN12+, medimos quanto a nota de sombra pode subir antes de a nota da máscara final cair, mostramos que a queda vem dos patches com pouco céu limpo, que o ganho em sombra dá à
 máscara o mesmo que alargá-la em poucos pixels, e que uma imagem sem nuvem feita com ela fica mais longe da referência. Damos também uma receita, sem treinar nada, para ficar do lado barato dessa troca.
@@ -99,6 +99,7 @@ Títulos alternativos:
 | **A constante contra a dilatação**, 31/12/2026 | Com o céu limpo que 20 m de dilatação tiram, a constante deixa −0,05 a +0,18 da contaminação a mais. Custo sem diferença sustentada com preço 2 e 3. As duas juntas custam 1,0% a 3,4% menos que só dilatar, com preço 2 e 3. Na máscara já dilatada a constante ainda baixa a nota: −2,4 a −3,7 com 20 m | E27, `dilation-same-clear.csv`, `dilation-cost.csv`, `fig6.pdf` |
 | **O limite escolhido no KappaSet**, 31/12/2026 | Escolhido em uma metade e lido na outra, 1.000 divisões: máscara −0,44 a −0,46 e sombra +0,68 a +1,08, nas 4 redes; as cinco previsões se confirmaram. Com 25 a 100 lugares, 13% a 21% das escolhas perdem mais de 1 ponto; com 470, 1% a 2% | E28, `local-limit-changes.csv`, `local-limit-squares.csv` |
 | **Teste de uso: a imagem sem nuvem**, 31/12/2026 | Distância até a imagem do anotador: constante maior +0,07 a +0,13 ponto de reflectância, sustentada nos 8; limitada +0,01 a +0,03, nenhuma. Contra a dilatação, empate. Por datas limpas: −0,23 a −0,31 com uma, +0,16 a +0,31 com três ou mais (exploratório). A nota da máscara vai para o mesmo lado que a imagem em 81% a 87% das regiões; a de sombra, em 26% a 39% (exploratório) | E29, `composite-recipes.csv`, `composite-views.csv`, `composite-regions.csv`, `fig7.pdf` |
+| **Outra métrica para classe rara: a eficácia de Tang 2024**, 31/12/2026 | Com os pixels somados, a constante de maior nota de sombra sobe o BOA de sombra em 4,9 a 6,2 e baixa a eficácia em 2,0 a 3,3, nos 8 modelos. Escolhida pela eficácia, a constante fica em 0,1 a 0,3, contra 1,3 a 1,9 (exploratório) | E30, `trade-off-efficacy.csv` |
 | Protocolo auditado | Divisão por ROI sem vazamento; LR e checkpoint escolhidos na validação; defeito do recorte corrigido | E02, E03, E05 |
 
 ### Falta, em ordem (nada obrigatório)
@@ -189,8 +190,8 @@ Tabela completa em [novidade-artigo-1.md](../literatura/novidade-artigo-1.md). E
     nuvem e para nuvem com sombra juntas; [Cal 2026](https://doi.org/10.1016/j.rsase.2026.101990), para sombra sozinha, também pelo IoU, e
     com um ranking de métodos por BOA mediano; [Fugihara 2026](https://openreview.net/forum?id=0X7yZncUk6). Nenhum trata do que o BOA paga, no que foi lido;
   - várias seeds no CloudSEN12+: [GEO-Bench-2](https://doi.org/10.48550/arXiv.2511.15658). O nosso protocolo segue o dele.
-- **Raridade da classe e notas em sensoriamento remoto, a separar do nosso** (só os resumos lidos; ler os dois primeiros antes de submeter): [Tang 2024](https://doi.org/10.1109/tgrs.2024.3446950) propõe métricas que descontam a frequência da classe;
-  [Xiao 2024](https://doi.org/10.1016/j.jag.2024.104256) fixa o mapa e varia a proporção de classes do teste. Aqui o teste e os pesos ficam fixos e o que muda é a decisão. [Golgiyaz 2026](https://doi.org/10.1088/2632-2153/aeb9a4) liga o ótimo da acurácia balanceada à frequência da classe: citar com Smits e Menon.
+- **Raridade da classe e notas em sensoriamento remoto, a separar do nosso:** [Tang 2024](https://doi.org/10.1109/tgrs.2024.3446950) ([ficha](../literatura/fichas/tang-2024-eficacia.md)) propõe a eficácia, que desconta a frequência da classe, e lista a acurácia balanceada como geralmente insensível ao desbalanceamento;
+  [Xiao 2024](https://doi.org/10.1016/j.jag.2024.104256) ([ficha](../literatura/fichas/xiao-2024-proporcao-do-teste.md)) fixa o mapa e varia a proporção de classes do teste. Aqui o teste e os pesos ficam fixos e o que muda é a decisão. O ponto a dizer: não depender da proporção do teste não impede a métrica de premiar sombra a mais (E30). [Golgiyaz 2026](https://doi.org/10.1088/2632-2153/aeb9a4) liga o ótimo da acurácia balanceada à frequência da classe: citar com Smits e Menon (só o resumo lido).
 - **O que não encontrei** (OpenAlex, SciSpace, Lacuna e web, 25, 29 e 30/12/2026; não prova ineditismo): quanto o BOA do CloudSEN12 paga por
   prever sombra demais, e uma mesma mudança que suba a nota de sombra e derrube a da máscara final, medida ao longo do caminho. A segunda parte teve busca própria em 30/12, quase toda por título e resumo.
 - **Fechado, não obtido:** "Make more pixels usable", ISPRS Journal 2026 (https://doi.org/10.1016/j.isprsjprs.2026.04.039). O resumo fala de um índice com limiar ajustável pelo usuário, não de métrica. Será citado só por isso, sem afirmar nada do texto. Se aparecer (portal da CAPES ou autores), ler antes de submeter.
@@ -280,7 +281,7 @@ Função: mostrar a troca, explicar de onde vem e dizer quando compensa. **Tabel
 - P10: mas isso depende de quantas datas limpas há, e aqui a leitura é exploratória. Onde o pixel tem uma só, a constante aproxima a imagem da referência; com três ou mais, a mediana já descarta a contaminação, e a constante só tira data boa. Por região, a nota da máscara vai para o mesmo lado que a imagem
   em 81% a 87% dos casos, e a de sombra em 26% a 39% `[AUTOR: E29]`. Figura 7b e c.
 - Material complementar: modelos na mesma revocação, com a vantagem do OCM sobre o Swin sumindo ([`figs4.pdf`](figuras/figs4.pdf)); quanto um ganho de precisão vale em cada forma de somar o BOA ([`figs5.pdf`](figuras/figs5.pdf)): 3,3 pontos de precisão valem 0,22 no BOA de
-  todos os pixels e +0,04 [−0,66; 0,59] no mediano; parte legítima do ganho (E22); limites de 0,25 e 1,0 (E26); perda da máscara pelo número de lugares que escolhem (E28); dobro de épocas (E19); formas de contar (E20); custo das redes (E21); inversão por seed, cauda e R-G-NIR (E06, E09, E12, E14).
+  todos os pixels e +0,04 [−0,66; 0,59] no mediano; parte legítima do ganho (E22); limites de 0,25 e 1,0 (E26); a eficácia de Tang 2024 com as mesmas constantes (E30); perda da máscara pelo número de lugares que escolhem (E28); dobro de épocas (E19); formas de contar (E20); custo das redes (E21); inversão por seed, cauda e R-G-NIR (E06, E09, E12, E14).
   Legendas em [`legendas.md`](figuras/legendas.md).
 
 ### 5. Discussão (cerca de 1.100 palavras)
@@ -292,7 +293,7 @@ Função: mostrar a troca, explicar de onde vem e dizer quando compensa. **Tabel
   contaminação é comum `[FONTE: Tarrio 2020]`, e os anotadores do CloudSEN12+ também pesaram mais a omissão, com a F2 `[FONTE: Aybar 2024]`. As colunas do benchmark não trazem essa escolha.
 - P4: limites que pesam:
   - um conjunto de treino e um externo, com rótulos de protocolos diferentes; o KappaSet tem 7% de sombra e cerca de 62% de pixels contaminados;
-  - os preços são os desta amostra. Os patches do CloudSEN12+ foram escolhidos por cobertura de nuvem, então 1,1 não é a prevalência de uso;
+  - os preços são os desta amostra. Os patches do CloudSEN12+ foram escolhidos por cobertura de nuvem, então 1,1 não é a prevalência de uso. Em nuvem a proporção real nem é fixa `[FONTE: Xiao 2024]`;
   - a queda depende de dar o mesmo peso a cada patch. É assim que o benchmark lê a coluna, mas quem soma pixels vê uma queda pequena;
   - a máscara é julgada pela mesma métrica que o artigo discute, por isso relatamos também pixel limpo e contaminação;
   - um preço por pixel ignora a revisita: um pixel limpo perdido custa pouco na seca e muito em região sempre nublada. Medimos o efeito numa composição de 5 datas (E29), não numa série temporal;
@@ -325,6 +326,8 @@ a que preço compensa, em modelos publicados e em outro conjunto.
 **"Vocês usam a mesma métrica que criticam."** De propósito. O argumento é que duas colunas da mesma tabela discordam, sem dizer que uma está certa. Precisão, F1, pixel limpo e contaminação são relatados ao lado.
 
 **"O F1 da máscara quase não muda, então não há problema."** A máscara não fica pior em tudo. O problema é uma nota de sombra 4 pontos maior ser lida como avanço quando cerca de metade dela custa pouco e a outra metade é uma escolha de preço.
+
+**"Já existe métrica que desconta a frequência da classe; por que não usá-la?"** Calculamos a eficácia de Tang 2024. Ela não premia a constante: cai 2,0 a 3,3 onde a acurácia balanceada dos mesmos pixels sobe 4,9 a 6,2 (E30, exploratório). Isso reforça o ponto, mas não a torna a certa: ela também embute um peso entre os erros, e o benchmark usa a outra.
 
 **"Para mim, perder sombra é muito pior."** Então a constante maior compensa, e o artigo diz a partir de quando em cada conjunto. O que ele pede é que esse preço seja declarado.
 
@@ -385,8 +388,8 @@ a que preço compensa, em modelos publicados e em outro conjunto.
 | Critério | Situação | O que fazer |
 |---|---|---|
 | Encaixe | OK, a confirmar com o orientador | O JSTARS publica avaliação sem rede nova, mas pede trabalho aplicado: abrir pela decisão de quem usa a máscara |
-| Contribuição | Pendente | Buscas em 25, 28, 29 e 30/12/2026, sem trabalho igual; Luo 2025 é o mais próximo, lido inteiro. O artigo do ISPRS Journal é fechado e fica como risco declarado. Falta ouvir o orientador |
-| Evidência | OK | Números feitos, com intervalos, testes, conjunto externo, formas de contar, curva de custo, cenas reais, bordas do rótulo, a troca ao longo da constante, a dilatação, a escolha local do limite e o teste de uso (E16 a E29) |
+| Contribuição | Pendente | Buscas em 25, 28, 29 e 30/12/2026, sem trabalho igual; Luo 2025 é o mais próximo; ele, Tang 2024 e Xiao 2024 foram lidos inteiros. O artigo do ISPRS Journal é fechado e fica como risco declarado. Falta ouvir o orientador |
+| Evidência | OK | Números feitos, com intervalos, testes, conjunto externo, formas de contar, curva de custo, cenas reais, bordas do rótulo, a troca ao longo da constante, a dilatação, a escolha local do limite, o teste de uso e outra métrica (E16 a E30) |
 | Viabilidade | OK | Nada obrigatório exige treino novo |
 | Ética e direitos | OK para publicar | CloudSEN12+ CC BY; KappaSet CC BY 4.0. Pesos do OmniCloudMask conferidos em 28/12/2026: 2.0 a 4.0 MIT, 1.0 CC BY-NC 4.0. O artigo publica contagens, números e, nas figuras 3 e S2, três imagens com os mapas; as imagens pedem o crédito ao CloudSEN12+ e ao Copernicus. Nenhuma licença impede. **Se os nossos pesos forem abertos, tratar como não comerciais:** o convnextv2_nano pré-treinado que usamos é CC BY-NC 4.0, o mesmo motivo que os autores dão para a 1.0. PixBox: conferir só se entrar |
 | Formato | Pendente | Regras lidas em 28/12/2026, na lista abaixo da tabela. Limite de páginas e cobrança por página não constam: perguntar à revista `[A VERIFICAR]` |
@@ -414,7 +417,7 @@ Uso de IA a declarar:
 - código de treino e avaliação escrito com assistência de IA (Claude), revisado e executado pelo autor;
 - cálculo das tabelas de precisão e revocação a partir das contagens;
 - código das figuras e rascunho das legendas;
-- crítica do roteiro por agentes, três vezes, a última com a avaliação das revistas, e as contas de E22, E23, E26 a E29;
+- crítica do roteiro por agentes, três vezes, a última com a avaliação das revistas, e as contas de E22, E23, E26 a E30;
 - este roteiro.
 
 ---
@@ -422,7 +425,7 @@ Uso de IA a declarar:
 ## 7. Antes de escrever (ordem)
 
 1. Mostrar a frase da contribuição ao orientador e confirmar o veículo e o acordo CAPES–IEEE.
-2. Ler Tang 2024 e Xiao 2024, depois Foody 2023 e Aybar 2023; o artigo do ISPRS Journal, se for obtido.
+2. Ler Foody 2023 e Aybar 2023; o artigo do ISPRS Journal, se for obtido. Tang 2024 e Xiao 2024: lidos em 31/12.
 3. Escrever.
 
 ---
@@ -437,8 +440,8 @@ Uso de IA a declarar:
 ---
 
 ## Fontes
-- Tang, L. et al. (2024). Bolstering performance evaluation of image segmentation models with efficacy metrics in the absence of a gold standard. IEEE TGRS 62. https://doi.org/10.1109/tgrs.2024.3446950 (só o resumo)
-- Xiao, Y. et al. (2024). The illusion of success: test set disproportion causes inflated accuracy in remote sensing mapping research. JAG 135, 104256. https://doi.org/10.1016/j.jag.2024.104256 (só o resumo)
+- Tang, L. et al. (2024). Bolstering performance evaluation of image segmentation models with efficacy metrics in the absence of a gold standard. IEEE TGRS 62. https://doi.org/10.1109/tgrs.2024.3446950 (lido na íntegra)
+- Xiao, Y. et al. (2024). The illusion of success: test set disproportion causes inflated accuracy in remote sensing mapping research. JAG 135, 104256. https://doi.org/10.1016/j.jag.2024.104256 (lido na íntegra)
 - Golgiyaz, S. (2026). Evaluation metrics under class imbalance in machine learning: a methodological analysis. Machine Learning: Science and Technology 7(6), 065013. https://doi.org/10.1088/2632-2153/aeb9a4 (só o resumo)
 - Gong, S.-H. et al. (2026). Multilooking trade-offs in deep-learning SAR ship detection. IEEE JSTARS 19. https://doi.org/10.1109/jstars.2026.3740972 (só o resumo)
 - Smits, N. (2010). A note on Youden's J and its cost ratio. BMC Medical Research Methodology 10, 89. https://doi.org/10.1186/1471-2288-10-89 (lido na íntegra)

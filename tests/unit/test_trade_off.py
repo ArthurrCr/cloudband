@@ -178,3 +178,31 @@ def test_a_loss_is_compared_with_the_bias_that_gives_the_same_shadow_score(saved
     table = pipeline.table_same_shadow(moved, draws=20).astype(float)
     same = table[np.isclose(table["bias"], 0.5)]
     assert len(table) == 4 and len(same) and np.allclose(same["diff"], 0, atol=1e-6)
+
+
+def test_the_efficacy_is_that_of_the_published_table():
+    """Tang et al. (2024), Table II, experiment I B: two classes with 31.8% and 68.2%."""
+    # precision 0.889 and recall 0.857 of the rarer class, overall accuracy 0.920
+    share, precision, recall = 0.318, 0.889, 0.857
+    hit = share * recall
+    false = hit / precision - hit
+    counts = np.zeros((3, 3))
+    counts[op.SHADOW, op.SHADOW], counts[op.SHADOW, op.CLEAR] = hit, share - hit
+    counts[op.CLEAR, op.SHADOW], counts[op.CLEAR, op.CLEAR] = false, 1 - share - false
+    got = pipeline.efficacies(1e6 * counts)
+    assert got[:4] == pytest.approx([88.9, 85.7, 81.4, 81.7], abs=0.15)
+    # the recalls of the two classes in the same table are 0.857 and 0.950
+    assert got[4:] == pytest.approx([90.35, 90.35], abs=0.05)
+
+
+def test_the_efficacy_of_the_two_biases_is_read_beside_its_own(saved):  # noqa: F811
+    table = pipeline.table_efficacy(saved.shadow, saved.published, saved.external, draws=20)
+    assert len(table) == 3 * 12 * len(pipeline.EFFICACY)
+    assert np.allclose(table["diff"].astype(float), (table["with"] - table["without"]).astype(float))
+    row = table.loc[(pipeline.BEST_SHADOW, final_mask.PUBLISHED, library_label(4.0), "efficacy")]
+    test = saved.published[4.0, "test"].of(published_name(4.0))
+    pooled = test.sum(axis=0, dtype=np.int64)
+    at = pipeline.positions([saved.published[4.0, "validation"].of(published_name(4.0))])
+    at = at[pipeline.BEST_SHADOW][0]
+    assert row["with"] == pytest.approx(pipeline.efficacies(pooled[at])[2])
+
