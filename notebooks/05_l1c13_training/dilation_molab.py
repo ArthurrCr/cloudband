@@ -333,6 +333,16 @@ def _(FIGURES_DIR, cost_table, dilation, show):
 
 
 @app.cell
+def _(check_table, dilated, dilation):
+    # What the dilation adds to the bias. This comparison is not in the rule written before
+    # the run.
+    assert len(check_table)
+    sum_table = dilation.table_cost(dilated, pairs=dilation.SUM)
+    sum_table
+    return (sum_table,)
+
+
+@app.cell
 def _(check_table, cloudsen12_sweeps, dilated, dilation, published):
     # Does the bias still lower the median BOA of the mask after it was widened? It takes a
     # few minutes on two CPU cores.
@@ -364,12 +374,13 @@ def _(
     mask_score_table,
     same_clear_figure,
     same_clear_table,
+    sum_table,
 ):
     # Sends the tables and the figures to the shared folder.
     assert None not in (same_clear_figure, cost_figure, both_figure, mask_score_figure)
     dilation.save_tables(RESULTS_DIR, {
         "check": check_table, "same-clear": same_clear_table, "cost": cost_table,
-        "mask-score": mask_score_table,
+        "mask-score": mask_score_table, "sum": sum_table,
     })
     _report = drive_mirror.push_all()
     print(f"{len(_report.uploaded)} file(s) sent to the Drive")

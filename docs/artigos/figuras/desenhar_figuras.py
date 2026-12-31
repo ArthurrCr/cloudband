@@ -1,4 +1,4 @@
-"""Figures 1 to 5 and S1 to S5 of article 1, drawn from the files in docs/results.
+"""Figures 1 to 6 and S1 to S5 of article 1, drawn from the files in docs/results.
 
     python docs/artigos/figuras/desenhar_figuras.py [output folder]
 
@@ -274,6 +274,62 @@ def figure_4():
     return fig
 
 
+def figure_6():
+    """The constant against widening the mask."""
+    path = pd.read_csv(RESULTS / "dilation-path.csv")
+    same = pd.read_csv(RESULTS / "dilation-same-clear.csv")
+    cost = pd.read_csv(RESULTS / "dilation-cost.csv").query("price == 3")
+    fig, (a, b, c) = plt.subplots(1, 3, figsize=(WIDTH - 0.08, 3.6), width_ratios=(1.25, 1, 1))
+
+    for model, color in ((ENSEMBLE, OURS), ("OmniCloudMask 4.0 (library)", THEIRS)):
+        line = path[path["model"] == model]
+        points = same[(same["model"] == model) & (same["metres"] <= 60)]
+        a.plot(line["clear removed (%)"], line["contamination left (%)"], color=color, lw=1.4)
+        a.plot(points["clear removed (%)"], points["contamination left, dilation (%)"], "o",
+               ms=4.8, mfc="white", mec=color, mew=1.1, zorder=3)
+        a.plot(line["clear removed (%)"].iloc[0], line["contamination left (%)"].iloc[0], "s",
+               ms=4.8, color=color, zorder=4)
+    a.set(xlim=(4, 12.4), ylim=(3, 7.8), xlabel="Clear pixels removed (%)",
+          ylabel="Cloud and shadow left in (%)")
+    a.grid(color="0.92", lw=0.6)
+
+    names = {**NETWORKS, **{f"{v} (library)": v for v in PUBLISHED}}
+    places = {model: -i for i, model in enumerate(names)}
+    rows = same[same["metres"] == 20].set_index("model").loc[list(names)]
+    _interval(b, rows, [places[m] for m in rows.index], "o", RUST)
+    b.set_xlabel("Cloud and shadow left in,\nconstant minus dilation\n(% of cloud and shadow)")
+    for comparison, marker, color, shift in (
+        ("bias - dilation", "o", RUST, 0.17), ("bias and dilation - dilation", "D", BLUE, -0.17)
+    ):
+        rows = cost[cost["comparison"] == comparison].set_index("model").loc[list(names)]
+        _interval(c, rows, [places[m] + shift for m in rows.index], marker, color)
+    c.set_xlabel("Cost at a price of 3,\nrecipe minus dilation\n(clear pixels per 100)")
+    for ax in (b, c):
+        ax.axvline(0, color="0.6", lw=0.8, zorder=0)
+        ax.set_ylim(-7.6, 0.6)
+        ax.tick_params(axis="y", length=0)
+        ax.grid(axis="x", color="0.92", lw=0.6)
+    b.set_xlim(-0.45, 0.45)
+    b.set_yticks(list(places.values()), list(names.values()))
+    c.set_yticks(list(places.values()), [])
+    for ax in (a, b, c):
+        ax.set_axisbelow(True)
+    letter(a, "a", -14)
+    letter(b, "b", -14)
+    letter(c, "c", -10)
+    handles = [
+        plt.Line2D([], [], color=OURS, lw=2, label="OCM ensemble (a)"),
+        plt.Line2D([], [], color=THEIRS, lw=2, label="OmniCloudMask 4.0 (a)"),
+        plt.Line2D([], [], ls="", marker="s", ms=4.8, color="0.25", label="No change (a)"),
+        plt.Line2D([], [], ls="", marker="o", ms=4.8, mfc="white", mec="0.25", mew=1.1,
+                   label="Dilation, 10 to 60 m (a)"),
+        plt.Line2D([], [], ls="", marker="o", ms=4.8, color=RUST, label="Constant (b, c)"),
+        plt.Line2D([], [], ls="", marker="D", ms=4.8, color=BLUE, label="Constant and dilation (c)"),
+    ]
+    fig.legend(handles=handles, loc="outside lower center", ncols=3, columnspacing=1.6)
+    return fig
+
+
 def figure_s1():
     curves = pd.read_csv(RESULTS / "bias-curves.csv")
     chosen = pd.read_csv(RESULTS / "bias-curves-chosen.csv")
@@ -473,8 +529,9 @@ def main(folder=HERE):
     figures = {}
     with plt.rc_context(STYLE):
         for name, draw in (("1", figure_1), ("2", figure_2), ("3", figure_3), ("4", figure_4),
-                           ("5", figure_5), ("s1", figure_s1), ("s2", figure_s2),
-                           ("s3", figure_s3), ("s4", figure_s4), ("s5", figure_s5)):
+                           ("5", figure_5), ("6", figure_6), ("s1", figure_s1),
+                           ("s2", figure_s2), ("s3", figure_s3), ("s4", figure_s4),
+                           ("s5", figure_s5)):
             figures[name] = draw()
             figures[name].savefig(Path(folder) / f"fig{name}.pdf", dpi=600,
                                   metadata={"CreationDate": None})

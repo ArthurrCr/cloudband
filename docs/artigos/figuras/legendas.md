@@ -11,6 +11,7 @@ de IA (Claude), a revisar pelo autor. O texto usa "balanced accuracy" por extens
 | [`fig3.pdf`](fig3.pdf) | 1, a troca vista em três cenas reais (E24) | `scenes.npz`, `scene-chosen.csv`, `scene-scores.csv` |
 | [`fig4.pdf`](fig4.pdf) | 3, para quem a constante vale a pena (E23) | `cost-by-price.csv`, `cost-curve-prices.csv` |
 | [`fig5.pdf`](fig5.pdf) | por que a nota de sombra empurra para longe: a raridade dá a direção (E16, E18) | `boa-price-by-share.csv` |
+| [`fig6.pdf`](fig6.pdf) | 3, para a máscara, a constante e a dilatação se equivalem (E27) | `dilation-path.csv`, `dilation-same-clear.csv`, `dilation-cost.csv` |
 | [`figs1.pdf`](figs1.pdf) | complementar: precisão, F1 e nuvem ao longo da constante (E13, E16) | `bias-curves.csv`, `bias-curves-chosen.csv` |
 | [`figs2.pdf`](figs2.pdf) | complementar: as mesmas cenas com o OmniCloudMask 4.0 (E24) | `scenes.npz`, `scene-chosen.csv`, `scene-scores.csv` |
 | [`figs3.pdf`](figs3.pdf) | complementar: as duas notas sem os pixels junto das bordas do rótulo (E25) | `label-edges-scores.csv` |
@@ -51,6 +52,10 @@ expected from class rarity, the median of ln[(1 − π)/π] over the patches of 
 (b) cloud shadow on the CloudSEN12+ test split; (c) cloud shadow on KappaSet. Patches were split into five equal groups by π. Points are means of
 five seeds and bars span the lowest to the highest seed; networks are offset horizontally for legibility. The best constant is read on the same
 patches, so it shows what the metric rewards and is not a tuned result.
+
+**Fig. 6.** For the mask, the constant does what widening it does. (a) Share of the cloud and shadow pixels that the mask leaves in against the share of the clear pixels that it removes, on the CloudSEN12+ test split, as the constant grows (lines) and as the mask with no constant is
+widened by a disc of 10, 20, 30, 40 and 60 m (circles). (b) Share left in by the constant minus the share left in by 20 m of dilation, when both remove the same number of clear pixels; the pairing is redone in every resample. (c) Cost of the mask at a price of 3 clear pixels per contaminated one, for the
+constant alone and for constant and dilation together, minus the cost of dilation alone; each recipe was chosen on the validation split. Below zero, the recipe does better than dilation. Bars are 95% bootstrap intervals over regions of interest and, for the networks trained here, over five seeds.
 
 **Fig. S1.** Metrics along the constant. (a) Median balanced accuracy in cloud shadow, (b) the same metric in cloud, (c) precision and (d) F1 in cloud shadow. Purple: networks
 trained here, mean of five seeds. Green: published OmniCloudMask versions, one model each. Markers show the constant with the highest median balanced accuracy on the validation split.

@@ -59,6 +59,7 @@ PRICES = (1.0, 2.0, 3.0)
 ENDING = "dilated"
 BIAS, WIDER, BOTH = "bias", "dilation", "bias and dilation"
 PAIRS = ((BIAS, WIDER), (BOTH, WIDER))
+SUM = ((BOTH, BIAS),)
 ZERO = int(np.flatnonzero(sweep.BIASES == 0)[0])
 
 pending = partial(label_edges.pending, ending=ENDING)
@@ -211,10 +212,15 @@ def recipes(errors: np.ndarray, price: float) -> dict[str, tuple[int, int]]:
 
 
 def table_cost(
-    dilated: EdgeSweeps, prices: Sequence[float] = PRICES, draws: int | None = None
+    dilated: EdgeSweeps,
+    prices: Sequence[float] = PRICES,
+    draws: int | None = None,
+    pairs: Sequence[tuple[str, str]] = PAIRS,
 ) -> pd.DataFrame:
     """Cost, in clear pixels per 100 annotated ones, of the three recipes chosen on the
-    validation at each price, and what changing one for another saves on the test."""
+    validation at each price, and what changing one for another saves on the test. The
+    p-values are adjusted over the rows of the call; pairs=SUM asks what the dilation adds
+    to the bias, which is not in the rule of E27."""
     draws = draws or significance.INTERVAL_DRAWS
     rows = {}
     for model, one in _models(dilated).items():
@@ -244,12 +250,28 @@ def table_cost(
                 )
                 if not (name == BIAS and axis == 0) and not (name == WIDER and axis == 1)
             }
-            for a, b in PAIRS:
+            for a, b in pairs:
                 rows[model, price, f"{a} - {b}"] = {
                     **levels, **picked, **read.difference(errors[a], errors[b], price),
                 }
     table = pd.DataFrame(rows).T.rename_axis(["model", "price", "comparison"])
     return _supported(table, holm(table["p"]))
+
+
+def table_path(cloudsen12: Sweeps, published: PublishedSweeps) -> pd.DataFrame:
+    """Clear pixels removed and contamination left, in % of each, along the bias from 0 and
+    with no dilation, on the test; mean of the seeds."""
+    rows = {}
+    for _, model, _, test, _ in cases(cloudsen12, published):
+        annotated = test[0][:, ZERO].sum(axis=(0, 2), dtype=np.int64)
+        total = annotated[sweep.CLEAR], annotated[sweep.CLEAR + 1 :].sum()
+        found = np.mean([mask_errors(counts).sum(axis=0) for counts in test], axis=0)
+        for position in range(ZERO, len(sweep.BIASES)):
+            removed, left = 100 * found[position] / total
+            rows[model, float(sweep.BIASES[position])] = {
+                "clear removed (%)": removed, "contamination left (%)": left,
+            }
+    return pd.DataFrame(rows).T.rename_axis(["model", "bias"])
 
 
 def _supported(table: pd.DataFrame, adjusted) -> pd.DataFrame:
