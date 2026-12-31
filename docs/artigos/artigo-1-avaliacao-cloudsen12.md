@@ -1,14 +1,14 @@
 # Artigo 1: a nota de sombra contra a nota da máscara
 
-Revisão de 31/12/2026, com a comparação com a dilatação (E27), a escolha do limite no KappaSet (E28) e a [avaliação da revista](avaliacao-revista-artigo-1.md), e de 30/12/2026, depois do parecer de quatro agentes de IA. O centro continua o mesmo, mas a história mudou em três pontos: a troca é mostrada ao longo da constante, e não só no extremo; a explicação usa o preço de cada
+Revisão de 31/12/2026, com a comparação com a dilatação (E27), a escolha do limite no KappaSet (E28), o teste de uso (E29) e a [avaliação da revista](avaliacao-revista-artigo-1.md), e de 30/12/2026, depois do parecer de quatro agentes de IA. O centro continua o mesmo, mas a história mudou em três pontos: a troca é mostrada ao longo da constante, e não só no extremo; a explicação usa o preço de cada
 patch; e a Focal Tversky volta como exemplo real (E26). `[SUGESTÃO DE IA, aprovada pelo autor em 30/12/2026; falta o orientador]`. Comparação com a literatura: [o que já foi publicado](../literatura/novidade-artigo-1.md).
 
-**Veredito:** pronto com pendências. Os números e as figuras estão feitos. Falta conversar com o orientador e ler Tang 2024 e Xiao 2024. A escolha do limite foi testada no KappaSet em 31/12 (E28). Luo 2025 foi lido inteiro em 31/12; "Make more pixels usable" é fechado e não foi obtido.
+**Veredito:** pronto com pendências. Os números e as figuras estão feitos. Falta conversar com o orientador e ler Tang 2024 e Xiao 2024. A escolha do limite (E28) e o teste de uso (E29) foram feitos em 31/12. Luo 2025 foi lido inteiro em 31/12; "Make more pixels usable" é fechado e não foi obtido.
 
-**Contribuição, em uma frase:** no CloudSEN12+, medimos quanto a nota de sombra pode subir antes de a nota da máscara final cair, mostramos que a queda vem dos patches com pouco céu limpo, e que o ganho em sombra dá à
-máscara o mesmo que alargá-la em poucos pixels. Damos também uma receita, sem treinar nada, para ficar do lado barato dessa troca.
+**Contribuição, em uma frase:** no CloudSEN12+, medimos quanto a nota de sombra pode subir antes de a nota da máscara final cair, mostramos que a queda vem dos patches com pouco céu limpo, que o ganho em sombra dá à
+máscara o mesmo que alargá-la em poucos pixels, e que uma imagem sem nuvem feita com ela fica mais longe da referência. Damos também uma receita, sem treinar nada, para ficar do lado barato dessa troca.
 
-**Os três resultados que a sustentam:**
+**Os quatro resultados que a sustentam:**
 1. **As duas notas se separam a partir de um ponto.** Uma constante somada ao escore de sombra move o modelo ao longo da troca. Com a perda da máscara limitada a 0,5 ponto na validação, a sombra sobe 1,7 a 2,7 pontos no teste e a mediana da máscara não muda de
    forma distinguível, nos 8 modelos. Pela média dos patches, ela cai 0,3 a 0,7; com os pixels somados, fica igual. Com a constante de maior nota de sombra, a sombra sobe 3,5 a 4,5 e a máscara cai 1,0 a 2,7. A Focal Tversky, um jeito comum de achar mais classe rara, faz a mesma troca com 30 épocas: sombra +1,7 a +2,7, máscara
    −0,6 a −1,2 (E18, E22, E26).
@@ -17,11 +17,13 @@ máscara o mesmo que alargá-la em poucos pixels. Damos também uma receita, sem
 3. **Para a máscara, o ganho em sombra vale o que uma borda fixa já daria.** Com o mesmo céu limpo perdido, a constante e uma dilatação de 20 m deixam passar quase a mesma contaminação: a diferença é de no máximo 0,2% dela, nos 8 modelos. A constante de maior nota de sombra equivale a alargar a máscara em 23 a 30 m (E27).
    Se compensa, depende do preço de um pixel contaminado. No CloudSEN12+, a constante de maior nota de sombra ganha de não somar nada a partir de 1,3 a 1,9 pixel limpo por contaminado, e é a melhor entre 2,1 e 3,5. No KappaSet, a partir de 0,9 a 1,2, e é a melhor
    entre 1,2 e 1,7 (E23).
+4. **Ao compor uma imagem sem nuvem, a coluna da máscara é que acerta.** Com 5 datas de cada uma das 195 regiões do teste, fizemos a imagem sem nuvem (mediana das datas limpas) com cada máscara. A constante de maior nota de sombra afasta a imagem da feita com a máscara do anotador
+   nos 8 modelos, com diferença sustentada: +0,07 a +0,13 ponto de reflectância, 8% a 15% da distância. A limitada não muda de forma sustentada. Visto depois, sem previsão: a constante ajuda onde o pixel só tem uma data limpa e atrapalha onde tem três ou mais (E29).
 
 **No KappaSet,** a queda da máscara se repete e é maior (2,5 a 3,4). O limite de 0,5 não se transfere: com ele, a máscara ainda cai 0,5 a 1,0. Escolhido em metade do próprio KappaSet, ele vale na outra metade: máscara −0,44 a −0,46 em média, com sombra +0,7 a +1,1. Mas isso pede centenas de lugares anotados (E28). E o ganho em sombra com a constante maior depende de como se contam os patches sem sombra (E20, E22, E26).
 
 **O que muda para o leitor:** quem propõe um modelo relata a coluna da máscara (válido/inválido) junto da de sombra e diz como escolheu o ponto de operação. Quem usa um modelo escolhe a constante na validação com um limite para a perda da máscara, ou
-pelo preço que aceita pagar, com centenas de lugares anotados dos próprios dados: com 25 a 100, a perda média fica perto de 0,6, e 13% a 21% das escolhas perdem mais de 1 ponto (E28). Quem só usa a máscara pode trocar a constante por uma dilatação de mesmo custo; a constante serve a quem precisa da classe sombra.
+pelo preço que aceita pagar, com centenas de lugares anotados dos próprios dados: com 25 a 100, a perda média fica perto de 0,6, e 13% a 21% das escolhas perdem mais de 1 ponto (E28). Quem só usa a máscara pode trocar a constante por uma dilatação de mesmo custo; a constante serve a quem precisa da classe sombra. Quem compõe imagens com três ou mais datas limpas não ganha nada com ela.
 
 **O que o artigo não diz:**
 - que a constante é ruim. Até certo ponto ela custa pouco, e depois depende do preço;
@@ -31,7 +33,9 @@ pelo preço que aceita pagar, com centenas de lugares anotados dos próprios dad
 - que o BOA está errado;
 - que a Focal Tversky sempre faz essa troca. Com 60 épocas e uma seed, os sinais se repetem, mas a queda da máscara só se sustenta em uma rede;
 - que a constante é melhor que dilatar a máscara, ou pior. No CloudSEN12+ elas empatam; no KappaSet não medimos;
-- que a raridade é a única causa.
+- que a raridade é a única causa;
+- que a constante piora qualquer uso. O teste é de composição com 5 datas; perder data limpa conta como erro porque o lugar mudou entre elas, e numa série densa deve custar menos;
+- que a nota da máscara prevê o uso em geral. Ela e a distância têm uma premissa em comum: as duas punem céu limpo perdido.
 
 **Tipo, leitor e veículo:** comparação de modelos com foco em avaliação; leitores de sensoriamento remoto. **Veículo: IEEE JSTARS**
 (justificativa na seção 6).
@@ -94,16 +98,16 @@ Títulos alternativos:
 | **Focal Tversky nas duas notas** | 30 épocas: sombra +1,71 a +2,71, máscara −0,56 a −1,23, as oito sustentadas. Com a mesma nota de sombra, perde 0,8 a 1,1 de máscara a mais que uma constante em três redes (exploratório) | E26, `trade-off-loss.csv`, `trade-off-same-shadow.csv` |
 | **A constante contra a dilatação**, 31/12/2026 | Com o céu limpo que 20 m de dilatação tiram, a constante deixa −0,05 a +0,18 da contaminação a mais. Custo sem diferença sustentada com preço 2 e 3. As duas juntas custam 1,0% a 3,4% menos que só dilatar, com preço 2 e 3. Na máscara já dilatada a constante ainda baixa a nota: −2,4 a −3,7 com 20 m | E27, `dilation-same-clear.csv`, `dilation-cost.csv`, `fig6.pdf` |
 | **O limite escolhido no KappaSet**, 31/12/2026 | Escolhido em uma metade e lido na outra, 1.000 divisões: máscara −0,44 a −0,46 e sombra +0,68 a +1,08, nas 4 redes; as cinco previsões se confirmaram. Com 25 a 100 lugares, 13% a 21% das escolhas perdem mais de 1 ponto; com 470, 1% a 2% | E28, `local-limit-changes.csv`, `local-limit-squares.csv` |
+| **Teste de uso: a imagem sem nuvem**, 31/12/2026 | Distância até a imagem do anotador: constante maior +0,07 a +0,13 ponto de reflectância, sustentada nos 8; limitada +0,01 a +0,03, nenhuma. Contra a dilatação, empate. Por datas limpas: −0,23 a −0,31 com uma, +0,16 a +0,31 com três ou mais (exploratório). A nota da máscara vai para o mesmo lado que a imagem em 81% a 87% das regiões; a de sombra, em 26% a 39% (exploratório) | E29, `composite-recipes.csv`, `composite-views.csv`, `composite-regions.csv`, `fig7.pdf` |
 | Protocolo auditado | Divisão por ROI sem vazamento; LR e checkpoint escolhidos na validação; defeito do recorte corrigido | E02, E03, E05 |
 
 ### Falta, em ordem (nada obrigatório)
 
 | # | O quê | Que crítica responde | Custo |
 |---|---|---|---|
-| 1 | **Um teste de uso:** composição sem nuvem com as 5 datas de cada região do teste, com cada máscara, comparada com a da máscara humana | "Que preço é realista?" | Inferência, sem treino; o que mais aumenta a chance. Uma série temporal como a de Luo 2025 fica para a revisão `[SUGESTÃO DE IA]` |
-| 2 | **Onde cai a sombra falsa:** água, solo escuro, relevo. A maior parte do pixel limpo perdido está longe das bordas do rótulo (E25) | "Que superfícies confundem?" | Inferência e um mapa de cobertura; opcional |
-| 3 | **A dilatação no KappaSet** | "O empate vale fora do CloudSEN12+?" | Só inferência; opcional |
-| 4 | **Varredura de nuvem nas versões publicadas**; uma segunda perda; PixBox S2 | Críticas que perderam peso | Opcional; não recomendado agora |
+| 1 | **Onde cai a sombra falsa:** água, solo escuro, relevo. A maior parte do pixel limpo perdido está longe das bordas do rótulo (E25) | "Que superfícies confundem?" | Inferência e um mapa de cobertura; opcional |
+| 2 | **A dilatação no KappaSet** | "O empate vale fora do CloudSEN12+?" | Só inferência; opcional |
+| 3 | **Varredura de nuvem nas versões publicadas**; uma segunda perda; PixBox S2 | Críticas que perderam peso | Opcional; não recomendado agora |
 
 O dobro de épocas e a sobreposição com os dados do OmniCloudMask 3.0 e 4.0 já rodaram, em
 [`double_epochs_molab.py`](../../notebooks/05_l1c13_training/double_epochs_molab.py) (E17 e E19).
@@ -271,6 +275,10 @@ Função: mostrar a troca, explicar de onde vem e dizer quando compensa. **Tabel
 - P8: e o que a máscara ganha com isso? O mesmo que ganharia sendo alargada. Com o céu limpo que 20 m de dilatação tiram, a constante deixa a mesma contaminação, com diferenças de −0,05 a +0,18; só na convnext o intervalo exclui 0, a favor da dilatação. A constante de
   maior nota de sombra corresponde a 23 a 30 m de dilatação (leitura feita depois, sem previsão). As duas juntas custam um pouco menos que só dilatar, 1,0% a 2,2% com preço 2 e 1,8% a 3,4% com preço 3. E numa máscara já dilatada a constante ainda baixa a nota, mais do que antes `[AUTOR: E27]`.
   Figura 6: [`fig6.pdf`](figuras/fig6.pdf).
+- P9: por fim, qual coluna acerta quando a máscara é usada? Numa imagem sem nuvem feita com 5 datas, a constante de maior nota de sombra afasta o resultado da referência nos oito modelos, +0,07 a +0,13 ponto de reflectância, porque o que se perde de data limpa (+0,18 a +0,25) pesa mais que a contaminação evitada
+  (−0,10 a −0,14). A limitada não muda de forma sustentada `[AUTOR: E29]`. Figura 7a: [`fig7.pdf`](figuras/fig7.pdf).
+- P10: mas isso depende de quantas datas limpas há, e aqui a leitura é exploratória. Onde o pixel tem uma só, a constante aproxima a imagem da referência; com três ou mais, a mediana já descarta a contaminação, e a constante só tira data boa. Por região, a nota da máscara vai para o mesmo lado que a imagem
+  em 81% a 87% dos casos, e a de sombra em 26% a 39% `[AUTOR: E29]`. Figura 7b e c.
 - Material complementar: modelos na mesma revocação, com a vantagem do OCM sobre o Swin sumindo ([`figs4.pdf`](figuras/figs4.pdf)); quanto um ganho de precisão vale em cada forma de somar o BOA ([`figs5.pdf`](figuras/figs5.pdf)): 3,3 pontos de precisão valem 0,22 no BOA de
   todos os pixels e +0,04 [−0,66; 0,59] no mediano; parte legítima do ganho (E22); limites de 0,25 e 1,0 (E26); perda da máscara pelo número de lugares que escolhem (E28); dobro de épocas (E19); formas de contar (E20); custo das redes (E21); inversão por seed, cauda e R-G-NIR (E06, E09, E12, E14).
   Legendas em [`legendas.md`](figuras/legendas.md).
@@ -287,7 +295,8 @@ Função: mostrar a troca, explicar de onde vem e dizer quando compensa. **Tabel
   - os preços são os desta amostra. Os patches do CloudSEN12+ foram escolhidos por cobertura de nuvem, então 1,1 não é a prevalência de uso;
   - a queda depende de dar o mesmo peso a cada patch. É assim que o benchmark lê a coluna, mas quem soma pixels vê uma queda pequena;
   - a máscara é julgada pela mesma métrica que o artigo discute, por isso relatamos também pixel limpo e contaminação;
-  - um preço por pixel ignora a revisita: um pixel limpo perdido custa pouco na seca e muito em região sempre nublada. Não medimos o efeito numa série temporal;
+  - um preço por pixel ignora a revisita: um pixel limpo perdido custa pouco na seca e muito em região sempre nublada. Medimos o efeito numa composição de 5 datas (E29), não numa série temporal;
+  - na composição, a referência decide parte do resultado: com a máscara do anotador alargada em 20 m, a constante maior ainda sobe a distância nos oito, mas o intervalo só exclui 0 em dois. E poucas regiões pesam muito: sem as 10 que mais mudam, a alta cai para 0,02 a 0,07 `[AUTOR: E29]`;
   - a borda do rótulo é ambígua: metade dos pontos que a nota de sombra ganha está a até 20 m dela, em parte porque sem as bordas a nota já começa mais alta `[AUTOR: E25]`;
   - a comparação com a Focal Tversky usa um ajuste dela e 30 épocas;
   - os oito modelos não são independentes: três redes, a junção de duas delas e quatro versões de uma família;
@@ -319,6 +328,10 @@ a que preço compensa, em modelos publicados e em outro conjunto.
 
 **"Para mim, perder sombra é muito pior."** Então a constante maior compensa, e o artigo diz a partir de quando em cada conjunto. O que ele pede é que esse preço seja declarado.
 
+**"E na prática, faz diferença?"** Faz, e contra a nota de sombra. Numa imagem sem nuvem de 5 datas, a constante que ela premia afasta o resultado da referência nos oito modelos (E29). O tamanho é modesto, 8% a 15% da distância, e o artigo diz de que ele depende.
+
+**"A distância pune céu limpo perdido, como a nota da máscara: é circular."** Em parte, e o artigo diz. As duas partilham a premissa de que perder data limpa é ruim. Mas a distância pesa cada erro pelo que ele muda na reflectância, e poderia ter dado o contrário: onde há uma só data limpa, deu.
+
 **"Smits já mostrou isso em 2010."** Mostrou o princípio, para testes médicos, e o artigo parte dele. Aqui ele vira o preço de cada patch e explica onde a máscara perde.
 
 **"A troca está toda na borda, onde o rótulo é duvidoso."** Não está. Sem 20 m de cada lado das bordas, a discordância se sustenta nos oito modelos, e a queda da máscara não se distingue da original (E25).
@@ -337,7 +350,7 @@ a que preço compensa, em modelos publicados e em outro conjunto.
 
 ## 5. Verificações de IA
 
-- **Contribuição principal:** comparação de modelos com foco em avaliação. Com isso, agora sabemos quanto a nota de sombra sobe antes de a da máscara cair, em que patches ela cai, a partir de que preço compensa e que, para a máscara, o ganho vale uma borda fixa.
+- **Contribuição principal:** comparação de modelos com foco em avaliação. Com isso, agora sabemos quanto a nota de sombra sobe antes de a da máscara cair, em que patches ela cai, a partir de que preço compensa, que para a máscara o ganho vale uma borda fixa e que, ao compor imagens, a coluna da máscara é que acerta.
 - **O que continua válido com novos modelos:** o protocolo de relato, a análise de ponto de operação e as contagens por patch abertas, que servem para reavaliar qualquer modelo novo.
 - **Riscos de evidência:**
   - separação de dados: OK (por ROI, auditada);
@@ -373,7 +386,7 @@ a que preço compensa, em modelos publicados e em outro conjunto.
 |---|---|---|
 | Encaixe | OK, a confirmar com o orientador | O JSTARS publica avaliação sem rede nova, mas pede trabalho aplicado: abrir pela decisão de quem usa a máscara |
 | Contribuição | Pendente | Buscas em 25, 28, 29 e 30/12/2026, sem trabalho igual; Luo 2025 é o mais próximo, lido inteiro. O artigo do ISPRS Journal é fechado e fica como risco declarado. Falta ouvir o orientador |
-| Evidência | OK | Números feitos, com intervalos, testes, conjunto externo, formas de contar, curva de custo, cenas reais, bordas do rótulo, a troca ao longo da constante, a dilatação e a escolha local do limite (E16 a E28) |
+| Evidência | OK | Números feitos, com intervalos, testes, conjunto externo, formas de contar, curva de custo, cenas reais, bordas do rótulo, a troca ao longo da constante, a dilatação, a escolha local do limite e o teste de uso (E16 a E29) |
 | Viabilidade | OK | Nada obrigatório exige treino novo |
 | Ética e direitos | OK para publicar | CloudSEN12+ CC BY; KappaSet CC BY 4.0. Pesos do OmniCloudMask conferidos em 28/12/2026: 2.0 a 4.0 MIT, 1.0 CC BY-NC 4.0. O artigo publica contagens, números e, nas figuras 3 e S2, três imagens com os mapas; as imagens pedem o crédito ao CloudSEN12+ e ao Copernicus. Nenhuma licença impede. **Se os nossos pesos forem abertos, tratar como não comerciais:** o convnextv2_nano pré-treinado que usamos é CC BY-NC 4.0, o mesmo motivo que os autores dão para a 1.0. PixBox: conferir só se entrar |
 | Formato | Pendente | Regras lidas em 28/12/2026, na lista abaixo da tabela. Limite de páginas e cobrança por página não constam: perguntar à revista `[A VERIFICAR]` |
@@ -401,7 +414,7 @@ Uso de IA a declarar:
 - código de treino e avaliação escrito com assistência de IA (Claude), revisado e executado pelo autor;
 - cálculo das tabelas de precisão e revocação a partir das contagens;
 - código das figuras e rascunho das legendas;
-- crítica do roteiro por agentes, três vezes, a última com a avaliação das revistas, e as contas de E22, E23, E26, E27 e E28;
+- crítica do roteiro por agentes, três vezes, a última com a avaliação das revistas, e as contas de E22, E23, E26 a E29;
 - este roteiro.
 
 ---
@@ -410,8 +423,7 @@ Uso de IA a declarar:
 
 1. Mostrar a frase da contribuição ao orientador e confirmar o veículo e o acordo CAPES–IEEE.
 2. Ler Tang 2024 e Xiao 2024, depois Foody 2023 e Aybar 2023; o artigo do ISPRS Journal, se for obtido.
-3. Decidir se o teste de uso entra já.
-4. Escrever.
+3. Escrever.
 
 ---
 

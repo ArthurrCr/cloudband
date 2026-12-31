@@ -46,7 +46,7 @@ Atualizado em 30/12/2026.
 | E26 | 30/12/2026 | A troca ao longo da constante, o preço de cada patch, um limite para a perda da máscara e a Focal Tversky | Com perda limitada a 0,5 na validação, sombra +1,7 a +2,7 e máscara sem mudança distinguível nos 8 modelos do CloudSEN12+; no KappaSet a máscara cai 0,5 a 1,0. A queda da máscara vem dos patches com pouco céu limpo; com os pixels somados é de 0,2 a 0,7. A Focal Tversky faz a mesma troca com 30 épocas |
 | E27 | 31/12/2026 | A constante ou a dilatação da máscara: o que cada uma deixa passar, com o mesmo céu limpo perdido | Empate: na máscara, a constante de maior nota de sombra equivale a dilatar 23 a 30 m. As duas juntas custam 1% a 3% menos a partir de preço 2. A constante ainda baixa a nota da máscara já dilatada |
 | E28 | 31/12/2026 | Escolher o limite da máscara no próprio KappaSet | Escolhido em metade do KappaSet, o limite de 0,5 vale em média na outra metade: máscara −0,44 a −0,46 e sombra +0,7 a +1,1, nas 4 redes. Mas pede centenas de lugares anotados: com 25 a 100, a perda média é de cerca de 0,6, e 13% a 21% das escolhas perdem mais de 1 ponto |
-| E29 | 31/12/2026 | Teste de uso: a imagem sem nuvem feita com cada máscara, nas 5 datas de cada região do teste | Regra registrada; ainda não rodou |
+| E29 | 31/12/2026 | Teste de uso: a imagem sem nuvem feita com cada máscara, nas 5 datas de cada região do teste | A constante de maior nota de sombra **afasta** a imagem sem nuvem da feita com a máscara do anotador nos 8 modelos (+0,07 a +0,13 ponto de reflectância, 8% a 15% da distância), com diferença sustentada. A limitada não muda de forma sustentada. Por número de datas limpas o sinal vira: ajuda onde só há uma, atrapalha onde há três ou mais |
 
 ---
 
@@ -1659,6 +1659,54 @@ O limite é gasto quase por inteiro, então ele é um alvo, não uma garantia: m
 **Limites já conhecidos:** cinco datas escolhidas por cobertura de nuvem, espalhadas por mais de um ano na maioria das regiões; não é uma série temporal. A imagem é L1C, sem correção atmosférica. Parte da distância vem da mudança real do lugar entre as datas, e isso conta contra perder data limpa.
 
 **Onde roda:** `notebooks/05_l1c13_training/composite_molab.py`, no molab, com GPU. Código em `src/cloudband/pipelines/composite.py`.
+
+#### Resultado (31/12/2026)
+
+As máscaras repetiram as contagens salvas sem nenhuma diferença, nos 8 modelos. Para a escala: sem máscara nenhuma, a distância é de 3,76 pontos de reflectância; com os modelos sem constante, 0,84 a 0,95.
+
+**1. A constante de maior nota de sombra afasta a imagem da referência.** Mudança da distância, em pontos de reflectância:
+
+| Modelo | Constante limitada | Maior nota de sombra | Dilatação de 20 m |
+|---|---|---|---|
+| OCM | +0,006 [−0,005; 0,019] | **+0,068 [0,031; 0,111]** | +0,028 [0,009; 0,049] |
+| regnety | +0,018 [0,003; 0,035] | **+0,095 [0,057; 0,139]** | +0,049 [0,026; 0,074] |
+| convnext | +0,014 [−0,003; 0,036] | **+0,091 [0,041; 0,152]** | +0,020 [0,002; 0,041] |
+| Swin | +0,010 [−0,004; 0,025] | **+0,095 [0,050; 0,150]** | +0,035 [0,015; 0,057] |
+| OmniCloudMask 1.0 | +0,014 [0,002; 0,029] | **+0,124 [0,079; 0,177]** | +0,060 [0,034; 0,090] |
+| OmniCloudMask 2.0 | +0,008 [−0,001; 0,021] | **+0,134 [0,079; 0,198]** | +0,061 [0,038; 0,091] |
+| OmniCloudMask 3.0 | +0,021 [0,004; 0,043] | **+0,100 [0,048; 0,165]** | +0,043 [0,022; 0,069] |
+| OmniCloudMask 4.0 | +0,026 [0,003; 0,057] | **+0,128 [0,063; 0,210]** | +0,043 [0,023; 0,065] |
+
+Em negrito, as diferenças sustentadas: as oito da constante maior (p ajustado de 0,0016 a 0,0030) e nenhuma da limitada (0,06 a 0,43). A dilatação sem constante não estava nos testes.
+
+**2. De onde vem.** A constante maior tira 0,10 a 0,14 ponto da parte que é contaminação e soma 0,18 a 0,25 na parte que é data limpa perdida. Pixels vazios quase não contam: 0,01% a 0,06% sem constante e 0,02% a 0,13% com ela.
+
+**3. Contra a dilatação, com o mesmo céu limpo perdido.** Na distância, a constante menos 20 m de dilatação dá +0,001 a +0,036, com intervalo acima de 0 em dois modelos (OmniCloudMask 3.0 e convnext). Nos vazios não há diferença. O empate de E27 vale também aqui.
+
+**Previsões:**
+
+| # | O que deu |
+|---|---|
+| 1 | Confirmada: contaminação cai e datas perdidas sobem nos 8 |
+| 2 | **Falhou.** Eu esperava que a distância baixasse em pelo menos cinco; ela subiu nos oito, e com diferença sustentada |
+| 3 | Confirmada: a limitada muda menos nos 8 |
+| 4 | **Falhou.** A constante não deixa mais pixels vazios que a dilatação; a maior diferença é de 0,008 ponto percentual |
+| 5 | Confirmada: a constante não ganha da dilatação em nenhum modelo |
+
+**Visto depois, sem previsão:**
+- **O sinal vira com o número de datas limpas do pixel.** Com a constante maior: uma data limpa, −0,23 a −0,31; duas, −0,06 a +0,02; três, +0,22 a +0,31; quatro, +0,18 a +0,25; cinco, +0,16 a +0,25. Com uma, os 8 intervalos ficam abaixo de 0; com três ou mais, os 8 ficam acima. Com a constante limitada o desenho é o mesmo, em escala menor. A leitura: com três ou mais datas a mediana já descarta a contaminação, então perder data só atrapalha; com uma, qualquer contaminação entra direto. Só 9% dos pixels têm uma data limpa; 74% têm duas ou três.
+- **A nota da máscara acompanha a imagem melhor que a de sombra.** Nas 194 regiões com as duas notas, a da máscara e a imagem vão para o mesmo lado em 81% a 87% das regiões; a de sombra, em 26% a 39%, porque ela sobe em 95% a 97% das regiões e a imagem piora em 63% a 78%. Correlação de postos com a mudança da distância: −0,65 a −0,76 para a máscara e −0,30 a −0,43 para a sombra.
+- **No teste, a constante de menor distância é 0 ou 0,1 nos oito modelos,** com 95% das reamostragens até 0,4.
+- **Poucas regiões pesam muito.** Sem as 10 que mais mudam, a alta cai para 0,02 a 0,07, e sem as 20, para 0,01 a 0,04. Continua positiva nos oito.
+
+**O que muda no artigo, pela regra acima:** neste uso, a coluna da máscara é que aponta para o lado certo, e o artigo avisa contra escolher a constante pela nota de sombra para compor imagens. A dilatação não ganhou em cinco, então não vira recomendação.
+
+**Limites:**
+- **A referência decide parte do resultado.** Com a máscara do anotador alargada em 20 m, a constante maior ainda sobe a distância nos oito (+0,007 a +0,059), mas o intervalo só exclui 0 em dois (OmniCloudMask 1.0 e 2.0). A virada por número de datas limpas se mantém nos oito.
+- **Perder uma data limpa conta como erro mesmo que a imagem continue limpa,** porque o lugar mudou entre as datas (mais de um ano, na maioria). A nota da máscara também pune céu limpo perdido, então as duas medidas têm uma premissa em comum. Numa série densa e curta, perder uma data deve custar menos.
+- Cinco datas, L1C sem correção atmosférica, só no CloudSEN12+.
+
+**Fontes:** `results/composite-check.csv`, `composite-recipes.csv`, `composite-same-clear.csv`, `composite-path.csv`, `composite-best.csv`, `composite-views.csv`, `composite-regions.csv` e `composite-picked.csv`; figura `artigos/figuras/fig7.pdf`.
 
 ---
 

@@ -1,0 +1,361 @@
+model,radius,measure,metres,dilation,bias,diff,ci95 low,ci95 high,draws out of reach (%)
+regnety 13 bands,1,distance (points of reflectance),10.0,0.9142,0.91752,0.00332,-0.00593,0.01334,0.0
+regnety 13 bands,2,distance (points of reflectance),20.0,0.94825,0.954,0.00575,-0.01209,0.02498,0.0
+regnety 13 bands,3,distance (points of reflectance),30.0,1.00687,1.01246,0.00559,-0.0233,0.03634,0.0
+regnety 13 bands,4,distance (points of reflectance),40.0,1.06677,1.07068,0.0039,-0.03542,0.04532,0.0
+regnety 13 bands,6,distance (points of reflectance),60.0,1.21233,1.20871,-0.00362,-0.06735,0.05917,0.0
+regnety 13 bands,1,empty pixels (%),10.0,0.04898,0.04959,0.00061,-0.00739,0.01309,0.0
+regnety 13 bands,2,empty pixels (%),20.0,0.05802,0.06416,0.00613,-0.01044,0.0309,0.0
+regnety 13 bands,3,empty pixels (%),30.0,0.06904,0.08765,0.01861,-0.0106,0.06085,0.0
+regnety 13 bands,4,empty pixels (%),40.0,0.0792,0.11562,0.03642,-0.00749,0.09947,0.0
+regnety 13 bands,6,empty pixels (%),60.0,0.10346,0.21396,0.11049,0.01589,0.24179,0.0
+regnety 13 bands,1,from clear dates lost,10.0,0.46621,0.47001,0.0038,-0.00532,0.01371,0.0
+regnety 13 bands,2,from clear dates lost,20.0,0.54048,0.54683,0.00635,-0.01135,0.02534,0.0
+regnety 13 bands,3,from clear dates lost,30.0,0.63336,0.64059,0.00723,-0.02151,0.03797,0.0
+regnety 13 bands,4,from clear dates lost,40.0,0.71489,0.72272,0.00783,-0.03111,0.04932,0.0
+regnety 13 bands,6,from clear dates lost,60.0,0.89323,0.90091,0.00769,-0.05287,0.07016,0.0
+regnety 13 bands,1,from contamination let in,10.0,0.37547,0.37659,0.00112,-0.00547,0.00705,0.0
+regnety 13 bands,2,from contamination let in,20.0,0.33204,0.33441,0.00236,-0.00742,0.01198,0.0
+regnety 13 bands,3,from contamination let in,30.0,0.29306,0.29607,0.00301,-0.00993,0.01595,0.0
+regnety 13 bands,4,from contamination let in,40.0,0.26705,0.26918,0.00213,-0.01309,0.01737,0.0
+regnety 13 bands,6,from contamination let in,60.0,0.22468,0.22165,-0.00303,-0.0218,0.01587,0.0
+regnety 13 bands,1,from both,10.0,0.07011,0.06859,-0.00153,-0.00398,0.0004,0.0
+regnety 13 bands,2,from both,20.0,0.07285,0.06987,-0.00299,-0.00794,0.00099,0.0
+regnety 13 bands,3,from both,30.0,0.07701,0.07205,-0.00496,-0.0132,0.00159,0.0
+regnety 13 bands,4,from both,40.0,0.08086,0.0739,-0.00696,-0.01881,0.00209,0.0
+regnety 13 bands,6,from both,60.0,0.08914,0.07687,-0.01227,-0.0316,0.00252,0.0
+regnety 13 bands,1,from empty,10.0,0.0024,0.00233,-7e-05,-0.00038,0.00024,0.0
+regnety 13 bands,2,from empty,20.0,0.00288,0.0029,2e-05,-0.00062,0.00071,0.0
+regnety 13 bands,3,from empty,30.0,0.00344,0.00375,0.00031,-0.00064,0.00153,0.0
+regnety 13 bands,4,from empty,40.0,0.00397,0.00488,0.0009,-0.00036,0.00266,0.0
+regnety 13 bands,6,from empty,60.0,0.00528,0.00928,0.004,0.00067,0.00877,0.0
+regnety 13 bands,1,distance B11,10.0,0.53645,0.5348,-0.00165,-0.00634,0.00363,0.0
+regnety 13 bands,2,distance B11,20.0,0.55678,0.55313,-0.00366,-0.01113,0.00491,0.0
+regnety 13 bands,3,distance B11,30.0,0.59286,0.58456,-0.0083,-0.01934,0.00424,0.0
+regnety 13 bands,4,distance B11,40.0,0.62981,0.61571,-0.0141,-0.02857,0.00211,0.0
+regnety 13 bands,6,distance B11,60.0,0.71923,0.69024,-0.02899,-0.05116,-0.005,0.0
+regnety 13 bands,1,distance NDVI (x100),10.0,1.62616,1.61764,-0.00853,-0.02087,0.00318,0.0
+regnety 13 bands,2,distance NDVI (x100),20.0,1.69139,1.66677,-0.02462,-0.04603,-0.00381,0.0
+regnety 13 bands,3,distance NDVI (x100),30.0,1.81033,1.75591,-0.05441,-0.08798,-0.02238,0.0
+regnety 13 bands,4,distance NDVI (x100),40.0,1.93258,1.84724,-0.08534,-0.13039,-0.04304,0.0
+regnety 13 bands,6,distance NDVI (x100),60.0,2.22899,2.06785,-0.16114,-0.23259,-0.09505,0.0
+regnety 13 bands,1,"distance, annotated mask widened 20 m",10.0,0.91897,0.94468,0.02572,0.01545,0.03716,0.0
+regnety 13 bands,2,"distance, annotated mask widened 20 m",20.0,0.9053,0.95655,0.05125,0.03181,0.07341,0.0
+regnety 13 bands,3,"distance, annotated mask widened 20 m",30.0,0.9181,0.9897,0.0716,0.04157,0.1059,0.0
+regnety 13 bands,4,"distance, annotated mask widened 20 m",40.0,0.95071,1.02996,0.07925,0.04015,0.12326,0.0
+regnety 13 bands,6,"distance, annotated mask widened 20 m",60.0,1.06683,1.13848,0.07165,0.01239,0.13289,0.0
+convnext 13 bands,1,distance (points of reflectance),10.0,0.92487,0.93767,0.0128,0.00021,0.0289,0.0
+convnext 13 bands,2,distance (points of reflectance),20.0,0.94512,0.96847,0.02335,0.00132,0.04944,0.0
+convnext 13 bands,3,distance (points of reflectance),30.0,0.98901,1.02104,0.03202,-0.00126,0.06962,0.0
+convnext 13 bands,4,distance (points of reflectance),40.0,1.03887,1.07589,0.03702,-0.00659,0.08496,0.0
+convnext 13 bands,6,distance (points of reflectance),60.0,1.16777,1.20835,0.04058,-0.02459,0.11099,0.0
+convnext 13 bands,1,empty pixels (%),10.0,0.03263,0.03419,0.00156,-0.0065,0.01724,0.0
+convnext 13 bands,2,empty pixels (%),20.0,0.03752,0.0403,0.00278,-0.01115,0.02814,0.0
+convnext 13 bands,3,empty pixels (%),30.0,0.04348,0.04938,0.00591,-0.01504,0.03902,0.0
+convnext 13 bands,4,empty pixels (%),40.0,0.04898,0.05852,0.00953,-0.0172,0.04982,0.0
+convnext 13 bands,6,empty pixels (%),60.0,0.06208,0.09199,0.02991,-0.01514,0.09047,0.0
+convnext 13 bands,1,from clear dates lost,10.0,0.42457,0.4297,0.00514,-0.00537,0.01809,0.0
+convnext 13 bands,2,from clear dates lost,20.0,0.49106,0.50005,0.00899,-0.01166,0.03364,0.0
+convnext 13 bands,3,from clear dates lost,30.0,0.57484,0.58898,0.01414,-0.01835,0.05203,0.0
+convnext 13 bands,4,from clear dates lost,40.0,0.64989,0.66981,0.01992,-0.0227,0.06808,0.0
+convnext 13 bands,6,from clear dates lost,60.0,0.81523,0.84958,0.03436,-0.0303,0.10482,0.0
+convnext 13 bands,1,from contamination let in,10.0,0.4327,0.43803,0.00533,-0.00187,0.01257,0.0
+convnext 13 bands,2,from contamination let in,20.0,0.3832,0.39253,0.00934,-0.00191,0.02092,0.0
+convnext 13 bands,3,from contamination let in,30.0,0.33854,0.34794,0.0094,-0.00557,0.02516,0.0
+convnext 13 bands,4,from contamination let in,40.0,0.30865,0.31553,0.00688,-0.01063,0.02537,0.0
+convnext 13 bands,6,from contamination let in,60.0,0.26136,0.25852,-0.00284,-0.02798,0.02132,0.0
+convnext 13 bands,1,from both,10.0,0.06522,0.06592,0.0007,-0.00179,0.00387,0.0
+convnext 13 bands,2,from both,20.0,0.068,0.07015,0.00215,-0.00319,0.00956,0.0
+convnext 13 bands,3,from both,30.0,0.07221,0.07611,0.0039,-0.00513,0.0169,0.0
+convnext 13 bands,4,from both,40.0,0.07641,0.08077,0.00436,-0.00782,0.02165,0.0
+convnext 13 bands,6,from both,60.0,0.0861,0.08677,0.00067,-0.01699,0.01924,0.0
+convnext 13 bands,1,from empty,10.0,0.00238,0.00402,0.00163,-0.00025,0.00774,0.0
+convnext 13 bands,2,from empty,20.0,0.00286,0.00574,0.00287,-0.00028,0.01214,0.0
+convnext 13 bands,3,from empty,30.0,0.00342,0.008,0.00459,-0.00039,0.01692,0.0
+convnext 13 bands,4,from empty,40.0,0.00392,0.00977,0.00585,-0.00047,0.02067,0.0
+convnext 13 bands,6,from empty,60.0,0.00508,0.01348,0.0084,-0.00043,0.02791,0.0
+convnext 13 bands,1,distance B11,10.0,0.54797,0.55084,0.00287,-0.00296,0.0089,0.0
+convnext 13 bands,2,distance B11,20.0,0.55984,0.56269,0.00285,-0.00631,0.01212,0.0
+convnext 13 bands,3,distance B11,30.0,0.58757,0.58641,-0.00116,-0.01392,0.01202,0.0
+convnext 13 bands,4,distance B11,40.0,0.61931,0.61178,-0.00754,-0.02373,0.00924,0.0
+convnext 13 bands,6,distance B11,60.0,0.70121,0.67586,-0.02535,-0.04923,-0.00051,0.0
+convnext 13 bands,1,distance NDVI (x100),10.0,1.65644,1.66342,0.00698,-0.00763,0.02238,0.0
+convnext 13 bands,2,distance NDVI (x100),20.0,1.69413,1.69942,0.00529,-0.01787,0.02922,0.0
+convnext 13 bands,3,distance NDVI (x100),30.0,1.78622,1.77523,-0.01099,-0.04485,0.02269,0.0
+convnext 13 bands,4,distance NDVI (x100),40.0,1.8924,1.85637,-0.03603,-0.07983,0.00686,0.0
+convnext 13 bands,6,distance NDVI (x100),60.0,2.16637,2.06496,-0.10142,-0.16949,-0.03782,0.0
+convnext 13 bands,1,"distance, annotated mask widened 20 m",10.0,0.95669,0.98871,0.03202,0.01764,0.05079,0.0
+convnext 13 bands,2,"distance, annotated mask widened 20 m",20.0,0.93291,0.99805,0.06514,0.03953,0.09658,0.0
+convnext 13 bands,3,"distance, annotated mask widened 20 m",30.0,0.93001,1.0269,0.09689,0.05916,0.14099,0.0
+convnext 13 bands,4,"distance, annotated mask widened 20 m",40.0,0.94878,1.06368,0.1149,0.06769,0.16926,0.0
+convnext 13 bands,6,"distance, annotated mask widened 20 m",60.0,1.03903,1.16355,0.12452,0.06017,0.19652,0.0
+OCM 13 bands (ensemble),1,distance (points of reflectance),10.0,0.86331,0.8678,0.00449,-0.00487,0.01554,0.0
+OCM 13 bands (ensemble),2,distance (points of reflectance),20.0,0.88756,0.89769,0.01013,-0.00887,0.03229,0.0
+OCM 13 bands (ensemble),3,distance (points of reflectance),30.0,0.93638,0.95376,0.01739,-0.01377,0.05269,0.0
+OCM 13 bands (ensemble),4,distance (points of reflectance),40.0,0.98966,1.01107,0.02142,-0.01942,0.06534,0.0
+OCM 13 bands (ensemble),6,distance (points of reflectance),60.0,1.12485,1.14984,0.02499,-0.03882,0.08894,0.0
+OCM 13 bands (ensemble),1,empty pixels (%),10.0,0.02601,0.02403,-0.00198,-0.00612,0.00064,0.0
+OCM 13 bands (ensemble),2,empty pixels (%),20.0,0.02916,0.02885,-0.00031,-0.00919,0.00783,0.0
+OCM 13 bands (ensemble),3,empty pixels (%),30.0,0.03299,0.04476,0.01178,-0.00935,0.04468,0.0
+OCM 13 bands (ensemble),4,empty pixels (%),40.0,0.03652,0.06304,0.02652,-0.0071,0.07937,0.0
+OCM 13 bands (ensemble),6,empty pixels (%),60.0,0.04494,0.12138,0.07643,0.00843,0.16826,0.0
+OCM 13 bands (ensemble),1,from clear dates lost,10.0,0.40772,0.41005,0.00234,-0.00666,0.01276,0.0
+OCM 13 bands (ensemble),2,from clear dates lost,20.0,0.47439,0.48005,0.00566,-0.01332,0.02777,0.0
+OCM 13 bands (ensemble),3,from clear dates lost,30.0,0.5595,0.56954,0.01004,-0.02045,0.0442,0.0
+OCM 13 bands (ensemble),4,from clear dates lost,40.0,0.63519,0.64794,0.01275,-0.02731,0.05645,0.0
+OCM 13 bands (ensemble),6,from clear dates lost,60.0,0.80334,0.8243,0.02096,-0.04135,0.08548,0.0
+OCM 13 bands (ensemble),1,from contamination let in,10.0,0.39999,0.40314,0.00316,-0.00336,0.00967,0.0
+OCM 13 bands (ensemble),2,from contamination let in,20.0,0.35468,0.36025,0.00557,-0.00489,0.01601,0.0
+OCM 13 bands (ensemble),3,from contamination let in,30.0,0.31391,0.32029,0.00638,-0.0072,0.02049,0.0
+OCM 13 bands (ensemble),4,from contamination let in,40.0,0.2871,0.29285,0.00576,-0.00962,0.02211,0.0
+OCM 13 bands (ensemble),6,from contamination let in,60.0,0.24411,0.24216,-0.00195,-0.02164,0.01802,0.0
+OCM 13 bands (ensemble),1,from both,10.0,0.05455,0.05362,-0.00093,-0.00335,0.00105,0.0
+OCM 13 bands (ensemble),2,from both,20.0,0.05729,0.05583,-0.00146,-0.00621,0.00238,0.0
+OCM 13 bands (ensemble),3,from both,30.0,0.06158,0.05978,-0.0018,-0.00945,0.00448,0.0
+OCM 13 bands (ensemble),4,from both,40.0,0.06583,0.06362,-0.00221,-0.01239,0.00656,0.0
+OCM 13 bands (ensemble),6,from both,60.0,0.07546,0.07096,-0.0045,-0.02158,0.01164,0.0
+OCM 13 bands (ensemble),1,from empty,10.0,0.00106,0.00098,-7e-05,-0.00026,4e-05,0.0
+OCM 13 bands (ensemble),2,from empty,20.0,0.0012,0.00157,0.00036,-0.0002,0.00211,0.0
+OCM 13 bands (ensemble),3,from empty,30.0,0.00138,0.00415,0.00277,-0.00017,0.01164,0.0
+OCM 13 bands (ensemble),4,from empty,40.0,0.00154,0.00666,0.00512,-7e-05,0.01941,0.0
+OCM 13 bands (ensemble),6,from empty,60.0,0.00194,0.01242,0.01048,0.0004,0.03308,0.0
+OCM 13 bands (ensemble),1,distance B11,10.0,0.51228,0.51198,-0.0003,-0.00627,0.00661,0.0
+OCM 13 bands (ensemble),2,distance B11,20.0,0.52707,0.52445,-0.00262,-0.01169,0.00771,0.0
+OCM 13 bands (ensemble),3,distance B11,30.0,0.55795,0.55051,-0.00744,-0.01941,0.00586,0.0
+OCM 13 bands (ensemble),4,distance B11,40.0,0.59163,0.57861,-0.01302,-0.02782,0.00294,0.0
+OCM 13 bands (ensemble),6,distance B11,60.0,0.67653,0.64924,-0.02729,-0.04969,-0.00444,0.0
+OCM 13 bands (ensemble),1,distance NDVI (x100),10.0,1.54766,1.54477,-0.00288,-0.01636,0.00999,0.0
+OCM 13 bands (ensemble),2,distance NDVI (x100),20.0,1.59493,1.57946,-0.01547,-0.03851,0.00664,0.0
+OCM 13 bands (ensemble),3,distance NDVI (x100),30.0,1.69735,1.65792,-0.03943,-0.07373,-0.00653,0.0
+OCM 13 bands (ensemble),4,distance NDVI (x100),40.0,1.80954,1.74414,-0.0654,-0.11005,-0.02325,0.0
+OCM 13 bands (ensemble),6,distance NDVI (x100),60.0,2.09219,1.9613,-0.13089,-0.20047,-0.06587,0.0
+OCM 13 bands (ensemble),1,"distance, annotated mask widened 20 m",10.0,0.88542,0.91281,0.0274,0.01708,0.039,0.0
+OCM 13 bands (ensemble),2,"distance, annotated mask widened 20 m",20.0,0.86123,0.91953,0.0583,0.03729,0.08252,0.0
+OCM 13 bands (ensemble),3,"distance, annotated mask widened 20 m",30.0,0.8605,0.95118,0.09068,0.05639,0.13086,0.0
+OCM 13 bands (ensemble),4,"distance, annotated mask widened 20 m",40.0,0.88269,0.99037,0.10768,0.06349,0.15865,0.0
+OCM 13 bands (ensemble),6,"distance, annotated mask widened 20 m",60.0,0.98156,1.09719,0.11564,0.05326,0.18531,0.0
+Swin-T + UPerNet 13 bands,1,distance (points of reflectance),10.0,0.9076,0.91042,0.00282,-0.00664,0.01262,0.0
+Swin-T + UPerNet 13 bands,2,distance (points of reflectance),20.0,0.93473,0.94387,0.00914,-0.00932,0.02942,0.0
+Swin-T + UPerNet 13 bands,3,distance (points of reflectance),30.0,0.98697,1.00497,0.018,-0.01449,0.05593,0.0
+Swin-T + UPerNet 13 bands,4,distance (points of reflectance),40.0,1.04362,1.06887,0.02525,-0.01868,0.07535,0.0
+Swin-T + UPerNet 13 bands,6,distance (points of reflectance),60.0,1.18922,1.22323,0.034,-0.03434,0.10641,0.0
+Swin-T + UPerNet 13 bands,1,empty pixels (%),10.0,0.03039,0.02805,-0.00234,-0.00626,-6e-05,0.0
+Swin-T + UPerNet 13 bands,2,empty pixels (%),20.0,0.03412,0.03052,-0.00361,-0.01215,0.00245,0.0
+Swin-T + UPerNet 13 bands,3,empty pixels (%),30.0,0.03902,0.0357,-0.00332,-0.01777,0.00939,0.0
+Swin-T + UPerNet 13 bands,4,empty pixels (%),40.0,0.04364,0.04525,0.00161,-0.02065,0.02839,0.0
+Swin-T + UPerNet 13 bands,6,empty pixels (%),60.0,0.05533,0.08214,0.02681,-0.01906,0.09558,0.0
+Swin-T + UPerNet 13 bands,1,from clear dates lost,10.0,0.44355,0.44859,0.00504,-0.0044,0.01521,0.0
+Swin-T + UPerNet 13 bands,2,from clear dates lost,20.0,0.51192,0.52235,0.01043,-0.0078,0.03041,0.0
+Swin-T + UPerNet 13 bands,3,from clear dates lost,30.0,0.60075,0.62051,0.01976,-0.01177,0.05468,0.0
+Swin-T + UPerNet 13 bands,4,from clear dates lost,40.0,0.68057,0.70968,0.02912,-0.0137,0.07588,0.0
+Swin-T + UPerNet 13 bands,6,from clear dates lost,60.0,0.86164,0.91053,0.04889,-0.01647,0.11691,0.0
+Swin-T + UPerNet 13 bands,1,from contamination let in,10.0,0.4117,0.41119,-0.0005,-0.01074,0.00771,0.0
+Swin-T + UPerNet 13 bands,2,from contamination let in,20.0,0.36752,0.36869,0.00116,-0.01327,0.01375,0.0
+Swin-T + UPerNet 13 bands,3,from contamination let in,30.0,0.32648,0.32742,0.00095,-0.01672,0.01753,0.0
+Swin-T + UPerNet 13 bands,4,from contamination let in,40.0,0.29907,0.29819,-0.00088,-0.02131,0.01831,0.0
+Swin-T + UPerNet 13 bands,6,from contamination let in,60.0,0.25368,0.24478,-0.00891,-0.03705,0.01582,0.0
+Swin-T + UPerNet 13 bands,1,from both,10.0,0.05163,0.04996,-0.00167,-0.00505,0.0012,0.0
+Swin-T + UPerNet 13 bands,2,from both,20.0,0.05447,0.05203,-0.00243,-0.00837,0.00242,0.0
+Swin-T + UPerNet 13 bands,3,from both,30.0,0.0588,0.05595,-0.00284,-0.01174,0.00432,0.0
+Swin-T + UPerNet 13 bands,4,from both,40.0,0.06292,0.05935,-0.00357,-0.01515,0.00575,0.0
+Swin-T + UPerNet 13 bands,6,from both,60.0,0.07253,0.06399,-0.00854,-0.02674,0.00536,0.0
+Swin-T + UPerNet 13 bands,1,from empty,10.0,0.00072,0.00068,-5e-05,-0.00013,2e-05,0.0
+Swin-T + UPerNet 13 bands,2,from empty,20.0,0.00082,0.00081,-1e-05,-0.00024,0.00029,0.0
+Swin-T + UPerNet 13 bands,3,from empty,30.0,0.00094,0.00108,0.00014,-0.00033,0.00109,0.0
+Swin-T + UPerNet 13 bands,4,from empty,40.0,0.00106,0.00164,0.00058,-0.00035,0.00301,0.0
+Swin-T + UPerNet 13 bands,6,from empty,60.0,0.00136,0.00393,0.00257,-0.00014,0.01011,0.0
+Swin-T + UPerNet 13 bands,1,distance B11,10.0,0.54457,0.5419,-0.00267,-0.00723,0.00163,0.0
+Swin-T + UPerNet 13 bands,2,distance B11,20.0,0.56107,0.55557,-0.0055,-0.01362,0.00239,0.0
+Swin-T + UPerNet 13 bands,3,distance B11,30.0,0.59382,0.58476,-0.00906,-0.02134,0.00302,0.0
+Swin-T + UPerNet 13 bands,4,distance B11,40.0,0.62941,0.6153,-0.01411,-0.02968,0.00182,0.0
+Swin-T + UPerNet 13 bands,6,distance B11,60.0,0.72006,0.69118,-0.02888,-0.05252,-0.00428,0.0
+Swin-T + UPerNet 13 bands,1,distance NDVI (x100),10.0,1.60597,1.59676,-0.00922,-0.02268,0.00346,0.0
+Swin-T + UPerNet 13 bands,2,distance NDVI (x100),20.0,1.661,1.63838,-0.02262,-0.04689,0.00096,0.0
+Swin-T + UPerNet 13 bands,3,distance NDVI (x100),30.0,1.77109,1.72779,-0.0433,-0.07987,-0.00717,0.0
+Swin-T + UPerNet 13 bands,4,distance NDVI (x100),40.0,1.89063,1.82304,-0.06759,-0.11354,-0.02218,0.0
+Swin-T + UPerNet 13 bands,6,distance NDVI (x100),60.0,2.19416,2.0676,-0.12656,-0.19592,-0.05849,0.0
+Swin-T + UPerNet 13 bands,1,"distance, annotated mask widened 20 m",10.0,0.91375,0.93532,0.02157,0.01038,0.03298,0.0
+Swin-T + UPerNet 13 bands,2,"distance, annotated mask widened 20 m",20.0,0.89542,0.94424,0.04882,0.02756,0.07216,0.0
+Swin-T + UPerNet 13 bands,3,"distance, annotated mask widened 20 m",30.0,0.89994,0.97905,0.07911,0.04392,0.12128,0.0
+Swin-T + UPerNet 13 bands,4,"distance, annotated mask widened 20 m",40.0,0.92578,1.02361,0.09782,0.05166,0.15375,0.0
+Swin-T + UPerNet 13 bands,6,"distance, annotated mask widened 20 m",60.0,1.03497,1.14522,0.11026,0.04224,0.18679,0.0
+OmniCloudMask 1.0 (library),1,distance (points of reflectance),10.0,0.94671,0.94748,0.00076,-0.0075,0.01061,0.0
+OmniCloudMask 1.0 (library),2,distance (points of reflectance),20.0,0.98669,0.98721,0.00053,-0.01425,0.01475,0.0
+OmniCloudMask 1.0 (library),3,distance (points of reflectance),30.0,1.05253,1.04985,-0.00269,-0.0302,0.02177,0.0
+OmniCloudMask 1.0 (library),4,distance (points of reflectance),40.0,1.11835,1.11311,-0.00524,-0.04445,0.02922,0.0
+OmniCloudMask 1.0 (library),6,distance (points of reflectance),60.0,1.27449,1.26279,-0.0117,-0.07514,0.04598,0.0
+OmniCloudMask 1.0 (library),1,empty pixels (%),10.0,0.07345,0.06837,-0.00508,-0.01466,0.00125,0.0
+OmniCloudMask 1.0 (library),2,empty pixels (%),20.0,0.08741,0.07906,-0.00835,-0.02789,0.00531,0.0
+OmniCloudMask 1.0 (library),3,empty pixels (%),30.0,0.10486,0.09823,-0.00663,-0.03815,0.0183,0.0
+OmniCloudMask 1.0 (library),4,empty pixels (%),40.0,0.12077,0.12622,0.00545,-0.0387,0.04474,0.0
+OmniCloudMask 1.0 (library),6,empty pixels (%),60.0,0.15892,0.22844,0.06952,-0.02438,0.16443,0.0
+OmniCloudMask 1.0 (library),1,from clear dates lost,10.0,0.53667,0.53785,0.00118,-0.0077,0.01121,0.0
+OmniCloudMask 1.0 (library),2,from clear dates lost,20.0,0.61459,0.61478,0.00019,-0.01502,0.0156,0.0
+OmniCloudMask 1.0 (library),3,from clear dates lost,30.0,0.71092,0.70919,-0.00173,-0.02507,0.02102,0.0
+OmniCloudMask 1.0 (library),4,from clear dates lost,40.0,0.79521,0.79333,-0.00189,-0.03372,0.02901,0.0
+OmniCloudMask 1.0 (library),6,from clear dates lost,60.0,0.97813,0.9758,-0.00234,-0.05455,0.04913,0.0
+OmniCloudMask 1.0 (library),1,from contamination let in,10.0,0.35701,0.35668,-0.00032,-0.0066,0.0053,0.0
+OmniCloudMask 1.0 (library),2,from contamination let in,20.0,0.31807,0.31779,-0.00029,-0.00868,0.00786,0.0
+OmniCloudMask 1.0 (library),3,from contamination let in,30.0,0.28445,0.28207,-0.00239,-0.01662,0.00973,0.0
+OmniCloudMask 1.0 (library),4,from contamination let in,40.0,0.26253,0.25756,-0.00497,-0.02441,0.01049,0.0
+OmniCloudMask 1.0 (library),6,from contamination let in,60.0,0.22725,0.21702,-0.01023,-0.03623,0.01021,0.0
+OmniCloudMask 1.0 (library),1,from both,10.0,0.05078,0.05078,1e-05,-0.00175,0.00168,0.0
+OmniCloudMask 1.0 (library),2,from both,20.0,0.05131,0.05201,0.0007,-0.00228,0.00348,0.0
+OmniCloudMask 1.0 (library),3,from both,30.0,0.05387,0.05491,0.00104,-0.0043,0.00547,0.0
+OmniCloudMask 1.0 (library),4,from both,40.0,0.05678,0.05712,0.00034,-0.00769,0.00652,0.0
+OmniCloudMask 1.0 (library),6,from both,60.0,0.06396,0.06035,-0.00361,-0.01827,0.00675,0.0
+OmniCloudMask 1.0 (library),1,from empty,10.0,0.00226,0.00216,-0.0001,-0.0004,0.00013,0.0
+OmniCloudMask 1.0 (library),2,from empty,20.0,0.00272,0.00265,-7e-05,-0.00074,0.00061,0.0
+OmniCloudMask 1.0 (library),3,from empty,30.0,0.0033,0.00368,0.00039,-0.00098,0.00231,0.0
+OmniCloudMask 1.0 (library),4,from empty,40.0,0.00383,0.0051,0.00127,-0.00102,0.00474,0.0
+OmniCloudMask 1.0 (library),6,from empty,60.0,0.00515,0.00963,0.00448,-0.00069,0.01259,0.0
+OmniCloudMask 1.0 (library),1,distance B11,10.0,0.56303,0.56002,-0.00301,-0.00854,0.00361,0.0
+OmniCloudMask 1.0 (library),2,distance B11,20.0,0.58745,0.58155,-0.0059,-0.01509,0.00515,0.0
+OmniCloudMask 1.0 (library),3,distance B11,30.0,0.62808,0.61771,-0.01037,-0.02336,0.00422,0.0
+OmniCloudMask 1.0 (library),4,distance B11,40.0,0.66851,0.65415,-0.01436,-0.03054,0.00309,0.0
+OmniCloudMask 1.0 (library),6,distance B11,60.0,0.7631,0.73691,-0.02619,-0.04922,-0.00255,0.0
+OmniCloudMask 1.0 (library),1,distance NDVI (x100),10.0,1.69231,1.67824,-0.01407,-0.02468,-0.00393,0.0
+OmniCloudMask 1.0 (library),2,distance NDVI (x100),20.0,1.76735,1.73573,-0.03162,-0.05155,-0.01256,0.0
+OmniCloudMask 1.0 (library),3,distance NDVI (x100),30.0,1.89873,1.84032,-0.05841,-0.09221,-0.02716,0.0
+OmniCloudMask 1.0 (library),4,distance NDVI (x100),40.0,2.03074,1.94719,-0.08355,-0.12836,-0.04187,0.0
+OmniCloudMask 1.0 (library),6,distance NDVI (x100),60.0,2.34245,2.19946,-0.14299,-0.21201,-0.07753,0.0
+OmniCloudMask 1.0 (library),1,"distance, annotated mask widened 20 m",10.0,0.93618,0.95813,0.02195,0.01309,0.03236,0.0
+OmniCloudMask 1.0 (library),2,"distance, annotated mask widened 20 m",20.0,0.92694,0.97187,0.04493,0.03011,0.06134,0.0
+OmniCloudMask 1.0 (library),3,"distance, annotated mask widened 20 m",30.0,0.94728,1.0091,0.06182,0.03633,0.08793,0.0
+OmniCloudMask 1.0 (library),4,"distance, annotated mask widened 20 m",40.0,0.9875,1.05376,0.06626,0.02963,0.10164,0.0
+OmniCloudMask 1.0 (library),6,"distance, annotated mask widened 20 m",60.0,1.11784,1.17412,0.05627,-0.00258,0.11216,0.0
+OmniCloudMask 2.0 (library),1,distance (points of reflectance),10.0,0.97161,0.97863,0.00702,-0.00967,0.03267,0.0
+OmniCloudMask 2.0 (library),2,distance (points of reflectance),20.0,1.01148,1.0198,0.00831,-0.0168,0.04358,0.0
+OmniCloudMask 2.0 (library),3,distance (points of reflectance),30.0,1.07512,1.08377,0.00864,-0.02536,0.04766,0.0
+OmniCloudMask 2.0 (library),4,distance (points of reflectance),40.0,1.13733,1.14893,0.0116,-0.03314,0.05796,0.0
+OmniCloudMask 2.0 (library),6,distance (points of reflectance),60.0,1.28285,1.29869,0.01583,-0.05568,0.08368,0.0
+OmniCloudMask 2.0 (library),1,empty pixels (%),10.0,0.07113,0.07,-0.00113,-0.0074,0.00422,0.0
+OmniCloudMask 2.0 (library),2,empty pixels (%),20.0,0.08213,0.08777,0.00564,-0.00998,0.0214,0.0
+OmniCloudMask 2.0 (library),3,empty pixels (%),30.0,0.09659,0.12641,0.02982,-0.00536,0.06952,0.0
+OmniCloudMask 2.0 (library),4,empty pixels (%),40.0,0.11043,0.17459,0.06416,0.00193,0.14237,0.0
+OmniCloudMask 2.0 (library),6,empty pixels (%),60.0,0.14387,0.35805,0.21418,0.04818,0.42873,0.0
+OmniCloudMask 2.0 (library),1,from clear dates lost,10.0,0.55272,0.56317,0.01044,-0.0056,0.03294,0.0
+OmniCloudMask 2.0 (library),2,from clear dates lost,20.0,0.62611,0.64128,0.01517,-0.00897,0.04717,0.0
+OmniCloudMask 2.0 (library),3,from clear dates lost,30.0,0.7164,0.73664,0.02025,-0.01227,0.0577,0.0
+OmniCloudMask 2.0 (library),4,from clear dates lost,40.0,0.79446,0.821,0.02654,-0.01573,0.07045,0.0
+OmniCloudMask 2.0 (library),6,from clear dates lost,60.0,0.96267,1.00127,0.03861,-0.02528,0.10271,0.0
+OmniCloudMask 2.0 (library),1,from contamination let in,10.0,0.36599,0.36318,-0.00281,-0.01034,0.00411,0.0
+OmniCloudMask 2.0 (library),2,from contamination let in,20.0,0.3313,0.32449,-0.00681,-0.01983,0.00452,0.0
+OmniCloudMask 2.0 (library),3,from contamination let in,30.0,0.30144,0.28944,-0.012,-0.03282,0.00441,0.0
+OmniCloudMask 2.0 (library),4,from contamination let in,40.0,0.2821,0.26551,-0.01659,-0.04462,0.00399,0.0
+OmniCloudMask 2.0 (library),6,from contamination let in,60.0,0.25075,0.22412,-0.02663,-0.0699,0.00197,0.0
+OmniCloudMask 2.0 (library),1,from both,10.0,0.05051,0.0499,-0.00061,-0.00254,0.00119,0.0
+OmniCloudMask 2.0 (library),2,from both,20.0,0.05132,0.05092,-0.0004,-0.00382,0.00297,0.0
+OmniCloudMask 2.0 (library),3,from both,30.0,0.05404,0.05309,-0.00094,-0.00672,0.00458,0.0
+OmniCloudMask 2.0 (library),4,from both,40.0,0.05707,0.05605,-0.00102,-0.00935,0.00642,0.0
+OmniCloudMask 2.0 (library),6,from both,60.0,0.06464,0.06015,-0.00449,-0.01987,0.00799,0.0
+OmniCloudMask 2.0 (library),1,from empty,10.0,0.00239,0.00239,0.0,-0.0002,0.00023,0.0
+OmniCloudMask 2.0 (library),2,from empty,20.0,0.00276,0.00311,0.00035,-0.00023,0.00104,0.0
+OmniCloudMask 2.0 (library),3,from empty,30.0,0.00325,0.00458,0.00134,0.00011,0.00272,0.0
+OmniCloudMask 2.0 (library),4,from empty,40.0,0.0037,0.00636,0.00266,0.00069,0.00492,0.0
+OmniCloudMask 2.0 (library),6,from empty,60.0,0.00479,0.01314,0.00835,0.00278,0.01539,0.0
+OmniCloudMask 2.0 (library),1,distance B11,10.0,0.57038,0.56757,-0.00281,-0.00787,0.00205,0.0
+OmniCloudMask 2.0 (library),2,distance B11,20.0,0.59474,0.59018,-0.00455,-0.0153,0.00697,0.0
+OmniCloudMask 2.0 (library),3,distance B11,30.0,0.63404,0.62763,-0.00641,-0.02414,0.01516,0.0
+OmniCloudMask 2.0 (library),4,distance B11,40.0,0.67251,0.66093,-0.01158,-0.03306,0.01407,0.0
+OmniCloudMask 2.0 (library),6,distance B11,60.0,0.76195,0.73827,-0.02367,-0.0532,0.00893,0.0
+OmniCloudMask 2.0 (library),1,distance NDVI (x100),10.0,1.73498,1.72062,-0.01435,-0.02615,-0.00202,0.0
+OmniCloudMask 2.0 (library),2,distance NDVI (x100),20.0,1.81136,1.77622,-0.03514,-0.05571,-0.0147,0.0
+OmniCloudMask 2.0 (library),3,distance NDVI (x100),30.0,1.94083,1.87373,-0.0671,-0.09935,-0.03522,0.0
+OmniCloudMask 2.0 (library),4,distance NDVI (x100),40.0,2.06852,1.976,-0.09252,-0.13675,-0.05057,0.0
+OmniCloudMask 2.0 (library),6,distance NDVI (x100),60.0,2.36763,2.22088,-0.14675,-0.21702,-0.08042,0.0
+OmniCloudMask 2.0 (library),1,"distance, annotated mask widened 20 m",10.0,0.96331,0.99139,0.02808,0.01029,0.0551,0.0
+OmniCloudMask 2.0 (library),2,"distance, annotated mask widened 20 m",20.0,0.95665,1.00844,0.05178,0.02499,0.08892,0.0
+OmniCloudMask 2.0 (library),3,"distance, annotated mask widened 20 m",30.0,0.97648,1.04752,0.07104,0.03605,0.11235,0.0
+OmniCloudMask 2.0 (library),4,"distance, annotated mask widened 20 m",40.0,1.01375,1.09469,0.08094,0.03716,0.12915,0.0
+OmniCloudMask 2.0 (library),6,"distance, annotated mask widened 20 m",60.0,1.1337,1.21668,0.08298,0.01504,0.15035,0.0
+OmniCloudMask 3.0 (library),1,distance (points of reflectance),10.0,0.88271,0.89783,0.01512,0.00076,0.03308,0.0
+OmniCloudMask 3.0 (library),2,distance (points of reflectance),20.0,0.91483,0.95128,0.03645,0.00376,0.07621,0.0
+OmniCloudMask 3.0 (library),3,distance (points of reflectance),30.0,0.97129,1.02632,0.05503,0.00758,0.11123,0.0
+OmniCloudMask 3.0 (library),4,distance (points of reflectance),40.0,1.02877,1.09808,0.06931,0.01049,0.13538,0.0
+OmniCloudMask 3.0 (library),6,distance (points of reflectance),60.0,1.16851,1.25275,0.08425,0.00282,0.17436,0.0
+OmniCloudMask 3.0 (library),1,empty pixels (%),10.0,0.01732,0.01616,-0.00116,-0.0042,0.00082,0.0
+OmniCloudMask 3.0 (library),2,empty pixels (%),20.0,0.02065,0.02105,0.00041,-0.00685,0.00663,0.0
+OmniCloudMask 3.0 (library),3,empty pixels (%),30.0,0.02497,0.03289,0.00792,-0.00574,0.02106,0.0
+OmniCloudMask 3.0 (library),4,empty pixels (%),40.0,0.02904,0.05148,0.02244,-0.00315,0.05233,0.0
+OmniCloudMask 3.0 (library),6,empty pixels (%),60.0,0.03939,0.11218,0.0728,0.01047,0.15133,0.0
+OmniCloudMask 3.0 (library),1,from clear dates lost,10.0,0.44954,0.46145,0.0119,-0.00105,0.02734,0.0
+OmniCloudMask 3.0 (library),2,from clear dates lost,20.0,0.51826,0.54931,0.03105,0.0004,0.06732,0.0
+OmniCloudMask 3.0 (library),3,from clear dates lost,30.0,0.60525,0.6559,0.05066,0.00441,0.10287,0.0
+OmniCloudMask 3.0 (library),4,from clear dates lost,40.0,0.68176,0.74793,0.06617,0.0092,0.12969,0.0
+OmniCloudMask 3.0 (library),6,from clear dates lost,60.0,0.85013,0.93571,0.08558,0.00682,0.17372,0.0
+OmniCloudMask 3.0 (library),1,from contamination let in,10.0,0.38401,0.38673,0.00273,-0.0038,0.00915,0.0
+OmniCloudMask 3.0 (library),2,from contamination let in,20.0,0.34536,0.34906,0.0037,-0.00621,0.01399,0.0
+OmniCloudMask 3.0 (library),3,from contamination let in,30.0,0.31119,0.31257,0.00138,-0.00982,0.01316,0.0
+OmniCloudMask 3.0 (library),4,from contamination let in,40.0,0.2885,0.28803,-0.00047,-0.01397,0.01258,0.0
+OmniCloudMask 3.0 (library),6,from contamination let in,60.0,0.25158,0.24573,-0.00585,-0.02925,0.01255,0.0
+OmniCloudMask 3.0 (library),1,from both,10.0,0.04812,0.04857,0.00045,-0.00113,0.00204,0.0
+OmniCloudMask 3.0 (library),2,from both,20.0,0.04994,0.05141,0.00147,-0.00195,0.00509,0.0
+OmniCloudMask 3.0 (library),3,from both,30.0,0.0533,0.05541,0.00212,-0.00426,0.00912,0.0
+OmniCloudMask 3.0 (library),4,from both,40.0,0.05671,0.05872,0.00201,-0.00694,0.01185,0.0
+OmniCloudMask 3.0 (library),6,from both,60.0,0.06448,0.06424,-0.00024,-0.01452,0.01313,0.0
+OmniCloudMask 3.0 (library),1,from empty,10.0,0.00104,0.00109,5e-05,-5e-05,0.00021,0.0
+OmniCloudMask 3.0 (library),2,from empty,20.0,0.00127,0.00151,0.00023,-4e-05,0.00063,0.0
+OmniCloudMask 3.0 (library),3,from empty,30.0,0.00156,0.00244,0.00088,-2e-05,0.00222,0.0
+OmniCloudMask 3.0 (library),4,from empty,40.0,0.0018,0.0034,0.0016,5e-05,0.00375,0.0
+OmniCloudMask 3.0 (library),6,from empty,60.0,0.00232,0.00707,0.00475,0.00072,0.01072,0.0
+OmniCloudMask 3.0 (library),1,distance B11,10.0,0.53063,0.53385,0.00323,-0.00252,0.00949,0.0
+OmniCloudMask 3.0 (library),2,distance B11,20.0,0.55063,0.55425,0.00362,-0.00663,0.01405,0.0
+OmniCloudMask 3.0 (library),3,distance B11,30.0,0.58573,0.58616,0.00043,-0.01441,0.01634,0.0
+OmniCloudMask 3.0 (library),4,distance B11,40.0,0.62119,0.61851,-0.00268,-0.02121,0.01838,0.0
+OmniCloudMask 3.0 (library),6,distance B11,60.0,0.70614,0.69654,-0.0096,-0.03533,0.0206,0.0
+OmniCloudMask 3.0 (library),1,distance NDVI (x100),10.0,1.61862,1.61214,-0.00648,-0.01997,0.00678,0.0
+OmniCloudMask 3.0 (library),2,distance NDVI (x100),20.0,1.68347,1.65818,-0.02529,-0.05007,-0.00057,0.0
+OmniCloudMask 3.0 (library),3,distance NDVI (x100),30.0,1.80125,1.74762,-0.05363,-0.08984,-0.01748,0.0
+OmniCloudMask 3.0 (library),4,distance NDVI (x100),40.0,1.92066,1.84446,-0.0762,-0.12342,-0.02791,0.0
+OmniCloudMask 3.0 (library),6,distance NDVI (x100),60.0,2.20684,2.0882,-0.11864,-0.19092,-0.04807,0.0
+OmniCloudMask 3.0 (library),1,"distance, annotated mask widened 20 m",10.0,0.89458,0.93237,0.03779,0.02154,0.05793,0.0
+OmniCloudMask 3.0 (library),2,"distance, annotated mask widened 20 m",20.0,0.87555,0.95873,0.08318,0.04718,0.1264,0.0
+OmniCloudMask 3.0 (library),3,"distance, annotated mask widened 20 m",30.0,0.88379,1.00511,0.12132,0.07013,0.18287,0.0
+OmniCloudMask 3.0 (library),4,"distance, annotated mask widened 20 m",40.0,0.91414,1.05679,0.14266,0.08073,0.21575,0.0
+OmniCloudMask 3.0 (library),6,"distance, annotated mask widened 20 m",60.0,1.02436,1.18056,0.1562,0.07337,0.25097,0.0
+OmniCloudMask 4.0 (library),1,distance (points of reflectance),10.0,0.85056,0.8664,0.01584,-0.00354,0.04012,0.0
+OmniCloudMask 4.0 (library),2,distance (points of reflectance),20.0,0.88195,0.91109,0.02914,-0.00758,0.07296,0.0
+OmniCloudMask 4.0 (library),3,distance (points of reflectance),30.0,0.93682,0.97281,0.03599,-0.02048,0.09755,0.0
+OmniCloudMask 4.0 (library),4,distance (points of reflectance),40.0,0.99341,1.03352,0.0401,-0.02906,0.11466,0.0
+OmniCloudMask 4.0 (library),6,distance (points of reflectance),60.0,1.13514,1.18083,0.04568,-0.04143,0.14162,0.0
+OmniCloudMask 4.0 (library),1,empty pixels (%),10.0,0.03101,0.02727,-0.00374,-0.01175,0.00127,0.0
+OmniCloudMask 4.0 (library),2,empty pixels (%),20.0,0.03926,0.03382,-0.00544,-0.02421,0.00689,0.0
+OmniCloudMask 4.0 (library),3,empty pixels (%),30.0,0.05009,0.04665,-0.00344,-0.03584,0.01949,0.0
+OmniCloudMask 4.0 (library),4,empty pixels (%),40.0,0.06015,0.05962,-0.00054,-0.04549,0.03158,0.0
+OmniCloudMask 4.0 (library),6,empty pixels (%),60.0,0.08494,0.12383,0.03889,-0.04534,0.11071,0.0
+OmniCloudMask 4.0 (library),1,from clear dates lost,10.0,0.40143,0.41679,0.01536,-0.00242,0.03654,0.0
+OmniCloudMask 4.0 (library),2,from clear dates lost,20.0,0.46784,0.49723,0.02939,-0.00405,0.06878,0.0
+OmniCloudMask 4.0 (library),3,from clear dates lost,30.0,0.55309,0.59681,0.04372,-0.00474,0.09962,0.0
+OmniCloudMask 4.0 (library),4,from clear dates lost,40.0,0.62879,0.68017,0.05138,-0.00778,0.11949,0.0
+OmniCloudMask 4.0 (library),6,from clear dates lost,60.0,0.80086,0.85726,0.0564,-0.02364,0.14807,0.0
+OmniCloudMask 4.0 (library),1,from contamination let in,10.0,0.40323,0.40415,0.00092,-0.00664,0.00799,0.0
+OmniCloudMask 4.0 (library),2,from contamination let in,20.0,0.36451,0.36485,0.00034,-0.01333,0.01259,0.0
+OmniCloudMask 4.0 (library),3,from contamination let in,30.0,0.32888,0.32193,-0.00695,-0.03146,0.01172,0.0
+OmniCloudMask 4.0 (library),4,from contamination let in,40.0,0.30495,0.29419,-0.01075,-0.04144,0.01163,0.0
+OmniCloudMask 4.0 (library),6,from contamination let in,60.0,0.26412,0.25083,-0.01329,-0.04682,0.01307,0.0
+OmniCloudMask 4.0 (library),1,from both,10.0,0.04501,0.04467,-0.00034,-0.00217,0.00136,0.0
+OmniCloudMask 4.0 (library),2,from both,20.0,0.0485,0.04789,-0.00062,-0.00416,0.00242,0.0
+OmniCloudMask 4.0 (library),3,from both,30.0,0.05351,0.05217,-0.00134,-0.0073,0.00369,0.0
+OmniCloudMask 4.0 (library),4,from both,40.0,0.05808,0.0565,-0.00158,-0.01002,0.00526,0.0
+OmniCloudMask 4.0 (library),6,from both,60.0,0.06797,0.06597,-0.00199,-0.01635,0.01003,0.0
+OmniCloudMask 4.0 (library),1,from empty,10.0,0.00089,0.00079,-0.0001,-0.00033,6e-05,0.0
+OmniCloudMask 4.0 (library),2,from empty,20.0,0.00109,0.00112,3e-05,-0.00055,0.00052,0.0
+OmniCloudMask 4.0 (library),3,from empty,30.0,0.00136,0.00191,0.00055,-0.00063,0.00181,0.0
+OmniCloudMask 4.0 (library),4,from empty,40.0,0.0016,0.00266,0.00106,-0.00068,0.00299,0.0
+OmniCloudMask 4.0 (library),6,from empty,60.0,0.0022,0.00676,0.00456,-1e-05,0.01079,0.0
+OmniCloudMask 4.0 (library),1,distance B11,10.0,0.49191,0.49329,0.00138,-0.00521,0.00826,0.0
+OmniCloudMask 4.0 (library),2,distance B11,20.0,0.512,0.51531,0.00331,-0.01,0.01806,0.0
+OmniCloudMask 4.0 (library),3,distance B11,30.0,0.54722,0.54974,0.00252,-0.01803,0.02689,0.0
+OmniCloudMask 4.0 (library),4,distance B11,40.0,0.58306,0.58411,0.00104,-0.02435,0.03145,0.0
+OmniCloudMask 4.0 (library),6,distance B11,60.0,0.67128,0.66575,-0.00553,-0.0377,0.03362,0.0
+OmniCloudMask 4.0 (library),1,distance NDVI (x100),10.0,1.55208,1.54035,-0.01173,-0.02761,0.00399,0.0
+OmniCloudMask 4.0 (library),2,distance NDVI (x100),20.0,1.61807,1.58869,-0.02938,-0.05865,-0.00083,0.0
+OmniCloudMask 4.0 (library),3,distance NDVI (x100),30.0,1.73586,1.6765,-0.05936,-0.1051,-0.01513,0.0
+OmniCloudMask 4.0 (library),4,distance NDVI (x100),40.0,1.85581,1.76894,-0.08687,-0.14502,-0.03248,0.0
+OmniCloudMask 4.0 (library),6,distance NDVI (x100),60.0,2.14941,2.00439,-0.14501,-0.21993,-0.07375,0.0
+OmniCloudMask 4.0 (library),1,"distance, annotated mask widened 20 m",10.0,0.85178,0.88901,0.03723,0.01634,0.0631,0.0
+OmniCloudMask 4.0 (library),2,"distance, annotated mask widened 20 m",20.0,0.83416,0.90588,0.07172,0.03288,0.11942,0.0
+OmniCloudMask 4.0 (library),3,"distance, annotated mask widened 20 m",30.0,0.84242,0.938,0.09558,0.03887,0.16134,0.0
+OmniCloudMask 4.0 (library),4,"distance, annotated mask widened 20 m",40.0,0.87165,0.9794,0.10775,0.03804,0.18695,0.0
+OmniCloudMask 4.0 (library),6,"distance, annotated mask widened 20 m",60.0,0.98259,1.09864,0.11605,0.03246,0.21302,0.0
