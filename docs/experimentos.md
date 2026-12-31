@@ -50,6 +50,7 @@ Atualizado em 31/12/2026.
 | E30 | 31/12/2026 | A constante lida com a eficácia de Tang 2024, que desconta a frequência da classe | Exploratório. A constante de maior nota de sombra **baixa** a eficácia de sombra em 2,0 a 3,3 nos 8 modelos, enquanto o BOA dos mesmos pixels sobe 4,9 a 6,2. A limitada não muda a eficácia no CloudSEN12+ e a baixa em 1,0 a 1,5 no KappaSet |
 | E31 | 31/12/2026 | O que a constante gasta em cada faixa de céu limpo | Exploratório. O gasto varia de 3 a 5 vezes entre as faixas e o preço do patch, mais de 100 vezes. Em 60% a 72% dos patches a constante gasta mais que o preço |
 | E32 | 31/12/2026 | A constante em toda a máscara, em vez de só na sombra; e o que muda no KappaSet | **Regra registrada, ainda não rodou** |
+| E33 | 31/12/2026 | Contas pedidas pelos avaliadores: versões publicadas em pares, 60 épocas na máscara, preço do patch como previsor | Exploratório. Nenhum par de versões do OmniCloudMask tem as duas notas em lados opostos com sustentação. Com 60 épocas a máscara ainda cai, 0,7 a 1,9. O preço do patch acerta o sinal em 79% a 83% dos patches |
 
 ---
 
@@ -1810,6 +1811,42 @@ Em negrito, as diferenças sustentadas: as oito da constante maior (p ajustado d
 - a frase sobre redes confiantes demais no limpo só volta se a previsão 5 se confirmar.
 
 **Onde roda:** `notebooks/05_l1c13_training/joint_molab.py`, no molab, com GPU. Código em `src/cloudband/pipelines/joint.py`.
+
+---
+
+### E33. Contas pedidas pelos avaliadores, com os dados salvos
+
+**Data:** 31/12/2026. **Exploratório:** pedido depois de os resultados serem vistos. Sem regra nem previsão.
+
+**Perguntas:** (a) as duas notas discordam entre as versões publicadas do OmniCloudMask, como distribuídas? (b) a constante também baixa a máscara nas redes treinadas por 60 épocas? (c) o preço do patch, sozinho, diz se a máscara dele sobe ou desce?
+
+**a) Versões publicadas, duas a duas.** Mais nova menos mais antiga, em pontos; Holm sobre 12 testes:
+
+| Par | Nota de sombra | Nota da máscara |
+|---|---|---|
+| 2.0 − 1.0 | +0,28 [−0,13; 0,84] | **−0,88 [−1,20; −0,39]** |
+| 3.0 − 1.0 | **+1,16 [0,45; 1,48]** | +0,28 [−0,07; 0,82] |
+| 4.0 − 1.0 | **+1,02 [0,28; 1,37]** | **+0,70 [0,34; 1,24]** |
+| 3.0 − 2.0 | **+0,88 [0,14; 1,15]** | **+1,16 [0,77; 1,59]** |
+| 4.0 − 2.0 | +0,74 [−0,04; 1,04] | **+1,58 [1,17; 2,01]** |
+| 4.0 − 3.0 | −0,14 [−0,56; 0,25] | **+0,43 [0,12; 0,69]** |
+
+Em negrito, as diferenças sustentadas. Em nenhum par as duas notas vão para lados opostos com sustentação. Só o par 2.0 − 1.0 tem os sinais opostos com a sombra subindo, e a subida não se sustenta. **O artigo não pode dizer que o efeito já trocou uma classificação publicada.**
+
+**b) 60 épocas, seed 0,** com a constante escolhida na validação das próprias redes:
+
+| Rede | Constante | Sombra | Máscara |
+|---|---|---|---|
+| OCM | 1,2 | +3,50 [2,99; 3,96] | −0,68 [−1,29; −0,05] |
+| regnety | 1,6 | +3,59 [2,78; 4,24] | −1,49 [−2,75; −1,09] |
+| convnext | 1,7 | +4,23 [3,59; 4,86] | −1,28 [−2,08; −0,71] |
+| Swin | 2,0 | +3,00 [2,39; 3,48] | −1,87 [−2,41; −1,35] |
+
+O efeito continua. Intervalo só com as regiões, porque há uma seed.
+
+**c) O preço do patch.** Supondo que o modelo gasta o mesmo em todo patch, o preço (limpo ÷ contaminado) acerta o sinal da mudança da máscara em 79% a 83% dos patches que mudam. Responder sempre o sinal mais comum acerta 65% a 74%. A correlação de postos entre o preço e a mudança é de 0,69 a 0,72.
+
+**Fontes:** `results/trade-off-version-pairs.csv`, `trade-off-long-training.csv` e `trade-off-price-predicts.csv`; código em `pipelines/trade_off.py`.
 
 ---
 

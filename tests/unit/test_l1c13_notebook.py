@@ -185,12 +185,13 @@ SCENES = NOTEBOOK.with_name("scenes_molab.py")
 LABEL_EDGES = NOTEBOOK.with_name("label_edges_molab.py")
 DILATION = NOTEBOOK.with_name("dilation_molab.py")
 COMPOSITE = NOTEBOOK.with_name("composite_molab.py")
+JOINT = NOTEBOOK.with_name("joint_molab.py")
 
 
 @pytest.mark.parametrize(
     "notebook",
     [OPERATING_POINT, KAPPASET, BOA_PRICE, DOUBLE_EPOCHS, SCENES, LABEL_EDGES, DILATION,
-     COMPOSITE],
+     COMPOSITE, JOINT],
     ids=lambda path: path.stem,
 )
 def test_an_inference_notebook_defines_every_name_once_and_every_name_it_reads(notebook):
@@ -345,6 +346,27 @@ def test_the_composite_notebook_checks_the_masks_before_any_table():
     ]
     positions = [text.index(step) for step in steps]
     assert positions == sorted(positions)
+    assert f"omnicloudmask[legacy]=={PINNED_VERSION}" in text and "ocm.check_version()" in text
+    assert "google.colab" not in text and "session.device" not in text
+    assert "mo.ui.button" not in text and "run_button" not in text
+
+
+def test_the_joint_notebook_sends_the_first_part_before_kappaset():
+    text = JOINT.read_text()
+    steps = [
+        "kappaset.cloudsen12_sweeps(RESULTS_DIR)", "scenes.published_sweeps(RESULTS_DIR)",
+        "dilation.load_sweeps(RESULTS_DIR)", "joint.pending(RESULTS_DIR)", "turn the GPU on",
+        "joint.run(", "saved=lambda paths: drive_mirror.push(", "joint.check_against_saved(",
+        "joint.table_same_clear(test_models)", "joint.table_cost(test_models)",
+        "joint.table_log_price(test_models)", "joint.table_scores(test_models)",
+        "joint.save_tables(", "kappaset.listing(", "kappaset_files.check_tiles(",
+        "joint.score_kappaset(", "joint.kappaset_models(", "joint.table_kappaset_scores(",
+        "joint.table_same_clear(external_models)", "joint.table_cost(external_models)",
+        '"kappaset-scores": kappaset_scores_table',
+    ]
+    positions = [text.index(step) for step in steps]
+    assert positions == sorted(positions)
+    assert text.count("drive_mirror.push_all()") == 3
     assert f"omnicloudmask[legacy]=={PINNED_VERSION}" in text and "ocm.check_version()" in text
     assert "google.colab" not in text and "session.device" not in text
     assert "mo.ui.button" not in text and "run_button" not in text

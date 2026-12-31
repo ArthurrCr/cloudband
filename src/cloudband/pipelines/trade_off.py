@@ -22,6 +22,7 @@ from collections.abc import Mapping, Sequence
 
 import numpy as np
 import pandas as pd
+from scipy.stats import spearmanr
 
 from cloudband.eval import operating_point as sweep
 from cloudband.eval.phase2 import holm
@@ -37,6 +38,7 @@ from cloudband.pipelines.label_edges import (
     _roi_weights,
 )
 from cloudband.pipelines.operating_point import Sweeps
+from cloudband.pipelines.phase2_eval import published_name
 
 LIMITS = (0.25, 0.5, 1.0)  # points of median BOA the mask may lose on the validation
 MAIN_LIMIT = 0.5
@@ -627,3 +629,90 @@ def table_path(
         for i, bias in enumerate(sweep.BIASES[along]):
             rows[setting, model, bias] = {n: change[n][i] for n in READ}
     return pd.DataFrame(rows).T.rename_axis(["setting", "model", "bias"])
+
+
+# ---- checks asked by the reviewers of the draft (E33) ---------------------------------------
+
+
+def table_version_pairs(
+    published: PublishedSweeps, draws: int | None = None, seed: int = 0
+) -> pd.DataFrame:
+    """The two scores of every pair of published versions as distributed, the later minus the
+    earlier. "opposite" marks a pair whose scores move to different sides, both supported."""
+    draws = draws or significance.INTERVAL_DRAWS
+    versions = sorted({version for version, _ in published})
+    first = published[versions[0], "test"]
+    weights = _roi_weights(first.rois, draws, seed)
+    rows = {}
+    for earlier, later in itertools.combinations(versions, 2):
+        for score, read in READ.items():
+            a, b = (
+                read([published[v, "test"].of(published_name(v))], [ZERO])
+                for v in (later, earlier)
+            )
+            after, before = (medians(_patch_boa(c)[0], weights) for c in (a, b))
+            rows[f"{later} - {earlier}", score] = {
+                "earlier": before[0], "later": after[0], **_interval(after - before),
+                "p": sweep.swap_test(a, b, first.rois)["median BOA"],
+            }
+    table = pd.DataFrame(rows).T.rename_axis(["pair", "score"])
+    table["p holm"] = holm(table["p"])
+    apart = (table["ci95 low"] > 0) | (table["ci95 high"] < 0)
+    table["supported"] = apart & (table["p holm"] < significance.LEVEL)
+    sides = (np.sign(table["diff"].astype(float)) * table["supported"]).unstack("score")
+    table["opposite"] = (sides.prod(axis=1) < 0).reindex(table.index, level="pair").to_numpy()
+    return table
+
+
+def table_long_training(
+    budgets: Mapping[str, sweep.Sweep],
+    biases: Mapping[tuple[str, str], float],
+    draws: int | None = None,
+    seed: int = 0,
+) -> pd.DataFrame:
+    """The change that the bias of best shadow score makes in the two scores of networks with
+    one seed. budgets holds the test sweep of each training length, and biases the constant of
+    each (network, length), chosen on the validation split of the same networks."""
+    draws = draws or significance.INTERVAL_DRAWS
+    rows = {}
+    for (network, budget), bias in biases.items():
+        found = budgets[budget]
+        weights = _roi_weights(found.rois, draws, seed)
+        at = int(np.abs(sweep.BIASES - bias).argmin())
+        for score, read in READ.items():
+            a, b = (read([found.of(network)], [p]) for p in (at, ZERO))
+            after, before = (medians(_patch_boa(c)[0], weights) for c in (a, b))
+            rows[LABELS[network], budget, score] = {
+                "bias": float(sweep.BIASES[at]), "without": before[0], "with": after[0],
+                **_interval(after - before),
+            }
+    return pd.DataFrame(rows).T.rename_axis(["model", "training", "score"])
+
+
+def table_price_predicts(
+    cloudsen12: Sweeps, published: PublishedSweeps, external: External | None = None
+) -> pd.DataFrame:
+    """How well the price of a patch alone says what the bias of best shadow score does to
+    the BOA of its mask: the share of the patches that change whose sign is the one expected
+    if the model spent the same in every patch, what it spends over the whole test, beside the
+    share that always answering the most common sign gets right, and the rank correlation
+    between the price and the change. Mean of the seeds."""
+    rows = {}
+    for setting, model, validation, test, _ in cases(cloudsen12, published, external):
+        at = chosen(validation)
+        price, rate = patch_price(test[0]), _exchange(test, at)
+        moved, still = (_patch_boa(invalid_at(test, p)) for p in (at, [ZERO] * len(test)))
+        found = []
+        for change in moved - still:
+            inside = np.isfinite(price) & (np.abs(change) > 1e-9)
+            rises = change[inside] > 0
+            found.append({
+                "patches that change": int(inside.sum()),
+                "sign told by the price (%)": 100 * np.mean(rises == (price[inside] > rate)),
+                "most common sign (%)": 100 * max(rises.mean(), 1 - rises.mean()),
+                "rank correlation": spearmanr(price[inside], change[inside]).statistic,
+            })
+        rows[setting, model] = {
+            "clear lost per contaminated recovered": rate, **pd.DataFrame(found).mean(),
+        }
+    return pd.DataFrame(rows).T.rename_axis(["setting", "model"])
