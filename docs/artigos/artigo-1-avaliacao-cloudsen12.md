@@ -3,7 +3,7 @@
 Revisão de 31/12/2026, com a comparação com a dilatação (E27), e de 30/12/2026, depois do parecer de quatro agentes de IA. O centro continua o mesmo, mas a história mudou em três pontos: a troca é mostrada ao longo da constante, e não só no extremo; a explicação usa o preço de cada
 patch; e a Focal Tversky volta como exemplo real (E26). `[SUGESTÃO DE IA, aprovada pelo autor em 30/12/2026; falta o orientador]`. Comparação com a literatura: [o que já foi publicado](../literatura/novidade-artigo-1.md).
 
-**Veredito:** pronto com pendências. Os números e as figuras estão feitos. Faltam ler Luo 2025 e "Make more pixels usable" inteiros, e conversar com o orientador.
+**Veredito:** pronto com pendências. Os números e as figuras estão feitos. Falta conversar com o orientador. Luo 2025 foi lido inteiro em 31/12; "Make more pixels usable" é fechado e não foi obtido.
 
 **Contribuição, em uma frase:** no CloudSEN12+, medimos quanto a nota de sombra pode subir antes de a nota da máscara final cair, mostramos que a queda vem dos patches com pouco céu limpo, e que o ganho em sombra dá à
 máscara o mesmo que alargá-la em poucos pixels. Damos também uma receita, sem treinar nada, para ficar do lado barato dessa troca.
@@ -98,7 +98,7 @@ Títulos alternativos:
 | # | O quê | Que crítica responde | Custo |
 |---|---|---|---|
 | 1 | **Onde cai a sombra falsa:** água, solo escuro, relevo. A maior parte do pixel limpo perdido está longe das bordas do rótulo (E25) | "Que superfícies confundem?" | Inferência e um mapa de cobertura; opcional |
-| 2 | **Um teste de uso:** poucas séries temporais sem constante, com a limitada e com a maior | "Que preço é realista?" | Imagens novas e inferência; opcional, e o que mais aumenta a chance agora `[SUGESTÃO DE IA]` |
+| 2 | **Um teste de uso:** poucas séries temporais sem constante, com a limitada e com a maior | "Que preço é realista?" | Imagens novas e inferência; opcional, e o que mais aumenta a chance agora. Modelo pronto: suavidade da série (TSI) e número de observações limpas, como em Luo 2025 `[SUGESTÃO DE IA]` |
 | 3 | **A dilatação no KappaSet** | "O empate vale fora do CloudSEN12+?" | Só inferência; opcional |
 | 4 | **Varredura de nuvem nas versões publicadas**; uma segunda perda; PixBox S2 | Críticas que perderam peso | Opcional; não recomendado agora |
 
@@ -163,8 +163,8 @@ Tabela completa em [novidade-artigo-1.md](../literatura/novidade-artigo-1.md). E
   - o ótimo do erro balanceado é um viés constante: [Menon 2021](https://arxiv.org/abs/2007.07314);
   - **escolher pela acurácia balanceada é escolher por custo, com um preço que muda com a frequência da classe:** [Smits 2010](https://doi.org/10.1186/1471-2288-10-89), lido na íntegra, para o índice de
     Youden. A curva de custo é de [Drummond e Holte 2006](https://doi.org/10.1007/s10994-006-8199-5);
-  - **as notas podem discordar entre modelos:** em [Luo 2025](https://doi.org/10.1016/j.srs.2025.100278) (só o resumo lido), o modelo com o maior F1 de céu limpo e de nuvem fica atrás do CloudS2Mask em sombra (0,691 contra 0,743). É o
-    precedente mais próximo. Em [Tarrio 2020](https://doi.org/10.1016/j.srs.2020.100010), o conjunto condicional acha mais sombra que a floresta aleatória (71,9% contra 62,4%) e fica atrás em limpo contra não limpo (90,3% contra 91,9%). Nenhum
+  - **as notas podem discordar entre modelos:** em [Luo 2025](https://doi.org/10.1016/j.srs.2025.100278) ([ficha](../literatura/fichas/luo-2025-swin-unet.md)), o CloudS2Mask publicado ganha da mesma rede retreinada em F1 de sombra (0,743 contra 0,676) e
+    perde em céu limpo (0,913 contra 0,933). Refizemos da Tabela 3 as notas que faltam: sombra perto de +4,5, máscara −1,3. É o precedente mais próximo, mas não é limpo: os treinos são diferentes e, segundo eles, o publicado viu parte do teste. Eles não ligam isso à métrica. Em [Tarrio 2020](https://doi.org/10.1016/j.srs.2020.100010), o conjunto condicional acha mais sombra que a floresta aleatória (71,9% contra 62,4%) e fica atrás em limpo contra não limpo (90,3% contra 91,9%). Nenhum
     dos dois isola uma mudança só;
   - **a curva de custo tem um par na medicina,** a curva de decisão: [Vickers e Elkin 2006](https://doi.org/10.1177/0272989x06295361);
   - **alargar a máscara é prática comum,** e máscaras divergem também pela margem usada: [Zekoll 2021](https://doi.org/10.3390/rs13010137), [Hughes e Hayes 2014](https://doi.org/10.3390/rs6064907);
@@ -184,9 +184,10 @@ Tabela completa em [novidade-artigo-1.md](../literatura/novidade-artigo-1.md). E
   - várias seeds no CloudSEN12+: [GEO-Bench-2](https://doi.org/10.48550/arXiv.2511.15658). O nosso protocolo segue o dele.
 - **O que não encontrei** (OpenAlex, SciSpace, Lacuna e web, 25, 29 e 30/12/2026; não prova ineditismo): quanto o BOA do CloudSEN12 paga por
   prever sombra demais, e uma mesma mudança que suba a nota de sombra e derrube a da máscara final, medida ao longo do caminho. A segunda parte teve busca própria em 30/12, quase toda por título e resumo.
-- **Ler antes de submeter:** "Make more pixels usable", ISPRS Journal 2026 (https://doi.org/10.1016/j.isprsjprs.2026.04.039). O resumo fala de um índice com limiar ajustável pelo usuário, não de métrica. E, achados por um agente e ainda não lidos por nós,
+- **Fechado, não obtido:** "Make more pixels usable", ISPRS Journal 2026 (https://doi.org/10.1016/j.isprsjprs.2026.04.039). O resumo fala de um índice com limiar ajustável pelo usuário, não de métrica. Será citado só por isso, sem afirmar nada do texto. Se aparecer (portal da CAPES ou autores), ler antes de submeter.
+- **Ler antes de submeter,** achados por um agente e ainda não lidos por nós,
   [Foody 2023](https://doi.org/10.1371/journal.pone.0291908) (raridade e rótulo imperfeito),
-  Luo 2025 (o texto inteiro) e [Aybar 2023](https://doi.org/10.1109/IGARSS52108.2023.10282381) (rótulos do KappaSet).
+  e [Aybar 2023](https://doi.org/10.1109/IGARSS52108.2023.10282381) (rótulos do KappaSet).
 - **O BOA já era usado em nuvem:** o CMIX ([Skakun 2022](https://doi.org/10.1016/j.rse.2022.112990)) o usa porque os conjuntos tinham nuvem e céu limpo
   desbalanceados. Mas a primeira edição do CMIX só avalia nuvem e deixa a sombra de fora (a segunda a avalia, segundo um agente: conferir). O CloudSEN12 usa a mesma métrica também em sombra, que é bem mais rara.
 - **A preferência que existe está na anotação:** no CloudSEN12+ ([Aybar 2024](https://doi.org/10.1016/j.dib.2024.110852)), os anotadores otimizaram a F2, que pesa mais o que se deixa passar. As colunas do benchmark usam o BOA e não trazem essa escolha.
@@ -217,9 +218,9 @@ Função: o leitor entende que uma nota maior em sombra pode vir com uma máscar
 - P1: quem usa Sentinel-2 aplica nuvem e sombra como uma máscara só `[FONTE: Baetens 2019]`. A sombra é a parte difícil: tem 9,6% dos pixels do teste, contra 37,6% de nuvem `[AUTOR: E21]`, e os algoritmos avaliados
   no CloudSEN12 deixam muita dela de fora `[FONTE: Aybar 2022]`.
 - P2: por isso o avanço em sombra é medido à parte, em BOA mediano, a métrica do benchmark `[FONTE: Aybar 2022; Wright 2024]`. O CloudSEN12 e o CloudS2Mask publicam também a coluna válido/inválido. As duas podem discordar: em Luo 2025, o
-  modelo com o maior F1 de céu limpo fica atrás em sombra `[FONTE: Luo 2025, resumo]`. Mas ali os modelos são diferentes, então não se sabe por quê.
+  CloudS2Mask publicado supera em sombra a mesma rede retreinada e fica atrás em céu limpo, e a série temporal dele é menos suave que a do modelo com nota de sombra menor `[FONTE: Luo 2025]`. Mas os treinos ali são diferentes, então não se sabe quanto vem da métrica.
 - P3: dar o mesmo peso a uma classe rara e ao resto equivale a pôr um preço nos erros, que muda com a frequência da classe `[FONTE: Smits 2010; Tian 2020]`, e o ótimo passa a ser prever a rara a mais `[FONTE: Menon 2021; Reinke 2024]`.
-  Métodos feitos para achar mais da classe rara seguem esse caminho `[FONTE: Salehi 2017; Chan 2019]`.
+  Métodos feitos para achar mais da classe rara seguem esse caminho `[FONTE: Salehi 2017; Chan 2019]`, e a área os usa: Luo 2025 pesa a perda pela raridade da sombra `[FONTE: Luo 2025]`.
 - P4: portanto, isolamos uma mudança só, uma constante no escore de sombra, e medimos as duas notas ao longo dela. Não encontramos quem fizesse isso. Contribuição: a troca e a receita, a explicação pelo preço de cada patch, o preço a partir do
   qual compensa, e as contagens por patch abertas.
 
@@ -363,7 +364,7 @@ a que preço compensa, em modelos publicados e em outro conjunto.
 | Critério | Situação | O que fazer |
 |---|---|---|
 | Encaixe | Pendente | O JSTARS publica trabalho aplicado de sensoriamento remoto; conferir com o orientador |
-| Contribuição | Pendente | Buscas em 25, 28, 29 e 30/12/2026, sem trabalho igual; Luo 2025 é o mais próximo. Faltam ler Luo 2025 e o artigo do ISPRS Journal e ouvir o orientador |
+| Contribuição | Pendente | Buscas em 25, 28, 29 e 30/12/2026, sem trabalho igual; Luo 2025 é o mais próximo, lido inteiro. O artigo do ISPRS Journal é fechado e fica como risco declarado. Falta ouvir o orientador |
 | Evidência | OK | Números feitos, com intervalos, testes, conjunto externo, formas de contar, curva de custo, cenas reais, bordas do rótulo, a troca ao longo da constante e a dilatação (E16 a E27) |
 | Viabilidade | OK | Nada obrigatório exige treino novo |
 | Ética e direitos | OK para publicar | CloudSEN12+ CC BY; KappaSet CC BY 4.0. Pesos do OmniCloudMask conferidos em 28/12/2026: 2.0 a 4.0 MIT, 1.0 CC BY-NC 4.0. O artigo publica contagens, números e, nas figuras 3 e S2, três imagens com os mapas; as imagens pedem o crédito ao CloudSEN12+ e ao Copernicus. Nenhuma licença impede. **Se os nossos pesos forem abertos, tratar como não comerciais:** o convnextv2_nano pré-treinado que usamos é CC BY-NC 4.0, o mesmo motivo que os autores dão para a 1.0. PixBox: conferir só se entrar |
@@ -400,7 +401,7 @@ Uso de IA a declarar:
 ## 7. Antes de escrever (ordem)
 
 1. Mostrar a frase da contribuição ao orientador e confirmar o veículo e o acordo CAPES–IEEE.
-2. Ler Luo 2025, o artigo do ISPRS Journal (precisam do PDF) e Foody 2023.
+2. Ler Foody 2023 e Aybar 2023; o artigo do ISPRS Journal, se for obtido.
 3. Escrever.
 
 ---
@@ -417,7 +418,7 @@ Uso de IA a declarar:
 ## Fontes
 - Smits, N. (2010). A note on Youden's J and its cost ratio. BMC Medical Research Methodology 10, 89. https://doi.org/10.1186/1471-2288-10-89 (lido na íntegra)
 - Tarrio, K. et al. (2020). Comparison of cloud detection algorithms for Sentinel-2 imagery. Science of Remote Sensing 2, 100010. https://doi.org/10.1016/j.srs.2020.100010 (tabelas 2 e 3 conferidas na cópia da NASA; o resto, por resumo automático)
-- Luo, D. et al. (2025). A globally applicable deep learning model for Sentinel-2 cloud and shadow detection. Science of Remote Sensing 12, 100278. https://doi.org/10.1016/j.srs.2025.100278 (só o resumo)
+- Luo, D. et al. (2025). A globally applicable deep learning model for Sentinel-2 cloud and shadow detection. Science of Remote Sensing 12, 100278. https://doi.org/10.1016/j.srs.2025.100278 (lido na íntegra)
 - Baetens, L.; Desjardins, C.; Hagolle, O. (2019). Validation of Copernicus Sentinel-2 cloud masks obtained from MAJA, Sen2Cor, and FMask processors. Remote Sensing 11(4), 433. https://doi.org/10.3390/rs11040433 (texto completo, por resumo automático)
 - Pasquarella, V. J. et al. (2023). Comprehensive quality assessment of optical satellite imagery using weakly supervised video learning (Cloud Score+). CVPRW 2023, 2125–2135. https://doi.org/10.1109/cvprw59228.2023.00206 (só o resumo)
 - Vickers, A. J.; Elkin, E. B. (2006). Decision curve analysis: a novel method for evaluating prediction models. Medical Decision Making 26(6), 565–574. https://doi.org/10.1177/0272989x06295361 (só o resumo)
