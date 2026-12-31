@@ -1,4 +1,4 @@
-"""Figures 1 to 7 and S1 to S5 of article 1, drawn from the files in docs/results.
+"""Figures 1 to 6 and S1 to S6 of article 1, drawn from the files in docs/results.
 
     python docs/artigos/figuras/desenhar_figuras.py [output folder]
 
@@ -38,6 +38,7 @@ STYLE = {
     "font.family": "sans-serif",
     "font.sans-serif": ["Arial", "Helvetica", "Liberation Sans", "DejaVu Sans"],
     "font.size": 9, "axes.labelsize": 9, "axes.titlesize": 9, "axes.titlelocation": "left",
+    "mathtext.fontset": "custom", "mathtext.rm": "Liberation Sans",
     "legend.fontsize": 8, "xtick.labelsize": 7.5, "ytick.labelsize": 7.5,
     "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 0.7,
     "xtick.major.width": 0.7, "ytick.major.width": 0.7, "legend.frameon": False,
@@ -252,8 +253,6 @@ def figure_4():
         for _, rows in table.groupby(["setting", "model"]):
             ax.plot(rows["price"], rows[column], color=color, lw=0.6, alpha=0.4)
         ax.plot(middle.index, middle[column], color=color, ls=dash, lw=2, label=label)
-    b.plot(middle.index, np.log(middle.index), color="0.4", ls=(0, (5, 1.6)), lw=1.1,
-           label="Expected if calibrated")
     for ax in (a, b):
         ax.axvline(of_mask, color="0.45", lw=1.1, ls=(0, (1.2, 1.4)), zorder=0,
                    label="Price implied by valid/invalid, all pixels" if ax is a else None)
@@ -268,13 +267,12 @@ def figure_4():
     letter(a, "a", -14)
     letter(b, "b", -14)
     handles, labels = (x + y for x, y in zip(*(ax.get_legend_handles_labels() for ax in (a, b))))
-    order = [0, 3, 1, 4, 2]
-    fig.legend([handles[i] for i in order], [labels[i] for i in order],
-               loc="outside lower center", ncols=3, handlelength=2.4, columnspacing=1.6)
+    fig.legend(handles, labels, loc="outside lower center", ncols=2, handlelength=2.4,
+               columnspacing=1.6)
     return fig
 
 
-def figure_6():
+def figure_5():
     """The constant against widening the mask."""
     path = pd.read_csv(RESULTS / "dilation-path.csv")
     same = pd.read_csv(RESULTS / "dilation-same-clear.csv")
@@ -330,13 +328,15 @@ def figure_6():
     return fig
 
 
-def figure_7():
+def figure_6():
     """What the constant does to a cloud-free image made with the mask."""
     recipes = pd.read_csv(RESULTS / "composite-recipes.csv")
-    recipes = recipes[recipes["measure"] == "distance (points of reflectance)"]
+    recipes = recipes[recipes["measure"] == "distance (points of reflectance)"].copy()
     views = pd.read_csv(RESULTS / "composite-views.csv").query(
         "mask == 'best shadow score' and reference == 'annotated mask'"
-    )
+    ).copy()
+    for table in (recipes, views):  # from points (0.01) to thousandths of reflectance
+        table[["diff", "ci95 low", "ci95 high"]] *= 10
     regions = pd.read_csv(RESULTS / "composite-regions.csv").set_index("model")
     names = {**NETWORKS, **{f"{v} (library)": v for v in PUBLISHED}}
     places = {model: -i for i, model in enumerate(names)}
@@ -348,8 +348,8 @@ def figure_7():
         rows = recipes[recipes["mask"] == recipe].set_index("model").loc[list(names)]
         _interval(a, rows, [places[m] + shift for m in rows.index], marker, color)
     a.set_yticks(list(places.values()), list(names.values()))
-    a.set(xlabel="Change in distance to the\nreference image (points)", xlim=(-0.03, 0.225))
-    a.set_xticks([0, 0.1, 0.2])
+    a.set(xlabel="Change in distance to the\nreference ($10^{-3}$ reflectance)", xlim=(-0.3, 2.25))
+    a.set_xticks([0, 1, 2])
 
     for i, (model, label) in enumerate(names.items()):
         rows = views[views["model"] == model]
@@ -360,8 +360,8 @@ def figure_7():
             elinewidth=0.8, label=label,
         )
     b.axhline(0, color="0.6", lw=0.8, zorder=0)
-    b.set(xlabel="Clear dates of the pixel,\nout of five", xticks=range(1, 6), ylim=(-0.5, 0.5),
-          ylabel="Change in distance (points)")
+    b.set(xlabel="Clear dates of the pixel,\nout of five", xticks=range(1, 6), ylim=(-5, 5),
+          ylabel="Change in distance ($10^{-3}$ reflectance)")
     b.tick_params(axis="x", length=0)
 
     at = [places[m] for m in names]
@@ -436,7 +436,7 @@ def figure_s1():
     return fig
 
 
-def figure_5():
+def figure_s6():
     table = pd.read_csv(RESULTS / "boa-price-by-share.csv")
     networks = {
         "regnety 13 bands": ("RegNetY U-Net", "o", "#1c5cab"),
@@ -597,9 +597,9 @@ def main(folder=HERE):
     figures = {}
     with plt.rc_context(STYLE):
         for name, draw in (("1", figure_1), ("2", figure_2), ("3", figure_3), ("4", figure_4),
-                           ("5", figure_5), ("6", figure_6), ("7", figure_7), ("s1", figure_s1),
+                           ("5", figure_5), ("6", figure_6), ("s1", figure_s1),
                            ("s2", figure_s2), ("s3", figure_s3), ("s4", figure_s4),
-                           ("s5", figure_s5)):
+                           ("s5", figure_s5), ("s6", figure_s6)):
             figures[name] = draw()
             figures[name].savefig(Path(folder) / f"fig{name}.pdf", dpi=600,
                                   metadata={"CreationDate": None})

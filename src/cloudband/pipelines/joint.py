@@ -30,7 +30,7 @@ import torch
 from matplotlib import pyplot as plt
 from matplotlib.figure import Figure
 
-from cloudband.datasets.cloudsen12 import Sample
+from cloudband.datasets.cloudsen12 import NODATA_VALUE, Sample
 from cloudband.datasets.kappaset import Tile
 from cloudband.eval import operating_point as sweep
 from cloudband.eval.phase2 import holm
@@ -424,8 +424,11 @@ def load_scores(
 
     def score(image: np.ndarray) -> dict[str, torch.Tensor]:
         scores = own(image)
+        # the library leaves out of its normalisation the pixels with 0 in every band, and
+        # read_tile marks those without data with another number
+        marked = np.where((image == NODATA_VALUE).all(axis=0), 0, image)
         for version in versions:
-            scores |= version(image)
+            scores |= version(marked)
         return scores
 
     return score

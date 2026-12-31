@@ -265,7 +265,8 @@ def test_the_price_tells_every_sign_when_the_model_spends_the_same_everywhere(sa
     clear = np.arange(20, 420, 20)
     contaminated = 420 - clear
     counts = np.zeros((20, len(op.BIASES), 3, 3), dtype=np.int32)
-    counts[:, :, 0, 0], counts[:, :, 2, 0] = clear[:, None], contaminated[:, None]
+    counts[:, :, 0, 0], counts[:, :, 2, 0] = clear[:, None], 15
+    counts[:, :, 1, 1] = contaminated[:, None] - 15
     # the best bias is the first above 0; there each patch loses 13 clear for 10 shadow
     after = slice(ZERO + 1, None)
     counts[:, after, 0, 0] -= 13

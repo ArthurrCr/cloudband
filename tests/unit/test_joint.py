@@ -6,6 +6,7 @@ import torch
 from matplotlib.figure import Figure
 
 from cloudband.acquisition.remote_zip import Entry
+from cloudband.datasets.cloudsen12 import NODATA_VALUE
 from cloudband.datasets.kappaset import Tile
 from cloudband.eval import operating_point as op
 from cloudband.pipelines import boa_price, dilation, kappaset
@@ -229,3 +230,26 @@ def test_kappaset_goes_on_from_the_missing_shard_and_reads_the_six_models(
     assert len(cost) == 6 * len(pipeline.PAIRS)
     scores = pipeline.table_kappaset_scores(found, draws=20)
     assert len(scores) == 2 * 6 * 2 and scores["p holm"].notna().all()
+
+
+def test_the_published_versions_get_zero_where_a_tile_has_no_data(swept, monkeypatch):
+    monkeypatch.setattr(
+        kappaset.l1c13_eval, "load_members",
+        lambda store, seed, device, chosen: swept.load(seed),
+    )
+    seen = []
+
+    def published(version, device):
+        def score(image):
+            seen.append(image)
+            return swept.scores(version, device)(image)
+        return score
+
+    image = samples(count=1)[0].image.copy()
+    image[:, :4] = NODATA_VALUE
+    image[0, 10, 10] = NODATA_VALUE
+    found = pipeline.load_scores(Store(), "cpu", published)(image)
+    assert set(found) >= set(pipeline.networks())
+    assert len(seen) == len(pipeline.VERSIONS)
+    for given in seen:
+        assert (given[:, :4] == 0).all() and np.array_equal(given[:, 4:], image[:, 4:])

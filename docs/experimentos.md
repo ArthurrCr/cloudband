@@ -1541,7 +1541,7 @@ O ganho de usar as duas é pequeno: 1,0% a 2,2% do custo da dilatação com pre�
 
 **Limite:** só no CloudSEN12+. No KappaSet a dilatação não foi medida.
 
-**Fontes:** `results/dilation-check.csv`, `dilation-same-clear.csv`, `dilation-cost.csv`, `dilation-mask-score.csv`, `dilation-sum-published.csv` e `dilation-path.csv`; figura `artigos/figuras/fig6.pdf`.
+**Fontes:** `results/dilation-check.csv`, `dilation-same-clear.csv`, `dilation-cost.csv`, `dilation-mask-score.csv`, `dilation-sum-published.csv` e `dilation-path.csv`; figura `artigos/figuras/fig5.pdf`.
 
 ### E28. Escolher o limite no próprio KappaSet
 
@@ -1710,7 +1710,7 @@ Em negrito, as diferenças sustentadas: as oito da constante maior (p ajustado d
 - **Perder uma data limpa conta como erro mesmo que a imagem continue limpa,** porque o lugar mudou entre as datas (mais de um ano, na maioria). A nota da máscara também pune céu limpo perdido, então as duas medidas têm uma premissa em comum. Numa série densa e curta, perder uma data deve custar menos.
 - Cinco datas, L1C sem correção atmosférica, só no CloudSEN12+.
 
-**Fontes:** `results/composite-check.csv`, `composite-recipes.csv`, `composite-same-clear.csv`, `composite-path.csv`, `composite-best.csv`, `composite-views.csv`, `composite-regions.csv` e `composite-picked.csv`; figura `artigos/figuras/fig7.pdf`.
+**Fontes:** `results/composite-check.csv`, `composite-recipes.csv`, `composite-same-clear.csv`, `composite-path.csv`, `composite-best.csv`, `composite-views.csv`, `composite-regions.csv` e `composite-picked.csv`; figura `artigos/figuras/fig6.pdf`.
 
 ---
 

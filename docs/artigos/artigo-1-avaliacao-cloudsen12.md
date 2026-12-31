@@ -5,6 +5,16 @@ patch; e a Focal Tversky volta como exemplo real (E26). `[SUGESTÃO DE IA, aprov
 
 **Veredito:** rascunho escrito em 31/12/2026, em [artigo-1/](artigo-1/README.md). Falta a revisão dos autores e do orientador. A escolha do limite (E28) e o teste de uso (E29) foram feitos em 31/12. Luo 2025, Tang 2024 e Xiao 2024 foram lidos inteiros em 31/12; "Make more pixels usable" é fechado e não foi obtido.
 
+**Segunda versão, 31/12/2026, depois das notas de quatro agentes.** Notas de 0 a 5, média: novidade 2,8; solidez 3,4; relevância 3,3; clareza 3,1; reprodutibilidade 3,4. Os quatro pediram revisão grande. O que mudou no rascunho:
+- o artigo separa o que já decorre da métrica (duas notas com limiares ótimos diferentes têm de se separar) do que foi medido: o tamanho, de quais patches vem, o que vale para quem usa a máscara e quanto dá para guardar;
+- saiu a frase "as redes confiam demais no céu limpo". Ela supunha que somar ln(preço) só à sombra é a regra ótima, e não é;
+- "a constante equivale à dilatação" virou "não detectamos vantagem", com os limites dos intervalos: −0,22 a +0,33 com 20 m, −0,53 a +0,37 com 60 m;
+- o artigo diz que nenhum ranking publicado se inverteu, e que o efeito continua com 60 épocas (E33);
+- o teste de uso está em reflectância (0,0007 a 0,0013), com o aviso de que depende de poucas regiões e da referência;
+- raridade, eficácia e revocação igualada foram para o complementar. São 6 figuras no artigo e 6 no complementar.
+
+**O que ainda falta:** rodar a comparação com a constante em toda a máscara (E32, regra registrada, notebook `joint_molab.py`) e pôr o resultado no artigo. Hoje ela aparece só como limitação. Depois disso, montar o repositório aberto.
+
 **Contribuição, em uma frase:** no CloudSEN12+, medimos quanto a nota de sombra pode subir antes de a nota da máscara final cair, mostramos que a queda vem dos patches com pouco céu limpo, que o ganho em sombra dá à
 máscara o mesmo que alargá-la em poucos pixels, e que uma imagem sem nuvem feita com ela fica mais longe da referência. Damos também uma receita, sem treinar nada, para ficar do lado barato dessa troca.
 
@@ -96,9 +106,9 @@ Títulos alternativos:
 | **O preço de cada patch** | Mudança da máscara por céu limpo: −5,2 a −9,4 até 10%; +0,9 a +1,2 acima de 75%. Sobe de faixa em faixa nos 8 modelos; no KappaSet, não na primeira | E26, `trade-off-by-clear.csv` |
 | **Quatro formas de somar a máscara** | CloudSEN12+: mediana −1,0 a −2,7; média dos patches −1,9 a −3,5; média das regiões e todos os pixels −0,2 a −0,7, com o OCM tocando o 0. Com a constante limitada: média dos patches −0,3 a −0,7; pixels somados 0,0 a +0,1 | E26, `trade-off-ways.csv` |
 | **Focal Tversky nas duas notas** | 30 épocas: sombra +1,71 a +2,71, máscara −0,56 a −1,23, as oito sustentadas. Com a mesma nota de sombra, perde 0,8 a 1,1 de máscara a mais que uma constante em três redes (exploratório) | E26, `trade-off-loss.csv`, `trade-off-same-shadow.csv` |
-| **A constante contra a dilatação**, 31/12/2026 | Com o céu limpo que 20 m de dilatação tiram, a constante deixa −0,05 a +0,18 da contaminação a mais. Custo sem diferença sustentada com preço 2 e 3. As duas juntas custam 1,0% a 3,4% menos que só dilatar, com preço 2 e 3. Na máscara já dilatada a constante ainda baixa a nota: −2,4 a −3,7 com 20 m | E27, `dilation-same-clear.csv`, `dilation-cost.csv`, `fig6.pdf` |
+| **A constante contra a dilatação**, 31/12/2026 | Com o céu limpo que 20 m de dilatação tiram, a constante deixa −0,05 a +0,18 da contaminação a mais. Custo sem diferença sustentada com preço 2 e 3. As duas juntas custam 1,0% a 3,4% menos que só dilatar, com preço 2 e 3. Na máscara já dilatada a constante ainda baixa a nota: −2,4 a −3,7 com 20 m | E27, `dilation-same-clear.csv`, `dilation-cost.csv`, `fig5.pdf` |
 | **O limite escolhido no KappaSet**, 31/12/2026 | Escolhido em uma metade e lido na outra, 1.000 divisões: máscara −0,44 a −0,46 e sombra +0,68 a +1,08, nas 4 redes; as cinco previsões se confirmaram. Com 25 a 100 lugares, 13% a 21% das escolhas perdem mais de 1 ponto; com 470, 1% a 2% | E28, `local-limit-changes.csv`, `local-limit-squares.csv` |
-| **Teste de uso: a imagem sem nuvem**, 31/12/2026 | Distância até a imagem do anotador: constante maior +0,07 a +0,13 ponto de reflectância, sustentada nos 8; limitada +0,01 a +0,03, nenhuma. Contra a dilatação, empate. Por datas limpas: −0,23 a −0,31 com uma, +0,16 a +0,31 com três ou mais (exploratório). A nota da máscara vai para o mesmo lado que a imagem em 81% a 87% das regiões; a de sombra, em 26% a 39% (exploratório) | E29, `composite-recipes.csv`, `composite-views.csv`, `composite-regions.csv`, `fig7.pdf` |
+| **Teste de uso: a imagem sem nuvem**, 31/12/2026 | Distância até a imagem do anotador: constante maior +0,07 a +0,13 ponto de reflectância, sustentada nos 8; limitada +0,01 a +0,03, nenhuma. Contra a dilatação, empate. Por datas limpas: −0,23 a −0,31 com uma, +0,16 a +0,31 com três ou mais (exploratório). A nota da máscara vai para o mesmo lado que a imagem em 81% a 87% das regiões; a de sombra, em 26% a 39% (exploratório) | E29, `composite-recipes.csv`, `composite-views.csv`, `composite-regions.csv`, `fig6.pdf` |
 | **Outra métrica para classe rara: a eficácia de Tang 2024**, 31/12/2026 | Com os pixels somados, a constante de maior nota de sombra sobe o BOA de sombra em 4,9 a 6,2 e baixa a eficácia em 2,0 a 3,3, nos 8 modelos. Escolhida pela eficácia, a constante fica em 0,1 a 0,3, contra 1,3 a 1,9 (exploratório) | E30, `trade-off-efficacy.csv` |
 | Protocolo auditado | Divisão por ROI sem vazamento; LR e checkpoint escolhidos na validação; defeito do recorte corrigido | E02, E03, E05 |
 
@@ -184,7 +194,7 @@ Tabela completa em [novidade-artigo-1.md](../literatura/novidade-artigo-1.md). E
   - recalibrar sistemas publicados, sem mudar a ordem dos pixels, inverte comparações em eventos raros, com outra métrica (CSI): [Munim 2026](https://doi.org/10.48550/arXiv.2609.33457). Em segmentação
     comum, quase nada muda. Lido por resumo automático;
   - a acurácia balanceada esconde falsos positivos em classe rara: [Reinke 2024](https://doi.org/10.1038/s41592-023-02150-0), na
-    Figura 5a. O trabalho irmão, [Metrics reloaded](https://doi.org/10.1038/s41592-023-02151-z), aponta que ela não olha a precisão, ao contrário
+    Figura S6a. O trabalho irmão, [Metrics reloaded](https://doi.org/10.1038/s41592-023-02151-z), aponta que ela não olha a precisão, ao contrário
     do MCC, e recomenda relatar também a matriz de confusão inteira;
   - ajustar limiar no CloudSEN12: [Cal e Tiscornia 2026](https://doi.org/10.1080/01431161.2026.2747320), em produtos prontos, pelo IoU mediano, para
     nuvem e para nuvem com sombra juntas; [Cal 2026](https://doi.org/10.1016/j.rsase.2026.101990), para sombra sozinha, também pelo IoU, e
@@ -271,12 +281,12 @@ Função: mostrar a troca, explicar de onde vem e dizer quando compensa. **Tabel
 - P6: se compensa, depende do preço. No CloudSEN12+, a constante de maior nota de sombra ganha de não somar nada a partir de 1,3 a 1,9 pixel limpo por contaminado e é a melhor entre 2,1 e 3,5; no KappaSet, a partir de 0,9 a 1,2 e entre 1,2 e 1,7. A máscara
   passa a retirar de 4,5% a 6,7% para 7,0% a 10,0% do que é limpo, e deixa passar 1,6 a 2,3 pontos a menos de contaminação `[AUTOR: E22, E23]`. Figura 4: [`fig4.pdf`](figuras/fig4.pdf). O preço tracejado é o dos pixels somados.
 - P7: e por que a nota de sombra empurra para tão longe? Porque ela cobra pouco pela sombra falsa, tanto menos quanto mais rara a sombra. A melhor constante cai da classe rara para a comum, em sombra e em nuvem; a exceção é a regnety no KappaSet, cujo intervalo inclui 0. A
-  raridade dá a direção, não o tamanho `[AUTOR: E16, E18, E22]`. Figura 5: [`fig5.pdf`](figuras/fig5.pdf). Mais da metade dos pixels que viram sombra (51% a 55%, no CloudSEN12+) já tinha saído como nuvem, e na máscara não muda nada `[AUTOR: E23]`.
+  raridade dá a direção, não o tamanho `[AUTOR: E16, E18, E22]`. Figura S6: [`figs6.pdf`](figuras/figs6.pdf). Mais da metade dos pixels que viram sombra (51% a 55%, no CloudSEN12+) já tinha saído como nuvem, e na máscara não muda nada `[AUTOR: E23]`.
 - P8: e o que a máscara ganha com isso? O mesmo que ganharia sendo alargada. Com o céu limpo que 20 m de dilatação tiram, a constante deixa a mesma contaminação, com diferenças de −0,05 a +0,18; só na convnext o intervalo exclui 0, a favor da dilatação. A constante de
   maior nota de sombra corresponde a 23 a 30 m de dilatação (leitura feita depois, sem previsão). As duas juntas custam um pouco menos que só dilatar, 1,0% a 2,2% com preço 2 e 1,8% a 3,4% com preço 3. E numa máscara já dilatada a constante ainda baixa a nota, mais do que antes `[AUTOR: E27]`.
-  Figura 6: [`fig6.pdf`](figuras/fig6.pdf).
+  Figura 5: [`fig5.pdf`](figuras/fig5.pdf).
 - P9: por fim, qual coluna acerta quando a máscara é usada? Numa imagem sem nuvem feita com 5 datas, a constante de maior nota de sombra afasta o resultado da referência nos oito modelos, +0,07 a +0,13 ponto de reflectância, porque o que se perde de data limpa (+0,18 a +0,25) pesa mais que a contaminação evitada
-  (−0,10 a −0,14). A limitada não muda de forma sustentada `[AUTOR: E29]`. Figura 7a: [`fig7.pdf`](figuras/fig7.pdf).
+  (−0,10 a −0,14). A limitada não muda de forma sustentada `[AUTOR: E29]`. Figura 6a: [`fig6.pdf`](figuras/fig6.pdf).
 - P10: mas isso depende de quantas datas limpas há, e aqui a leitura é exploratória. Onde o pixel tem uma só, a constante aproxima a imagem da referência; com três ou mais, a mediana já descarta a contaminação, e a constante só tira data boa. Por região, a nota da máscara vai para o mesmo lado que a imagem
   em 81% a 87% dos casos, e a de sombra em 26% a 39% `[AUTOR: E29]`. Figura 7b e c.
 - Material complementar: modelos na mesma revocação, com a vantagem do OCM sobre o Swin sumindo ([`figs4.pdf`](figuras/figs4.pdf)); quanto um ganho de precisão vale em cada forma de somar o BOA ([`figs5.pdf`](figuras/figs5.pdf)): 3,3 pontos de precisão valem 0,22 no BOA de
