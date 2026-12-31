@@ -16,6 +16,7 @@ redistribuir, porque este repositório é público.
 | Salehi et al. (2017), *Tversky loss function* | [ficha](fichas/salehi-2017-tversky.md) | [no arXiv](https://arxiv.org/abs/1706.05721) | Não conferida: só o link | Origem da notação de α e β |
 | Mohajerani e Saeedi (2021), *Filtered Jaccard loss* | [ficha](fichas/mohajerani-2021-jaccard-filtrada.md) | [no arXiv](https://arxiv.org/abs/2001.08768) | Não conferida: só o link | A troca precisão × revocação em sombra, no JSTARS |
 | Bouthillier et al. (2021), *Accounting for variance* | [ficha](fichas/bouthillier-2021-variancia.md) | [no arXiv](https://arxiv.org/abs/2103.03098) | Não conferida: só o link | Reamostrar regiões e seeds (E12, E18); corpo lido, sem os apêndices |
+| Luo et al. (2025), *A globally applicable deep learning model for Sentinel-2 cloud and shadow detection* | [ficha](fichas/luo-2025-swin-unet.md) | [na revista](https://doi.org/10.1016/j.srs.2025.100278), aberto | CC BY-NC-ND 4.0: só o link | Notas de sombra e de céu limpo que discordam em tabela publicada; série temporal como teste de uso |
 
 **Sobre a cópia do GEO-Bench-2:** autores Naomi Simumba, Nils Lehmann, Paolo Fraccaro et al., versão 2 do arXiv (02/02/2026). As
 imagens foram recomprimidas para o arquivo cair de 40 para 10 MB; texto e páginas são os mesmos. A cópia segue sob CC BY-SA 4.0.
