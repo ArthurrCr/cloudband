@@ -46,6 +46,7 @@ Atualizado em 30/12/2026.
 | E26 | 30/12/2026 | A troca ao longo da constante, o preço de cada patch, um limite para a perda da máscara e a Focal Tversky | Com perda limitada a 0,5 na validação, sombra +1,7 a +2,7 e máscara sem mudança distinguível nos 8 modelos do CloudSEN12+; no KappaSet a máscara cai 0,5 a 1,0. A queda da máscara vem dos patches com pouco céu limpo; com os pixels somados é de 0,2 a 0,7. A Focal Tversky faz a mesma troca com 30 épocas |
 | E27 | 31/12/2026 | A constante ou a dilatação da máscara: o que cada uma deixa passar, com o mesmo céu limpo perdido | Empate: na máscara, a constante de maior nota de sombra equivale a dilatar 23 a 30 m. As duas juntas custam 1% a 3% menos a partir de preço 2. A constante ainda baixa a nota da máscara já dilatada |
 | E28 | 31/12/2026 | Escolher o limite da máscara no próprio KappaSet | Escolhido em metade do KappaSet, o limite de 0,5 vale em média na outra metade: máscara −0,44 a −0,46 e sombra +0,7 a +1,1, nas 4 redes. Mas pede centenas de lugares anotados: com 25 a 100, a perda média é de cerca de 0,6, e 13% a 21% das escolhas perdem mais de 1 ponto |
+| E29 | 31/12/2026 | Teste de uso: a imagem sem nuvem feita com cada máscara, nas 5 datas de cada região do teste | Regra registrada; ainda não rodou |
 
 ---
 
@@ -1620,6 +1621,44 @@ O limite é gasto quase por inteiro, então ele é um alvo, não uma garantia: m
 **Limites:** um só conjunto externo; os blocos do KappaSet se concentram em poucos quadrados; a nota de sombra usa a contagem do CloudSEN12, que deixa fora os blocos sem sombra, e em E20 o ganho lá dependia dessa escolha, com a constante maior.
 
 **Fontes:** `results/local-limit-changes.csv` e `local-limit-squares.csv`; os mesmos com `-without-largest`.
+
+### E29. Teste de uso: a imagem sem nuvem feita com cada máscara
+
+**Data:** regra registrada em 31/12/2026, antes de rodar.
+
+**Pergunta:** a constante que sobe a nota de sombra e baixa a da máscara deixa a imagem sem nuvem melhor ou pior? Ou seja, qual das duas colunas aponta para o lado certo neste uso?
+
+**De onde veio:** na avaliação da revista (31/12/2026), dois agentes apontaram a falta de um teste de uso. As notas dizem quantos pixels cada máscara erra, mas não o que isso faz com a imagem.
+
+**Já visto antes desta regra:** só a estrutura dos dados. São 195 regiões no teste, cada uma com 5 datas do mesmo lugar; pelo rótulo, a soma da fração limpa nas 5 datas tem mediana de 2,7. Nenhuma composição foi feita.
+
+**Regra** `[SUGESTÃO DE IA]`:
+1. **Modelos:** as quatro redes de 13 bandas (entropia cruzada, 5 seeds) e o OmniCloudMask 1.0 a 4.0.
+2. **Composição:** em cada pixel, a mediana das datas que a máscara chama de limpas, em B02, B03, B04 e B08. Um pixel sem nenhuma data limpa recebe a mediana de todas as datas, sem máscara.
+3. **Referência:** a mesma composição feita com a máscara do anotador. Ficam de fora os pixels sem nenhuma data limpa no rótulo.
+4. **Medida principal, a distância:** diferença absoluta média de reflectância até a referência, em pontos percentuais, média das 4 bandas. Ela já inclui os pixels vazios, então é a mesma área para toda máscara.
+5. **Também relatados:** pixels vazios (%); a distância dividida entre pixels que perderam data limpa, que deixaram passar data contaminada, as duas coisas e vazios; a distância em NDVI e em B11; e a distância até uma referência com a máscara do anotador alargada em 20 m, porque a borda do rótulo é incerta.
+6. **Máscaras:** sem constante; com as duas constantes de E26 (limite de 0,5 e maior nota de sombra, escolhidas na validação); e alargada em 10, 20, 30, 40 e 60 m, sem constante. Para dar a escala, a composição sem máscara nenhuma.
+7. **Comparações principais:** cada constante menos nenhuma, na distância. Intervalo de 95% com regiões e seeds, teste de troca por região, Holm sobre 16 (8 modelos × 2). Vale como diferença só a que tem intervalo sem o 0 e p ajustado abaixo de 0,05.
+8. **Contra a dilatação:** a constante que perde o mesmo céu limpo que 20 m de dilatação, como em E27, na distância e nos pixels vazios.
+9. **Exemplos para a figura:** com o OCM, as três regiões mais próximas dos percentis 10, 50 e 90 da mudança de distância com a constante de maior nota de sombra.
+
+**Previsões** `[SUGESTÃO DE IA]`:
+1. a constante de maior nota de sombra baixa a parte da distância que vem de contaminação e sobe a que vem de datas limpas perdidas, nos oito modelos;
+2. na distância total as duas quase se cancelam: ela baixa em pelo menos cinco modelos, mas a diferença se sustenta em no máximo quatro;
+3. com a constante limitada, a distância muda menos que com a maior, nos oito;
+4. com o mesmo céu limpo perdido, a constante deixa mais pixels vazios que 20 m de dilatação em pelo menos seis modelos, porque a sombra falsa tende a cair no mesmo lugar em várias datas;
+5. na distância, a constante não ganha da dilatação, com diferença sustentada, em nenhum modelo.
+
+**O que cada resultado muda no artigo, decidido antes:**
+- se a constante de maior nota de sombra baixar a distância, com diferença sustentada, em cinco ou mais modelos, o artigo diz que neste uso a coluna de sombra aponta para o lado certo, e a da máscara não;
+- se ela subir a distância em cinco ou mais, a coluna da máscara é que acerta, e o artigo avisa contra escolher pela nota de sombra para compor imagens;
+- fora desses dois casos, o artigo diz que 3,5 a 4,5 pontos a mais na nota de sombra não mudam a imagem de forma clara neste teste;
+- se a dilatação ganhar da constante em cinco ou mais, ela passa a ser a recomendação para compor imagens.
+
+**Limites já conhecidos:** cinco datas escolhidas por cobertura de nuvem, espalhadas por mais de um ano na maioria das regiões; não é uma série temporal. A imagem é L1C, sem correção atmosférica. Parte da distância vem da mudança real do lugar entre as datas, e isso conta contra perder data limpa.
+
+**Onde roda:** `notebooks/05_l1c13_training/composite_molab.py`, no molab, com GPU. Código em `src/cloudband/pipelines/composite.py`.
 
 ---
 

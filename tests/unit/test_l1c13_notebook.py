@@ -184,11 +184,13 @@ DOUBLE_EPOCHS = NOTEBOOK.with_name("double_epochs_molab.py")
 SCENES = NOTEBOOK.with_name("scenes_molab.py")
 LABEL_EDGES = NOTEBOOK.with_name("label_edges_molab.py")
 DILATION = NOTEBOOK.with_name("dilation_molab.py")
+COMPOSITE = NOTEBOOK.with_name("composite_molab.py")
 
 
 @pytest.mark.parametrize(
     "notebook",
-    [OPERATING_POINT, KAPPASET, BOA_PRICE, DOUBLE_EPOCHS, SCENES, LABEL_EDGES, DILATION],
+    [OPERATING_POINT, KAPPASET, BOA_PRICE, DOUBLE_EPOCHS, SCENES, LABEL_EDGES, DILATION,
+     COMPOSITE],
     ids=lambda path: path.stem,
 )
 def test_an_inference_notebook_defines_every_name_once_and_every_name_it_reads(notebook):
@@ -323,6 +325,23 @@ def test_the_dilation_notebook_checks_the_counts_before_any_table():
         "dilation.check_against_saved(", "dilation.table_same_clear(dilated)",
         "dilation.table_cost(dilated)", "dilation.table_mask_score(", "dilation.save_tables(",
         "drive_mirror.push_all()",
+    ]
+    positions = [text.index(step) for step in steps]
+    assert positions == sorted(positions)
+    assert f"omnicloudmask[legacy]=={PINNED_VERSION}" in text and "ocm.check_version()" in text
+    assert "google.colab" not in text and "session.device" not in text
+    assert "mo.ui.button" not in text and "run_button" not in text
+
+
+def test_the_composite_notebook_checks_the_masks_before_any_table():
+    text = COMPOSITE.read_text()
+    steps = [
+        "kappaset.cloudsen12_sweeps(RESULTS_DIR)", "scenes.published_sweeps(RESULTS_DIR)",
+        "composite.recipes(", "composite.pending(RESULTS_DIR)", "turn the GPU on",
+        "composite.run(", "saved=lambda paths: drive_mirror.push(", "composite.load(RESULTS_DIR)",
+        "composite.check_against_saved(", "composite.table_recipes(",
+        "composite.table_same_clear(", "composite.table_best(", "composite.pick_regions(",
+        "composite.collect(", "composite.save_tables(", "drive_mirror.push_all()",
     ]
     positions = [text.index(step) for step in steps]
     assert positions == sorted(positions)

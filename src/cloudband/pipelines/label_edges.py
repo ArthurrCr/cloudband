@@ -125,7 +125,9 @@ def split_widths(found: sweep.Sweep, widths: Sequence[int] = WIDTHS) -> dict[int
 # ---- inference -------------------------------------------------------------------------
 
 
-def paths(results_dir: Path, ending: str = "edges") -> dict[tuple[str, float, str], Path]:
+def paths(
+    results_dir: Path, ending: str = "edges", splits: Sequence[str] = SPLITS
+) -> dict[tuple[str, float, str], Path]:
     """Where each seed and each published version is saved."""
 
     def named(path: Path) -> Path:
@@ -133,18 +135,20 @@ def paths(results_dir: Path, ending: str = "edges") -> dict[tuple[str, float, st
 
     trained = {
         ("seed", seed, split): named(sweep_path(results_dir, EXPERIMENT, seed, split))
-        for seed in boa_price.seeds() for split in SPLITS
+        for seed in boa_price.seeds() for split in splits
     }
     published = {
         ("version", version, split): named(boa_price.published_path(results_dir, version, split))
-        for version in PUBLISHED_VERSIONS for split in SPLITS
+        for version in PUBLISHED_VERSIONS for split in splits
     }
     return published | trained
 
 
-def pending(results_dir: Path, ending: str = "edges") -> list[Path]:
+def pending(
+    results_dir: Path, ending: str = "edges", splits: Sequence[str] = SPLITS
+) -> list[Path]:
     """The sweeps still to be made. With none, neither the patches nor the GPU are needed."""
-    return [path for path in paths(results_dir, ending).values() if not path.exists()]
+    return [path for path in paths(results_dir, ending, splits).values() if not path.exists()]
 
 
 def _free() -> None:
@@ -166,15 +170,16 @@ def run(
     log: Log = print,
     ending: str = "edges",
     make: Callable[..., sweep.Sweep] = sweep_widths,
+    splits: Sequence[str] = SPLITS,
 ) -> None:
     """Makes the sweeps that are missing. fetch receives the checkpoints of a seed before
     they are read, and saved each file just written, to send it to the shared folder. make
     turns the patches into a sweep, saved under a name with this ending."""
     load = load or (lambda seed: l1c13_eval.load_members(store, seed, device, EXPERIMENT))
-    everything = paths(results_dir, ending)
+    everything = paths(results_dir, ending, splits)
     for kind, one in dict.fromkeys((kind, one) for kind, one, _ in everything):
         missing = {
-            split: everything[kind, one, split] for split in SPLITS
+            split: everything[kind, one, split] for split in splits
             if not everything[kind, one, split].exists()
         }
         if not missing:
