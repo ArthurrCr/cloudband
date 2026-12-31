@@ -28,7 +28,7 @@ TRAINED = ["OCM ensemble", "RegNetY U-Net", "ConvNeXt V2 U-Net", "Swin-T UPerNet
 PUBLISHED = [f"OmniCloudMask {v}" for v in ("1.0", "2.0", "3.0", "4.0")]
 ENSEMBLE = "OCM 13 bands (ensemble)"
 NETWORKS = {
-    ENSEMBLE: "OCM ensemble",
+    ENSEMBLE: "U-Net ensemble",
     "regnety 13 bands": "RegNetY U-Net",
     "convnext 13 bands": "ConvNeXt V2 U-Net",
     "Swin-T + UPerNet 13 bands": "Swin-T UPerNet",
@@ -85,7 +85,7 @@ def figure_1():
     fig, (a, b, c) = plt.subplots(1, 3, figsize=(WIDTH, 4.6), width_ratios=(1.05, 1.15, 0.9))
     chosen = pd.read_csv(RESULTS / "bias-curves-chosen.csv").query("`class` == 'shadow'")
     for model, dash in (("OCM ensemble", "-"), ("OmniCloudMask 4.0", (0, (5, 1.6)))):
-        library = {v: k for k, v in NETWORKS.items()}.get(model, f"{model} (library)")
+        library = ENSEMBLE if model == TRAINED[0] else f"{model} (library)"
         at = chosen.set_index("model").loc[model, "bias"]
         for curves, name, color, marker in ((shadow, model, BLUE, "o"), (mask, library, RUST, "s")):
             line = curves.loc[name]
@@ -94,18 +94,18 @@ def figure_1():
             a.plot(at, np.interp(at, line["bias"], line["median BOA"]), marker, ms=4.8, color=color,
                    mec="white", mew=0.6, zorder=5)
     a.axvline(0, color="0.75", lw=0.8, zorder=0)
-    a.set(xlabel="Constant added to the shadow score", ylabel="Median balanced accuracy (%)",
+    a.set(xlabel="Constant added to the\nshadow log-probability", ylabel="Median balanced accuracy (%)",
           xlim=(-0.55, 3.05), xticks=range(4), ylim=(84.5, 95))
     a.grid(axis="y", color="0.92", lw=0.6)
     a.set_axisbelow(True)
     handles = [
-        plt.Line2D([], [], color=BLUE, marker="o", ms=4.8, mec="white", label="Shadow"),
-        plt.Line2D([], [], color=RUST, marker="s", ms=4.8, mec="white", label="Cloud + shadow mask"),
-        plt.Line2D([], [], color="0.3", ls="-", label="OCM ensemble"),
+        plt.Line2D([], [], color=BLUE, marker="o", ms=4.8, mec="white", label="Shadow score"),
+        plt.Line2D([], [], color=RUST, marker="s", ms=4.8, mec="white", label="Mask score"),
+        plt.Line2D([], [], color="0.3", ls="-", label="U-Net ensemble"),
         plt.Line2D([], [], color="0.3", ls=(0, (5, 1.6)), label="OmniCloudMask 4.0"),
         plt.Line2D([], [], ls="", marker="o", ms=4.6, mfc="white", mec="0.25", mew=1,
                    label="Without the constant (c)"),
-        plt.Line2D([], [], ls="", marker="o", ms=4.6, color="0.25", label="With it (c)"),
+        plt.Line2D([], [], ls="", marker="o", ms=4.6, color="0.25", label="With the shadow-optimal constant (c)"),
     ]
 
     b.axvline(0, color="0.6", lw=0.8, zorder=0)
@@ -191,8 +191,8 @@ def figure_2():
         plt.Line2D([], [], color=OURS, lw=2, label="Trained here"),
         plt.Line2D([], [], color=THEIRS, lw=2, label="OmniCloudMask 1.0 to 4.0"),
         plt.Line2D([], [], ls="", marker="o", ms=4.8, mfc="white", mec="0.25",
-                   label="Mask loss limited to 0.5"),
-        plt.Line2D([], [], ls="", marker="s", ms=4.8, color="0.25", label="Best shadow score"),
+                   label="Limited constant"),
+        plt.Line2D([], [], ls="", marker="s", ms=4.8, color="0.25", label="Shadow-optimal constant"),
         plt.Line2D([], [], ls="", marker="^", ms=5.8, color="#d08a00", mec="black", mew=0.5,
                    label="Focal Tversky, no constant"),
     ]
@@ -244,8 +244,8 @@ def figure_4():
 
     fig, (a, b) = plt.subplots(1, 2, figsize=(WIDTH, 3.3))
     lines = [
-        (a, "as trained", "0.25", "-", "No constant"),
-        (a, "best shadow BOA", BLUE, "-", "Constant chosen by the shadow score"),
+        (a, "as trained", "0.25", "-", "Unmodified model"),
+        (a, "best shadow BOA", BLUE, "-", "Shadow-optimal constant"),
         (b, "bias of lowest cost", RUST, "-", "Constant of lowest cost"),
     ]
     for ax, column, color, dash, label in lines:
@@ -256,7 +256,7 @@ def figure_4():
            label="Expected if calibrated")
     for ax in (a, b):
         ax.axvline(of_mask, color="0.45", lw=1.1, ls=(0, (1.2, 1.4)), zorder=0,
-                   label="Price in valid/invalid, all pixels" if ax is a else None)
+                   label="Price implied by valid/invalid, all pixels" if ax is a else None)
         ax.set_xscale("log")
         ax.set(xlim=(0.5, 10), xlabel="Clear pixels one accepts to lose\nper contaminated pixel removed")
         ax.set_xticks([0.5, 1, 2, 3, 5, 10], ["0.5", "1", "2", "3", "5", "10"])
@@ -264,7 +264,7 @@ def figure_4():
         ax.grid(axis="y", color="0.92", lw=0.6)
         ax.set_axisbelow(True)
     a.set(ylabel="Cost of the mask above\nthe lowest possible (%)", ylim=(0, 45))
-    b.set(ylabel="Constant added to the shadow score", ylim=(-1.1, 4.3))
+    b.set(ylabel="Constant added to the\nshadow log-probability", ylim=(-1.1, 4.3))
     letter(a, "a", -14)
     letter(b, "b", -14)
     handles, labels = (x + y for x, y in zip(*(ax.get_legend_handles_labels() for ax in (a, b))))
@@ -303,7 +303,7 @@ def figure_6():
     ):
         rows = cost[cost["comparison"] == comparison].set_index("model").loc[list(names)]
         _interval(c, rows, [places[m] + shift for m in rows.index], marker, color)
-    c.set_xlabel("Cost at a price of 3,\nrecipe minus dilation\n(clear pixels per 100)")
+    c.set_xlabel("Cost at a price of 3,\nminus that of dilation\n(clear pixels per 100)")
     for ax in (b, c):
         ax.axvline(0, color="0.6", lw=0.8, zorder=0)
         ax.set_ylim(-7.6, 0.6)
@@ -318,9 +318,9 @@ def figure_6():
     letter(b, "b", -14)
     letter(c, "c", -10)
     handles = [
-        plt.Line2D([], [], color=OURS, lw=2, label="OCM ensemble (a)"),
+        plt.Line2D([], [], color=OURS, lw=2, label="U-Net ensemble (a)"),
         plt.Line2D([], [], color=THEIRS, lw=2, label="OmniCloudMask 4.0 (a)"),
-        plt.Line2D([], [], ls="", marker="s", ms=4.8, color="0.25", label="No change (a)"),
+        plt.Line2D([], [], ls="", marker="s", ms=4.8, color="0.25", label="Unmodified mask (a)"),
         plt.Line2D([], [], ls="", marker="o", ms=4.8, mfc="white", mec="0.25", mew=1.1,
                    label="Dilation, 10 to 60 m (a)"),
         plt.Line2D([], [], ls="", marker="o", ms=4.8, color=RUST, label="Constant (b, c)"),
@@ -386,7 +386,7 @@ def figure_7():
     handles = [
         plt.Line2D([], [], ls="", marker="D", ms=4.6, color="0.6", label="Limited constant (a)"),
         plt.Line2D([], [], ls="", marker="D", ms=4.6, color="0.2",
-                   label="Constant of highest shadow score (a)"),
+                   label="Shadow-optimal constant (a)"),
         plt.Line2D([], [], ls="", marker="o", ms=4.8, color=BLUE, label="Shadow score (c)"),
         plt.Line2D([], [], ls="", marker="s", ms=4.8, color=RUST, label="Mask score (c)"),
         *(plt.Line2D([], [], ls="", marker="osD^"[i % 4], ms=4.4, label=f"{label} (b)",
@@ -416,11 +416,12 @@ def figure_s1():
                 if line.empty:
                     continue
                 line = line[line["bias"].between(-1, 3)]
-                ax.plot(line["bias"], line[metric], color=color, ls=dash, lw=1.2, label=model)
+                ax.plot(line["bias"], line[metric], color=color, ls=dash, lw=1.2,
+                        label=model.replace("OCM", "U-Net"))
                 at = chosen[(chosen["class"] == target) & (chosen["model"] == model)]
                 ax.plot(at["bias"], at[metric], marker, ms=4.6, color=color, mec="white", mew=0.6,
                         zorder=5)
-        ax.set(ylabel=label, xlabel=f"Constant added to the {target} score", ylim=limits,
+        ax.set(ylabel=label, xlabel=f"Constant added to the {target} log-probability", ylim=limits,
                xlim=(-1.05, 3.05), xticks=range(-1, 4))
         ax.tick_params(labelbottom=True)
         ax.grid(axis="y", color="0.92", lw=0.6)
@@ -440,7 +441,7 @@ def figure_5():
     networks = {
         "regnety 13 bands": ("RegNetY U-Net", "o", "#1c5cab"),
         "convnext 13 bands": ("ConvNeXt V2 U-Net", "s", "#5b9bd5"),
-        ENSEMBLE: ("OCM ensemble", "D", "#12324f"),
+        ENSEMBLE: ("U-Net ensemble", "D", "#12324f"),
         "Swin-T + UPerNet 13 bands": ("Swin-T UPerNet", "^", "#c8661b"),
     }
     settings = [
@@ -493,12 +494,12 @@ def figure_s4():
          {"OmniCloudMask": "3.0 - 2.0"}, "point", ("as published", (exact, "OmniCloudMask 3.0 (library) - OmniCloudMask 2.0 (library)"))),
         ("OmniCloudMask 4.0 vs 3.0\n(same backbones, more data)", versions,
          {"OmniCloudMask": "4.0 - 3.0"}, "point", ("as published", (exact, "OmniCloudMask 4.0 (library) - OmniCloudMask 3.0 (library)"))),
-        ("OCM ensemble vs Swin-T\n(trained here)", networks,
+        ("U-Net ensemble vs Swin-T\n(trained here)", networks,
          {"OCM_-_Swin": "cross entropy"}, "point",
          ("as trained", (exact, f"{ENSEMBLE} - Swin-T + UPerNet 13 bands"))),
-        ("Focal Tversky vs cross entropy\n(OCM ensemble, CloudSEN12+)", losses,
+        ("Focal Tversky vs cross entropy\n(U-Net ensemble, CloudSEN12+)", losses,
          {"network": ENSEMBLE}, "cross_entropy", ("as trained", "equal recall")),
-        ("Focal Tversky vs cross entropy\n(OCM ensemble, KappaSet)", kappaset,
+        ("Focal Tversky vs cross entropy\n(U-Net ensemble, KappaSet)", kappaset,
          {"network": ENSEMBLE}, "cross_entropy", ("as trained", "equal recall")),
     ]
     fig, axes = plt.subplots(1, 2, figsize=(WIDTH, 3.9), sharey=True)
@@ -561,8 +562,8 @@ def figure_s3():
         *((f"{label} (library)", label, THEIRS) for label in PUBLISHED),
     ]
     panels = [
-        ("shadow", "Cloud shadow", (0, 5.6)),
-        ("mask of cloud and shadow", "Cloud and shadow together", (-4, 0)),
+        ("shadow", "Shadow score", (0, 5.6)),
+        ("mask of cloud and shadow", "Mask score", (-4, 0)),
     ]
     fig, axes = plt.subplots(1, 2, figsize=(WIDTH, 3.5))
     for ax, name, (score, title, limits) in zip(axes, "ab", panels):

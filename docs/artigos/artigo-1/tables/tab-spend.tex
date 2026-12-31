@@ -1,0 +1,23 @@
+\begin{table}[!t]
+\caption{Price of a Patch and What the Shadow-Optimal Constant Spends, by Share of Clear Pixels, \cs{} Test Split}
+\label{tab:spend}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Clear pixels & & Median & Spent, & Spent over the \\
+in the patch & Patches & price & eight models & price (\% of patches) \\
+\midrule
+0\%--10\% & 97 & 0.05 & 0.45--0.66 & 78--95 \\
+10\%--25\% & 127 & 0.19 & 1.15--1.89 & 91--98 \\
+25\%--50\% & 187 & 0.54 & 1.74--2.44 & 79--89 \\
+50\%--75\% & 146 & 1.65 & 1.41--2.33 & 42--65 \\
+75\%--100\% & 152 & 6.09 & 1.66--2.57 & 14--28 \\
+\midrule
+All patches & 709 & 0.69 & 1.38--1.97 & 60--72 \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}\parbox{\columnwidth}{\footnotesize Price: clear pixels per contaminated pixel in the patch. Spent: clear pixels lost per contaminated pixel recovered, over the pixels of the group. Only patches with a mask score count, so the last row differs slightly from the figure for all pixels. Ranges run from the lowest to the highest model. Exploratory, without intervals.}
+\end{table}

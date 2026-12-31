@@ -1,0 +1,21 @@
+\begin{table*}[!t]
+\caption{Limited Constant Chosen on Part of KappaSet and Read on the Other Half, by Number of Grid Squares That Choose}
+\label{tab:sup-squares}
+\centering
+\footnotesize
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{Mean change (points)} & \multicolumn{3}{c}{Choices (\%) in which} \\
+Squares & Constant & Shadow score & Mask score & mask loses $>$0.5 & mask loses $>$1 & shadow does not gain \\
+\midrule
+10 & 0.48--0.67 & $+0.63$ to $+1.01$ & $-0.90$ to $-0.82$ & 44--48 & 26--30 & 10.4--14.5 \\
+25 & 0.39--0.58 & $+0.64$ to $+1.01$ & $-0.67$ to $-0.59$ & 41--44 & 16--21 & 5.5--8.8 \\
+50 & 0.38--0.56 & $+0.65$ to $+1.03$ & $-0.65$ to $-0.57$ & 37--41 & 13--15 & 2.1--4.0 \\
+100 & 0.39--0.57 & $+0.69$ to $+1.07$ & $-0.65$ to $-0.57$ & 38--41 & 14--15 & 0.4--1.1 \\
+200 & 0.36--0.53 & $+0.69$ to $+1.09$ & $-0.54$ to $-0.49$ & 37--40 & 7--13 & 0.0--0.2 \\
+469 & 0.33--0.50 & $+0.68$ to $+1.08$ & $-0.47$ to $-0.44$ & 33--40 & 1--2 & 0.0--0.0 \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}\parbox{0.95\textwidth}{\footnotesize Lowest to highest of the four networks, over 1000 random halves and five seeds. The median number of blocks is 73, 186, 384, 821, 1927, and 4542.}
+\end{table*}

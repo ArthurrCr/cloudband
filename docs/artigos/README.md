@@ -12,7 +12,7 @@ Marcas usadas nos planos:
 
 | Arquivo | Artigo | Situação |
 |---|---|---|
-| [artigo-1-avaliacao-cloudsen12.md](artigo-1-avaliacao-cloudsen12.md) | A nota de sombra contra a nota da máscara: até onde uma sobe antes de a outra cair | Pronto com pendências |
+| [artigo-1-avaliacao-cloudsen12.md](artigo-1-avaliacao-cloudsen12.md) | A nota de sombra contra a nota da máscara: até onde uma sobe antes de a outra cair | Rascunho completo em inglês em [artigo-1/](artigo-1/README.md), a revisar pelos autores |
 
 A escolha da revista, com a chance de aceite estimada e o que falta, está em [avaliacao-revista-artigo-1.md](avaliacao-revista-artigo-1.md).
 

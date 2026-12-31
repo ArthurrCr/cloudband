@@ -4,6 +4,8 @@ Arquivos prontos para o JSTARS: PDF, duas colunas (7,16 pol.), fontes embutidas,
 O código que as desenha é [`desenhar_figuras.py`](desenhar_figuras.py), que lê só os arquivos de `docs/results`. Legendas escritas com assistência
 de IA (Claude), a revisar pelo autor. O texto usa "balanced accuracy" por extenso, porque BOA também é reflectância na base da atmosfera.
 
+**As legendas finais estão no rascunho** ([`main.tex`](../artigo-1/main.tex) e [`supplement.tex`](../artigo-1/supplement.tex)). As de baixo são as anteriores. Os rótulos das figuras usam os nomes do texto: "shadow score", "mask score", "limited constant", "shadow-optimal constant" e "U-Net ensemble" (o OCM treinado aqui).
+
 | Arquivo | Resultado que sustenta | Tabelas |
 |---|---|---|
 | [`fig1.pdf`](fig1.pdf) | 1, uma constante e duas colunas que discordam, e o pixel limpo que ela custa (E22) | `bias-curves.csv`, `bias-curves-final-mask.csv`, `bias-curves-chosen.csv`, `significance-gain.csv`, `final-mask.csv`, `clear-pixel-cost.csv` |

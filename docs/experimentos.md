@@ -48,6 +48,7 @@ Atualizado em 30/12/2026.
 | E28 | 31/12/2026 | Escolher o limite da máscara no próprio KappaSet | Escolhido em metade do KappaSet, o limite de 0,5 vale em média na outra metade: máscara −0,44 a −0,46 e sombra +0,7 a +1,1, nas 4 redes. Mas pede centenas de lugares anotados: com 25 a 100, a perda média é de cerca de 0,6, e 13% a 21% das escolhas perdem mais de 1 ponto |
 | E29 | 31/12/2026 | Teste de uso: a imagem sem nuvem feita com cada máscara, nas 5 datas de cada região do teste | A constante de maior nota de sombra **afasta** a imagem sem nuvem da feita com a máscara do anotador nos 8 modelos (+0,07 a +0,13 ponto de reflectância, 8% a 15% da distância), com diferença sustentada. A limitada não muda de forma sustentada. Por número de datas limpas o sinal vira: ajuda onde só há uma, atrapalha onde há três ou mais |
 | E30 | 31/12/2026 | A constante lida com a eficácia de Tang 2024, que desconta a frequência da classe | Exploratório. A constante de maior nota de sombra **baixa** a eficácia de sombra em 2,0 a 3,3 nos 8 modelos, enquanto o BOA dos mesmos pixels sobe 4,9 a 6,2. A limitada não muda a eficácia no CloudSEN12+ e a baixa em 1,0 a 1,5 no KappaSet |
+| E31 | 31/12/2026 | O que a constante gasta em cada faixa de céu limpo | Exploratório. O gasto varia de 3 a 5 vezes entre as faixas e o preço do patch, mais de 100 vezes. Em 60% a 72% dos patches a constante gasta mais que o preço |
 
 ---
 
@@ -1740,6 +1741,31 @@ Em negrito, as diferenças sustentadas: as oito da constante maior (p ajustado d
 **No artigo:** resposta curta a uma objeção e uma linha no material complementar.
 
 **Fontes:** `results/trade-off-efficacy.csv`; código em `pipelines/trade_off.py`; ficha `literatura/fichas/tang-2024-eficacia.md`.
+
+---
+
+### E31. O que a constante gasta em cada faixa de céu limpo
+
+**Data:** 31/12/2026. **Exploratório:** pedido por um agente que revisou o rascunho do artigo. Sem regra nem previsão, sem intervalo.
+
+**Pergunta:** E26 comparou o preço de cada patch com um gasto só, o de todos os pixels. O gasto também muda de patch para patch?
+
+**Como:** pixels limpos perdidos por contaminado recuperado, com a constante de maior nota de sombra, somados dentro de cada faixa. Média das seeds nas contagens.
+
+| Céu limpo no patch | Patches | Preço mediano | Gasto, 8 modelos | Patches em que gasta mais que o preço |
+|---|---|---|---|---|
+| 0–10% | 97 | 0,05 | 0,45 a 0,66 | 78% a 95% |
+| 10–25% | 127 | 0,19 | 1,15 a 1,89 | 91% a 98% |
+| 25–50% | 187 | 0,54 | 1,74 a 2,44 | 79% a 89% |
+| 50–75% | 146 | 1,65 | 1,41 a 2,33 | 42% a 65% |
+| 75–100% | 152 | 6,09 | 1,66 a 2,57 | 14% a 28% |
+| Todos com nota da máscara | 709 | 0,69 | 1,38 a 1,97 | 60% a 72% |
+
+**Conclusão:** o gasto muda, mas muito menos que o preço. A explicação de E26 fica, agora medida e não só deduzida da fórmula.
+
+**No artigo:** Tabela IV. O artigo também usa `results/trade-off-operating-points.csv`, com as notas de cada modelo sem constante e com as duas (Tabela II).
+
+**Fontes:** `results/trade-off-spent-by-clear.csv`; código em `pipelines/trade_off.py`.
 
 ---
 

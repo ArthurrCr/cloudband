@@ -250,6 +250,38 @@ def table_by_clear(
     return pd.DataFrame(rows).T.rename_axis(["setting", "model", "clear sky (%)"])
 
 
+def table_spent_by_clear(
+    cloudsen12: Sweeps, published: PublishedSweeps, external: External | None = None
+) -> pd.DataFrame:
+    """The clear pixels lost per contaminated one recovered with the bias of best shadow
+    score, in the patches of each group of clear sky and in all of them, beside the price of
+    the median patch, and the share of the patches where it spends more than their price."""
+    rows = {}
+    for setting, model, validation, test, _ in cases(cloudsen12, published, external):
+        lost, recovered = [], []
+        for counts, position in zip(test, positions(validation)[BEST_SHADOW], strict=True):
+            moved = counts[:, position].astype(float) - counts[:, ZERO]
+            lost.append(moved[:, sweep.CLEAR, sweep.CLEAR + 1 :].sum(axis=1))
+            recovered.append(-moved[:, sweep.CLEAR + 1 :, sweep.CLEAR].sum(axis=1))
+        lost, recovered = np.mean(lost, axis=0), np.mean(recovered, axis=0)
+        annotated = test[0][:, ZERO].astype(float).sum(axis=2)
+        clear, contaminated = annotated[:, 0], annotated[:, 1:].sum(axis=1)
+        both = (clear > 0) & (contaminated > 0)
+        share = 100 * clear / np.maximum(clear + contaminated, 1)
+        groups = {f"{low}-{high}": both & (share > low) & (share <= high)
+                  for low, high in itertools.pairwise(CLEAR_EDGES)}
+        for name, group in {**groups, "all": both}.items():
+            rows[setting, model, name] = {
+                "patches": int(group.sum()),
+                "clear lost per contaminated recovered": lost[group].sum() / recovered[group].sum(),
+                "price, median patch": np.median(clear[group] / contaminated[group]),
+                "spends over the price (% of the patches)": 100 * np.mean(
+                    lost[group] * contaminated[group] > recovered[group] * clear[group]
+                ),
+            }
+    return pd.DataFrame(rows).T.rename_axis(["setting", "model", "clear sky (%)"])
+
+
 def table_prices(
     cloudsen12: Sweeps, published: PublishedSweeps, external: External | None = None
 ) -> pd.DataFrame:
@@ -312,6 +344,64 @@ def table_ways(
                     )
                     rows[name, setting, model, score, way] = _interval(drawn)
     return pd.DataFrame(rows).T.rename_axis(["constant", "setting", "model", "score", "way"])
+
+
+# ---- the scores at each constant -----------------------------------------------------
+
+AS_TRAINED = "none"
+
+
+def table_operating_points(
+    cloudsen12: Sweeps, published: PublishedSweeps, external: External | None = None
+) -> pd.DataFrame:
+    """What every model scores with no bias and with the two of the article, mean of the
+    seeds: the two medians, precision, recall and F1 of shadow over all pixels, the clear
+    pixels that the mask removes, the contamination that it leaves in and the area called
+    shadow over the annotated one."""
+    rows = {}
+    for setting, model, validation, test, _ in cases(cloudsen12, published, external):
+        found = positions(validation)
+        chosen = {AS_TRAINED: [ZERO] * len(test)}
+        chosen |= {name: found[name] for name in (limit_name(MAIN_LIMIT), BEST_SHADOW)}
+        for name, at in chosen.items():
+            by_seed = []
+            for counts, position in zip(test, at, strict=True):
+                patches = counts[:, position].astype(float)
+                pooled = patches.sum(axis=0)
+                precision, recall = efficacies(pooled)[:2]
+                removed = pooled[sweep.CLEAR, sweep.CLEAR + 1 :].sum() / pooled[sweep.CLEAR].sum()
+                contaminated = pooled[sweep.CLEAR + 1 :]
+                scores = [_patch_scores(patches, classes) for classes in (
+                    [sweep.SHADOW], [sweep.CLOUD, sweep.SHADOW]
+                )]
+                by_seed.append({
+                    "bias": sweep.BIASES[position],
+                    "shadow score": np.median(scores[0]), "mask score": np.median(scores[1]),
+                    "precision": precision, "recall": recall,
+                    "F1": 2 * precision * recall / (precision + recall),
+                    "clear removed (%)": 100 * removed,
+                    "contamination left (%)":
+                        100 * contaminated[:, sweep.CLEAR].sum() / contaminated.sum(),
+                    "area, predicted over annotated":
+                        pooled[:, sweep.SHADOW].sum() / pooled[sweep.SHADOW].sum(),
+                    "patches with a shadow score": len(scores[0]),
+                    "patches with a mask score": len(scores[1]),
+                })
+            rows[name, setting, model] = pd.DataFrame(by_seed).mean()
+    return pd.DataFrame(rows).T.rename_axis(["constant", "setting", "model"])
+
+
+def _patch_scores(patches: np.ndarray, classes: Sequence[int]) -> np.ndarray:
+    """Balanced accuracy, in %, of the classes taken as one against the rest, in the patches
+    that hold both."""
+    rest = [c for c in range(sweep.CLASSES) if c not in classes]
+    halves = []
+    for side in (list(classes), rest):
+        annotated = patches[:, side].sum(axis=(1, 2))
+        hit = patches[:, side][:, :, side].sum(axis=(1, 2))
+        halves.append(np.divide(hit, annotated, out=np.full(len(hit), np.nan), where=annotated > 0))
+    both = 50 * (halves[0] + halves[1])
+    return both[~np.isnan(both)]
 
 
 # ---- another metric for rare classes ---------------------------------------------------
