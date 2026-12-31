@@ -206,3 +206,32 @@ def test_the_efficacy_of_the_two_biases_is_read_beside_its_own(saved):  # noqa: 
     at = at[pipeline.BEST_SHADOW][0]
     assert row["with"] == pytest.approx(pipeline.efficacies(pooled[at])[2])
 
+
+def test_the_operating_points_agree_with_the_changes(saved):  # noqa: F811
+    points = pipeline.table_operating_points(saved.shadow, saved.published, saved.external)
+    assert len(points) == 3 * 12
+    name, setting, model = (
+        pipeline.BEST_SHADOW, final_mask.PUBLISHED, library_label(4.0)
+    )
+    changes = pipeline.table_changes(saved.shadow, saved.published, saved.external)
+    for score in ("shadow", "mask"):
+        row = changes.loc[(name, setting, model, score)]
+        got = points[f"{score} score"].astype(float)
+        assert got[name, setting, model] == pytest.approx(row["with"])
+        assert got[pipeline.AS_TRAINED, setting, model] == pytest.approx(row["without"])
+
+
+def test_what_is_spent_agrees_with_the_patches_that_lose(saved):  # noqa: F811
+    spent = pipeline.table_spent_by_clear(saved.shadow, saved.published, saved.external)
+    assert set(spent.index.get_level_values(2)) >= {"all"}
+    test = saved.published[4.0, "test"].of(published_name(4.0))
+    at = pipeline.positions([saved.published[4.0, "validation"].of(published_name(4.0))])
+    before, after = test[:, pipeline.ZERO], test[:, at[pipeline.BEST_SHADOW][0]]
+    fell = [
+        pipeline._patch_scores(c.astype(float), [1, 2]) for c in (before, after)
+    ]
+    row = spent.loc[(final_mask.PUBLISHED, library_label(4.0), "all")]
+    assert row["patches"] == len(fell[0])
+    column = "spends over the price (% of the patches)"
+    assert row[column] == pytest.approx(100 * np.mean(fell[1] < fell[0] - 1e-12))
+

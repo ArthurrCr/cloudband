@@ -1,0 +1,73 @@
+setting,model,clear sky (%),patches,clear lost per contaminated recovered,"price, median patch",spends over the price (% of the patches)
+"shadow, 13 bands",regnety 13 bands,0-10,97.0,0.5135,0.0456,91.7526
+"shadow, 13 bands",regnety 13 bands,10-25,127.0,1.3947,0.191,96.8504
+"shadow, 13 bands",regnety 13 bands,25-50,187.0,1.8758,0.5421,85.5615
+"shadow, 13 bands",regnety 13 bands,50-75,146.0,1.7295,1.6547,58.9041
+"shadow, 13 bands",regnety 13 bands,75-100,152.0,2.4017,6.0876,25.0
+"shadow, 13 bands",regnety 13 bands,all,709.0,1.5806,0.6864,69.9577
+"shadow, 13 bands",convnext 13 bands,0-10,97.0,0.4467,0.0456,94.8454
+"shadow, 13 bands",convnext 13 bands,10-25,127.0,1.1547,0.191,92.9134
+"shadow, 13 bands",convnext 13 bands,25-50,187.0,1.8019,0.5421,81.2834
+"shadow, 13 bands",convnext 13 bands,50-75,146.0,1.6335,1.6547,54.1096
+"shadow, 13 bands",convnext 13 bands,75-100,152.0,1.6964,6.0876,18.4211
+"shadow, 13 bands",convnext 13 bands,all,709.0,1.3924,0.6864,66.1495
+"shadow, 13 bands",OCM 13 bands (ensemble),0-10,97.0,0.4564,0.0456,90.7216
+"shadow, 13 bands",OCM 13 bands (ensemble),10-25,127.0,1.3276,0.191,90.5512
+"shadow, 13 bands",OCM 13 bands (ensemble),25-50,187.0,1.741,0.5421,79.1444
+"shadow, 13 bands",OCM 13 bands (ensemble),50-75,146.0,1.4387,1.6547,47.9452
+"shadow, 13 bands",OCM 13 bands (ensemble),75-100,152.0,1.6606,6.0876,19.0789
+"shadow, 13 bands",OCM 13 bands (ensemble),all,709.0,1.3809,0.6864,63.4697
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,0-10,97.0,0.5159,0.0456,89.6907
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,10-25,127.0,1.2886,0.191,95.2756
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,25-50,187.0,1.9545,0.5421,87.1658
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,50-75,146.0,1.8294,1.6547,56.1644
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,75-100,152.0,2.2519,6.0876,19.0789
+"shadow, 13 bands",Swin-T + UPerNet 13 bands,all,709.0,1.5716,0.6864,67.9831
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),0-10,97.0,0.5904,0.0456,85.567
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),10-25,127.0,1.7207,0.191,97.6378
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),25-50,187.0,2.4443,0.5421,89.3048
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),50-75,146.0,2.3329,1.6547,65.0685
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),75-100,152.0,2.5738,6.0876,27.6316
+"shadow, OmniCloudMask",OmniCloudMask 1.0 (library),all,709.0,1.9604,0.6864,72.0733
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),0-10,97.0,0.5856,0.0456,79.3814
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),10-25,127.0,1.8887,0.191,94.4882
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),25-50,187.0,2.4317,0.5421,88.2353
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),50-75,146.0,2.0582,1.6547,63.6986
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),75-100,152.0,2.5228,6.0876,25.6579
+"shadow, OmniCloudMask",OmniCloudMask 2.0 (library),all,709.0,1.9706,0.6864,69.6756
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),0-10,97.0,0.6049,0.0456,80.4124
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),10-25,127.0,1.5127,0.191,91.3386
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),25-50,187.0,1.9038,0.5421,79.6791
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),50-75,146.0,1.4067,1.6547,41.7808
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),75-100,152.0,1.7032,6.0876,14.4737
+"shadow, OmniCloudMask",OmniCloudMask 3.0 (library),all,709.0,1.5113,0.6864,60.0846
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),0-10,97.0,0.6564,0.0456,78.3505
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),10-25,127.0,1.3931,0.191,91.3386
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),25-50,187.0,2.1813,0.5421,86.631
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),50-75,146.0,1.5837,1.6547,54.1096
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),75-100,152.0,2.499,6.0876,21.0526
+"shadow, OmniCloudMask",OmniCloudMask 4.0 (library),all,709.0,1.6979,0.6864,65.5853
+"shadow, KappaSet",regnety 13 bands,0-10,1446.0,0.255,0.0188,62.0332
+"shadow, KappaSet",regnety 13 bands,10-25,939.0,1.0626,0.2075,91.4803
+"shadow, KappaSet",regnety 13 bands,25-50,1298.0,1.6616,0.6036,85.9014
+"shadow, KappaSet",regnety 13 bands,50-75,1145.0,2.406,1.6367,67.6856
+"shadow, KappaSet",regnety 13 bands,75-100,1254.0,5.2382,8.5908,42.3445
+"shadow, KappaSet",regnety 13 bands,all,6082.0,1.4709,0.6076,68.6781
+"shadow, KappaSet",convnext 13 bands,0-10,1446.0,0.2323,0.0188,59.4053
+"shadow, KappaSet",convnext 13 bands,10-25,939.0,0.8863,0.2075,87.114
+"shadow, KappaSet",convnext 13 bands,25-50,1298.0,1.4524,0.6036,77.3498
+"shadow, KappaSet",convnext 13 bands,50-75,1145.0,1.8572,1.6367,49.6943
+"shadow, KappaSet",convnext 13 bands,75-100,1254.0,2.9583,8.5908,23.6045
+"shadow, KappaSet",convnext 13 bands,all,6082.0,1.1408,0.6076,58.3032
+"shadow, KappaSet",OCM 13 bands (ensemble),0-10,1446.0,0.2421,0.0188,59.1978
+"shadow, KappaSet",OCM 13 bands (ensemble),10-25,939.0,0.9385,0.2075,89.0309
+"shadow, KappaSet",OCM 13 bands (ensemble),25-50,1298.0,1.4877,0.6036,79.8151
+"shadow, KappaSet",OCM 13 bands (ensemble),50-75,1145.0,1.9936,1.6367,55.7205
+"shadow, KappaSet",OCM 13 bands (ensemble),75-100,1254.0,3.5337,8.5908,32.6954
+"shadow, KappaSet",OCM 13 bands (ensemble),all,6082.0,1.2509,0.6076,62.0848
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,0-10,1446.0,0.2425,0.0188,60.0968
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,10-25,939.0,0.9866,0.2075,88.4984
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,25-50,1298.0,1.6669,0.6036,84.2065
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,50-75,1145.0,2.2375,1.6367,62.0961
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,75-100,1254.0,3.9819,8.5908,33.6523
+"shadow, KappaSet",Swin-T + UPerNet 13 bands,all,6082.0,1.3275,0.6076,64.5511

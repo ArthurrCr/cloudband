@@ -1,0 +1,23 @@
+\begin{table*}[!t]
+\caption{Settings Shared by the Networks Trained Here}
+\label{tab:sup-protocol}
+\centering
+\footnotesize
+\begin{tabular}{@{}p{0.20\textwidth}p{0.73\textwidth}@{}}
+\toprule
+Item & Setting \\
+\midrule
+Input & 13 bands of Sentinel-2 Level-1C, $509\times509$ pixels, dynamic z-score per patch and band, no-data pixels ignored \\
+Classes & Clear, thick cloud, thin cloud, shadow \\
+Initial weights & ImageNet-1k encoders; the first layer repeats the RGB filters over 13 channels and scales them by 3/13; random decoders \\
+Augmentation & Random rectangle filled with a constant in one or more bands (probability 0.6), scene edge (0.1), tear (0.1), rotation by a multiple of $90^{\circ}$, flips (0.5 each), and resampling of each batch to a random ground sampling distance between 9 and 22~m \\
+Optimizer & Adam with decoupled weight decay of 0.01; fast.ai fine-tuning schedule in two phases of 15 epochs, all layers trained in both \\
+Batch & 128 patches by gradient accumulation over micro-batches of 8; mixed precision \\
+Learning rate & Grid of $3\times10^{-5}$, $10^{-4}$, $3\times10^{-4}$, $10^{-3}$, $3\times10^{-3}$, $10^{-2}$, scored by validation loss after 5+5 epochs. Chosen with cross entropy: $10^{-3}$ for RegNetY, $3\times10^{-4}$ for ConvNeXt~V2 and Swin-T \\
+Weights kept & Epoch of lowest validation loss in the second phase \\
+Seeds & 0 to 4 \\
+Focal Tversky loss & Weight 0.7 on false negatives, 0.3 on false positives, exponent 0.75, smoothing $10^{-5}$, summed over the micro-batch and averaged over the four classes; separate learning-rate search \\
+U-Net ensemble & Mean of the softmax probabilities of the RegNetY and ConvNeXt~V2 U-Nets of the same seed \\
+\bottomrule
+\end{tabular}
+\end{table*}

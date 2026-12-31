@@ -1,0 +1,20 @@
+\begin{table*}[!t]
+\caption{Focal Tversky Loss Minus Cross Entropy, in Points}
+\label{tab:sup-loss}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{30 epochs, five seeds} & \multicolumn{3}{c}{60 epochs, one seed} \\
+Network & Shadow score & Mask score & Mask, same shadow & Shadow score & Mask score & Mask, same shadow \\
+\midrule
+U-Net ensemble & $+1.71$ [$1.31$, $2.10$] & $-0.92$ [$-1.65$, $-0.30$] & $-0.82$ [$-1.50$, $-0.29$] & $+2.01$ [$1.56$, $2.32$] & $-0.30$ [$-1.02$, $0.27$] & $-0.19$ [$-0.82$, $0.28$] \\
+RegNetY U-Net & $+2.29$ [$1.92$, $2.77$] & $-0.89$ [$-1.56$, $-0.33$] & $-0.78$ [$-1.38$, $-0.28$] & $+2.17$ [$1.68$, $2.60$] & $-0.59$ [$-1.48$, $-0.10$] & $-0.60$ [$-1.22$, $-0.08$] \\
+ConvNeXt~V2 U-Net & $+1.95$ [$1.39$, $2.43$] & $-1.23$ [$-1.94$, $-0.66$] & $-1.13$ [$-1.75$, $-0.64$] & $+2.67$ [$2.18$, $3.10$] & $-0.72$ [$-1.39$, $0.04$] & $-0.63$ [$-1.28$, $0.00$] \\
+Swin-T UPerNet & $+2.70$ [$2.05$, $3.32$] & $-0.56$ [$-1.30$, $-0.05$] & $-0.31$ [$-0.98$, $0.18$] & $+1.19$ [$0.79$, $1.48$] & $-0.58$ [$-1.10$, $0.16$] & $-0.61$ [$-1.07$, $0.04$] \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}\parbox{0.95\textwidth}{\footnotesize ``Mask, same shadow'' compares the mask scores after a constant brought the cross-entropy network to the shadow score of the focal Tversky network on the test split (exploratory). With one seed, intervals cover ROIs only.}
+\end{table*}

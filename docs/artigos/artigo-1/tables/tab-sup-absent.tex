@@ -1,0 +1,19 @@
+\begin{table*}[!t]
+\caption{Change Caused by the Shadow-Optimal Constant Under Four Ways of Counting Patches Without the Class, in Points}
+\label{tab:sup-absent}
+\centering
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{\cs{} (8 models)} & \multicolumn{2}{c}{\ks{} (4 models)} \\
+Patches without the class & Shadow score & Mask score & Shadow score & Mask score \\
+\midrule
+Left out (used in the article) & $+3.46$ to $+4.51$ (8) & $-2.72$ to $-1.03$ (8) & $+0.93$ to $+1.69$ (4) & $-3.41$ to $-2.50$ (4) \\
+Recall of the other pixels & $+1.70$ to $+2.32$ (8) & $-1.01$ to $-0.47$ (8) & $-1.52$ to $-0.32$ (3) & $-1.70$ to $-1.06$ (4) \\
+Missing recall set to 100 & $+1.75$ to $+2.36$ (8) & $-1.01$ to $-0.47$ (8) & $-0.86$ to $-0.42$ (3) & $-1.57$ to $-0.97$ (4) \\
+Missing recall set to 0 & $+5.94$ to $+7.63$ (8) & $-5.79$ to $-3.13$ (8) & $+15.14$ to $+18.54$ (0) & $-6.55$ to $-5.24$ (4) \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}\parbox{0.95\textwidth}{\footnotesize Lowest to highest model, and in parentheses the number of models whose 95\% interval excludes zero. The constant was chosen again on the validation split under each way of counting for the shadow score. On \ks, 45\% of the blocks have no shadow, so with a missing recall of 0 the median falls on the edge of that group and is not interpretable.}
+\end{table*}

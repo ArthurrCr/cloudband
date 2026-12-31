@@ -1,0 +1,63 @@
+\begin{table*}[!t]
+\caption{Expectations Written Before Each Run and Their Outcome}
+\label{tab:sup-expect}
+\centering
+\footnotesize
+\begin{tabular}{@{}p{0.15\textwidth}p{0.47\textwidth}p{0.31\textwidth}@{}}
+\toprule
+Experiment & Expectation & Outcome \\
+\midrule
+Class rarity & In cloud, the best constant is near 0.2 and gains less than one point & Held: $-0.3$ to 0.1, and under 0.1 point \\
+ & The best constant falls from the rarest to the most common group, and is negative where cloud covers almost the whole patch & Held in direction; two groups break the order slightly \\
+ & On \ks, rarity predicts a larger constant than the one measured & Held, except in the most common group \\
+\addlinespace
+Data overlap & Few or no test patches share ground with the added data, and the precision gain of \ocm{} 3.0 over 2.0 remains without them & Held: 5 of 975 \\
+\addlinespace
+60 epochs & The constant still gains over two points in the U-Net ensemble and costs precision & Held: $+3.50$ \\
+ & At the same recall, focal Tversky gains no precision in the U-Net ensemble & Held \\
+ & At the same recall, the U-Net ensemble and Swin-T differ by less than one point & Held: $-0.30$ \\
+\addlinespace
+Patches without shadow & The shadow gain shrinks but stays positive when they are scored by the other pixels or with a recall of 100 & Held on \cs; failed on \ks, where it becomes a loss \\
+ & The gain grows when their recall is set to 0 & Held on \cs; not interpretable on \ks \\
+ & In cloud, the change stays within one point & Held \\
+ & At the same recall, versions 3.0 and 2.0 differ by less than one point under every convention & Failed with a recall of 0: $-1.27$ \\
+\addlinespace
+Mask score on \ks & Falls in the four networks with the shadow-optimal constant & Held \\
+\addlinespace
+Cost curve & The best constant is within 0.5 of $\ln\lambda$ at prices of 2, 3, 5, and 10 & Held only at a price of 2 \\
+ & The shadow-optimal constant is the best only at prices from 5 to 13 & Failed: 2.1 to 3.5 \\
+ & At prices of 2 and 3 a smaller constant costs less in the eight models & Failed: supported in 2 of 16 cases \\
+\addlinespace
+Real scenes & Shadow up and mask down is the most common group & Held \\
+\addlinespace
+Label edges & Without 20~m, shadow still rises and the mask still falls in the eight models & Held \\
+ & Both changes become smaller & Held for shadow, failed for the mask \\
+ & Both changes are supported in at least five models & Held in eight \\
+ & 25\% to 50\% of the lost clear pixels lie within 20~m of an edge & Failed: 19\% to 23\% \\
+ & Under 15\% of all clear pixels lie that close to an edge & Held: 3.3\% \\
+\addlinespace
+Limited constant & Shadow gain supported in the 12 cases; mask interval above $-1$ point in the 8 of \cs{} but in none of the 4 of \ks & Held, except that two of the four networks stayed above $-1$ on \ks \\
+ & Mask change grows with the share of clear sky in the eight models, negative in the first three groups and positive in the last & Held on \cs; the first group breaks the order on \ks \\
+ & Fall also supported in the mean over regions, in the eight models & Failed in one (U-Net ensemble), whose interval includes zero \\
+ & Focal Tversky raises shadow in four networks and lowers the mask in at least three; same signs with 60 epochs & Held, in four \\
+\addlinespace
+Dilation & At equal clear pixels lost, the constant leaves less contamination in the eight models & Failed in all \\
+ & At prices of 2 and 3 the constant costs less in at least six models & Failed: no supported difference \\
+ & At a price of 1 the constant wins in fewer than half of the models & Held: in none \\
+ & Both together cost less than dilation alone at a price of 3 in the eight models & Failed in one (\ocm{} 2.0) \\
+ & The constant still lowers the score of a widened mask, supported in the eight models at 20 and 60~m and in at least six at 120~m & Held in the eight models at every radius \\
+\addlinespace
+Local limit & Mean loss of the mask at most 0.5 in the four networks, with the band of 95\% above $-1$ in at least three & Held: 0.44 to 0.47, and four \\
+ & Shadow rises in the four, with the band above zero, less than with the constant brought from \cs & Held \\
+ & The local constant is smaller in the four & Held \\
+ & The mean over blocks still falls, but less & Held \\
+ & With 25 squares over 10\% of the choices lose more than one point; with a full half, less than 5\% & Held: 16\% to 21\%, and 1\% to 2\% \\
+\addlinespace
+Compositing & The shadow-optimal constant lowers the part from contamination and raises the part from lost dates & Held in the eight models \\
+ & The total distance falls in at least five models, with at most four supported changes & Failed: it rises in the eight, all supported \\
+ & The limited constant changes the distance less & Held in the eight models \\
+ & At equal clear pixels lost, the constant leaves more empty pixels than dilation in at least six models & Failed: no difference \\
+ & The constant does not beat dilation in any model & Held \\
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -1,0 +1,19 @@
+\begin{table}[!t]
+\caption{Size and Cost of the Networks Trained Here}
+\label{tab:sup-cost}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Network & Parameters (M) & MACs (G) & CPU time (s) \\
+\midrule
+RegNetY U-Net & 18.1 & 69.3 & 1.31 (1.09--1.56) \\
+ConvNeXt~V2 U-Net & 32.6 & 247.5 & 3.70 (2.99--4.49) \\
+U-Net ensemble & 50.7 & 316.8 & 5.05 (4.00--7.74) \\
+Swin-T UPerNet & 59.0 & 235.9 & 2.08 (1.80--3.74) \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}\parbox{\columnwidth}{\footnotesize Time per patch. Input of 13 bands and $509\times509$ pixels, batch of one. Median of 12 passes on two threads of a 2.30~GHz Intel Xeon, with the fastest and slowest. GPU speed was not measured.}
+\end{table}

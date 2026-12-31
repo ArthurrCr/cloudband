@@ -1,0 +1,25 @@
+\begin{table}[!t]
+\caption{What to Report Beside a Cloud-Shadow Score}
+\label{tab:report}
+\centering
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.40\columnwidth}>{\raggedright\arraybackslash}p{0.53\columnwidth}@{}}
+\toprule
+Item & Why \\
+\midrule
+Score of the joint mask (valid/invalid) & It is the mask that users apply, and it can move the other way \\
+\addlinespace
+Shadow precision and recall & They show whether a gain is a move along the precision--recall curve \\
+\addlinespace
+Predicted over annotated shadow area & It reveals a model that calls too much shadow \\
+\addlinespace
+How the operating point was chosen & A constant worth 3.5 to 4.5 points can hide in a loss, a class weight, or a threshold \\
+\addlinespace
+How patches without the class are counted & On \ks, it decides whether shadow gains or loses \\
+\addlinespace
+Seeds and an interval over regions & Differences between models are often smaller than both \\
+\addlinespace
+Confusion matrix of every patch & It lets readers apply their own price \\
+\bottomrule
+\end{tabular}
+\end{table}

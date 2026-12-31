@@ -3,7 +3,7 @@
 Revisão de 31/12/2026, com a comparação com a dilatação (E27), a escolha do limite no KappaSet (E28), o teste de uso (E29) e a [avaliação da revista](avaliacao-revista-artigo-1.md), e de 30/12/2026, depois do parecer de quatro agentes de IA. O centro continua o mesmo, mas a história mudou em três pontos: a troca é mostrada ao longo da constante, e não só no extremo; a explicação usa o preço de cada
 patch; e a Focal Tversky volta como exemplo real (E26). `[SUGESTÃO DE IA, aprovada pelo autor em 30/12/2026; falta o orientador]`. Comparação com a literatura: [o que já foi publicado](../literatura/novidade-artigo-1.md).
 
-**Veredito:** pronto com pendências. Os números e as figuras estão feitos. Falta conversar com o orientador. A escolha do limite (E28) e o teste de uso (E29) foram feitos em 31/12. Luo 2025, Tang 2024 e Xiao 2024 foram lidos inteiros em 31/12; "Make more pixels usable" é fechado e não foi obtido.
+**Veredito:** rascunho escrito em 31/12/2026, em [artigo-1/](artigo-1/README.md). Falta a revisão dos autores e do orientador. A escolha do limite (E28) e o teste de uso (E29) foram feitos em 31/12. Luo 2025, Tang 2024 e Xiao 2024 foram lidos inteiros em 31/12; "Make more pixels usable" é fechado e não foi obtido.
 
 **Contribuição, em uma frase:** no CloudSEN12+, medimos quanto a nota de sombra pode subir antes de a nota da máscara final cair, mostramos que a queda vem dos patches com pouco céu limpo, que o ganho em sombra dá à
 máscara o mesmo que alargá-la em poucos pixels, e que uma imagem sem nuvem feita com ela fica mais longe da referência. Damos também uma receita, sem treinar nada, para ficar do lado barato dessa troca.
@@ -48,7 +48,7 @@ pelo preço que aceita pagar, com centenas de lugares anotados dos próprios dad
 - resultado principal nas 13 bandas em L1C, que treinaram com o recorte corrigido. "Sentinel-2 Level-1C" aparece no resumo;
 - R-G-NIR como material complementar, com a limitação L1 declarada.
 
-Título provisório: "Raising the cloud-shadow score can lower the cloud-mask score: hidden error prices in Sentinel-2 benchmarks"
+Título do rascunho: "Raising the cloud-shadow score can lower the cloud-mask score: implicit error prices in Sentinel-2 benchmarks"
 
 Títulos alternativos:
 - "One constant, two verdicts: why a better cloud-shadow score can mean a worse-scoring cloud mask" (o anterior)
@@ -195,9 +195,8 @@ Tabela completa em [novidade-artigo-1.md](../literatura/novidade-artigo-1.md). E
 - **O que não encontrei** (OpenAlex, SciSpace, Lacuna e web, 25, 29 e 30/12/2026; não prova ineditismo): quanto o BOA do CloudSEN12 paga por
   prever sombra demais, e uma mesma mudança que suba a nota de sombra e derrube a da máscara final, medida ao longo do caminho. A segunda parte teve busca própria em 30/12, quase toda por título e resumo.
 - **Fechado, não obtido:** "Make more pixels usable", ISPRS Journal 2026 (https://doi.org/10.1016/j.isprsjprs.2026.04.039). O resumo fala de um índice com limiar ajustável pelo usuário, não de métrica. Será citado só por isso, sem afirmar nada do texto. Se aparecer (portal da CAPES ou autores), ler antes de submeter.
-- **Ler antes de submeter,** achados por um agente e ainda não lidos por nós,
-  [Foody 2023](https://doi.org/10.1371/journal.pone.0291908) (raridade e rótulo imperfeito)
-  e [Aybar 2023](https://doi.org/10.1109/IGARSS52108.2023.10282381) (rótulos do KappaSet).
+- **Rótulos imperfeitos:** [Foody 2023](https://doi.org/10.1371/journal.pone.0291908), lido inteiro por um agente, mostra em simulação que o erro do rótulo distorce revocação e especificidade conforme a raridade.
+  [Aybar 2023](https://doi.org/10.1109/IGARSS52108.2023.10282381), só o resumo, julga imprecisos mais de 44% dos rótulos do KappaSet e de outro catálogo e atribui isso a protocolos diferentes. Nenhum tira a contribuição; os dois entram como limite.
 - **O BOA já era usado em nuvem:** o CMIX ([Skakun 2022](https://doi.org/10.1016/j.rse.2022.112990)) o usa porque os conjuntos tinham nuvem e céu limpo
   desbalanceados. Mas a primeira edição do CMIX só avalia nuvem e deixa a sombra de fora (a segunda a avalia, segundo um agente: conferir). O CloudSEN12 usa a mesma métrica também em sombra, que é bem mais rara.
 - **A preferência que existe está na anotação:** no CloudSEN12+ ([Aybar 2024](https://doi.org/10.1016/j.dib.2024.110852)), os anotadores otimizaram a F2, que pesa mais o que se deixa passar. As colunas do benchmark usam o BOA e não trazem essa escolha.
@@ -425,8 +424,8 @@ Uso de IA a declarar:
 ## 7. Antes de escrever (ordem)
 
 1. Mostrar a frase da contribuição ao orientador e confirmar o veículo e o acordo CAPES–IEEE.
-2. Ler Foody 2023 e Aybar 2023; o artigo do ISPRS Journal, se for obtido. Tang 2024 e Xiao 2024: lidos em 31/12.
-3. Escrever.
+2. Ler o artigo do ISPRS Journal e Aybar 2023, se forem obtidos (de Aybar 2023, só o resumo foi lido). Foody 2023, Tang 2024 e Xiao 2024: lidos em 31/12.
+3. Revisar o rascunho em [artigo-1/](artigo-1/README.md), preencher o que está entre colchetes e ler as fontes listadas lá.
 
 ---
 

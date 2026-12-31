@@ -1,0 +1,97 @@
+\documentclass[journal]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\cs}{CloudSEN12+}
+\newcommand{\ks}{KappaSet}
+\newcommand{\ocm}{OmniCloudMask}
+\graphicspath{{figures/}{../figuras/}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thesection}{S\arabic{section}}
+\begin{document}
+\title{Supplementary Material for ``Raising the Cloud-Shadow Score Can Lower the Cloud-Mask Score: Implicit Error Prices in Sentinel-2 Benchmarks''}
+\maketitle
+
+\section{Training Protocol}
+\input{tables/tab-sup-protocol}
+\input{tables/tab-sup-cost}
+All networks trained here share the settings of Table~\ref{tab:sup-protocol}; only the network and its learning rate differ. Table~\ref{tab:sup-cost} gives their size and cost. The published versions of \ocm{} were run with the weights and the code of its library. What is public about their training differs by version: the article describes version 1.0, the authors' repository holds training notebooks close to versions 2.0 and 3.0, and for version 4.0 only a list of changes and the data card are available.
+
+\section{Metrics Along the Constant}
+Fig.~\ref{fig:s-metrics} adds precision, F1, and the cloud score to Fig.~1 of the article. In cloud, the constant of highest median balanced accuracy is close to zero, and the change it brings on the test split lies between $-0.06$ and $+0.07$ points in the four networks.
+
+The four networks and the four published versions all call too little shadow as trained, 0.89 to 0.95 of the annotated area on \cs. The constant of highest F1 on the validation split, 0.1 to 0.3, corrects that. It raises the shadow score by 0.6 to 1.6 points without lowering F1. That part of the gain is therefore not an artifact of the metric.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs1}
+\caption{Metrics along the constant on the \cs{} test split. (a) Median balanced accuracy in shadow, (b) the same metric in cloud, (c) precision and (d) F1 in shadow. Purple: networks trained here, mean of five seeds. Green: published OmniCloudMask versions. Markers show the constant with the highest median balanced accuracy on the validation split. The published versions were not swept in cloud.}
+\label{fig:s-metrics}
+\end{figure*}
+
+\section{Patches Without the Class}
+\input{tables/tab-sup-absent}
+A patch without shadow has no recall in shadow. The code released with CloudSEN12 leaves it out of the shadow score, and so do we. Table~\ref{tab:sup-absent} repeats the main result under three other conventions. On \cs{} the shadow gain and the fall of the mask score hold under all of them. On \ks{} the fall of the mask score holds under all of them, and the shadow gain only under the first.
+
+\section{Sensitivity to the Limit}
+\input{tables/tab-sup-limits}
+\input{tables/tab-sup-squares}
+Table~\ref{tab:sup-limits} varies the limit on the loss of the mask score. A constant of 0.5 for every model, with nothing chosen, gives nearly the same result on \cs{} as the limit used in the article. Table~\ref{tab:sup-squares} shows how the choice on \ks{} depends on the number of grid squares that make it. Leaving out the grid square with the most blocks, 494 of 9237, changes the average loss of the mask score by at most 0.02 points with a full half (exploratory).
+
+\section{Loss Function and Training Length}
+\input{tables/tab-sup-loss}
+Table~\ref{tab:sup-loss} gives the comparison between losses. The best epoch of several networks fell near the end of the 30 epochs, so one seed of every network was trained again for 60. The shadow-optimal constant still raises the shadow score, by 3.50 points in the U-Net ensemble and 3.01 in Swin-T, against 3.74 and 3.84 for the same seed at 30 epochs. The comparison between losses is less stable, and the article limits it to 30 epochs. The effect of the constant on the mask score was not measured at 60 epochs.
+
+\section{A Second Model on the Same Scenes, and Label Edges}
+Fig.~\ref{fig:s-scenes} shows the scenes of the article with \ocm{} 4.0, and Fig.~\ref{fig:s-edges} repeats the main result without the pixels near a label edge.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs2}
+\caption{The scenes of Fig.~3 of the article with OmniCloudMask 4.0 and its own shadow-optimal constant. Groups are those of the mean of eight models, so one model can differ: in (c) the shadow score of this model rises by 0.3 points instead of falling. Contains modified Copernicus Sentinel data.}
+\label{fig:s-scenes}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs3}
+\caption{The disagreement is not confined to label edges. Change caused by the shadow-optimal constant on the \cs{} test split, for (a) the shadow score and (b) the mask score, when both leave out the pixels within a given distance of a pixel labeled as another class. The class maps are the same at every distance. Bars are 95\% bootstrap intervals. Patches left without the class, or with nothing else, have no score: 668 to 671 patches count in (a) and 705 to 709 in (b).}
+\label{fig:s-edges}
+\end{figure*}
+
+\section{Models at the Same Shadow Recall}
+Since a constant moves every model along its own curve, two models can be compared at the same recall. The article gives the difference between the U-Net ensemble and Swin-T in balanced accuracy per ROI, with the recall set to 80\% on the validation split. Fig.~\ref{fig:s-recall} shows the median over patches instead, with the recall of these two networks and of the published versions matched exactly on the test split: the difference is $+0.66$, from $-0.04$ to 1.32, as trained, and $+0.08$, from $-0.47$ to 0.59, at the same recall. Fig.~\ref{fig:s-worth} shows the opposite case, a gain in precision that the shadow score hardly registers: at the same recall, \ocm{} 3.0 is 3.3 points more precise than 2.0, which is worth 0.22 points of balanced accuracy over all pixels and 0.04, with an interval from $-0.66$ to 0.59, in the median over patches.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs4}
+\caption{Difference between the first and the second model of each pair in shadow, (a) as published or trained and (b) after a constant brought both to the same recall: 80\% on the test split for the OmniCloudMask versions and for the U-Net ensemble against Swin-T, and the recall of the focal Tversky model for the two loss comparisons. For the losses the constant was chosen on the validation split for \cs, which leaves up to one point of recall on the test split, and on the \ks{} labels for \ks. Bars are 95\% bootstrap intervals. The loss comparison holds for 30 epochs. \ks{} excludes products in grid squares shared with \cs.}
+\label{fig:s-recall}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs5}
+\caption{Several points of shadow precision are worth a fraction of a point of balanced accuracy. Difference between two versions of OmniCloudMask at exactly the same shadow recall on the \cs{} test split. Precision and the balanced accuracy of all pixels pool the split; the median is over the patches that hold shadow. Bars are 95\% bootstrap intervals over ROIs.}
+\label{fig:s-worth}
+\end{figure*}
+
+\section{A Metric That Discounts the Class Share}
+\input{tables/tab-sup-efficacy}
+Table~\ref{tab:sup-efficacy} reads the constants with the efficacy of Tang \emph{et al.} (IEEE Trans. Geosci. Remote Sens., vol. 62, 2024). Our implementation reproduces the second case of their first experiment. Efficacy contains the precision and therefore charges for false shadow, which balanced accuracy divides by all the pixels that are not shadow. Part of the distance between the constants chosen by the two metrics may come from the median over patches, because the choice by pooled balanced accuracy was not made.
+
+\section{Overlap Between the Test Split and Later Training Data}
+Versions 3.0 and 4.0 of \ocm{} added training data. We compared the 975 test patches with the parts of \cs{} that have scribbles (10\,000 patches) or patches of 2000 pixels (847), by ground position, by satellite image, and by grid square. Five test patches share ground with the second set and none with the first; twelve share a satellite image with the first. No test patch shares an image with \ks. The other sources of these versions could not be checked. Leaving out every test patch in a shared grid square, 158 of 975, does not change the gain in precision from version 2.0 to 3.0 at the same recall by more than 0.4 points.
+
+\section{Expectations Written Before the Runs}
+\input{tables/tab-sup-expect}
+Table~\ref{tab:sup-expect} lists what was written to the project repository before each run and what came out. The record is our own, in the dated history of that repository. For the last five experiments, the rules also said what each outcome would change in the article. For the limited constant, changes without intervals had already been seen on both data sets when the rule was written.
+
+\end{document}
