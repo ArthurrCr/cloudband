@@ -314,6 +314,90 @@ def table_ways(
     return pd.DataFrame(rows).T.rename_axis(["constant", "setting", "model", "score", "way"])
 
 
+# ---- another metric for rare classes ---------------------------------------------------
+
+EFFICACY = (
+    "precision", "recall", "efficacy", "efficacy of the mask", "balanced accuracy",
+    "balanced accuracy of the mask",
+)
+BEST_EFFICACY = "best efficacy"
+
+
+def efficacies(counts: np.ndarray) -> np.ndarray:
+    """[..., EFFICACY], in points, from pooled counts [..., annotated, predicted].
+
+    The image classification efficacy of Tang et al. (2024, Table I) takes from the precision
+    and the recall of a class its share s of the pixels, (x - s) / (1 - s), and averages the
+    two. For the mask, clear against cloud and shadow, it does so with the overall accuracy
+    and the sum of the squared shares. The two balanced accuracies are of the same pixels."""
+    counts = counts.astype(float)
+    total = counts.sum(axis=(-2, -1))
+    hit = counts[..., sweep.SHADOW, sweep.SHADOW]
+    share = counts[..., sweep.SHADOW, :].sum(axis=-1) / total
+    called = counts[..., :, sweep.SHADOW].sum(axis=-1)
+    precision = np.divide(hit, called, out=np.full(hit.shape, np.nan), where=called > 0)
+    recall = hit / counts[..., sweep.SHADOW, :].sum(axis=-1)
+    clear = counts[..., sweep.CLEAR, :].sum(axis=-1) / total
+    removed = counts[..., sweep.CLEAR, sweep.CLEAR + 1 :].sum(axis=-1) / total
+    left = counts[..., sweep.CLEAR + 1 :, sweep.CLEAR].sum(axis=-1) / total
+    by_chance = clear**2 + (1 - clear) ** 2
+    false = (called - hit) / total / (1 - share)
+    return 100 * np.stack([
+        precision, recall, ((precision + recall) / 2 - share) / (1 - share),
+        (1 - removed - left - by_chance) / (1 - by_chance), (recall + 1 - false) / 2,
+        1 - (removed / clear + left / (1 - clear)) / 2,
+    ], axis=-1)
+
+
+def _drawn_efficacies(
+    test: Sequence[np.ndarray], at: Sequence[int], weights: np.ndarray, seed: int
+) -> np.ndarray:
+    """[EFFICACY, draw], each seed at its own bias."""
+    by_seed = [
+        efficacies(
+            (weights @ counts[:, position].reshape(len(counts), -1).astype(np.float64))
+            .reshape(len(weights), sweep.CLASSES, sweep.CLASSES)
+        ) for counts, position in zip(test, at, strict=True)
+    ]
+    return np.stack(
+        [_over_seeds([b[:, i] for b in by_seed], seed) for i in range(len(EFFICACY))]
+    )
+
+
+def table_efficacy(
+    cloudsen12: Sweeps,
+    published: PublishedSweeps,
+    external: External | None = None,
+    draws: int | None = None,
+    seed: int = 0,
+) -> pd.DataFrame:
+    """The change of the efficacy of shadow and of the mask, all pixels together, with the
+    two biases of the shadow score and with the one of best efficacy on the validation. Read
+    after the other tables, with no prediction."""
+    draws = draws or significance.INTERVAL_DRAWS
+    order = np.argsort(np.abs(sweep.BIASES), kind="stable")
+    rows = {}
+    for setting, model, validation, test, units in cases(cloudsen12, published, external):
+        found = positions(validation)
+        own = [
+            int(order[np.nanargmax(efficacies(v.sum(axis=0, dtype=np.int64))[order, 2])])
+            for v in validation
+        ]
+        weights = _roi_weights(units, draws, seed).astype(np.float64)
+        still = _drawn_efficacies(test, [ZERO] * len(test), weights, seed)
+        for name, at in {
+            limit_name(MAIN_LIMIT): found[limit_name(MAIN_LIMIT)],
+            BEST_SHADOW: found[BEST_SHADOW], BEST_EFFICACY: own,
+        }.items():
+            moved = _drawn_efficacies(test, at, weights, seed)
+            for i, score in enumerate(EFFICACY):
+                rows[name, setting, model, score] = {
+                    "bias": float(np.mean(sweep.BIASES[at])), "without": still[i, 0],
+                    "with": moved[i, 0], **_interval(moved[i] - still[i]),
+                }
+    return pd.DataFrame(rows).T.rename_axis(["constant", "setting", "model", "score"])
+
+
 # ---- a loss that makes the same exchange -----------------------------------------------
 
 

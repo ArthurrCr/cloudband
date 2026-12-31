@@ -47,6 +47,7 @@ Atualizado em 30/12/2026.
 | E27 | 31/12/2026 | A constante ou a dilatação da máscara: o que cada uma deixa passar, com o mesmo céu limpo perdido | Empate: na máscara, a constante de maior nota de sombra equivale a dilatar 23 a 30 m. As duas juntas custam 1% a 3% menos a partir de preço 2. A constante ainda baixa a nota da máscara já dilatada |
 | E28 | 31/12/2026 | Escolher o limite da máscara no próprio KappaSet | Escolhido em metade do KappaSet, o limite de 0,5 vale em média na outra metade: máscara −0,44 a −0,46 e sombra +0,7 a +1,1, nas 4 redes. Mas pede centenas de lugares anotados: com 25 a 100, a perda média é de cerca de 0,6, e 13% a 21% das escolhas perdem mais de 1 ponto |
 | E29 | 31/12/2026 | Teste de uso: a imagem sem nuvem feita com cada máscara, nas 5 datas de cada região do teste | A constante de maior nota de sombra **afasta** a imagem sem nuvem da feita com a máscara do anotador nos 8 modelos (+0,07 a +0,13 ponto de reflectância, 8% a 15% da distância), com diferença sustentada. A limitada não muda de forma sustentada. Por número de datas limpas o sinal vira: ajuda onde só há uma, atrapalha onde há três ou mais |
+| E30 | 31/12/2026 | A constante lida com a eficácia de Tang 2024, que desconta a frequência da classe | Exploratório. A constante de maior nota de sombra **baixa** a eficácia de sombra em 2,0 a 3,3 nos 8 modelos, enquanto o BOA dos mesmos pixels sobe 4,9 a 6,2. A limitada não muda a eficácia no CloudSEN12+ e a baixa em 1,0 a 1,5 no KappaSet |
 
 ---
 
@@ -1707,6 +1708,38 @@ Em negrito, as diferenças sustentadas: as oito da constante maior (p ajustado d
 - Cinco datas, L1C sem correção atmosférica, só no CloudSEN12+.
 
 **Fontes:** `results/composite-check.csv`, `composite-recipes.csv`, `composite-same-clear.csv`, `composite-path.csv`, `composite-best.csv`, `composite-views.csv`, `composite-regions.csv` e `composite-picked.csv`; figura `artigos/figuras/fig7.pdf`.
+
+---
+
+### E30. A constante lida com a eficácia, uma métrica que desconta a frequência da classe
+
+**Data:** 31/12/2026. **Exploratório:** sem regra nem previsão escritas antes, feito depois de E16 a E29 e sem correção de Holm. Aqui só se diz quando o intervalo de 95% (regiões e seeds) exclui 0.
+
+**Pergunta:** Tang et al. (2024) propõem a eficácia para descontar a frequência da classe. Ela também premia a constante?
+
+**Como:** pixels somados, com as constantes já escolhidas na validação em E26. Eficácia de sombra: média de (precisão − s) ÷ (1 − s) e (revocação − s) ÷ (1 − s), com s a fração de sombra. Eficácia da máscara: (acurácia − Σs²) ÷ (1 − Σs²), com céu limpo contra nuvem ou sombra. Ao lado, o BOA dos **mesmos** pixels somados, para a diferença não vir da forma de somar. A conta reproduz a Tabela 2 de Tang (experimento I B). Uma terceira constante é a de maior eficácia de sombra na validação.
+
+**Resultado:** mudança no teste, em pontos; menor e maior entre os modelos. Entre parênteses, quantos intervalos excluem 0.
+
+| Constante | Conjunto | BOA de sombra | Eficácia de sombra | BOA da máscara | Eficácia da máscara |
+|---|---|---|---|---|---|
+| Maior nota de sombra (1,3 a 1,9) | CloudSEN12+, 8 | +4,94 a +6,16 (8) | **−3,27 a −2,00 (8)** | −0,66 a −0,17 (7) | −1,63 a −0,58 (8) |
+| | KappaSet, 4 | +2,70 a +2,95 (4) | **−4,37 a −3,15 (4)** | −0,94 a −0,50 (4) | −0,52 a +0,20 (1, queda) |
+| Perda da máscara até 0,5 (0,3 a 0,7) | CloudSEN12+, 8 | +1,49 a +3,10 (8) | −0,23 a +0,16 (0) | 0,00 a +0,09 (2) | −0,08 a +0,08 (0) |
+| | KappaSet, 4 | +1,48 a +1,70 (4) | −1,52 a −1,00 (4) | −0,22 a −0,08 (3) | +0,04 a +0,27 (3) |
+| Maior eficácia (0,1 a 0,3) | CloudSEN12+, 8 | +0,68 a +1,63 (8) | +0,04 a +0,24 (3) | +0,01 a +0,05 (5) | 0,00 a +0,07 (1) |
+| | KappaSet, 4 | +0,40 a +0,87 (4) | −0,69 a −0,26 (4) | −0,06 a −0,01 (2) | +0,06 a +0,09 (3) |
+
+**Leitura:**
+- As duas métricas são apresentadas como resposta à classe rara e dão sinais opostos para a mesma mudança. A métrica usada na escolha muda a constante: 1,3 a 1,9 com o BOA mediano, 0,1 a 0,3 com a eficácia. Parte dessa distância pode vir da mediana dos patches, porque a escolha pelo BOA somado não foi feita.
+- A eficácia usa a precisão, por isso cobra a sombra falsa, que o BOA divide por todo o resto da imagem. O F1 já apontava para o mesmo lado (E13, E22).
+- No KappaSet, até a constante de maior eficácia baixa a eficácia: também ela não se transfere.
+
+**O que não diz:** que a eficácia é a métrica certa. Ela também embute um peso entre os erros.
+
+**No artigo:** resposta curta a uma objeção e uma linha no material complementar.
+
+**Fontes:** `results/trade-off-efficacy.csv`; código em `pipelines/trade_off.py`; ficha `literatura/fichas/tang-2024-eficacia.md`.
 
 ---
 
