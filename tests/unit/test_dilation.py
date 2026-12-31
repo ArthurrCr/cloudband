@@ -191,3 +191,20 @@ def test_the_figures_are_drawn(swept):
     ):
         assert isinstance(figure, Figure)
         figure.canvas.draw()
+
+
+def test_the_dilation_can_be_read_as_an_addition_to_the_bias(swept):
+    table = pipeline.table_cost(swept.dilated, draws=30, pairs=pipeline.SUM).astype(float)
+    name = f"{pipeline.BOTH} - {pipeline.BIAS}"
+    assert set(table.index.get_level_values("comparison")) == {name}
+    assert np.allclose(
+        table["diff"], table[f"cost, {pipeline.BOTH}"] - table[f"cost, {pipeline.BIAS}"]
+    )
+
+
+def test_the_path_starts_at_the_mask_with_no_change(swept):
+    path = pipeline.table_path(swept.trained, swept.published)
+    same = pipeline.table_same_clear(swept.dilated, draws=5).xs(1, level="radius")
+    start = path.xs(0.0, level="bias").loc[same.index]
+    assert np.allclose(start["clear removed (%)"], same["clear removed, no change (%)"])
+    assert np.allclose(start["contamination left (%)"], same["contamination left, no change (%)"])

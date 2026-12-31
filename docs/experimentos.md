@@ -44,7 +44,7 @@ Atualizado em 30/12/2026.
 | E24 | 30/12/2026 | A constante em três cenas reais, escolhidas por regra escrita antes | Em 56% dos patches a nota de sombra sobe e a da máscara cai; em 32% as duas sobem; em 12,5% as duas caem. Na cena típica do primeiro grupo, sombra 91,7 → 94,0 e máscara 94,0 → 91,6. Nessas cenas, o que muda fica junto das bordas; no teste inteiro, não (E25) |
 | E25 | 30/12/2026 | As duas notas sem os pixels junto das bordas do rótulo | A contradição se sustenta nos 8 modelos, com 10, 20 e 50 m de faixa. A queda da máscara não muda; o ganho em sombra cai à metade sem 20 m e a cerca de um quarto ou menos sem 50 m. Corrige E24: no teste inteiro, a maior parte do pixel limpo perdido está longe das bordas |
 | E26 | 30/12/2026 | A troca ao longo da constante, o preço de cada patch, um limite para a perda da máscara e a Focal Tversky | Com perda limitada a 0,5 na validação, sombra +1,7 a +2,7 e máscara sem mudança distinguível nos 8 modelos do CloudSEN12+; no KappaSet a máscara cai 0,5 a 1,0. A queda da máscara vem dos patches com pouco céu limpo; com os pixels somados é de 0,2 a 0,7. A Focal Tversky faz a mesma troca com 30 épocas |
-| E27 | 30/12/2026 (registrado) | A constante ou a dilatação da máscara: o que cada uma deixa passar, com o mesmo céu limpo perdido | Regra e previsões escritas antes de rodar; falta rodar no molab |
+| E27 | 31/12/2026 | A constante ou a dilatação da máscara: o que cada uma deixa passar, com o mesmo céu limpo perdido | Empate: na máscara, a constante de maior nota de sombra equivale a dilatar 23 a 30 m. As duas juntas custam 1% a 3% menos a partir de preço 2. A constante ainda baixa a nota da máscara já dilatada |
 
 ---
 
@@ -1483,6 +1483,59 @@ Com 30 épocas, as oito mudanças se sustentam. Com 60, a queda da máscara só 
 - se a queda da nota sumir depois de 20 ou 60 m, o resumo diz que a contradição vale para a máscara sem dilatação.
 
 **Onde roda:** `notebooks/05_l1c13_training/dilation_molab.py`, no molab, com GPU. Código em `src/cloudband/pipelines/dilation.py`.
+
+#### Resultado (31/12/2026)
+
+O raio 0 repetiu as contagens salvas sem nenhuma diferença, nos 18 arquivos.
+
+**1. Com o mesmo céu limpo perdido, as duas quase empatam.** Constante menos dilatação, em % da contaminação:
+
+| Modelo | 20 m (principal) | 60 m |
+|---|---|---|
+| OCM | +0,06 [−0,11; 0,21] | −0,00 [−0,29; 0,26] |
+| regnety | −0,01 [−0,16; 0,13] | −0,12 [−0,40; 0,13] |
+| convnext | +0,18 [0,01; 0,33] | +0,11 [−0,17; 0,37] |
+| Swin | −0,02 [−0,20; 0,15] | −0,18 [−0,53; 0,14] |
+| OmniCloudMask 1.0 | +0,04 [−0,09; 0,16] | −0,07 [−0,31; 0,16] |
+| OmniCloudMask 2.0 | −0,05 [−0,22; 0,10] | −0,19 [−0,50; 0,08] |
+| OmniCloudMask 3.0 | +0,06 [−0,10; 0,21] | −0,17 [−0,49; 0,10] |
+| OmniCloudMask 4.0 | −0,01 [−0,18; 0,14] | −0,10 [−0,35; 0,12] |
+
+De 10 a 60 m, a diferença fica entre −0,19 e +0,22. Para comparar, 20 m de dilatação baixam a contaminação que passa em 1,4 a 1,9 ponto. Com 120 m, nenhuma constante até 4 tira tanto céu limpo na maioria dos modelos, então não há comparação.
+
+**2. Custo por 100 pixels anotados,** com cada receita escolhida na validação:
+
+| Preço | Constante − dilatação | As duas − só a dilatação |
+|---|---|---|
+| 1 | −0,01 a +0,07; sustentada só na convnext, a favor da dilatação | −0,01 a +0,03; nenhuma sustentada |
+| 2 | −0,07 a +0,17; nenhuma sustentada | −0,18 a −0,09; sustentada nos 8 |
+| 3 | −0,09 a +0,29; nenhuma sustentada | −0,38 a −0,20; sustentada em 7 (no 2.0, p ajustado 0,065) |
+
+O ganho de usar as duas é pequeno: 1,0% a 2,2% do custo da dilatação com preço 2, e 1,8% a 3,4% com preço 3.
+
+**3. A constante ainda baixa a nota da máscara já dilatada,** e mais: −2,37 a −3,72 com 20 m, −2,94 a −5,05 com 60 m, −2,62 a −5,45 com 120 m, contra −1,03 a −2,72 sem dilatar. As 48 quedas se sustentam. A dilatação sozinha também mexe na nota mediana: −0,19 a +0,23 com 10 m, −0,21 a −1,12 com 20 m e −4,85 a −6,57 com 60 m.
+
+**Previsões:**
+
+| # | O que deu |
+|---|---|
+| 1 | **Falhou.** A constante não deixa menos contaminação em nenhum modelo; na convnext, deixa um pouco mais |
+| 2 | **Falhou** com preço 2 e 3: nenhuma diferença sustentada. Com preço 1, em um modelo e a favor da dilatação |
+| 3 | Falhou por um: 7 de 8 |
+| 4 | Confirmada: 8 de 8 em todos os raios |
+
+**Visto depois, sem previsão:**
+- **A constante de maior nota de sombra equivale, na máscara, a uma dilatação de 23 a 30 m.** É a dilatação que tira o mesmo céu limpo (interpolada entre raios); a contaminação que passa difere em até 0,23 ponto. Portanto, os 3,5 a 4,5 pontos a mais na nota de sombra dão à máscara o que uma borda fixa já daria.
+- **As duas juntas contra só a constante,** nas quatro versões do OmniCloudMask: −0,09 a −0,13 com preço 2 e −0,19 a −0,27 com preço 3, sustentadas. Nas nossas redes só há o valor sem intervalo, na mesma direção (−0,14 a −0,59). O notebook agora calcula essa tabela também.
+
+**O que muda no artigo, pela regra acima:**
+- a dilatação não ganhou, então o artigo não a recomenda no lugar da constante. Mas a constante também não ganhou: para quem só usa a máscara, as duas se equivalem. A constante serve a quem precisa da classe sombra;
+- as duas se somam a partir de preço 2, com ganho pequeno. Contra só a constante, isso está testado nas versões publicadas;
+- a queda da nota não some com a dilatação, então o resumo não precisa de ressalva.
+
+**Limite:** só no CloudSEN12+. No KappaSet a dilatação não foi medida.
+
+**Fontes:** `results/dilation-check.csv`, `dilation-same-clear.csv`, `dilation-cost.csv`, `dilation-mask-score.csv`, `dilation-sum-published.csv` e `dilation-path.csv`; figura `artigos/figuras/fig6.pdf`.
 
 ---
 
