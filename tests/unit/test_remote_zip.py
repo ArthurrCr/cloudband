@@ -77,3 +77,15 @@ def test_a_server_that_would_send_the_whole_archive_is_refused():
     fetch = remote_zip.range_fetcher("https://x", get=lambda url, **k: Reply(200), sleep=None)
     with pytest.raises(RuntimeError, match="HTTP 200"):
         fetch(0, 10)
+
+
+def test_a_server_out_of_service_is_given_half_an_hour_before_giving_up():
+    waits, said = [], []
+    fetch = remote_zip.range_fetcher(
+        "https://x", get=lambda url, **k: Reply(500), sleep=waits.append, log=said.append
+    )
+    with pytest.raises(RuntimeError, match="HTTP 500"):
+        fetch(0, 3)
+    assert sum(waits) > 25 * 60
+    assert max(waits) == remote_zip.LONGEST_WAIT_SECONDS
+    assert len(said) == sum(w >= remote_zip.WORTH_SAYING_SECONDS for w in waits) > 0
