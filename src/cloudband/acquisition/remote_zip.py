@@ -17,7 +17,9 @@ from dataclasses import dataclass
 
 import requests
 
-ATTEMPTS = 8
+ATTEMPTS = 20  # with the waits below, about half an hour before giving up
+LONGEST_WAIT_SECONDS = 120.0
+WORTH_SAYING_SECONDS = 60.0
 TIMEOUT_SECONDS = 120
 LOCAL_HEADER_BYTES = 30
 LOCAL_HEADER_SIGNATURE = b"PK\x03\x04"
@@ -42,17 +44,19 @@ def range_fetcher(
     url: str,
     get: Callable[..., requests.Response] = requests.get,
     sleep: Callable[[float], None] = time.sleep,
+    log: Callable[[str], None] = print,
 ) -> Fetch:
     """fetch(start, end) gives the bytes [start, end) of the address.
 
     Tries again after a dropped connection and when the server asks to wait. A server that
-    ignores the range is refused, or it would send the whole archive.
+    ignores the range is refused, or it would send the whole archive. The long waits are
+    logged, so that a server out of service does not look like a stopped session.
     """
 
     def fetch(start: int, end: int) -> bytes:
         problem = ""
         for attempt in range(ATTEMPTS):
-            wait = min(60.0, 2.0 ** (attempt + 1))
+            wait = min(LONGEST_WAIT_SECONDS, 2.0 ** (attempt + 1))
             try:
                 with get(
                     url,
@@ -77,6 +81,8 @@ def range_fetcher(
             except requests.RequestException as error:
                 problem = f"{type(error).__name__}: {error}"
             if attempt < ATTEMPTS - 1:
+                if wait >= WORTH_SAYING_SECONDS:
+                    log(f"{problem}; trying again in {wait:.0f} s ({attempt + 2} of {ATTEMPTS})")
                 sleep(wait)
         raise RuntimeError(f"{url} failed {ATTEMPTS} times: {problem}")
 
