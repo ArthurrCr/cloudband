@@ -46,7 +46,11 @@ def cases(
     cloudsen12: Sweeps, published: PublishedSweeps, external: External | None = None
 ) -> Iterator[Case]:
     """The cross-entropy networks, the published versions and, with external, the same
-    networks on KappaSet with the validation of CloudSEN12+."""
+    networks on KappaSet with the validation of CloudSEN12+. A list of cases already made, in
+    the place of the first argument, is given back as it is, so the tables read other models."""
+    if isinstance(cloudsen12, list):
+        yield from cloudsen12
+        return
     rois = operating_point._rois(cloudsen12)
     own = {
         (model, split): [cloudsen12["", seed, split].of(model) for seed in kappaset.seeds()]

@@ -1,0 +1,13 @@
+model,largest gap (share of a region)
+regnety 13 bands,0.0
+convnext 13 bands,0.0
+OCM 13 bands (ensemble),0.0
+Swin-T + UPerNet 13 bands,0.0
+OmniCloudMask 1.0 (library),0.0
+OmniCloudMask 2.0 (library),0.0
+OmniCloudMask 3.0 (library),0.0
+OmniCloudMask 4.0 (library),0.0
+UNetMobV2 V1,0.0
+UNetMobV2 V2,0.0
+DTACSNet 4 bands,0.0
+CloudS2Mask,0.0

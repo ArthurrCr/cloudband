@@ -51,7 +51,7 @@ Atualizado em 02/01/2027.
 | E31 | 31/12/2026 | O que a constante gasta em cada faixa de céu limpo | Exploratório. O gasto varia de 3 a 5 vezes entre as faixas e o preço do patch, mais de 100 vezes. Em 60% a 72% dos patches a constante gasta mais que o preço |
 | E32 | 31/12/2026 | A constante em toda a máscara, em vez de só na sombra; e o que muda no KappaSet | A soma deixa menos contaminação que a constante só na sombra pelo mesmo céu limpo: −0,09 a −0,59 no CloudSEN12+ (7 de 8 intervalos sem o 0) e −0,29 a −0,68 no KappaSet (6 de 6). Com preço 3, custa 3% a 20% menos que a dilatação. Ainda baixa a nota da máscara. Previsão da calibração falhou |
 | E33 | 31/12/2026 | Contas pedidas pelos avaliadores: versões publicadas em pares, 60 épocas na máscara, preço do patch como previsor | Exploratório. Nenhum par de versões do OmniCloudMask tem as duas notas em lados opostos com sustentação. Com 60 épocas a máscara ainda cai, 0,7 a 1,9. O preço do patch acerta o sinal em 79% a 83% dos patches |
-| E34 | 02/01/2027 | Modelos publicados de outras famílias (UNetMobV2, DTACSNet, CloudS2Mask e cinco máscaras prontas) e a soma na imagem sem nuvem | Regra registrada; ainda não rodou |
+| E34 | 02/01/2027 | Modelos publicados de outras famílias (UNetMobV2, DTACSNet, CloudS2Mask e cinco máscaras prontas) e a soma na imagem sem nuvem | A constante repete o efeito nas quatro redes; nenhum par publicado é oposto como distribuído, mas a constante cria a troca em 36 de 96; a soma não melhora a composição contra nenhuma constante |
 
 ---
 
@@ -1935,6 +1935,52 @@ Ficam de fora: s2cloudless, QA60, Cloud Score+ e CD-FCNN, que não têm classe d
 - um par oposto que só exista com a UNetMobV2 V1 ou com o CloudS2Mask leva junto a ressalva de favorecimento da tabela acima;
 - se a soma ficar mais perto que a constante de sombra em dez ou mais, a recomendação da soma vale também para compor imagens; se ficar mais longe em sete ou mais, o artigo limita a recomendação à contagem de pixels;
 - se a soma também afastar a imagem contra nenhuma constante em nove ou mais, o artigo mantém o aviso de E29: para compor com várias datas, não mascarar mais do que a rede já mascara.
+
+**Resultado,** em 02/01/2027. Conferências: a UNetMobV2 V1 rodada aqui dá 97,9% de pixels iguais à máscara publicada, e a V2, 96,8%. Nota de nuvem das quatro redes: 91,6 a 93,1. As máscaras das doze composições são idênticas às das contagens. No CloudSEN12-high, 734 dos 975 patches acharam a sua linha; os outros têm uma classe só, ou ficaram sem par. Recalculada aqui com as contagens salvas, a tabela da constante sai idêntica à do notebook.
+
+**(a) A constante nas quatro redes** (Holm sobre 8):
+
+| Rede | Constante | Sombra | Máscara | Soma − sombra, contaminação com o mesmo limpo perdido |
+|---|---|---|---|---|
+| UNetMobV2 V1 | 1,4 | **+4,04 [3,37; 4,92]** | **−1,21 [−1,77; −0,51]** | −0,35 [−0,58; −0,12] |
+| UNetMobV2 V2 | 1,7 | **+3,55 [2,78; 4,47]** | **−1,74 [−2,39; −1,16]** | −0,21 [−0,40; −0,03] |
+| DTACSNet | 1,5 | **+5,57 [4,57; 6,89]** | **−1,88 [−3,23; −1,30]** | −1,71 [−2,18; −1,26] |
+| CloudS2Mask | 1,6 | **+2,78 [2,19; 3,55]** | **−0,69 [−1,17; −0,27]** | −0,16 [−0,28; −0,03] |
+
+**(b) Treze modelos como distribuídos.** Nenhum dos 78 pares é oposto com sustentação; 59 diferenças de sombra e 61 de máscara se sustentam. Melhores em sombra: CloudS2Mask 91,2, SEnSeIv2 90,5 e OmniCloudMask 3.0 90,5. Na máscara: SEnSeIv2 92,3, OmniCloudMask 4.0 92,3 e 3.0 91,8. Bem abaixo, nas duas: KappaMask L1C (75,1 e 81,8), Fmask 4 (72,6 e 81,5), KappaMask L2A (65,2 e 75,6) e Sen2Cor (50,7 e 67,5).
+
+**(c) Imagem sem nuvem,** em milésimos de reflectância, doze modelos:
+
+| Comparação | Diferença | Intervalos |
+|---|---|---|
+| Soma − constante de sombra, mesmo limpo perdido | −0,7 a −0,1, negativa nos doze | 5 abaixo de 0 |
+| Soma − 20 m de dilatação | −0,4 a 0,0, negativa nos doze | 1 abaixo de 0 (DTACSNet) |
+| Soma − 20 m, com a referência alargada em 20 m | −0,2 a +0,6, positiva em onze | 10 acima de 0 |
+| Soma − nenhuma constante | +0,5 a +1,2, positiva nos doze | 6 sustentadas |
+| O mesmo, com a referência alargada | −0,3 a +0,5 | 0 sustentadas |
+
+**Previsões:**
+
+| # | Previsão | Resultado |
+|---|---|---|
+| 1 | A constante sobe a sombra nas quatro redes | **Confirmada** |
+| 2 | Baixa a máscara em três ou mais | **Confirmada:** nas quatro |
+| 3 | A soma deixa menos contaminação em três ou mais | **Confirmada:** nas quatro; em duas (V2 e CloudS2Mask) o intervalo cabe em ±0,5 |
+| 4 | Há par oposto, com o CloudS2Mask | **Falhou:** nenhum par |
+| 5 | Na imagem, a soma ganha da constante de sombra em dez ou mais, seis sem o 0 | **Em parte:** doze, mas só cinco sem o 0 |
+| 6 | Ganha de 20 m de dilatação em sete ou mais, sem o 0 em menos da metade | **Confirmada:** doze, e um. Mas o lado muda com a referência alargada |
+| 7 | Afasta a imagem contra nenhuma constante em nove ou mais | **Confirmada:** doze |
+
+**Exploratório, pensado depois de ver o resultado:**
+- *Com a constante, o vencedor muda.* Sete das oito redes publicadas com probabilidades passam ao **primeiro lugar em sombra** entre os treze quando recebem a constante e as outras ficam como distribuídas. Na máscara, caem para 7º a 9º. (O CloudS2Mask já era o primeiro em sombra; os outros seis, não.) A exceção é a DTACSNet, que vai de 9º a 5º em sombra. Em 96 comparações entre um modelo com a constante e outro sem, **36 têm vencedores opostos nas duas notas, com as duas diferenças sustentadas** (Holm sobre 192). Em 26 delas, o modelo estava atrás em sombra antes da constante.
+- *A causa, testada.* Se os patches com até 50% de céu limpo ficam sem a constante e os outros a recebem, a nota da máscara **sobe** 0,2 a 0,5 nos doze modelos, em vez de cair 0,7 a 2,7 (dez intervalos acima de 0). Se só os patches com mais de 75% de limpo ficam sem ela, a queda aumenta (107% a 157% do total).
+- *O resto se repete nas quatro redes:* constante limitada de 0,4 a 0,8, com sombra +1,9 a +2,6 e máscara −0,11 a +0,21, sem queda sustentada; por pixels somados, a máscara muda −0,38 a +0,42; a constante passa a valer a pena com preço de 0,9 a 1,5. O preço acerta o sinal em 68% a 79% dos patches, contra 62% a 72% da resposta mais comum.
+
+**Conclusão:** pela regra escrita antes, o artigo diz que o efeito aparece em redes de três grupos. Diz também que, como distribuídos, os modelos publicados não trocam de posição entre as duas notas. A frase nova é que **basta a constante para criar a troca**. A recomendação da soma fica para quem conta pixels: na imagem, o ganho sobre a constante de sombra é pequeno, o ganho sobre a dilatação depende da referência, e o aviso de E29 continua (para compor com várias datas, não mascarar mais do que a rede já mascara).
+
+**Limites:** UNetMobV2 V1 serviu de referência na revisão dos rótulos, e não se sabe se o CloudS2Mask viu parte do teste. Isso pode mudar o nível de cada um, mas não a mudança causada pela constante dentro do mesmo modelo. Fmask e KappaMask são lidos em 734 patches.
+
+**Fontes:** `results/families-*.csv`, `trade-off-held.csv`.
 
 **Onde roda:** `notebooks/05_l1c13_training/families_molab.py`, no molab, com GPU. Código em `src/cloudband/pipelines/families.py`.
 

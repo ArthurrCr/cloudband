@@ -1,0 +1,13 @@
+constant,setting,model,bias,shadow score,mask score,precision,recall,F1,clear removed (%),contamination left (%),"area, predicted over annotated",patches with a shadow score,patches with a mask score
+none,"shadow, OmniCloudMask",UNetMobV2 V1,0.0,89.1,91.438,83.639,73.1505,78.044,5.7143,7.0547,0.8746,671.0,709.0
+mask loss up to 0.5,"shadow, OmniCloudMask",UNetMobV2 V1,0.4,90.9685,91.3322,79.1111,78.2939,78.7004,6.1692,6.4877,0.9897,671.0,709.0
+best shadow score,"shadow, OmniCloudMask",UNetMobV2 V1,1.4,93.1383,90.2291,65.3522,88.3636,75.1355,7.9602,5.1756,1.3521,671.0,709.0
+none,"shadow, OmniCloudMask",UNetMobV2 V2,0.0,89.8425,91.3794,79.0818,77.9464,78.51,6.7944,6.2647,0.9856,671.0,709.0
+mask loss up to 0.5,"shadow, OmniCloudMask",UNetMobV2 V2,0.6,92.0563,91.3258,71.6968,84.5806,77.6076,7.5993,5.3403,1.1797,671.0,709.0
+best shadow score,"shadow, OmniCloudMask",UNetMobV2 V2,1.7,93.3881,89.6428,57.2133,93.2137,70.9057,9.8403,3.9725,1.6292,671.0,709.0
+none,"shadow, OmniCloudMask",DTACSNet 4 bands,0.0,84.6662,88.3802,75.3227,59.8843,66.7221,3.8314,16.8648,0.795,671.0,709.0
+mask loss up to 0.5,"shadow, OmniCloudMask",DTACSNet 4 bands,0.4,87.2744,88.5864,68.6344,65.6598,67.1142,4.4888,15.6049,0.9567,671.0,709.0
+best shadow score,"shadow, OmniCloudMask",DTACSNet 4 bands,1.5,90.239,86.497,51.2808,80.1999,62.56,7.8989,11.9567,1.5639,671.0,709.0
+none,"shadow, OmniCloudMask",CloudS2Mask,0.0,91.1944,91.7178,80.7082,77.2604,78.9467,6.3893,7.1184,0.9573,671.0,709.0
+mask loss up to 0.5,"shadow, OmniCloudMask",CloudS2Mask,0.8,93.1215,91.6495,74.4417,82.9119,78.4488,7.0748,6.4027,1.1138,671.0,709.0
+best shadow score,"shadow, OmniCloudMask",CloudS2Mask,1.6,93.9738,91.0246,67.8227,87.3029,76.3397,8.0094,5.7695,1.2872,671.0,709.0

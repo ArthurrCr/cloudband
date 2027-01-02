@@ -9,7 +9,7 @@ from matplotlib.figure import Figure
 from cloudband.baselines import families as sources
 from cloudband.datasets.cloudsen12 import Sample
 from cloudband.eval import operating_point as op
-from cloudband.pipelines import boa_price, composite, joint
+from cloudband.pipelines import boa_price, composite, joint, trade_off
 from cloudband.pipelines import families as pipeline
 from cloudband.pipelines.phase2_eval import published_name
 from cloudband.train.protocol import L1C_BANDS
@@ -388,6 +388,30 @@ def test_a_pair_is_opposite_only_when_both_differences_are_supported():
     assert levels.loc["c", "patches"] == 90 and levels.loc["a", "place, shadow"] == 3
     assert levels.loc["b", "place, mask"] == 3
     assert isinstance(pipeline.figure_levels(levels), Figure)
+
+
+def test_a_model_that_wins_by_its_constant_alone_is_told_from_a_better_one():
+    rng = np.random.default_rng(0)
+    rois = [f"r{i // 2}" for i in range(120)]
+    counts = {
+        "a": drawn_counts(rng, 0.7, 0.95), "b": drawn_counts(rng, 0.8, 0.97),
+        "c": drawn_counts(rng, 0.5, 0.6),
+    }
+    moved = {"a": drawn_counts(rng, 0.95, 0.75)}
+    table = pipeline.table_passes(counts, moved, rois, draws=DRAWS)
+    found = table.xs("shadow", level="score")
+    assert found["won by shadow alone"].to_dict() == {("a", "b"): True, ("a", "c"): False}
+    assert found["was ahead in shadow"].to_dict() == {("a", "b"): False, ("a", "c"): True}
+    places = pipeline.table_places(counts, moved).loc["a"]
+    assert [places[f"place in shadow, {w}"] for w in ("without", "with")] == [2, 1]
+    assert [places[f"place in mask, {w}"] for w in ("without", "with")] == [2, 2]
+
+
+def test_the_other_tables_read_the_networks_as_cases(made):
+    cases = pipeline.network_cases(made.networks)
+    table = trade_off.table_by_clear(cases, None, draws=DRAWS)
+    assert set(table.index.get_level_values("model")) == set(pipeline.NETWORKS)
+    assert len(trade_off.table_spent_by_clear(cases, None)) == 4 * 6
 
 
 def test_the_published_models_are_read_on_the_same_patches(made):

@@ -1,0 +1,65 @@
+constant,setting,model,score,way,diff,ci95 low,ci95 high
+best shadow score,"shadow, OmniCloudMask",UNetMobV2 V1,shadow,median of the patches,4.038304448087885,3.3738542136241563,4.923724835759316
+best shadow score,"shadow, OmniCloudMask",UNetMobV2 V1,shadow,mean of the patches,5.982148384028534,5.437517208963957,6.5590112970677215
+best shadow score,"shadow, OmniCloudMask",UNetMobV2 V1,shadow,mean of the regions,5.9268958758215575,5.350537932696949,6.513196719031904
+best shadow score,"shadow, OmniCloudMask",UNetMobV2 V1,shadow,all pixels,5.877894243185921,5.321137041197643,6.465539781609802
+mask loss up to 0.5,"shadow, OmniCloudMask",UNetMobV2 V1,shadow,median of the patches,1.8684625268180355,1.473185217370469,2.1982391930397256
+mask loss up to 0.5,"shadow, OmniCloudMask",UNetMobV2 V1,shadow,mean of the patches,2.2653711719883916,2.080712544881899,2.4625740370153535
+mask loss up to 0.5,"shadow, OmniCloudMask",UNetMobV2 V1,shadow,mean of the regions,2.2358089418275853,2.038347907659351,2.442317807138312
+mask loss up to 0.5,"shadow, OmniCloudMask",UNetMobV2 V1,shadow,all pixels,2.2335971716592553,2.0402634720470383,2.440377871442981
+best shadow score,"shadow, OmniCloudMask",UNetMobV2 V1,mask,median of the patches,-1.2088509706018442,-1.7733406074298728,-0.5060865956933805
+best shadow score,"shadow, OmniCloudMask",UNetMobV2 V1,mask,mean of the patches,-1.790878052551136,-2.136266133368859,-1.4650985583201583
+best shadow score,"shadow, OmniCloudMask",UNetMobV2 V1,mask,mean of the regions,-0.17655208047115423,-0.32761888071553996,-0.024641457772851903
+best shadow score,"shadow, OmniCloudMask",UNetMobV2 V1,mask,all pixels,-0.18336459903088098,-0.33313613411290816,-0.03517193341568904
+mask loss up to 0.5,"shadow, OmniCloudMask",UNetMobV2 V1,mask,median of the patches,-0.10575413894889607,-0.3258915610860534,0.2190120589984676
+mask loss up to 0.5,"shadow, OmniCloudMask",UNetMobV2 V1,mask,mean of the patches,-0.24472845582118907,-0.32526872617754454,-0.16658570394540853
+mask loss up to 0.5,"shadow, OmniCloudMask",UNetMobV2 V1,mask,mean of the regions,0.061215339424848025,0.024095258056908975,0.10020250717976643
+mask loss up to 0.5,"shadow, OmniCloudMask",UNetMobV2 V1,mask,all pixels,0.05603263644626111,0.01855492309870357,0.0944800629252743
+best shadow score,"shadow, OmniCloudMask",UNetMobV2 V2,shadow,median of the patches,3.545624691722338,2.7787059594349515,4.470476041616973
+best shadow score,"shadow, OmniCloudMask",UNetMobV2 V2,shadow,mean of the patches,5.069455474730518,4.455936593879084,5.7077703872077805
+best shadow score,"shadow, OmniCloudMask",UNetMobV2 V2,shadow,mean of the regions,5.31454703436772,4.612780419830827,6.036596778679229
+best shadow score,"shadow, OmniCloudMask",UNetMobV2 V2,shadow,all pixels,5.025630270643376,4.3899253527272855,5.696932341321532
+mask loss up to 0.5,"shadow, OmniCloudMask",UNetMobV2 V2,shadow,median of the patches,2.2138130153702633,1.8116149944774662,2.8740179030092845
+mask loss up to 0.5,"shadow, OmniCloudMask",UNetMobV2 V2,shadow,mean of the patches,2.672361227631285,2.423228198383256,2.934502238159279
+mask loss up to 0.5,"shadow, OmniCloudMask",UNetMobV2 V2,shadow,mean of the regions,2.6653042963880154,2.3955627853673103,2.9412843826190676
+mask loss up to 0.5,"shadow, OmniCloudMask",UNetMobV2 V2,shadow,all pixels,2.638651233966968,2.3667032526996636,2.922004459119959
+best shadow score,"shadow, OmniCloudMask",UNetMobV2 V2,mask,median of the patches,-1.7365418473468992,-2.3943463984282998,-1.1568166524993548
+best shadow score,"shadow, OmniCloudMask",UNetMobV2 V2,mask,mean of the patches,-2.590957349324924,-2.9853630119250587,-2.2291281873016042
+best shadow score,"shadow, OmniCloudMask",UNetMobV2 V2,mask,mean of the regions,-0.38335501916401427,-0.5776629198019982,-0.1818831914690894
+best shadow score,"shadow, OmniCloudMask",UNetMobV2 V2,mask,all pixels,-0.37677000384569226,-0.5678300349330829,-0.18048986788210333
+mask loss up to 0.5,"shadow, OmniCloudMask",UNetMobV2 V2,mask,median of the patches,-0.05354069932917582,-0.45970399679820345,0.2538212105613965
+mask loss up to 0.5,"shadow, OmniCloudMask",UNetMobV2 V2,mask,mean of the patches,-0.5805849032023502,-0.7299476851356619,-0.44207118727323125
+mask loss up to 0.5,"shadow, OmniCloudMask",UNetMobV2 V2,mask,mean of the regions,0.060164748886222696,-0.009671742473011235,0.13311995838823518
+mask loss up to 0.5,"shadow, OmniCloudMask",UNetMobV2 V2,mask,all pixels,0.05979119788376863,-0.009823030946697738,0.13053503169552158
+best shadow score,"shadow, OmniCloudMask",DTACSNet 4 bands,shadow,median of the patches,5.572801596874143,4.5674148463638335,6.888892611194687
+best shadow score,"shadow, OmniCloudMask",DTACSNet 4 bands,shadow,mean of the patches,6.582464236096357,5.97027462925879,7.231208240919377
+best shadow score,"shadow, OmniCloudMask",DTACSNet 4 bands,shadow,mean of the regions,7.252891655401044,6.508864915907531,8.015298362220003
+best shadow score,"shadow, OmniCloudMask",DTACSNet 4 bands,shadow,all pixels,7.1522477815010745,6.417731676589319,7.913564204763331
+mask loss up to 0.5,"shadow, OmniCloudMask",DTACSNet 4 bands,shadow,median of the patches,2.608214241388893,1.9996754899498494,3.51970312293873
+mask loss up to 0.5,"shadow, OmniCloudMask",DTACSNet 4 bands,shadow,mean of the patches,2.2927949788660413,2.102203708403626,2.4906893660051317
+mask loss up to 0.5,"shadow, OmniCloudMask",DTACSNet 4 bands,shadow,mean of the regions,2.4203188312164627,2.2011837648043353,2.6477932193781117
+mask loss up to 0.5,"shadow, OmniCloudMask",DTACSNet 4 bands,shadow,all pixels,2.335932988102144,2.1446387685865944,2.534501729522258
+best shadow score,"shadow, OmniCloudMask",DTACSNet 4 bands,mask,median of the patches,-1.8832778965733041,-3.229123355433771,-1.2956265578816961
+best shadow score,"shadow, OmniCloudMask",DTACSNet 4 bands,mask,mean of the patches,-2.362200873086934,-2.8708833634473665,-1.8553895449550317
+best shadow score,"shadow, OmniCloudMask",DTACSNet 4 bands,mask,mean of the regions,0.413888026215389,0.12559269132732673,0.7159490961377375
+best shadow score,"shadow, OmniCloudMask",DTACSNet 4 bands,mask,all pixels,0.42031592102220827,0.132844868182843,0.7306700693505493
+mask loss up to 0.5,"shadow, OmniCloudMask",DTACSNet 4 bands,mask,median of the patches,0.20611850988491653,-0.40133226849827075,0.5283091641124003
+mask loss up to 0.5,"shadow, OmniCloudMask",DTACSNet 4 bands,mask,mean of the patches,-0.1609744806080471,-0.2826329495935255,-0.0413825302961648
+mask loss up to 0.5,"shadow, OmniCloudMask",DTACSNet 4 bands,mask,mean of the regions,0.30107179086368774,0.22170926427952012,0.3917968892891768
+mask loss up to 0.5,"shadow, OmniCloudMask",DTACSNet 4 bands,mask,all pixels,0.30127342867398,0.21940495540135957,0.3943698151381084
+best shadow score,"shadow, OmniCloudMask",CloudS2Mask,shadow,median of the patches,2.779461737766397,2.188262230732974,3.551134457804352
+best shadow score,"shadow, OmniCloudMask",CloudS2Mask,shadow,mean of the patches,3.555363232057232,3.2262388594382507,3.893527741401657
+best shadow score,"shadow, OmniCloudMask",CloudS2Mask,shadow,mean of the regions,3.863576984402357,3.50352443657376,4.231146248256771
+best shadow score,"shadow, OmniCloudMask",CloudS2Mask,shadow,all pixels,3.8019445790564816,3.4701422509947104,4.141139663215702
+mask loss up to 0.5,"shadow, OmniCloudMask",CloudS2Mask,shadow,median of the patches,1.9271187076441691,1.516221375224634,2.4501540631146668
+mask loss up to 0.5,"shadow, OmniCloudMask",CloudS2Mask,shadow,mean of the patches,2.2232600652440055,2.0463616733923544,2.4019725255358386
+mask loss up to 0.5,"shadow, OmniCloudMask",CloudS2Mask,shadow,mean of the regions,2.3494786666700236,2.156866471802842,2.5464915254786105
+mask loss up to 0.5,"shadow, OmniCloudMask",CloudS2Mask,shadow,all pixels,2.2945826499180697,2.1234809252922964,2.4692705987606627
+best shadow score,"shadow, OmniCloudMask",CloudS2Mask,mask,median of the patches,-0.6932071118141323,-1.1687448890990102,-0.2748163469983247
+best shadow score,"shadow, OmniCloudMask",CloudS2Mask,mask,mean of the patches,-1.3176596616546732,-1.5511550950353512,-1.0939264351113065
+best shadow score,"shadow, OmniCloudMask",CloudS2Mask,mask,mean of the regions,-0.13934528791641299,-0.22522460431939634,-0.05348898250331546
+best shadow score,"shadow, OmniCloudMask",CloudS2Mask,mask,all pixels,-0.13558515196770315,-0.2206256917749954,-0.04991820981709126
+mask loss up to 0.5,"shadow, OmniCloudMask",CloudS2Mask,mask,median of the patches,-0.06825302502788588,-0.4420687941672963,0.23201012158844206
+mask loss up to 0.5,"shadow, OmniCloudMask",CloudS2Mask,mask,mean of the patches,-0.48881833945482356,-0.6191539326117834,-0.3711530649509662
+mask loss up to 0.5,"shadow, OmniCloudMask",CloudS2Mask,mask,mean of the regions,0.016154701989151476,-0.02493040998794278,0.05760717360258063
+mask loss up to 0.5,"shadow, OmniCloudMask",CloudS2Mask,mask,all pixels,0.01515221437659875,-0.025568720967246248,0.0564324568315996

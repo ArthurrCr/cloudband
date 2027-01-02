@@ -1,17 +1,18 @@
 # Figuras do artigo 1
 
-Arquivos prontos para o JSTARS: PDF, duas colunas (7,16 pol.), fontes embutidas, texto de 7,5 pt ou mais, nome em minúsculas. São vetoriais, menos a 3 e a S2, que têm imagens a 600 dpi. Numeração na ordem de citação do roteiro (mudou em 31/12/2026: a da raridade virou S6).
+Arquivos prontos para o JSTARS: PDF, duas colunas (7,16 pol.), fontes embutidas, texto de 7,5 pt ou mais, nome em minúsculas. São vetoriais, menos a 4 e a S2, que têm imagens a 600 dpi. Numeração na ordem de citação do roteiro (mudou em 31/12/2026, quando a da raridade virou S6, e em 02/01/2027, quando entrou a figura 2 dos modelos publicados e a do custo virou S7).
 O código que as desenha é [`desenhar_figuras.py`](desenhar_figuras.py), que lê só os arquivos de `docs/results`. Legendas escritas com assistência
 de IA (Claude), a revisar pelo autor. O texto usa "balanced accuracy" por extenso, porque BOA também é reflectância na base da atmosfera.
 
-**As legendas finais estão no rascunho** ([`main.tex`](../artigo-1/main.tex) e [`supplement.tex`](../artigo-1/supplement.tex)). As de baixo são as anteriores. Os rótulos das figuras usam os nomes do texto: "shadow score", "mask score", "limited constant", "shadow-optimal constant" e "U-Net ensemble" (o OCM treinado aqui).
+**As legendas finais estão no rascunho** ([`main.tex`](../artigo-1/main.tex) e [`supplement.tex`](../artigo-1/supplement.tex)). As de baixo são as anteriores, com a numeração antiga. Os rótulos das figuras usam os nomes do texto: "shadow score", "mask score", "limited constant", "shadow-optimal constant" e "U-Net ensemble" (o OCM treinado aqui).
 
 | Arquivo | Resultado que sustenta | Tabelas |
 |---|---|---|
 | [`fig1.pdf`](fig1.pdf) | 1, uma constante e duas colunas que discordam, e o pixel limpo que ela custa (E22) | `bias-curves.csv`, `bias-curves-final-mask.csv`, `bias-curves-chosen.csv`, `significance-gain.csv`, `final-mask.csv`, `clear-pixel-cost.csv` |
-| [`fig2.pdf`](fig2.pdf) | 1 e 2, a troca ao longo da constante, a Focal Tversky, e onde a máscara perde (E26) | `trade-off-path.csv`, `trade-off-changes.csv`, `trade-off-loss.csv`, `trade-off-by-clear.csv` |
-| [`fig3.pdf`](fig3.pdf) | 1, a troca vista em três cenas reais (E24) | `scenes.npz`, `scene-chosen.csv`, `scene-scores.csv` |
-| [`fig4.pdf`](fig4.pdf) | 3, para quem a constante vale a pena (E23) | `cost-by-price.csv`, `cost-curve-prices.csv` |
+| [`fig2.pdf`](fig2.pdf) | 1, treze modelos publicados nas duas notas, e a constante que leva um modelo ao primeiro lugar em sombra (E34) | `families-levels.csv`, `families-places.csv` |
+| [`fig3.pdf`](fig3.pdf) | 1 e 2, a troca ao longo da constante, a Focal Tversky, e onde a máscara perde (E26) | `trade-off-path.csv`, `trade-off-changes.csv`, `trade-off-loss.csv`, `trade-off-by-clear.csv` |
+| [`fig4.pdf`](fig4.pdf) | 1, a troca vista em três cenas reais (E24) | `scenes.npz`, `scene-chosen.csv`, `scene-scores.csv` |
+| [`figs7.pdf`](figs7.pdf) | complementar: 3, para quem a constante vale a pena (E23) | `cost-by-price.csv`, `cost-curve-prices.csv` |
 | [`figs6.pdf`](figs6.pdf) | por que a nota de sombra empurra para longe: a raridade dá a direção (E16, E18) | `boa-price-by-share.csv` |
 | [`fig5.pdf`](fig5.pdf) | 3, para a máscara, a constante em todas as classes contaminadas ganha da constante na sombra, que empata com a dilatação (E27, E32) | `dilation-path.csv`, `dilation-same-clear.csv`, `joint-same-clear.csv`, `joint-cost.csv`, `joint-kappaset-same-clear.csv`, `joint-kappaset-cost.csv` |
 | [`fig6.pdf`](fig6.pdf) | 4, o que a constante faz com uma imagem sem nuvem (E29) | `composite-recipes.csv`, `composite-views.csv`, `composite-regions.csv` |

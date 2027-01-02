@@ -1,9 +1,9 @@
-"""Figures 1 to 6 and S1 to S6 of article 1, drawn from the files in docs/results.
+"""Figures 1 to 6 and S1 to S7 of article 1, drawn from the files in docs/results.
 
     python docs/artigos/figuras/desenhar_figuras.py [output folder]
 
 Vector PDF, two IEEE columns wide (7.16 in), text of 7.5 pt or more, fonts embedded.
-Figures 3 and S2 hold pictures (600 dpi) and need the cloudband package installed.
+Figures 4 and S2 hold pictures (600 dpi) and need the cloudband package installed.
 The captions are in legendas.md.
 """
 
@@ -23,6 +23,7 @@ WIDTH = 7.16
 
 BLUE, RUST = "#1c5cab", "#a8431b"  # the shadow score and the score of the mask
 OURS, THEIRS = "#4a3a78", "#1b7f6b"  # networks trained here and published versions
+OTHERS = "#b0620a"  # published networks of other families
 DASHES = ["-", (0, (5, 1.6)), (0, (1.2, 1.4)), (0, (5, 1.4, 1.2, 1.4))]
 TRAINED = ["OCM ensemble", "RegNetY U-Net", "ConvNeXt V2 U-Net", "Swin-T UPerNet"]
 PUBLISHED = [f"OmniCloudMask {v}" for v in ("1.0", "2.0", "3.0", "4.0")]
@@ -135,6 +136,71 @@ def figure_1():
 
 
 def figure_2():
+    """Thirteen published models in the two scores, and what the constant does to their places."""
+    levels = pd.read_csv(RESULTS / "families-levels.csv").set_index("model")
+    places = pd.read_csv(RESULTS / "families-places.csv").set_index("model")
+    short = {"DTACSNet 4 bands": "DTACSNet"}
+    short |= {name: name.replace(" (library)", "") for name in levels.index if "library" in name}
+    levels = levels.sort_values("shadow", ascending=False)
+    fig, (a, b) = plt.subplots(1, 2, figsize=(WIDTH - 0.08, 3.9), width_ratios=(1, 1.25))
+
+    y = -np.arange(len(levels))
+    for score, marker, color, shift in (("shadow", "o", BLUE, 0.15), ("mask", "s", RUST, -0.15)):
+        low, high = (levels[score] - levels[f"{score} low"], levels[f"{score} high"] - levels[score])
+        a.errorbar(levels[score], y + shift, xerr=[low, high], fmt=marker, ms=4.6, color=color,
+                   mec="white", mew=0.5, elinewidth=1.1, label=f"{score.capitalize()} score")
+    a.set_yticks(y, [short.get(name, name) for name in levels.index])
+    a.tick_params(axis="y", length=0)
+    a.set(xlabel="Median balanced accuracy (%)", xlim=(48, 96), ylim=(-12.7, 0.7),
+          xticks=range(50, 91, 10))
+    a.grid(axis="x", color="0.92", lw=0.6)
+    a.set_title("As distributed")
+
+    best = levels["shadow"].max()
+    b.axhline(best, color="0.45", lw=1, ls=(0, (1.2, 1.4)), zorder=0)
+    b.annotate("Highest shadow score\nas distributed", (86.15, best), (0, 2),
+               textcoords="offset points", fontsize=7.5, color="0.3", va="bottom")
+    spots = {  # where each name goes, from the square of the model with its constant
+        "OmniCloudMask 1.0 (library)": (4, 4, "left"), "OmniCloudMask 2.0 (library)": (-4, 4, "right"),
+        "OmniCloudMask 3.0 (library)": (-5, -8, "right"), "OmniCloudMask 4.0 (library)": (-4, 4, "right"),
+        "UNetMobV2 V1": (6, -3, "left"), "UNetMobV2 V2": (0, 5, "left"),
+        "DTACSNet 4 bands": (6, -3, "left"), "CloudS2Mask": (6, -2, "left"),
+    }
+    for name, row in places.iterrows():
+        color = THEIRS if "OmniCloudMask" in name else OTHERS
+        start = (row["mask, without"], row["shadow, without"])
+        end = (row["mask, with"], row["shadow, with"])
+        b.annotate("", end, start, arrowprops=dict(arrowstyle="-", color=color, lw=1, alpha=0.7))
+        b.plot(*start, "o", ms=5, mfc="white", mec=color, mew=1.1, zorder=3)
+        b.plot(*end, "s", ms=5, color=color, mec="white", mew=0.5, zorder=4)
+        dx, dy, side = spots[name]
+        b.annotate(short.get(name, name).split("Mask ")[-1].split("V2 ")[-1], end, (dx, dy), textcoords="offset points", fontsize=7.5,
+                   ha=side, color=color)
+    b.plot(levels.loc["SEnSeIv2", "mask"], levels.loc["SEnSeIv2", "shadow"], "D", ms=4.6,
+           color="0.35", zorder=3)
+    b.annotate("SEnSeIv2", levels.loc["SEnSeIv2", ["mask", "shadow"]].to_numpy(float), (6, -2),
+               textcoords="offset points", fontsize=7.5, color="0.35")
+    b.set(xlabel="Mask score (%)", ylabel="Shadow score (%)", xlim=(86, 93.6), ylim=(84, 95.2),
+          yticks=range(84, 96, 2))
+    b.grid(color="0.92", lw=0.6)
+    b.set_title("After the shadow-optimal constant")
+    for ax, name in ((a, "a"), (b, "b")):
+        ax.set_axisbelow(True)
+        letter(ax, name, -14)
+    handles, _ = a.get_legend_handles_labels()
+    handles += [
+        plt.Line2D([], [], ls="", marker="o", ms=5, mfc="white", mec="0.25", mew=1.1,
+                   label="As distributed (b)"),
+        plt.Line2D([], [], ls="", marker="s", ms=5, color="0.25", label="With the constant (b)"),
+        plt.Line2D([], [], color=THEIRS, lw=2, label="OmniCloudMask 1.0 to 4.0 (b)"),
+        plt.Line2D([], [], color=OTHERS, lw=2, label="Other networks (b; V1, V2: UNetMobV2)"),
+    ]
+    fig.legend(handles=handles, loc="outside lower center", ncols=3, columnspacing=1.6,
+               handletextpad=0.4)
+    return fig
+
+
+def figure_3():
     """What the shadow score gains and the mask loses along the constant, and where."""
     path = pd.read_csv(RESULTS / "trade-off-path.csv")
     changes = pd.read_csv(RESULTS / "trade-off-changes.csv")
@@ -233,7 +299,7 @@ def figure_s5():
     return fig
 
 
-def figure_4():
+def figure_s7():
     """Which constant is worth it, for each price of a contaminated pixel left in the mask."""
     table = pd.read_csv(RESULTS / "cost-by-price.csv")
     table = table[(table["setting"] != "shadow, KappaSet") & table["price"].between(0.5, 10.2)]
@@ -563,7 +629,7 @@ def _scenes(which):
     return scenes.figure(scenes.load(RESULTS / "scenes.npz"), picked, getattr(scenes, which))
 
 
-def figure_3():
+def figure_4():
     """The constant on real scenes, with the ensemble trained here."""
     return _scenes("OURS")
 
@@ -622,7 +688,7 @@ def main(folder=HERE):
         for name, draw in (("1", figure_1), ("2", figure_2), ("3", figure_3), ("4", figure_4),
                            ("5", figure_5), ("6", figure_6), ("s1", figure_s1),
                            ("s2", figure_s2), ("s3", figure_s3), ("s4", figure_s4),
-                           ("s5", figure_s5), ("s6", figure_s6)):
+                           ("s5", figure_s5), ("s6", figure_s6), ("s7", figure_s7)):
             figures[name] = draw()
             figures[name].savefig(Path(folder) / f"fig{name}.pdf", dpi=600,
                                   metadata={"CreationDate": None})

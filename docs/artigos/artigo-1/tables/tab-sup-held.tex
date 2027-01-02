@@ -1,0 +1,28 @@
+\begin{table*}[!t]
+\caption{Change in the Mask Score When the Shadow-Optimal Constant Is Withheld From Some Patches, \cs{} Test Split, in Points}
+\label{tab:sup-held}
+\centering
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{Constant withheld where clear sky is} \\
+\cmidrule(l){3-4}
+Model & Constant in every patch & At most 50\% & Above 75\% \\
+\midrule
+U-Net ensemble & $-1.03$ [$-1.82$, $-0.35$] & $+0.51$ [$0.24$, $0.74$] & $-1.61$ [$-2.31$, $-0.97$] \\
+RegNetY U-Net & $-1.36$ [$-2.18$, $-0.82$] & $+0.54$ [$0.20$, $0.83$] & $-1.90$ [$-2.56$, $-1.31$] \\
+ConvNeXt~V2 U-Net & $-1.34$ [$-2.20$, $-0.66$] & $+0.51$ [$0.25$, $0.81$] & $-1.90$ [$-2.70$, $-1.29$] \\
+Swin-T UPerNet & $-1.71$ [$-2.43$, $-0.92$] & $+0.44$ [$0.17$, $0.75$] & $-2.09$ [$-2.70$, $-1.53$] \\
+OmniCloudMask 1.0 & $-2.72$ [$-3.63$, $-1.50$] & $+0.33$ [$0.01$, $0.65$] & $-2.96$ [$-3.95$, $-2.03$] \\
+OmniCloudMask 2.0 & $-2.33$ [$-3.24$, $-1.19$] & $+0.37$ [$0.06$, $0.67$] & $-2.49$ [$-3.31$, $-1.69$] \\
+OmniCloudMask 3.0 & $-1.05$ [$-1.72$, $-0.34$] & $+0.50$ [$0.27$, $0.89$] & $-1.42$ [$-2.02$, $-0.97$] \\
+OmniCloudMask 4.0 & $-1.69$ [$-2.22$, $-1.09$] & $+0.50$ [$0.12$, $0.88$] & $-2.10$ [$-2.56$, $-1.51$] \\
+UNetMobV2 V1 & $-1.21$ [$-1.77$, $-0.51$] & $+0.44$ [$0.08$, $0.81$] & $-1.72$ [$-2.17$, $-1.12$] \\
+UNetMobV2 V2 & $-1.74$ [$-2.39$, $-1.16$] & $+0.40$ [$0.10$, $0.85$] & $-2.08$ [$-2.77$, $-1.66$] \\
+DTACSNet & $-1.88$ [$-3.23$, $-1.30$] & $+0.39$ [$-0.21$, $0.81$] & $-2.41$ [$-3.57$, $-1.79$] \\
+CloudS2Mask & $-0.69$ [$-1.17$, $-0.27$] & $+0.20$ [$-0.07$, $0.52$] & $-0.88$ [$-1.34$, $-0.46$] \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}\parbox{0.95\textwidth}{\footnotesize Of the 709 patches with a mask score, 411 are at most 50\% clear and 152 more than 75\%. Intervals are 95\% bootstrap intervals. Exploratory.}
+\end{table*}

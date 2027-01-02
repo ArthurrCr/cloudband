@@ -1,6 +1,6 @@
 # Artigo 1: a nota de sombra contra a nota da máscara
 
-Revisão de 31/12/2026, com a comparação com a dilatação (E27), a escolha do limite no KappaSet (E28), o teste de uso (E29) e a [avaliação da revista](avaliacao-revista-artigo-1.md), e de 30/12/2026, depois do parecer de quatro agentes de IA. O centro continua o mesmo, mas a história mudou em três pontos: a troca é mostrada ao longo da constante, e não só no extremo; a explicação usa o preço de cada
+Revisão de 02/01/2027, com outras famílias de modelos (E34); de 31/12/2026, com a comparação com a dilatação (E27), a escolha do limite no KappaSet (E28), o teste de uso (E29) e a [avaliação da revista](avaliacao-revista-artigo-1.md), e de 30/12/2026, depois do parecer de quatro agentes de IA. O centro continua o mesmo, mas a história mudou em três pontos: a troca é mostrada ao longo da constante, e não só no extremo; a explicação usa o preço de cada
 patch; e a Focal Tversky volta como exemplo real (E26). `[SUGESTÃO DE IA, aprovada pelo autor em 30/12/2026; falta o orientador]`. Comparação com a literatura: [o que já foi publicado](../literatura/novidade-artigo-1.md).
 
 **Veredito:** rascunho escrito em 31/12/2026, em [artigo-1/](artigo-1/README.md). Falta a revisão dos autores e do orientador. A escolha do limite (E28) e o teste de uso (E29) foram feitos em 31/12. Luo 2025, Tang 2024 e Xiao 2024 foram lidos inteiros em 31/12; "Make more pixels usable" é fechado e não foi obtido.
@@ -14,6 +14,15 @@ patch; e a Focal Tversky volta como exemplo real (E26). `[SUGESTÃO DE IA, aprov
 - raridade, eficácia e revocação igualada foram para o complementar. São 6 figuras no artigo e 6 no complementar.
 
 **Terceira versão, 02/01/2027, com a constante em toda a máscara (E32).** Somar a constante à nuvem e à sombra juntas deixa menos contaminação que somá-la só à sombra, pelo mesmo céu limpo perdido: 0,09 a 0,59 ponto a menos no CloudSEN12+ (7 de 8 intervalos sem o 0) e 0,29 a 0,68 no KappaSet (6 de 6). Com preço 3, custa 3% a 20% menos que a dilatação. A constante só na sombra e a dilatação são equivalentes dentro de ±0,5 ponto nos dois conjuntos. Ainda assim, a soma também baixa a nota da máscara. O artigo passa a recomendá-la a quem só usa a máscara. Onde este plano diz que o KappaSet não foi medido com a dilatação, ou recomenda dilatar, vale o que está aqui.
+
+**Quarta versão, 02/01/2027, com outras famílias de modelos (E34) e a segunda avaliação dos agentes.** Notas antes desta versão: novidade 2,6; solidez 3,5; relevância 3,3; clareza 2,9; reprodutibilidade 3,0. O que mudou:
+- **doze modelos em vez de oito.** A UNetMobV2 V1 e V2, a DTACSNet e o CloudS2Mask repetem o efeito: sombra +2,8 a +5,6, máscara −0,7 a −1,9, previsto e publicado antes de rodar;
+- **a consequência para um ranking.** Entre 13 modelos publicados, como distribuídos, nenhum dos 78 pares tem vencedores opostos nas duas notas. Com a constante, sete de oito redes iriam ao primeiro lugar em sombra e cairiam para 7º a 9º na máscara; 36 de 96 comparações ficam opostas (exploratório). É a figura 2;
+- **a causa foi testada.** Sem a constante nos patches com até 50% de céu limpo, a nota da máscara sobe 0,2 a 0,5 nos doze;
+- **a constante em toda a máscara** ganha da constante na sombra em 18 de 18 comparações, mas em 5 delas a diferença cabe em ±0,5. Na imagem sem nuvem ela também não melhora o resultado, e contra a dilatação o lado depende da referência;
+- os resultados contrários apontados na avaliação entraram no texto.
+
+Onde este plano fala em oito modelos, ou diz que só o OmniCloudMask cobre modelos de terceiros, vale o que está aqui.
 
 **O que ainda falta:** montar o repositório aberto, e a revisão dos autores e do orientador.
 

@@ -15,11 +15,17 @@ RegNetY U-Net & 0.64 & $+2.46$ [$1.81$, $3.16$] & $-0.15$ [$-0.61$, $0.17$]$^{\c
 ConvNeXt~V2 U-Net & 0.66 & $+2.40$ [$1.98$, $2.86$] & $-0.18$ [$-0.51$, $0.13$]$^{\circ}$ & 1.66 & $+3.89$ [$3.15$, $4.65$] & $-1.34$ [$-2.20$, $-0.66$] \\
 Swin-T UPerNet & 0.62 & $+2.74$ [$2.36$, $3.05$] & $-0.23$ [$-0.56$, $0.06$]$^{\circ}$ & 1.62 & $+4.23$ [$3.58$, $4.91$] & $-1.71$ [$-2.43$, $-0.92$] \\
 \midrule
-\multicolumn{7}{@{}l}{\emph{\cs, published}} \\
+\multicolumn{7}{@{}l}{\emph{\cs, OmniCloudMask as published}} \\
 OmniCloudMask 1.0 & 0.60 & $+2.68$ [$2.10$, $2.94$] & $-0.31$ [$-0.65$, $0.04$]$^{\circ}$ & 1.90 & $+4.51$ [$3.62$, $5.14$] & $-2.72$ [$-3.63$, $-1.50$] \\
 OmniCloudMask 2.0 & 0.30 & $+1.66$ [$1.06$, $1.83$] & $+0.02$ [$-0.29$, $0.20$]$^{\circ}$ & 1.80 & $+4.28$ [$3.25$, $4.80$] & $-2.33$ [$-3.24$, $-1.19$] \\
 OmniCloudMask 3.0 & 0.60 & $+2.26$ [$1.85$, $2.76$] & $-0.03$ [$-0.48$, $0.18$]$^{\circ}$ & 1.40 & $+3.46$ [$2.95$, $4.31$] & $-1.05$ [$-1.72$, $-0.34$] \\
 OmniCloudMask 4.0 & 0.60 & $+2.38$ [$2.08$, $3.07$] & $-0.12$ [$-0.40$, $0.21$]$^{\circ}$ & 1.70 & $+4.00$ [$3.40$, $4.93$] & $-1.69$ [$-2.22$, $-1.09$] \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{\cs, other published networks}} \\
+UNetMobV2 V1 & 0.40 & $+1.87$ [$1.47$, $2.20$] & $-0.11$ [$-0.33$, $0.22$]$^{\circ}$ & 1.40 & $+4.04$ [$3.37$, $4.92$] & $-1.21$ [$-1.77$, $-0.51$] \\
+UNetMobV2 V2 & 0.60 & $+2.21$ [$1.81$, $2.87$] & $-0.05$ [$-0.46$, $0.25$]$^{\circ}$ & 1.70 & $+3.55$ [$2.78$, $4.47$] & $-1.74$ [$-2.39$, $-1.16$] \\
+DTACSNet & 0.40 & $+2.61$ [$2.00$, $3.52$] & $+0.21$ [$-0.40$, $0.53$]$^{\circ}$ & 1.50 & $+5.57$ [$4.57$, $6.89$] & $-1.88$ [$-3.23$, $-1.30$] \\
+CloudS2Mask & 0.80 & $+1.93$ [$1.52$, $2.45$] & $-0.07$ [$-0.44$, $0.23$]$^{\circ}$ & 1.60 & $+2.78$ [$2.19$, $3.55$] & $-0.69$ [$-1.17$, $-0.27$] \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{\ks, trained here}} \\
 U-Net ensemble & 0.48 & $+1.02$ [$0.72$, $1.34$] & $-0.54$ [$-0.97$, $-0.27$] & 1.34 & $+1.47$ [$1.05$, $1.82$] & $-2.50$ [$-3.47$, $-1.69$] \\
@@ -33,5 +39,5 @@ OmniCloudMask 2.0 & 0.30 & $+0.66$ [$0.56$, $0.86$] & $-0.42$ [$-0.53$, $-0.12$]
 \bottomrule
 \end{tabular}
 
-\vspace{2pt}\parbox{0.95\textwidth}{\footnotesize $^{\circ}$Not supported: the interval includes zero or the adjusted $p$ value is not below 0.05. For networks trained here, values are means of the constants of five seeds. Intervals hold the constants fixed. The published versions on \ks{} belong to a later run with its own adjustment.}
+\vspace{2pt}\parbox{0.95\textwidth}{\footnotesize $^{\circ}$Not supported: the interval includes zero or the adjusted $p$ value is not below 0.05. For networks trained here, values are means of the constants of five seeds. Intervals hold the constants fixed. The other published networks, and the published versions on \ks, belong to later runs with their own adjustments.}
 \end{table*}

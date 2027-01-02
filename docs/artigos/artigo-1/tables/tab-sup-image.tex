@@ -1,0 +1,29 @@
+\begin{table*}[!t]
+\caption{Distance of the Five-Date Composite to Its Reference With the Joint Constant, in $10^{-3}$ Reflectance}
+\label{tab:sup-image}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{3}{c}{For the same clear pixels lost, minus} & \\
+\cmidrule(lr){2-4}
+Model & constant on shadow & dilation of 20~m & same, widened reference & Minus no constant \\
+\midrule
+U-Net ensemble & $-0.34$ [$-0.65$, $-0.06$] & $-0.14$ [$-0.38$, $0.07$] & $+0.38$ [$0.16$, $0.61$] & $+0.48$ [$0.04$, $0.99$]$^{\circ}$ \\
+RegNetY U-Net & $-0.29$ [$-0.60$, $0.01$] & $-0.16$ [$-0.39$, $0.05$] & $+0.34$ [$0.13$, $0.55$] & $+0.70$ [$0.25$, $1.18$] \\
+ConvNeXt~V2 U-Net & $-0.48$ [$-0.89$, $-0.13$] & $-0.05$ [$-0.34$, $0.23$] & $+0.42$ [$0.14$, $0.75$] & $+0.46$ [$-0.06$, $1.05$]$^{\circ}$ \\
+Swin-T UPerNet & $-0.46$ [$-0.89$, $-0.11$] & $-0.18$ [$-0.45$, $0.06$] & $+0.28$ [$0.02$, $0.53$] & $+0.55$ [$0.03$, $1.12$]$^{\circ}$ \\
+OmniCloudMask 1.0 & $-0.15$ [$-0.43$, $0.14$] & $-0.07$ [$-0.32$, $0.15$] & $+0.43$ [$0.20$, $0.65$] & $+1.22$ [$0.64$, $1.91$] \\
+OmniCloudMask 2.0 & $-0.20$ [$-0.50$, $0.09$] & $-0.03$ [$-0.30$, $0.23$] & $+0.48$ [$0.22$, $0.75$] & $+1.22$ [$0.65$, $1.86$] \\
+OmniCloudMask 3.0 & $-0.44$ [$-0.85$, $-0.10$] & $0.00$ [$-0.26$, $0.25$] & $+0.56$ [$0.31$, $0.82$] & $+0.63$ [$0.25$, $1.08$] \\
+OmniCloudMask 4.0 & $-0.66$ [$-1.10$, $-0.26$] & $-0.22$ [$-0.50$, $0.04$] & $+0.26$ [$0.00$, $0.53$] & $+0.55$ [$0.10$, $1.06$]$^{\circ}$ \\
+UNetMobV2 V1 & $-0.31$ [$-0.73$, $0.08$] & $-0.23$ [$-0.55$, $0.05$] & $+0.30$ [$0.03$, $0.57$] & $+0.62$ [$0.06$, $1.24$]$^{\circ}$ \\
+UNetMobV2 V2 & $-0.25$ [$-0.71$, $0.20$] & $-0.13$ [$-0.43$, $0.14$] & $+0.43$ [$0.15$, $0.70$] & $+1.24$ [$0.53$, $2.09$] \\
+DTACSNet & $-0.34$ [$-0.87$, $0.20$] & $-0.42$ [$-0.70$, $-0.16$] & $-0.23$ [$-0.53$, $0.06$] & $+0.46$ [$-0.56$, $1.73$]$^{\circ}$ \\
+CloudS2Mask & $-0.07$ [$-0.22$, $0.08$] & $-0.03$ [$-0.18$, $0.12$] & $+0.37$ [$0.21$, $0.54$] & $+0.52$ [$0.21$, $0.90$] \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}\parbox{0.95\textwidth}{\footnotesize $^{\circ}$Not supported after adjustment over the 12 models; the first three columns were read by their intervals alone. Negative values mean a composite closer to the reference. The widened reference uses the annotators' masks widened by 20~m.}
+\end{table*}
