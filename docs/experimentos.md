@@ -10,7 +10,7 @@ documentos citados em cada entrada, que trazem as fontes (CSVs no Drive, manifes
 - quando um resultado substituir outro, mover o antigo para a seção 4 e dizer por quê;
 - números aproximados levam "~" e a origem.
 
-Atualizado em 31/12/2026.
+Atualizado em 02/01/2027.
 
 ---
 
@@ -49,7 +49,7 @@ Atualizado em 31/12/2026.
 | E29 | 31/12/2026 | Teste de uso: a imagem sem nuvem feita com cada máscara, nas 5 datas de cada região do teste | A constante de maior nota de sombra **afasta** a imagem sem nuvem da feita com a máscara do anotador nos 8 modelos (+0,07 a +0,13 ponto de reflectância, 8% a 15% da distância), com diferença sustentada. A limitada não muda de forma sustentada. Por número de datas limpas o sinal vira: ajuda onde só há uma, atrapalha onde há três ou mais |
 | E30 | 31/12/2026 | A constante lida com a eficácia de Tang 2024, que desconta a frequência da classe | Exploratório. A constante de maior nota de sombra **baixa** a eficácia de sombra em 2,0 a 3,3 nos 8 modelos, enquanto o BOA dos mesmos pixels sobe 4,9 a 6,2. A limitada não muda a eficácia no CloudSEN12+ e a baixa em 1,0 a 1,5 no KappaSet |
 | E31 | 31/12/2026 | O que a constante gasta em cada faixa de céu limpo | Exploratório. O gasto varia de 3 a 5 vezes entre as faixas e o preço do patch, mais de 100 vezes. Em 60% a 72% dos patches a constante gasta mais que o preço |
-| E32 | 31/12/2026 | A constante em toda a máscara, em vez de só na sombra; e o que muda no KappaSet | **Regra registrada, ainda não rodou** |
+| E32 | 31/12/2026 | A constante em toda a máscara, em vez de só na sombra; e o que muda no KappaSet | A soma deixa menos contaminação que a constante só na sombra pelo mesmo céu limpo: −0,09 a −0,59 no CloudSEN12+ (7 de 8 intervalos sem o 0) e −0,29 a −0,68 no KappaSet (6 de 6). Com preço 3, custa 3% a 20% menos que a dilatação. Ainda baixa a nota da máscara. Previsão da calibração falhou |
 | E33 | 31/12/2026 | Contas pedidas pelos avaliadores: versões publicadas em pares, 60 épocas na máscara, preço do patch como previsor | Exploratório. Nenhum par de versões do OmniCloudMask tem as duas notas em lados opostos com sustentação. Com 60 épocas a máscara ainda cai, 0,7 a 1,9. O preço do patch acerta o sinal em 79% a 83% dos patches |
 
 ---
@@ -1773,7 +1773,7 @@ Em negrito, as diferenças sustentadas: as oito da constante maior (p ajustado d
 
 ### E32. A constante em toda a máscara, em vez de só na sombra
 
-**Data:** regra registrada em 31/12/2026, antes de rodar.
+**Data:** regra registrada em 31/12/2026, antes de rodar; rodou em 01/01/2027.
 
 **Pergunta:** quem só usa a máscara de nuvem e sombra não precisa mexer na sombra: pode mover direto o limite entre limpo e o resto. Isso é melhor do que a constante só na sombra e do que a dilatação? E o que muda no KappaSet?
 
@@ -1809,6 +1809,41 @@ Em negrito, as diferenças sustentadas: as oito da constante maior (p ajustado d
 - se todas forem equivalentes pela regra 4, o artigo diz que o jeito não importa, só o quanto se mascara;
 - se a soma não baixar a nota da máscara, a explicação pelo preço do patch tem de ser revista antes da submissão;
 - a frase sobre redes confiantes demais no limpo só volta se a previsão 5 se confirmar.
+
+**Resultado,** em 01/01/2027. Sem constante, as máscaras do CloudSEN12+ são idênticas às salvas. No KappaSet, as 16 mudanças das quatro redes repetem as de E26.
+
+Contaminação que passa, menos a da constante de sombra, com o mesmo céu limpo perdido (% da contaminação):
+
+| Modo | CloudSEN12+ (8 modelos) | KappaSet (6 modelos) |
+|---|---|---|
+| Soma | **−0,09 a −0,59**; 7 intervalos abaixo de 0 | **−0,29 a −0,68**; 6 abaixo de 0 |
+| Todas as classes | −0,04 a −0,51 | −0,02 a −0,56 |
+| Dilatação | −0,23 a +0,08; 8 equivalentes (±0,5) | −0,10 a +0,26; 6 equivalentes |
+
+Custo da soma menos o da dilatação, em % do custo da dilatação:
+
+| Preço | CloudSEN12+ | KappaSet |
+|---|---|---|
+| 1 | −2,5 a −0,1; 3 de 8 sustentadas | −2,2 a +2,5; 4 a favor da soma, 2 contra (OmniCloudMask 1.0 e 2.0) |
+| 2 | −7,0 a +0,5; 3 de 8 | −11,1 a −3,1; 6 de 6 |
+| 3 | −12,9 a −2,7; 7 de 8 | −19,7 a −12,5; 6 de 6 |
+
+**Previsões:**
+
+| # | Previsão | Resultado |
+|---|---|---|
+| 1 | A soma deixa menos contaminação que a sombra | **Confirmada:** nos oito, sete com intervalo sem o 0 |
+| 2 | Custa menos que a dilatação com preço 2 e 3, em cinco ou mais | **Em parte:** sete com preço 3, três com preço 2. Com preço 1, três, como previsto |
+| 3 | Também baixa a nota da máscara | **Confirmada:** −0,55 a −2,01, sete intervalos abaixo de 0 |
+| 4 | Sobe menos a nota de sombra | **Confirmada** nos oito: +0,9 a +2,0 contra +3,5 a +4,5 |
+| 5 | A melhor constante da soma passa de ln 2 em cinco ou mais | **Falhou:** dois. A distância até ln(preço) vai de −0,59 a +0,11 com preço 2 |
+| 6 | No KappaSet, a constante de sombra baixa a máscara no OmniCloudMask 1.0 e 2.0 | **Confirmada:** −4,02 [−5,15; −2,86] e −3,42 [−4,26; −2,58] |
+
+**Conclusão:** pela regra escrita antes, o artigo passa a recomendar a soma para quem só usa a máscara, no lugar da constante de sombra e, com preço 3, no lugar da dilatação. A constante de sombra fica para quem precisa da classe. A explicação pelo preço do patch se mantém. A frase sobre redes confiantes demais no limpo não volta.
+
+**Limites:** a soma não foi testada na composição (E29). A margem de ±0,5 foi escrita depois de ver a dilatação no CloudSEN12+ (E27), mas antes de vê-la no KappaSet.
+
+**Fontes:** `results/joint-*.csv`; `fig5.pdf`.
 
 **Onde roda:** `notebooks/05_l1c13_training/joint_molab.py`, no molab, com GPU. Código em `src/cloudband/pipelines/joint.py`.
 
