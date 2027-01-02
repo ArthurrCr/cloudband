@@ -44,6 +44,7 @@ LIMITS = (0.25, 0.5, 1.0)  # points of median BOA the mask may lose on the valid
 MAIN_LIMIT = 0.5
 FIXED = (0.5, 1.0)
 CLEAR_EDGES = (0, 10, 25, 50, 75, 100)  # % of the patch
+HELD_TOGETHER = 50
 READ = {"shadow": sweep.shadow_at, "mask": invalid_at}
 BEST_SHADOW = "best shadow score"
 CHOICE_DRAWS = 1000
@@ -250,6 +251,44 @@ def table_by_clear(
                 "price, median": float(np.nanmedian(price[inside])),
             }
     return pd.DataFrame(rows).T.rename_axis(["setting", "model", "clear sky (%)"])
+
+
+def table_held(
+    cloudsen12: Sweeps | list,
+    published: PublishedSweeps | None = None,
+    external: External | None = None,
+    draws: int | None = None,
+    seed: int = 0,
+) -> pd.DataFrame:
+    """Which patches make the median score of the mask fall: the change that the bias of best
+    shadow score makes when the patches of one group of clear sky, or of every group up to
+    HELD_TOGETHER % of clear sky, stay without it. "left of the fall" is the share of the whole
+    change that remains."""
+    draws = draws or significance.INTERVAL_DRAWS
+    rows = {}
+    for setting, model, validation, test, units in cases(cloudsen12, published, external):
+        weights = _roi_weights(units, draws, seed)
+        price = patch_price(test[0])
+        clear = 100 * price / (1 + price)
+        moved, still = (
+            _patch_boa(invalid_at(test, p)) for p in (chosen(validation), [ZERO] * len(test))
+        )
+        before = _over_seeds([medians(s, weights) for s in still], seed)
+        groups = {"none": np.zeros(len(clear), dtype=bool)} | {
+            f"{low}-{high}": (clear > low) & (clear <= high)
+            for low, high in itertools.pairwise(CLEAR_EDGES)
+        } | {f"0-{HELD_TOGETHER}, together": clear <= HELD_TOGETHER}
+        for name, held in groups.items():
+            mixed = [np.where(held, s, m) for m, s in zip(moved, still, strict=True)]
+            after = _over_seeds([medians(m, weights) for m in mixed], seed)
+            rows[setting, model, name] = {"patches held": int(held.sum()),
+                                          **_interval(after - before)}
+    table = pd.DataFrame(rows).T.rename_axis(["setting", "model", "held without the bias"])
+    whole = table["diff"].xs("none", level=2)
+    table["left of the fall (%)"] = [
+        100 * d / whole[s, m] for (s, m, _), d in table["diff"].items()
+    ]
+    return table
 
 
 def table_spent_by_clear(

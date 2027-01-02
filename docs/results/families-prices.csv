@@ -1,0 +1,17 @@
+setting,model,which,price,ci95 low,ci95 high,bias
+"shadow, OmniCloudMask",UNetMobV2 V1,better than as trained,1.3349756177186534,1.1551677708529617,1.547155334340263,1.4
+"shadow, OmniCloudMask",UNetMobV2 V1,the best one,1.9363,1.5858,2.3644,1.4
+"shadow, OmniCloudMask",UNetMobV2 V1,implied by the shadow column,9.411634129722882,,,
+"shadow, OmniCloudMask",UNetMobV2 V1,implied by the valid/invalid column,1.1169837629649073,,,
+"shadow, OmniCloudMask",UNetMobV2 V2,better than as trained,1.484170964044611,1.2772051520176406,1.7282332278346466,1.7
+"shadow, OmniCloudMask",UNetMobV2 V2,the best one,2.6126,2.1397,3.1902,1.7
+"shadow, OmniCloudMask",UNetMobV2 V2,implied by the shadow column,9.411634129722882,,,
+"shadow, OmniCloudMask",UNetMobV2 V2,implied by the valid/invalid column,1.1169837629649073,,,
+"shadow, OmniCloudMask",DTACSNet 4 bands,better than as trained,0.9256718464390026,0.8018771827185818,1.0642018366636918,1.5
+"shadow, OmniCloudMask",DTACSNet 4 bands,the best one,1.4351,1.2354,1.7523,1.5
+"shadow, OmniCloudMask",DTACSNet 4 bands,implied by the shadow column,9.411634129722882,,,
+"shadow, OmniCloudMask",DTACSNet 4 bands,implied by the valid/invalid column,1.1169837629649073,,,
+"shadow, OmniCloudMask",CloudS2Mask,better than as trained,1.3415304382834479,1.1908775825600815,1.5122648819765212,1.6
+"shadow, OmniCloudMask",CloudS2Mask,the best one,2.0355,1.842,2.3644,1.6
+"shadow, OmniCloudMask",CloudS2Mask,implied by the shadow column,9.411634129722882,,,
+"shadow, OmniCloudMask",CloudS2Mask,implied by the valid/invalid column,1.1169837629649073,,,

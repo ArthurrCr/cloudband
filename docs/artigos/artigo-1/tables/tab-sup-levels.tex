@@ -1,0 +1,30 @@
+\begin{table*}[!t]
+\caption{Thirteen Published Models on the \cs{} Test Split, in Percent}
+\label{tab:sup-levels}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+ & & \multicolumn{4}{c}{As distributed} & \multicolumn{4}{c}{With the shadow-optimal constant} \\
+\cmidrule(lr){3-6}\cmidrule(l){7-10}
+Model & Patches & Shadow score & Place & Mask score & Place & Shadow score & Place & Mask score & Place \\
+\midrule
+CloudS2Mask & 975 & 91.2 [89.9, 92.0] & 1 & 91.7 [91.2, 92.5] & 4 & 94.0 & 1 & 91.0 & 7 \\
+SEnSeIv2 & 975 & 90.5 [89.5, 91.1] & 2 & 92.3 [91.5, 93.0] & 1 & -- & -- & -- & -- \\
+OmniCloudMask 3.0 & 975 & 90.5 [89.3, 91.2] & 3 & 91.8 [91.3, 92.4] & 3 & 93.9 & 1 & 90.8 & 7 \\
+OmniCloudMask 4.0 & 975 & 90.3 [89.2, 91.1] & 4 & 92.3 [91.8, 92.9] & 2 & 94.3 & 1 & 90.6 & 8 \\
+UNetMobV2 V2 & 975 & 89.8 [88.7, 90.8] & 5 & 91.4 [90.6, 92.2] & 7 & 93.4 & 1 & 89.6 & 8 \\
+OmniCloudMask 2.0 & 975 & 89.6 [88.9, 90.7] & 6 & 90.7 [90.0, 91.3] & 8 & 93.9 & 1 & 88.4 & 9 \\
+OmniCloudMask 1.0 & 975 & 89.3 [88.4, 90.4] & 7 & 91.6 [90.7, 92.1] & 5 & 93.8 & 1 & 88.8 & 8 \\
+UNetMobV2 V1 & 975 & 89.1 [87.8, 90.0] & 8 & 91.4 [90.6, 92.2] & 6 & 93.1 & 1 & 90.2 & 8 \\
+DTACSNet & 975 & 84.7 [82.7, 86.0] & 9 & 88.4 [87.5, 89.5] & 9 & 90.2 & 5 & 86.5 & 9 \\
+KappaMask L1C & 734 & 75.1 [70.9, 78.3] & 10 & 81.8 [79.9, 83.7] & 10 & -- & -- & -- & -- \\
+Fmask 4 & 734 & 72.6 [70.8, 74.3] & 11 & 81.5 [80.2, 82.7] & 11 & -- & -- & -- & -- \\
+KappaMask L2A & 734 & 65.2 [61.8, 68.1] & 12 & 75.6 [73.4, 78.3] & 12 & -- & -- & -- & -- \\
+Sen2Cor & 975 & 50.7 [50.1, 51.6] & 13 & 67.5 [66.2, 68.9] & 13 & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}\parbox{0.95\textwidth}{\footnotesize Brackets hold 95\% bootstrap intervals over ROIs. The places on the right compare one model with the constant with the other twelve as distributed (exploratory). Dashes: only the mask was available, so no constant can be added. Patches: those on which the mask was read; 671 of the 975 have a shadow score and 709 a mask score, and 653 and 670 of the 734.}
+\end{table*}

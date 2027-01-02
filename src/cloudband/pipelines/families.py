@@ -38,7 +38,7 @@ from cloudband.pipelines.boa_price import PublishedSweeps
 from cloudband.pipelines.composite import DISTANCE, REFERENCES, _at_seeds, _Drawn, measures
 from cloudband.pipelines.cost_curve import mask_errors
 from cloudband.pipelines.dilation import SHADES, _forest
-from cloudband.pipelines.final_mask import invalid_at
+from cloudband.pipelines.final_mask import PUBLISHED, invalid_at
 from cloudband.pipelines.joint import SHADOW, SUM, WAYS, ZERO
 from cloudband.pipelines.label_edges import _interval, _patch_boa, _roi_weights
 from cloudband.pipelines.operating_point import SPLITS, Log
@@ -425,6 +425,75 @@ def table_pairs(
     opposite = sides.prod(axis=1) < 0
     table["opposite"] = [bool(opposite[a, b]) for a, b, _ in table.index]
     return table
+
+
+def network_cases(networks: Mapping[str, joint.Model]) -> list[tuple]:
+    """The four networks in the form that the tables of trade_off and cost_curve read."""
+    return [
+        (PUBLISHED, name, m.validation[SHADOW], m.test[SHADOW], m.units)
+        for name, m in networks.items()
+    ]
+
+
+def table_passes(
+    counts: Mapping[str, np.ndarray],
+    moved: Mapping[str, np.ndarray],
+    rois: Sequence[str],
+    draws: int | None = None,
+    seed: int = 0,
+) -> pd.DataFrame:
+    """Every model with the constant of best shadow score against every other published model
+    as distributed, in the two scores, on the patches that both have. "won by shadow alone"
+    marks a pair where the constant puts the model ahead in shadow and behind in the mask, both
+    supported, and "was ahead in shadow" the ones where it led without the constant.
+    Exploratory: thought of after the pairs as distributed were seen."""
+    weights = _roi_weights(rois, draws or significance.INTERVAL_DRAWS, seed)
+    rows = {}
+    for name, with_constant in moved.items():
+        for other, theirs in counts.items():
+            if other == name:
+                continue
+            both = (theirs.sum(axis=(1, 2)) > 0)[:, None, None]
+            ours, before, rival = (
+                np.where(both, one, 0) for one in (with_constant, counts[name], theirs)
+            )
+            for score in READ:
+                a, b, c = (_read(one, score) for one in (ours, rival, before))
+                after, level, was = (_levels(one, weights) for one in (a, b, c))
+                rows[name, other, score] = {
+                    "with the constant": after[0], "the other": level[0],
+                    **_interval(after - level), "without the constant": was[0],
+                    "p": sweep.swap_test(a, b, rois)["median BOA"],
+                }
+    table = _supported(pd.DataFrame(rows).T.rename_axis(["model", "other model", "score"]))
+    sides = (np.sign(table["diff"].astype(float)) * table["supported"]).unstack("score")
+    alone = (sides["shadow"] > 0) & (sides["mask"] < 0)
+    led = (table["without the constant"] > table["the other"]).xs("shadow", level="score")
+    table["won by shadow alone"] = [bool(alone[a, b]) for a, b, _ in table.index]
+    table["was ahead in shadow"] = [bool(led[a, b]) for a, b, _ in table.index]
+    return table
+
+
+def table_places(
+    counts: Mapping[str, np.ndarray], moved: Mapping[str, np.ndarray]
+) -> pd.DataFrame:
+    """The place of each model in the two scores among all the published ones as distributed,
+    without and with its constant of best shadow score. Exploratory."""
+    def level(one: np.ndarray, score: str) -> float:
+        return float(np.nanmedian(_patch_boa(_read(one, score))[0]))
+
+    rows = {}
+    for name, with_constant in moved.items():
+        rows[name] = {}
+        for score in READ:
+            others = [level(c, score) for other, c in counts.items() if other != name]
+            for label, one in (("without", counts[name]), ("with", with_constant)):
+                found = level(one, score)
+                rows[name] |= {
+                    f"{score}, {label}": found,
+                    f"place in {score}, {label}": 1 + sum(o > found for o in others),
+                }
+    return pd.DataFrame(rows).T.rename_axis("model")
 
 
 # ---- the cloud-free image with the joint constant ------------------------------------------

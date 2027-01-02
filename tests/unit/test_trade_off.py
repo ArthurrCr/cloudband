@@ -283,3 +283,27 @@ def test_the_price_tells_every_sign_when_the_model_spends_the_same_everywhere(sa
     table = table.loc[final_mask.PUBLISHED]
     assert (table["sign told by the price (%)"] == 100).all()
     assert np.allclose(table["rank correlation"].astype(float), 1)
+
+
+def test_the_fall_is_gone_when_the_patches_that_cause_it_stay_without_the_bias(
+    counts,
+):
+    rng = np.random.default_rng(2)
+    share = np.tile([0.05, 0.2, 0.4, 0.6, 0.9], 40)
+    test = np.zeros((200, len(op.BIASES), 3, 3), dtype=np.int32)
+    clear = (1000 * share).astype(int)
+    test[:, :, 0, 0], test[:, :, 2, 2] = clear[:, None], (1000 - clear)[:, None]
+    lost = rng.integers(1, 20, 200)
+    low = share < 0.5
+    test[low, ZERO + 1 :, 0, 0] -= lost[low, None]
+    test[low, ZERO + 1 :, 0, 2] += lost[low, None]
+    # a validation where only shadow called after the bias is right, so a bias is chosen
+    validation = np.zeros_like(counts)
+    validation[:, :, 0, 0] = 500
+    validation[:, : ZERO + 3, 2, 0], validation[:, ZERO + 3 :, 2, 2] = 100, 100
+    case = ("setting", "model", [validation], [test], [f"r{i // 5}" for i in range(200)])
+    table = pipeline.table_held([case], draws=100).loc[("setting", "model")]
+    assert table.loc["none", "diff"] < 0
+    assert table.loc["0-50, together", "diff"] == 0
+    assert table.loc["75-100", "diff"] == table.loc["none", "diff"]
+    assert table.loc["none", "left of the fall (%)"] == 100

@@ -79,6 +79,14 @@ Joint constant & At equal clear pixels lost, it leaves less contamination than t
  & It raises the shadow score less than the constant on shadow in the eight models & Held \\
  & At a price of 2 its best value exceeds $\ln\lambda$ in at least five models & Failed: in two \\
  & On \ks, the shadow-optimal constant lowers the mask score of \ocm{} 1.0 and 2.0 & Held \\
+\addlinespace
+Other published & The shadow-optimal constant raises shadow in the four networks, supported & Held \\
+networks & It lowers the mask score in at least three, supported & Held: in four \\
+ & At equal clear pixels lost, the joint constant leaves less contamination than the constant on shadow in at least three, with intervals below zero & Held: in four \\
+ & At least one pair of published models, with CloudS2Mask in it, has supported differences of opposite sign in the two scores & Failed: none of 78 \\
+ & In the composites, at equal clear pixels lost, the joint constant is closer to the reference than the constant on shadow in at least ten of twelve models, with intervals below zero in at least six & Held in twelve; intervals below zero in five only \\
+ & It is closer than a dilation of 20~m in at least seven, with intervals below zero in fewer than half & Held: in twelve, and one; the side changes with a widened reference \\
+ & It still increases the distance, against no constant, in at least nine & Held: in twelve \\
 \bottomrule
 \end{tabular}
 \end{table*}
