@@ -52,6 +52,7 @@ Atualizado em 02/01/2027.
 | E32 | 31/12/2026 | A constante em toda a máscara, em vez de só na sombra; e o que muda no KappaSet | A soma deixa menos contaminação que a constante só na sombra pelo mesmo céu limpo: −0,09 a −0,59 no CloudSEN12+ (7 de 8 intervalos sem o 0) e −0,29 a −0,68 no KappaSet (6 de 6). Com preço 3, custa 3% a 20% menos que a dilatação. Ainda baixa a nota da máscara. Previsão da calibração falhou |
 | E33 | 31/12/2026 | Contas pedidas pelos avaliadores: versões publicadas em pares, 60 épocas na máscara, preço do patch como previsor | Exploratório. Nenhum par de versões do OmniCloudMask tem as duas notas em lados opostos com sustentação. Com 60 épocas a máscara ainda cai, 0,7 a 1,9. O preço do patch acerta o sinal em 79% a 83% dos patches |
 | E34 | 02/01/2027 | Modelos publicados de outras famílias (UNetMobV2, DTACSNet, CloudS2Mask e cinco máscaras prontas) e a soma na imagem sem nuvem | A constante repete o efeito nas quatro redes; nenhum par publicado é oposto como distribuído, mas a constante cria a troca em 36 de 96; a soma não melhora a composição contra nenhuma constante |
+| E35 | 02/01/2027 | Contas pedidas na terceira avaliação, com os dados salvos: todas as redes com a constante, escolha repetida, sorteio de patches e pixels somados | Exploratório. Com a constante em todas as redes, a diferença típica entre duas cai de 1,1 para 0,6 em sombra e sobe de 0,7 para 1,6 na máscara |
 
 ---
 
@@ -1983,6 +1984,41 @@ Ficam de fora: s2cloudless, QA60, Cloud Score+ e CD-FCNN, que não têm classe d
 **Fontes:** `results/families-*.csv`, `trade-off-held.csv`.
 
 **Onde roda:** `notebooks/05_l1c13_training/families_molab.py`, no molab, com GPU. Código em `src/cloudband/pipelines/families.py`.
+
+---
+
+### E35. Contas pedidas na terceira avaliação do rascunho
+
+**Data:** 02/01/2027. Tudo exploratório, com contagens já salvas; nenhum modelo foi rodado.
+
+**De onde veio:** quatro avaliadores novos leram o rascunho depois de E34. Duas críticas mudaram o que o artigo diz:
+- a frase "nenhum par tem vencedores opostos" estava errada sem a palavra *sustentados*. Em 8 dos 78 pares, quem ganha em sombra perde na máscara; nenhum tem as duas diferenças sustentadas depois de Holm. No par CloudS2Mask × SEnSeIv2, os dois intervalos excluem o 0 antes da correção;
+- dar a constante a um modelo e deixar os outros sem ela favorece esse modelo. Falta comparar todos com a constante.
+
+**1. Todas as redes com a sua constante** (8 redes publicadas com probabilidades, 28 pares, Holm sobre 56 em cada leitura):
+
+| | Como distribuídas | Cada uma com a sua constante |
+|---|---|---|
+| Sombra, diferença mediana entre duas redes | 1,09 | **0,56** |
+| Sombra, faixa das sete melhores | 2,09 | 1,19 |
+| Máscara, diferença mediana entre duas redes | 0,73 | **1,55** |
+| Máscara, faixa das mesmas sete | 1,58 | 2,67 |
+| Pares com vencedores diferentes nas duas notas | 7 | 8 |
+| Desses, com as duas diferenças sustentadas | 0 | 3 |
+
+Os três pares são OmniCloudMask 1.0 × UNetMobV2 V1 e OmniCloudMask 2.0 × UNetMobV2 V1 e V2. A constante quase não muda quantas vezes as notas discordam. O que ela faz é aproximar as redes em sombra e afastá-las na máscara. Parte da aproximação pode vir de haver menos espaço perto do topo da nota.
+
+**2. A decomposição por céu limpo, com sorteio.** Tirar a constante dos 411 patches com até 50% de céu limpo faz a nota da máscara subir 0,2 a 0,5 (E34). Tirá-la de 411 patches sorteados deixa uma queda de 0,26 a 0,84, na média de 1.000 sorteios. Isso mede de onde a queda vem; não é um teste independente da causa, porque a conta do preço já diz onde a máscara tem de perder.
+
+**3. A escolha da constante limitada, repetida.** Com a escolha refeita em cada reamostragem, o intervalo da nota da máscara desce até −0,5 a −1,4 no CloudSEN12+ (12 modelos) e −1,5 a −2,1 no KappaSet (4).
+
+**4. Com os pixels somados.** A constante de maior acurácia balanceada é de 1,9 a 2,9 em sombra, perto do esperado pela raridade (2,24), e de 0,2 a 1,1 na máscara (esperado 0,11). Portanto é a mediana dos patches, e não a regra de quatro classes, que puxa a constante de sombra para 1,3 a 1,9. O F1 da máscara muda −0,64 a +0,73 com a constante maior e cai em 11 dos 12 modelos.
+
+**5. KappaSet.** As redes já chamam sombra demais como treinadas (1,24 a 1,30 vez a área anotada); a constante leva a 2,0 a 2,2 vezes e tira 9 a 11 pontos de F1 de sombra. Reamostrando quadrados de 110 km em vez de produtos, a queda da máscara continua com intervalo abaixo de 0 nas quatro redes.
+
+**O que não foi feito:** a nota da máscara no KappaSet sem os 152 produtos que dividem quadrado com o treino ou a validação do CloudSEN12+. A lista deles não está nos dados salvos aqui. O artigo diz isso nos limites.
+
+**Fontes:** `results/families-tuned.csv`, `families-choice.csv`, `families-path.csv`, `trade-off-held-at-random.csv`, `trade-off-pooled.csv`, `kappaset-mask-by-square.csv`. Código: `table_tuned` em `pipelines/families.py`; `table_choice`, `table_held_at_random` e `table_pooled` em `pipelines/trade_off.py`.
 
 ---
 

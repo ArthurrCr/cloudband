@@ -2,8 +2,8 @@
 
     python docs/artigos/artigo-1/fazer_tabelas.py [output folder]
 
-Writes tab-points, tab-changes, tab-ways, tab-sup-levels, tab-sup-held, tab-sup-image and
-tab-sup-joint. The other tables were typed from the files named in docs/experimentos.md.
+Writes tab-points, tab-changes, tab-ways, tab-sup-levels, tab-sup-tuned, tab-sup-pooled,
+tab-sup-limits, tab-sup-choice, tab-sup-held, tab-sup-image and tab-sup-joint. The other tables were typed from the files named in docs/experimentos.md.
 """
 
 import sys
@@ -187,20 +187,137 @@ def levels():
         r"of the 734.", sep=4)
 
 
+def tuned():
+    found = read("families-tuned")
+    levels_ = {"as distributed": "without", "each with its constant": "with"}
+    places = read("families-places").set_index("model").drop("DTACSNet 4 bands")
+    body = []
+    for networks, title in (("as distributed", "As distributed"),
+                            ("each with its constant", "Each with its own constant")):
+        rows = found[found["networks"] == networks]
+        cells = [title]
+        for score in ("shadow", "mask"):
+            one = rows[rows["score"] == score]
+            seven = places[f"{score}, {levels_[networks]}"]
+            cells += [f"{one['diff'].abs().median():.2f}", f"{seven.max() - seven.min():.2f}",
+                      str(int(one["supported"].sum()))]
+        one = rows[rows["score"] == "shadow"]
+        cells += [str(int(one["apart"].sum())), str(int(one["opposite"].sum()))]
+        body.append(" & ".join(cells) + r" \\")
+    head = [
+        r" & \multicolumn{3}{c}{Shadow score} & \multicolumn{3}{c}{Mask score} & "
+        r"\multicolumn{2}{c}{Different winners} \\",
+        r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-9}",
+        r"The eight networks & Median gap & Range of seven & Supported & Median gap & "
+        r"Range of seven & Supported & Pairs & Both supported \\",
+    ]
+    return table(
+        r"Eight Published Networks as Distributed and With a Shadow-Optimal Constant Each, "
+        r"\cs{} Test Split, in Points", "tab:sup-tuned", "@{}lcccccccc@{}", head, body,
+        r"Median gap: median absolute difference between the two networks of a pair, over 28 "
+        r"pairs. Range of seven: highest minus lowest score without DTACSNet. Supported: pairs "
+        r"whose difference is supported after adjustment over the 56 tests of the row. Different "
+        r"winners: pairs in which one network has the higher shadow score and the other the higher "
+        r"mask score. Exploratory.")
+
+
+def pooled():
+    found = read("trade-off-pooled").set_index("model")
+    near, far = f"change in mask F1, {NEAR}", f"change in mask F1, {FAR}"
+    body = [
+        " & ".join([name, f"{row['mask F1']:.2f}", f"${signed(row[near])}$", f"${signed(row[far])}$",
+                    f"{row['best bias, shadow']:.2f}", f"{row['best bias, mask']:.2f}"]) + r" \\"
+        for name, row in ((name, found.loc[model]) for model, name in NAMES.items())
+    ]
+    price = {score: found[f"expected bias, {score}"].iloc[0] for score in ("shadow", "mask")}
+    head = [
+        r" & \multicolumn{3}{c}{F1 of the joint mask (\%)} & "
+        r"\multicolumn{2}{c}{Best constant, pooled pixels} \\",
+        r"\cmidrule(lr){2-4}\cmidrule(l){5-6}",
+        r"Model & As trained & Limited & Shadow-optimal & Shadow & Joint mask \\",
+    ]
+    return table(
+        r"Readings Over All Pixels of the \cs{} Test Split", "tab:sup-pooled", "@{}lccccc@{}",
+        head, body,
+        r"The two middle columns are changes, in points. The best constant maximizes the balanced "
+        r"accuracy of all pixels on the test split itself, so it shows what the metric favors and "
+        rf"is not a tuned result; the shares of the classes give {price['shadow']:.2f} for shadow "
+        rf"and {price['mask']:.2f} for the joint mask. Networks trained here are means of five "
+        r"seeds.")
+
+
+def limits():
+    found = pd.concat([read("trade-off-changes"), read("families-changes")])
+    rows = ((f"mask loss up to {x}", f"Mask loss up to {x}{note}")
+            for x, note in (("0.25", ""), ("0.5", " (used in the article)"), ("1", "")))
+    rows = [*rows, ("bias of 0.5", "Fixed at 0.5, not chosen"),
+            ("bias of 1", "Fixed at 1, not chosen"), (FAR, "Shadow-optimal")]
+    body = []
+    for constant, title in rows:
+        cells = [title]
+        for kappa in (False, True):
+            one = found[(found["constant"] == constant)
+                        & ((found["setting"] == "shadow, KappaSet") == kappa)]
+            low, high = one["bias"].min(), one["bias"].max()
+            cells.append(f"{low:.2f}" + (f"--{high:.2f}" if high > low else ""))
+            for score in ("shadow", "mask"):
+                of = one[one["score"] == score]
+                cells.append(f"${signed(of['diff'].min())}$ to ${signed(of['diff'].max())}$ "
+                             f"({int(of['supported'].sum())})")
+        body.append(" & ".join(cells) + r" \\")
+    head = [r" & \multicolumn{3}{c}{\cs{} (12 models)} & \multicolumn{3}{c}{\ks{} (4 models)} \\",
+            r"\cmidrule(lr){2-4}\cmidrule(l){5-7}",
+            r"Constant & Value & Shadow score & Mask score & Value & Shadow score & Mask score \\"]
+    return table(
+        "Sensitivity to the Limit on the Loss of the Mask Score, in Points", "tab:sup-limits",
+        "@{}lcccccc@{}", head, body,
+        "Lowest to highest model, and in parentheses the number of supported changes.",
+        size=r"\scriptsize", sep=3.5)
+
+
+def choice():
+    found = pd.concat([read("trade-off-choice"), read("families-choice")])
+    found = found[found["constant"] == NEAR].set_index(["setting", "model", "score"])
+    body = []
+    for title, settings, models in (
+        (r"\cs", ("shadow, 13 bands", "shadow, OmniCloudMask"), NAMES),
+        (r"\ks", ("shadow, KappaSet",), TRAINED),
+    ):
+        body += [r"\midrule"] * bool(body) + [block(title, 4)]
+        for model, name in models.items():
+            setting = settings[0] if model in TRAINED else settings[-1]
+            rows = {s: found.loc[(setting, model, s)] for s in ("shadow", "mask")}
+            one = rows["shadow"]
+            body.append(" & ".join([
+                name, f"{one['bias']:.2f} [{one['bias low']:.2f}, {one['bias high']:.2f}]",
+                *(interval(r) for r in rows.values())]) + r" \\")
+    head = [r"Model & Constant & Shadow score & Mask score \\"]
+    return table(
+        "The Limited Constant When Its Choice Is Repeated in Every Resample, in Points",
+        "tab:sup-choice", "@{}lccc@{}", head, body,
+        r"Each of 1000 resamples draws the ROIs of the validation split, chooses the constant on "
+        r"them among values from 0 to 4, and reads it on resampled ROIs of the test split or "
+        r"products of \ks. Brackets are 95\% intervals.")
+
+
 def held():
     found = read("trade-off-held").set_index(["model", "held without the bias"])
+    drawn = read("trade-off-held-at-random").set_index("model")
     groups = ("none", "0-50, together", "75-100")
     body = [
-        " & ".join([name, *(interval(found.loc[(model, g)]) for g in groups)]) + r" \\"
+        " & ".join([name, *(interval(found.loc[(model, g)]) for g in groups),
+                    f"${signed(drawn.loc[model, 'diff'])}$"]) + r" \\"
         for model, name in NAMES.items()
     ]
-    head = [r" & & \multicolumn{2}{c}{Constant withheld where clear sky is} \\",
-            r"\cmidrule(l){3-4}", r"Model & Constant in every patch & At most 50\% & Above 75\% \\"]
+    head = [r" & & \multicolumn{2}{c}{Constant withheld where clear sky is} & Withheld from \\",
+            r"\cmidrule(lr){3-4}",
+            r"Model & Constant in every patch & At most 50\% & Above 75\% & 411 random patches \\"]
     return table(
         r"Change in the Mask Score When the Shadow-Optimal Constant Is Withheld From Some Patches, "
-        r"\cs{} Test Split, in Points", "tab:sup-held", "@{}lccc@{}", head, body,
+        r"\cs{} Test Split, in Points", "tab:sup-held", "@{}lcccc@{}", head, body,
         r"Of the 709 patches with a mask score, 411 are at most 50\% clear and 152 more than "
-        r"75\%. Intervals are 95\% bootstrap intervals. Exploratory.")
+        r"75\%. Intervals are 95\% bootstrap intervals. The last column is the mean of 1000 random "
+        r"sets. Exploratory.")
 
 
 def image():
@@ -268,8 +385,9 @@ def joint():
 
 def main(folder=HERE / "tables"):
     for name, make in (("points", points), ("changes", changes), ("ways", ways),
-                       ("sup-levels", levels), ("sup-held", held), ("sup-image", image),
-                       ("sup-joint", joint)):
+                       ("sup-levels", levels), ("sup-tuned", tuned), ("sup-pooled", pooled),
+                       ("sup-limits", limits), ("sup-choice", choice), ("sup-held", held),
+                       ("sup-image", image), ("sup-joint", joint)):
         (Path(folder) / f"tab-{name}.tex").write_text(make())
 
 

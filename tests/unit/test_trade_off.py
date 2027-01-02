@@ -108,6 +108,32 @@ def test_choosing_again_starts_from_the_same_bias_and_change(saved, changes):  #
             same["diff"].astype(float), same["diff kept"].astype(float)
         )
     assert (table["bias low"] <= table["bias high"]).all()
+    listed = [case for case in final_mask.cases(saved.shadow, saved.published)][:1]
+    rois = next(iter(saved.shadow.values())).rois
+    again = pipeline.table_choice(listed, draws=30, of_validation=rois)
+    assert np.allclose(again["diff"].astype(float), table.loc[again.index, "diff"].astype(float))
+
+
+def test_the_pooled_bias_is_the_log_of_the_price():
+    # one shadow pixel in ten, and scores such that a bias b turns into shadow every pixel
+    # whose odds of shadow pass exp(-b): the best pooled bias is then ln 9
+    odds = np.linspace(-4, 4, 161)
+    shadow = 1 / (1 + np.exp(-odds))
+    weight = np.exp(-0.5 * (odds + 2.2) ** 2)
+    counts = np.zeros((1, len(op.BIASES), 3, 3))
+    for i, bias in enumerate(op.BIASES):
+        called = odds + bias > 1e-9
+        for true, share in ((2, shadow), (0, 1 - shadow)):
+            counts[0, i, true, 2] = (weight * share)[called].sum()
+            counts[0, i, true, 0] = (weight * share)[~called].sum()
+    counts = (1e6 * counts).astype(np.int64)
+    case = ("setting", "model", [counts], [counts], ["r"])
+    row = pipeline.table_pooled([case]).loc[("setting", "model")]
+    assert abs(row["best bias, shadow"] - row["expected bias, shadow"]) < 0.11
+    assert np.isclose(row["expected bias, mask"], row["expected bias, shadow"])
+    still = counts[0, ZERO]
+    hit = still[2, 2]
+    assert np.isclose(row["mask F1"], 200 * hit / (2 * hit + still[0, 2] + still[2, 0]))
 
 
 def test_the_groups_of_clear_sky_hold_every_patch_with_a_score(saved):  # noqa: F811
@@ -307,3 +333,8 @@ def test_the_fall_is_gone_when_the_patches_that_cause_it_stay_without_the_bias(
     assert table.loc["0-50, together", "diff"] == 0
     assert table.loc["75-100", "diff"] == table.loc["none", "diff"]
     assert table.loc["none", "left of the fall (%)"] == 100
+    random = pipeline.table_held_at_random([case], sets=50).loc[("setting", "model")]
+    assert random["patches held"] == 120
+    assert np.isclose(random["whole change"], table.loc["none", "diff"])
+    assert random["whole change"] < random["diff"] <= 0
+    assert random["low"] <= random["diff"] <= random["high"]

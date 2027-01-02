@@ -22,6 +22,13 @@ patch; e a Focal Tversky volta como exemplo real (E26). `[SUGESTÃO DE IA, aprov
 - **a constante em toda a máscara** ganha da constante na sombra em 18 de 18 comparações, mas em 5 delas a diferença cabe em ±0,5. Na imagem sem nuvem ela também não melhora o resultado, e contra a dilatação o lado depende da referência;
 - os resultados contrários apontados na avaliação entraram no texto.
 
+**Quinta versão, 02/01/2027, depois da terceira avaliação, por quatro agentes novos.** Notas da versão anterior: novidade 3,0; solidez 3,6; relevância 3,5; clareza 2,9; reprodutibilidade 3,8. Os quatro pediram revisão grande, quase toda de texto e de contas com os dados salvos. O que mudou (E35):
+- **mensagem única:** uma nota de sombra maior pode vir só do ponto de operação e não garante uma máscara melhor. Título novo: "A Higher Cloud-Shadow Score Need Not Mean a Better Cloud Mask: The Operating Point in Sentinel-2 Benchmarks";
+- **ranking refeito com todas as redes ajustadas:** a diferença típica entre duas redes cai de 1,1 para 0,6 em sombra e sobe de 0,7 para 1,6 na máscara. A comparação de uma rede ajustada contra as outras sem ajuste fica como ilustração, com o aviso de que favorece a ajustada;
+- **corrigido:** 8 dos 78 pares publicados têm vencedores diferentes nas duas notas; nenhum com as duas diferenças sustentadas;
+- **decomposição em vez de teste da causa;**
+- **uma seção só** para margem, constante conjunta e imagem sem nuvem. São 5 figuras e 4 tabelas no artigo, e 8 figuras no complementar.
+
 Onde este plano fala em oito modelos, ou diz que só o OmniCloudMask cobre modelos de terceiros, vale o que está aqui.
 
 **O que ainda falta:** montar o repositório aberto, e a revisão dos autores e do orientador.

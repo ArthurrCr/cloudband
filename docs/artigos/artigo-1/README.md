@@ -1,13 +1,13 @@
 # Artigo 1: rascunho em inglês
 
-Rascunho completo para o IEEE JSTARS, terceira versão de 02/01/2027, escrito com assistência de IA (Claude), a revisar pelos autores. Segue o [plano](../artigo-1-avaliacao-cloudsen12.md).
+Rascunho completo para o IEEE JSTARS, quarta versão de 02/01/2027, escrito com assistência de IA (Claude), a revisar pelos autores. Segue o [plano](../artigo-1-avaliacao-cloudsen12.md).
 
 | Arquivo | O que é |
 |---|---|
 | [`main.pdf`](main.pdf) | O artigo, no modelo do IEEE |
 | [`supplement.pdf`](supplement.pdf) | Material complementar: protocolo, testes de sensibilidade e previsões escritas antes de rodar |
 | `main.tex`, `supplement.tex`, `tables/`, `refs.bib` | As fontes. As figuras vêm de [`../figuras/`](../figuras/) |
-| [`fazer_tabelas.py`](fazer_tabelas.py) | Escreve, a partir de `docs/results`, as tabelas de notas, mudanças, agregação, modelos publicados, teste da causa, composição e constante conjunta |
+| [`fazer_tabelas.py`](fazer_tabelas.py) | Escreve, a partir de `docs/results`, as tabelas de notas, mudanças, agregação, modelos publicados, comparação das redes ajustadas, leitura com pixels somados, limite, escolha repetida, decomposição por céu limpo, composição e constante conjunta |
 
 Para compilar: `latexmk -pdf main.tex`, com a classe `IEEEtran` (pacote `texlive-publishers`).
 
@@ -27,4 +27,13 @@ Em 02/01/2027 entrou a comparação com a constante em todas as classes contamin
 - o texto diz quais previsões têm data verificável;
 - tabela de opções no lugar da lista de conselhos; a tabela de notas, a do gasto por patch e a figura do custo foram para o complementar.
 
-Referências novas, conferidas no Crossref e lidas só pelo resumo ou pela página do modelo: Francis 2024, Qiu 2019, Main-Knorn 2017 e Aybar 2024 (preprint do DTACSNet).
+Referências novas, conferidas no Crossref e lidas só pelo resumo ou pela página do modelo: Francis 2024, Qiu 2019, Main-Knorn 2017 e Aybar 2024 (DTACSNet).
+
+**Quarta versão (02/01/2027).** Responde à terceira avaliação, feita por quatro agentes que não viram as anteriores (E35):
+- título e resumo giram em torno de uma mensagem: uma nota de sombra maior pode vir só do ponto de operação e não garante uma máscara melhor;
+- corrigida a frase "nenhum par tem vencedores opostos": são 8 de 78, nenhum com as duas diferenças sustentadas;
+- a figura 2 compara todas as redes com a sua constante, e não uma contra as outras sem ela;
+- o "teste da causa" virou decomposição, com sorteio de patches como referência;
+- entram o intervalo que repete a escolha da constante, a leitura com pixels somados, a sombra a mais no KappaSet e os detalhes de implementação;
+- custo, margem, constante conjunta e imagem sem nuvem cabem agora em uma seção e uma figura; o resto foi para o complementar, com a tabela de opções. São 5 figuras e 4 tabelas no artigo;
+- a DTACSNet é citada pela versão do próprio JSTARS (vol. 17, 2024). Entraram Farhadpour 2024 e Nurkamal 2026 (este, preprint, só o resumo lido).

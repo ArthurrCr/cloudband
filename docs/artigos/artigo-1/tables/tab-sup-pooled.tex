@@ -1,0 +1,28 @@
+\begin{table*}[!t]
+\caption{Readings Over All Pixels of the \cs{} Test Split}
+\label{tab:sup-pooled}
+\centering
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{F1 of the joint mask (\%)} & \multicolumn{2}{c}{Best constant, pooled pixels} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Model & As trained & Limited & Shadow-optimal & Shadow & Joint mask \\
+\midrule
+U-Net ensemble & 93.69 & $+0.09$ & $-0.16$ & 2.00 & 0.50 \\
+RegNetY U-Net & 93.47 & $+0.04$ & $-0.34$ & 2.16 & 0.42 \\
+ConvNeXt~V2 U-Net & 93.17 & $+0.11$ & $-0.20$ & 2.24 & 0.60 \\
+Swin-T UPerNet & 93.41 & $+0.07$ & $-0.29$ & 2.18 & 0.46 \\
+OmniCloudMask 1.0 & 93.44 & $+0.01$ & $-0.64$ & 2.40 & 0.30 \\
+OmniCloudMask 2.0 & 93.35 & $+0.02$ & $-0.63$ & 2.20 & 0.20 \\
+OmniCloudMask 3.0 & 93.82 & $+0.01$ & $-0.23$ & 2.30 & 0.30 \\
+OmniCloudMask 4.0 & 94.02 & $+0.03$ & $-0.43$ & 2.20 & 0.30 \\
+UNetMobV2 V1 & 93.26 & $+0.07$ & $-0.16$ & 2.20 & 0.50 \\
+UNetMobV2 V2 & 93.12 & $+0.07$ & $-0.35$ & 1.90 & 0.50 \\
+DTACSNet & 88.72 & $+0.40$ & $+0.73$ & 2.30 & 1.10 \\
+CloudS2Mask & 92.87 & $+0.03$ & $-0.12$ & 2.90 & 0.50 \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}\parbox{0.95\textwidth}{\footnotesize The two middle columns are changes, in points. The best constant maximizes the balanced accuracy of all pixels on the test split itself, so it shows what the metric favors and is not a tuned result; the shares of the classes give 2.24 for shadow and 0.11 for the joint mask. Networks trained here are means of five seeds.}
+\end{table*}
