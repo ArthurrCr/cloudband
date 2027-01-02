@@ -186,12 +186,13 @@ LABEL_EDGES = NOTEBOOK.with_name("label_edges_molab.py")
 DILATION = NOTEBOOK.with_name("dilation_molab.py")
 COMPOSITE = NOTEBOOK.with_name("composite_molab.py")
 JOINT = NOTEBOOK.with_name("joint_molab.py")
+FAMILIES = NOTEBOOK.with_name("families_molab.py")
 
 
 @pytest.mark.parametrize(
     "notebook",
     [OPERATING_POINT, KAPPASET, BOA_PRICE, DOUBLE_EPOCHS, SCENES, LABEL_EDGES, DILATION,
-     COMPOSITE, JOINT],
+     COMPOSITE, JOINT, FAMILIES],
     ids=lambda path: path.stem,
 )
 def test_an_inference_notebook_defines_every_name_once_and_every_name_it_reads(notebook):
@@ -363,6 +364,29 @@ def test_the_joint_notebook_sends_the_first_part_before_kappaset():
         "joint.score_kappaset(", "joint.kappaset_models(", "joint.table_kappaset_scores(",
         "joint.table_same_clear(external_models)", "joint.table_cost(external_models)",
         '"kappaset-scores": kappaset_scores_table',
+    ]
+    positions = [text.index(step) for step in steps]
+    assert positions == sorted(positions)
+    assert text.count("drive_mirror.push_all()") == 3
+    assert f"omnicloudmask[legacy]=={PINNED_VERSION}" in text and "ocm.check_version()" in text
+    assert "google.colab" not in text and "session.device" not in text
+    assert "mo.ui.button" not in text and "run_button" not in text
+
+
+def test_the_families_notebook_checks_the_networks_before_the_long_run():
+    text = FAMILIES.read_text()
+    steps = [
+        "kappaset.cloudsen12_sweeps(RESULTS_DIR)", "scenes.published_sweeps(RESULTS_DIR)",
+        "joint.load_sweeps(RESULTS_DIR)", "composite.load(RESULTS_DIR)",
+        "families.pending(RESULTS_DIR)", "turn the GPU on", "sources.extra_table(",
+        "families.agreement_with_published(", "families.run(",
+        "saved=lambda paths: drive_mirror.push(", "families.table_inference(",
+        "families.table_constant(networks)", "joint.table_same_clear(networks)",
+        "families.run_joint(", "families.check_composites(shadow_composites",
+        "families.check_composites(joint_composites", "families.table_same_clear(",
+        "families.table_joint_image(", "families.count_extra(", "families.count_high(",
+        "families.as_distributed(", "families.table_levels(", "families.table_pairs(",
+        '"pairs": pairs_table',
     ]
     positions = [text.index(step) for step in steps]
     assert positions == sorted(positions)

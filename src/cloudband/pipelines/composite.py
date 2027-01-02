@@ -158,12 +158,13 @@ def distance_sums(
     return out
 
 
-def masks(limits: torch.Tensor) -> Iterator[torch.Tensor]:
+def masks(
+    limits: torch.Tensor, biases: np.ndarray = sweep.BIASES[ALONG]
+) -> Iterator[torch.Tensor]:
     """The pixels called clear by each mask, [date, H, W], in the order of the arrays, from
     the bias above which each pixel stops being clear."""
-    grid = torch.as_tensor(sweep.BIASES, dtype=torch.float32, device=limits.device)
-    for position in ALONG:
-        yield limits >= grid[position]
+    for bias in torch.as_tensor(biases, dtype=torch.float32, device=limits.device):
+        yield limits >= bias
     for radius in RADII:
         yield torch.stack([widened(one, radius) for one in limits]) >= 0
     yield torch.ones_like(limits, dtype=torch.bool)
@@ -249,8 +250,12 @@ def compose(
     score: Callable[[np.ndarray], Mapping[str, torch.Tensor]],
     names: Sequence[str],
     device: str = "cpu",
+    limits_of: Callable[[torch.Tensor], torch.Tensor] = threshold,
+    biases: np.ndarray = sweep.BIASES[ALONG],
 ) -> Composites:
-    """Every composite of every region and model. Each model runs once per date."""
+    """Every composite of every region and model. Each model runs once per date. limits_of
+    gives, from the scores, the bias above which each pixel stops being clear; another way of
+    masking more has its own, and its own biases, as many as the ones of shadow."""
     found, sums, errors, annotated = [], [], [], []
     for dates in regions(samples):
         region = read_region(dates, device)
@@ -258,12 +263,12 @@ def compose(
         for sample in dates:
             scores = score(sample.image)
             for name in names:
-                limits[name].append(threshold(scores[name]))
+                limits[name].append(limits_of(scores[name]))
         is_clear = region.annotated == sweep.CLEAR
         is_contaminated = region.annotated > sweep.CLEAR
         of_region, wrong = [], []
         for name in names:
-            for called in masks(torch.stack(limits[name])):
+            for called in masks(torch.stack(limits[name]), biases):
                 clear = called.flatten(1) & region.usable
                 of_region.append(np.stack([
                     distance_sums(region.values, region.usable, clear, r)
@@ -299,14 +304,14 @@ class Model:
     annotated: np.ndarray  # [region, 2]
 
 
-def load(results_dir: Path) -> dict[str, Model]:
+def load(results_dir: Path, ending: str = ENDING) -> dict[str, Model]:
     """{model: its composites}, with the names of the other tables."""
-    missing = [path.name for path in pending(results_dir)]
+    missing = [path.name for path in label_edges.pending(results_dir, ending, (SPLIT,))]
     if missing:
         raise FileNotFoundError(f"composites are left to make: {missing}")
     files = {
         (kind, one): Composites.load(path)
-        for (kind, one, _), path in label_edges.paths(results_dir, ENDING, (SPLIT,)).items()
+        for (kind, one, _), path in label_edges.paths(results_dir, ending, (SPLIT,)).items()
     }
     groups = {
         LABELS[model]: (model, [files["seed", s] for s in boa_price.seeds()]) for model in TRAINED
