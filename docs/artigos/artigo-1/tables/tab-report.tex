@@ -7,7 +7,9 @@
 \toprule
 Item & Why \\
 \midrule
-Score of the joint mask (valid/invalid) & It is the mask that users apply, and it can move the other way \\
+Score of the joint mask (valid/invalid), as the median over patches and over pooled pixels & It is the mask that users apply, and it can move the other way; the two readings differ where clear sky is scarce \\
+\addlinespace
+The same score by share of clear sky & The fall found here comes from patches that are at most half clear \\
 \addlinespace
 Shadow precision and recall & They show whether a gain is a move along the precision--recall curve \\
 \addlinespace

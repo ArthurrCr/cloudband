@@ -1,0 +1,23 @@
+\begin{table*}[!t]
+\caption{Options for a User of a Trained Model, and What Each Did in This Study}
+\label{tab:sup-options}
+\centering
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.50\textwidth}@{}}
+\toprule
+Option & When it suits & What was measured, and its limits \\
+\midrule
+No change & Price near one; composites with several clear dates per pixel & Lowest distance to the reference composite in the twelve models, unless the reference is widened \\
+\addlinespace
+Joint constant & Only the joint mask is needed and a missed contaminated pixel costs about two clear ones or more & Less contamination than the constant on shadow for the same clear sky, often by less than 0.5 points. Less costly than a margin at a price of three in 13 of 14 cases, and at a price of two mainly on \ks \\
+\addlinespace
+Margin of a few pixels & The model gives no probabilities & Equivalent to the constant on shadow within $\pm0.5$ points when both remove the same clear sky, a margin of 23 to 30~m in the first eight models on \cs. Operational margins could not be judged with these labels \\
+\addlinespace
+Limited constant on shadow, near 0.5 & Shadow is needed as a class and the mask as well & 39\% to 69\% of the shadow gain on \cs, where the median mask score shows no supported fall but its mean does; on \ks{} it cost 0.4 to 1.0 points \\
+\addlinespace
+Shadow-optimal constant & Shadow must not be missed, and false shadow is acceptable & Highest shadow score. Shadow precision falls to 51\%--68\% on \cs{} and 39\%--43\% on \ks. Lowest cost among the constants on shadow at prices of 1.4 to 3.5 on \cs{} and 1.2 to 1.7 on \ks \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}\parbox{0.95\textwidth}{\footnotesize Any constant should be chosen again for new data: on \ks{} this took hundreds of annotated grid squares to be reliable.}
+\end{table*}

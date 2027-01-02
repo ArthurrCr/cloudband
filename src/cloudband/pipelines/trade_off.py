@@ -45,6 +45,7 @@ MAIN_LIMIT = 0.5
 FIXED = (0.5, 1.0)
 CLEAR_EDGES = (0, 10, 25, 50, 75, 100)  # % of the patch
 HELD_TOGETHER = 50
+RANDOM_SETS = 1000
 READ = {"shadow": sweep.shadow_at, "mask": invalid_at}
 BEST_SHADOW = "best shadow score"
 CHOICE_DRAWS = 1000
@@ -149,17 +150,20 @@ def table_changes(
 
 
 def table_choice(
-    cloudsen12: Sweeps,
-    published: PublishedSweeps,
+    cloudsen12: Sweeps | list,
+    published: PublishedSweeps | None = None,
     external: External | None = None,
     draws: int = CHOICE_DRAWS,
     seed: int = 0,
+    of_validation: Sequence[str] | None = None,
 ) -> pd.DataFrame:
     """The same changes with the bias chosen again in every draw: the ROIs of the validation
     are resampled, the bias is chosen on them, and the change is read on resampled ROIs of
-    the test. "bias low" and "bias high" hold 95% of the biases, the mean of the seeds."""
+    the test. "bias low" and "bias high" hold 95% of the biases, the mean of the seeds. A list
+    of cases needs of_validation, the ROI of each patch of its validation."""
     limits = {BEST_SHADOW: np.inf, limit_name(MAIN_LIMIT): MAIN_LIMIT}
-    of_validation = cloudsen12["", kappaset.seeds()[0], "validation"].rois
+    if of_validation is None:
+        of_validation = cloudsen12["", kappaset.seeds()[0], "validation"].rois
     rows = {}
     along = np.flatnonzero(sweep.BIASES >= 0)
     for setting, model, validation, test, units in cases(cloudsen12, published, external):
@@ -195,6 +199,45 @@ def table_choice(
                     "bias": biases[0], "bias low": low, "bias high": high, **_interval(change),
                 }
     return pd.DataFrame(rows).T.rename_axis(["constant", "setting", "model", "score"])
+
+
+def table_pooled(
+    cloudsen12: Sweeps | list,
+    published: PublishedSweeps | None = None,
+    external: External | None = None,
+) -> pd.DataFrame:
+    """With the pixels of every patch added up: the F1 of the mask of cloud and shadow with no
+    bias and what the biases change in it, and the bias of highest pooled BOA on the test
+    beside the one that the share of the class gives, ln((1 - p) / p), for shadow and for the
+    mask."""
+    def f1(pooled: np.ndarray) -> float:
+        hit = pooled[1:, 1:].sum()
+        return 200 * hit / (2 * hit + pooled[0, 1:].sum() + pooled[1:, 0].sum())
+
+    def best(pooled: np.ndarray, one: int) -> tuple[float, float]:
+        inside, outside = pooled[:, one], np.delete(pooled, one, axis=1).sum(axis=1)
+        boa = inside[:, one] / inside.sum(axis=1) - outside[:, one] / outside.sum(axis=1)
+        price = np.log(outside[0].sum() / inside[0].sum())
+        return sweep.BIASES[boa.argmax()], price if one else -price
+
+    rows = {}
+    for setting, model, validation, test, _ in cases(cloudsen12, published, external):
+        pooled = [t.astype(float).sum(axis=0) for t in test]
+        at = positions(validation)
+        level = {
+            name: np.mean([f1(p[b]) for p, b in zip(pooled, biases, strict=True)])
+            for name, biases in {
+                "none": [ZERO] * len(test), BEST_SHADOW: at[BEST_SHADOW],
+                limit_name(MAIN_LIMIT): at[limit_name(MAIN_LIMIT)],
+            }.items()
+        }
+        row = {"mask F1": level.pop("none")}
+        row |= {f"change in mask F1, {name}": v - row["mask F1"] for name, v in level.items()}
+        for label, one in (("shadow", sweep.SHADOW), ("mask", sweep.CLEAR)):
+            found = [best(p, one) for p in pooled]
+            row[f"best bias, {label}"], row[f"expected bias, {label}"] = np.mean(found, axis=0)
+        rows[setting, model] = row
+    return pd.DataFrame(rows).T.rename_axis(["setting", "model"])
 
 
 # ---- where and how the mask loses ------------------------------------------------------
@@ -289,6 +332,40 @@ def table_held(
         100 * d / whole[s, m] for (s, m, _), d in table["diff"].items()
     ]
     return table
+
+
+def table_held_at_random(
+    cloudsen12: Sweeps | list,
+    published: PublishedSweeps | None = None,
+    external: External | None = None,
+    sets: int = RANDOM_SETS,
+    seed: int = 0,
+) -> pd.DataFrame:
+    """The reference of table_held: the same change when the patches that stay without the bias
+    are as many as the ones up to HELD_TOGETHER % of clear sky, but drawn at random among the
+    patches with a score. "low" and "high" hold 95% of the sets."""
+    rows = {}
+    for setting, model, validation, test, _ in cases(cloudsen12, published, external):
+        price = patch_price(test[0])
+        scored = np.flatnonzero(np.isfinite(price))
+        held = int((100 * price[scored] / (1 + price[scored]) <= HELD_TOGETHER).sum())
+        moved, still = (
+            _patch_boa(invalid_at(test, p))[:, scored]
+            for p in (chosen(validation), [ZERO] * len(test))
+        )
+        before = np.nanmedian(still, axis=1)
+        rng = np.random.default_rng(seed)
+        changes = []
+        for _ in range(sets):
+            out = np.zeros(len(scored), dtype=bool)
+            out[rng.choice(len(scored), held, replace=False)] = True
+            changes.append((np.nanmedian(np.where(out, still, moved), axis=1) - before).mean())
+        rows[setting, model] = {
+            "patches held": held, "whole change": (np.nanmedian(moved, axis=1) - before).mean(),
+            "diff": np.mean(changes), "low": np.percentile(changes, 2.5),
+            "high": np.percentile(changes, 97.5),
+        }
+    return pd.DataFrame(rows).T.rename_axis(["setting", "model"])
 
 
 def table_spent_by_clear(

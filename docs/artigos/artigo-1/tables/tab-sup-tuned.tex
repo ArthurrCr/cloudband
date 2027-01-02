@@ -1,0 +1,18 @@
+\begin{table*}[!t]
+\caption{Eight Published Networks as Distributed and With a Shadow-Optimal Constant Each, \cs{} Test Split, in Points}
+\label{tab:sup-tuned}
+\centering
+\footnotesize
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Shadow score} & \multicolumn{3}{c}{Mask score} & \multicolumn{2}{c}{Different winners} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-9}
+The eight networks & Median gap & Range of seven & Supported & Median gap & Range of seven & Supported & Pairs & Both supported \\
+\midrule
+As distributed & 1.09 & 2.09 & 16 & 0.73 & 1.58 & 16 & 7 & 0 \\
+Each with its own constant & 0.56 & 1.19 & 19 & 1.55 & 2.67 & 20 & 8 & 3 \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}\parbox{0.95\textwidth}{\footnotesize Median gap: median absolute difference between the two networks of a pair, over 28 pairs. Range of seven: highest minus lowest score without DTACSNet. Supported: pairs whose difference is supported after adjustment over the 56 tests of the row. Different winners: pairs in which one network has the higher shadow score and the other the higher mask score. Exploratory.}
+\end{table*}

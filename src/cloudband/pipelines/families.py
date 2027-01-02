@@ -496,6 +496,30 @@ def table_places(
     return pd.DataFrame(rows).T.rename_axis("model")
 
 
+def table_tuned(
+    counts: Mapping[str, np.ndarray],
+    moved: Mapping[str, np.ndarray],
+    rois: Sequence[str],
+    draws: int | None = None,
+    seed: int = 0,
+) -> pd.DataFrame:
+    """The networks that take a constant compared two by two, first all as distributed and then
+    each with its own constant of best shadow score: what of their differences is left when no
+    one keeps an operating point of its own. "apart" marks a pair whose two scores have
+    different winners, supported or not. Exploratory."""
+    found = {
+        label: table_pairs(group, rois, draws, seed)
+        for label, group in (
+            ("as distributed", {name: counts[name] for name in moved}),
+            ("each with its constant", moved),
+        )
+    }
+    table = pd.concat(found, names=["networks"])
+    signs = np.sign(table["diff"].astype(float)).unstack("score").prod(axis=1)
+    table["apart"] = [bool(signs[key[:-1]] < 0) for key in table.index]
+    return table
+
+
 # ---- the cloud-free image with the joint constant ------------------------------------------
 
 

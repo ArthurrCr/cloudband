@@ -1,0 +1,33 @@
+\begin{table*}[!t]
+\caption{The Limited Constant When Its Choice Is Repeated in Every Resample, in Points}
+\label{tab:sup-choice}
+\centering
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Model & Constant & Shadow score & Mask score \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{\cs}} \\
+U-Net ensemble & 0.48 [0.30, 1.00] & $+2.02$ [$1.45$, $3.42$] & $-0.14$ [$-0.68$, $0.13$] \\
+RegNetY U-Net & 0.64 [0.38, 1.10] & $+2.46$ [$1.66$, $3.55$] & $-0.15$ [$-0.79$, $0.14$] \\
+ConvNeXt~V2 U-Net & 0.66 [0.42, 1.12] & $+2.40$ [$1.63$, $3.47$] & $-0.18$ [$-0.68$, $0.10$] \\
+Swin-T UPerNet & 0.62 [0.36, 1.10] & $+2.74$ [$1.60$, $3.80$] & $-0.23$ [$-0.96$, $0.04$] \\
+OmniCloudMask 1.0 & 0.60 [0.30, 1.10] & $+2.68$ [$1.19$, $3.72$] & $-0.31$ [$-0.94$, $0.07$] \\
+OmniCloudMask 2.0 & 0.30 [0.20, 0.90] & $+1.66$ [$1.05$, $3.40$] & $+0.02$ [$-0.56$, $0.20$] \\
+OmniCloudMask 3.0 & 0.60 [0.20, 1.10] & $+2.26$ [$0.97$, $3.37$] & $-0.03$ [$-0.68$, $0.14$] \\
+OmniCloudMask 4.0 & 0.60 [0.20, 1.00] & $+2.38$ [$0.96$, $3.62$] & $-0.12$ [$-0.54$, $0.21$] \\
+UNetMobV2 V1 & 0.40 [0.20, 1.00] & $+1.87$ [$0.69$, $3.86$] & $-0.11$ [$-0.74$, $0.19$] \\
+UNetMobV2 V2 & 0.60 [0.10, 1.20] & $+2.21$ [$0.66$, $3.50$] & $-0.05$ [$-0.81$, $0.23$] \\
+DTACSNet & 0.40 [0.20, 1.20] & $+2.61$ [$1.05$, $5.58$] & $+0.21$ [$-1.38$, $0.42$] \\
+CloudS2Mask & 0.80 [0.40, 1.60] & $+1.93$ [$1.04$, $2.95$] & $-0.07$ [$-0.73$, $0.22$] \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{\ks}} \\
+U-Net ensemble & 0.48 [0.30, 1.00] & $+1.02$ [$0.70$, $1.63$] & $-0.54$ [$-1.75$, $-0.26$] \\
+RegNetY U-Net & 0.64 [0.38, 1.10] & $+0.98$ [$0.66$, $1.43$] & $-0.96$ [$-2.12$, $-0.45$] \\
+ConvNeXt~V2 U-Net & 0.66 [0.42, 1.12] & $+1.27$ [$0.87$, $1.93$] & $-0.67$ [$-1.53$, $-0.30$] \\
+Swin-T UPerNet & 0.62 [0.36, 1.10] & $+1.20$ [$0.73$, $1.66$] & $-0.75$ [$-1.81$, $-0.36$] \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}\parbox{0.95\textwidth}{\footnotesize Each of 1000 resamples draws the ROIs of the validation split, chooses the constant on them among values from 0 to 4, and reads it on resampled ROIs of the test split or products of \ks. Brackets are 95\% intervals.}
+\end{table*}

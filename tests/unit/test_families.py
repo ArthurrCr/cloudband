@@ -407,6 +407,21 @@ def test_a_model_that_wins_by_its_constant_alone_is_told_from_a_better_one():
     assert [places[f"place in mask, {w}"] for w in ("without", "with")] == [2, 2]
 
 
+def test_networks_with_a_constant_each_are_compared_with_each_other():
+    rng = np.random.default_rng(0)
+    rois = [f"r{i // 2}" for i in range(120)]
+    counts = {
+        "a": drawn_counts(rng, 0.6, 0.95), "b": drawn_counts(rng, 0.9, 0.7),
+        "other": drawn_counts(rng, 0.9, 0.9),
+    }
+    moved = {"a": drawn_counts(rng, 0.9, 0.95), "b": drawn_counts(rng, 0.8, 0.7)}
+    table = pipeline.table_tuned(counts, moved, rois, draws=DRAWS)
+    assert table["apart"].groupby(level="networks").first().to_dict() == {
+        "as distributed": True, "each with its constant": False,
+    }
+    assert len(table) == 2 * 2 and "other" not in table.index.get_level_values("second model")
+
+
 def test_the_other_tables_read_the_networks_as_cases(made):
     cases = pipeline.network_cases(made.networks)
     table = trade_off.table_by_clear(cases, None, draws=DRAWS)

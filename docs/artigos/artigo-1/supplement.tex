@@ -11,22 +11,32 @@
 \newcommand{\cs}{CloudSEN12+}
 \newcommand{\ks}{KappaSet}
 \newcommand{\ocm}{OmniCloudMask}
+\newcommand{\ens}{U-Net ensemble}
 \graphicspath{{figures/}{../figuras/}}
 \renewcommand{\thefigure}{S\arabic{figure}}
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\thesection}{S\arabic{section}}
 \begin{document}
-\title{Supplementary Material for ``Raising the Cloud-Shadow Score Can Lower the Cloud-Mask Score: Implicit Error Prices in Sentinel-2 Benchmarks''}
+\title{Supplementary Material for ``A Higher Cloud-Shadow Score Need Not Mean a Better Cloud Mask: The Operating Point in Sentinel-2 Benchmarks''}
 \maketitle
 
-\section{Training Protocol}
+\section{Training Protocol, Implementation, and Tests}
 \input{tables/tab-sup-protocol}
 \input{tables/tab-sup-cost}
 All networks trained here share the settings of Table~\ref{tab:sup-protocol}; only the network and its learning rate differ. Table~\ref{tab:sup-cost} gives their size and cost. The published versions of \ocm{} were run with the weights and the code of its library (release 1.7.0), on the red, green, and near-infrared bands at 10~m. What is public about their training differs by version: the article describes version 1.0, the authors' repository holds training notebooks close to versions 2.0 and 3.0, and for version 4.0 only a list of changes and the data card are available.
 
+\emph{Software and weights.} Networks were built and trained with PyTorch 2.11.0, fastai 2.8.12, and timm 1.0.32, and Swin-T with UPerNet with the transformers library. The ImageNet weights are \texttt{regnety\_004.pycls\_in1k} and \texttt{convnextv2\_nano.fcmae\_ft\_in1k} of timm, the second under a noncommercial license. The U-Nets are the dynamic U-Nets of fastai with Mish activations in the decoder. With the focal Tversky loss, the search chose learning rates of $10^{-3}$ for RegNetY and Swin-T and $3\times10^{-4}$ for ConvNeXt~V2. The weights of UNetMobV2 and DTACSNet are distributed by their authors for noncommercial use, and those of CloudS2Mask under the MIT license.
+
+\emph{Choices that the article does not spell out.} Constants range from $-4$ to 4 in steps of 0.1; among constants with equal scores, the one closest to zero is taken. Where the choice is repeated in resamples or on halves of \ks, only constants from 0 to 4 are searched. In the composites, joint constants range from $-2$ to 2, and a date enters a pixel only if its reflectance is positive in bands B02, B03, B04, B08, and B11. The cost curve was tested at prices of 1, 2, 3, 5, 10, and 20. The comparison of losses at the same shadow score, the trend with class share, and the comparisons at equal recall use 1000 or 2000 resamples instead of 10\,000.
+
+\emph{Families of tests.} The adjustment of Holm covers 24 tests for each constant (12 cases and two scores), 8 for the losses, 16 for each width of the label edges, 216 for the cost curve, 48 for the cost of dilation, 48 for the mask score after dilation, 16 for compositing, 48 and 36 for the cost of the joint constant on \cs{} and \ks, 24 for the two constants on \ks{} with the published versions included, 8 for each constant in the four other published networks, 156 for the pairs of published models, 56 for the pairs of networks as distributed and 56 for the same pairs with a constant each, and 12 for the joint constant in compositing with each reference.
+
 \section{Metrics Along the Constant}
 \input{tables/tab-points}
 Table~\ref{tab:points} gives the scores and the errors of the twelve models without a constant and with each of the two.
+
+\input{tables/tab-sup-pooled}
+Table~\ref{tab:sup-pooled} pools the pixels. The F1 score of the joint mask changes little. The constant of highest pooled balanced accuracy is close to the logarithm of the price in shadow, and somewhat above it for the joint mask.
 
 Fig.~\ref{fig:s-metrics} adds precision, F1, and the cloud score to Fig.~1 of the article. In cloud, the constant of highest median balanced accuracy is close to zero, and the change it brings on the test split lies between $-0.06$ and $+0.07$ points in the four networks.
 
@@ -46,19 +56,25 @@ A patch without shadow has no recall in shadow. The code released with CloudSEN1
 \section{Sensitivity to the Limit}
 \input{tables/tab-sup-limits}
 \input{tables/tab-sup-squares}
-Table~\ref{tab:sup-limits} varies the limit on the loss of the mask score. A constant of 0.5 for every model, with nothing chosen, gives nearly the same result on \cs{} as the limit used in the article. 
+Table~\ref{tab:sup-limits} varies the limit on the loss of the mask score. A constant of 0.5 for every model, with nothing chosen, gives nearly the same result on \cs{} as the limit used in the article.
+
+\input{tables/tab-sup-choice}
+Table~\ref{tab:sup-choice} adds the uncertainty of the choice itself. The intervals of the mask score become wider, mostly downward, because some resamples of the validation split choose a larger constant.
 
 For the choice on \ks{} itself, the data set was split 1000 times into two halves by Sentinel-2 grid square, of about 110~km on a side, so that no place falls in both. One half chose the limited constant and the other was only read. On average the limit then holds: the mask score loses 0.44 to 0.47 points and the shadow score gains 0.7 to 1.1. The constants are 0.33 to 0.50, against 0.48 to 0.66 for those brought from \cs. Each half has about 470 grid squares, or 4500 blocks, and even then 33\% to 40\% of the choices exceed the limit of 0.5 points, though only 1\% to 2\% lose more than one. Table~\ref{tab:sup-squares} shows how the choice depends on the number of grid squares that make it. With 25 to 100 squares, or roughly 190 to 820 blocks, the average loss is about 0.6 points and 13\% to 21\% of the choices lose more than one. For two of the four networks, that average is no better than with the constant brought from \cs{} (exploratory). Leaving out the grid square with the most blocks, 494 of 9237, changes the average loss of the mask score by at most 0.02 points with a full half (exploratory).
 
 \section{Loss Function, Training Length, and Published Versions}
 \input{tables/tab-sup-loss}
 \input{tables/tab-sup-levels}
+\input{tables/tab-sup-tuned}
 \input{tables/tab-sup-long}
 Table~\ref{tab:sup-loss} gives the comparison between losses. In three of the four networks, the focal Tversky loss lowered the mask score by 0.8 to 1.1 points more than a constant with the same shadow score; for Swin-T the interval includes zero. With 60 epochs and a single seed, all signs are the same, but the fall of the mask score is supported in one network only.
 
 The best epoch of several networks fell near the end of the 30 epochs, so one seed of every network was trained again for 60. Table~\ref{tab:sup-long} shows that the shadow-optimal constant, chosen on the validation split of the longer training, still raises the shadow score and lowers the mask score in the four networks. The comparison between losses is less stable, and the article limits it to 30 epochs.
 
 Table~\ref{tab:sup-levels} gives the two scores of the 13 published models. The four other networks use the files that their authors distribute. Inputs are reflectance for UNetMobV2 and DTACSNet and the standardized bands of its library for CloudS2Mask, always at 10~m, with the border of the patch mirrored up to 512 pixels. In the ready-made masks, cloud joins the codes 8, 9, and 10 of Sen2Cor, 3 and 4 of KappaMask, and 4 of Fmask; shadow is 3 in Sen2Cor and 2 in KappaMask and Fmask; any other code counts as clear.
+
+Table~\ref{tab:sup-tuned} compares the eight networks that give probabilities in pairs, first as distributed and then with a shadow-optimal constant each. The three pairs with both differences supported after tuning are \ocm{} 1.0 against UNetMobV2 V1 and \ocm{} 2.0 against both versions of UNetMobV2; in the three, \ocm{} leads in shadow by 0.5 to 0.7 points and trails in the mask by 1.3 to 1.9. With one network tuned and the twelve other models as distributed, 36 of 96 comparisons have opposite winners with both differences supported after adjustment over 192 tests, and in 26 of them the tuned network had the lower shadow score of the two before. That comparison favors the tuned network by construction.
 
 \section{A Second Model on the Same Scenes, and Label Edges}
 Fig.~\ref{fig:s-scenes} shows the scenes of the article with \ocm{} 4.0, and Fig.~\ref{fig:s-edges} repeats the main result without the pixels near a label edge.
@@ -105,7 +121,7 @@ Fig.~\ref{fig:s-rarity} compares the constant that maximizes balanced accuracy w
 \end{figure*}
 
 \input{tables/tab-sup-efficacy}
-Table~\ref{tab:sup-efficacy} reads the constants with the efficacy of Tang \emph{et al.} (IEEE Trans. Geosci. Remote Sens., vol. 62, 2024). Our implementation reproduces the second case of their first experiment. With the shadow-optimal constant, efficacy in shadow falls by 2.0 to 3.3 points in all eight models, while the balanced accuracy of the same pooled pixels rises by 4.9 to 6.2 (exploratory). This does not make efficacy the right metric. It sets another weight between the two errors, which is equally implicit. Efficacy contains the precision and therefore charges for false shadow, which balanced accuracy divides by all the pixels that are not shadow. Part of the distance between the constants chosen by the two metrics may come from the median over patches, because the choice by pooled balanced accuracy was not made.
+Table~\ref{tab:sup-efficacy} reads the constants with the efficacy of Tang \emph{et al.} (IEEE Trans. Geosci. Remote Sens., vol. 62, 2024). Our implementation reproduces the second case of their first experiment. With the shadow-optimal constant, efficacy in shadow falls by 2.0 to 3.3 points in all eight models, while the balanced accuracy of the same pooled pixels rises by 4.9 to 6.2 (exploratory). This does not make efficacy the right metric. It sets another weight between the two errors, which is equally implicit. Efficacy contains the precision and therefore charges for false shadow, which balanced accuracy divides by all the pixels that are not shadow. The median over patches does not explain the difference between the two: chosen by pooled balanced accuracy, the constants are larger still (Table~\ref{tab:sup-pooled}).
 
 \section{Overlap Between the Test Split and Later Training Data}
 Versions 3.0 and 4.0 of \ocm{} added training data. We compared the 975 test patches with the parts of \cs{} that have scribbles (10\,000 patches) or patches of 2000 pixels (847), by ground position, by satellite image, and by grid square. Five test patches share ground with the second set and none with the first; twelve share a satellite image with the first. No test patch shares an image with \ks. The other sources of these versions could not be checked. Leaving out every test patch in a shared grid square, 158 of 975, does not change the gain in precision from version 2.0 to 3.0 at the same recall by more than 0.4 points.
@@ -117,7 +133,7 @@ Tables~\ref{tab:sup-expect} and~\ref{tab:sup-expect2} list what was written down
 One expectation of the cost curve was derived incorrectly. We took $\ln\lambda$ as the best constant for a price of $\lambda$ under calibrated probabilities. That holds for a decision between two classes, or for a constant added to the sum of all contaminated classes, but not for a constant on shadow alone. For example, with probabilities of 0.6 for clear, 0.2 for shadow, and 0.2 for thin cloud, a price of two favors masking the pixel ($2\times0.4>0.6$), but adding $\ln2$ to shadow leaves it clear ($0.4<0.6$). The failure of this expectation above a price of two therefore says nothing about calibration.
 
 \section{Cost of the Mask, and a Constant on All Contaminated Classes}
-Fig.~\ref{fig:s-cost} gives the cost of the mask for each price of a contaminated pixel.
+Fig.~\ref{fig:s-cost} gives the cost of the mask for each price of a contaminated pixel. On \cs, the shadow-optimal constant costs less than the unmodified model above a price of 0.9 to 1.9 clear pixels per contaminated one, over the twelve models, and it is the best constant on shadow at 1.4 to 3.5. On \ks{} the ranges are 0.9 to 1.2 and 1.2 to 1.7, in the four networks trained here. Valid/invalid balanced accuracy over pooled pixels implies a price of 1.12 on \cs{} and 0.63 on \ks. At a price of two, in the first eight models, the unmodified model costs 4\% to 8\% more than the best constant on shadow, and the shadow-optimal one at most 2.6\% more.
 
 \begin{figure*}[!t]
 \centering
@@ -128,7 +144,7 @@ Fig.~\ref{fig:s-cost} gives the cost of the mask for each price of a contaminate
 
 \input{tables/tab-sup-joint}
 \input{tables/tab-sup-joint-cost}
-Tables~\ref{tab:sup-joint} and~\ref{tab:sup-joint-cost} give the comparisons behind Fig.~5 of the article. On \cs, the joint constant leaves less contamination in the twelve models. In two of the four other networks, the interval lies within $\pm0.5$ points. With no constant, the masks are identical to those of the earlier runs in every patch of \cs.
+Tables~\ref{tab:sup-joint} and~\ref{tab:sup-joint-cost} give the comparisons behind Fig.~5 of the article, and the cost. Contamination with the joint constant is lower by 0.09 to 0.59 points in the first eight models on \cs, 0.16 to 1.71 in the four others, and 0.29 to 0.68 on \ks. The interval excludes zero in 17 of the 18 comparisons, without adjustment for their number. Against a margin, the joint constant costs 3\% to 13\% less at a price of three on \cs, supported in seven of eight models, and 12\% to 20\% less on \ks, supported in all six. At a price of two the difference is supported in three models on \cs, fewer than the five that we had expected, and in all six on \ks. At a price of one the validation split chooses no widening in four of the six models on \ks, so the comparison there is with the unmodified mask. Chosen to remove the same clear pixels on the validation split, the joint constant raises the shadow score of the first eight models by 0.9 to 2.0 points and lowers the mask score by 0.6 to 2.0, with intervals below zero in seven. Dilation also lowers the mask score, by 0.2 to 1.1 points at 20~m and by 4.8 to 6.6 at 60~m. On \cs, the joint constant leaves less contamination in the twelve models. In two of the four other networks, the interval lies within $\pm0.5$ points. With no constant, the masks are identical to those of the earlier runs in every patch of \cs.
 
 If the probabilities were calibrated, the joint constant of lowest cost would be $\ln\lambda$. On the validation split it differs from $\ln\lambda$ by $-$0.59 to $+$0.11 at a price of two and by $-$0.40 to $+$0.22 at a price of three. We had expected it to exceed $\ln\lambda$ at a price of two in at least five models, which would have meant too much confidence in clear sky. It did so in two.
 
@@ -137,10 +153,27 @@ If the probabilities were calibrated, the joint constant of lowest cost would be
 \input{tables/tab-sup-held}
 Table~\ref{tab:spend} compares the price of a patch with what the shadow-optimal constant spends in it, for the eight models examined first. In the four other published networks, the constant spends 0.16 to 0.54 clear pixels per contaminated one where at most 10\% of the patch is clear, 2.2 to 3.3 where more than 75\% is, and more than the price in 60\% to 70\% of the patches. If a model is assumed to spend the same everywhere, comparing that single value with the price of each patch gives the right sign of the change of the mask in 68\% to 83\% of the patches that change, over the twelve models, against 62\% to 74\% for always answering with the most common sign.
 
-Table~\ref{tab:sup-held} gives the test of the cause. The constant is the same in every column; only the patches that receive it differ.
+Table~\ref{tab:sup-held} gives the decomposition of the fall. The constant is the same in every column; only the patches that receive it differ.
 
-\section{Composites With the Joint Constant}
+\section{More on the Composites}
 \input{tables/tab-sup-image}
 Table~\ref{tab:sup-image} repeats the compositing experiment of the article with the joint constant. For the first three columns, the joint constant was set to lose the same clear pixels as the other mask over all dates of the test split, and the match was repeated in every resample. For the last, it was chosen on the validation split to lose the clear pixels that the shadow-optimal constant loses there. Against the widened reference, the change from no constant lies between $-$0.3 and $+0.5\times10^{-3}$, and none is supported.
+
+For the same clear pixels lost, the joint constant gives a composite closer to the reference than the constant on shadow in the twelve models, as predicted, but only five intervals exclude zero, one fewer than predicted. The comparison with a margin depends on the reference. Against the annotators' masks, the joint constant is closer than a margin of 20~m in the twelve models, with one interval excluding zero. Against the same masks widened by 20~m, it is farther in eleven, with ten intervals excluding zero. Our labels cannot say which reference is the better one.
+
+In the first eight models, the shadow-optimal constant reduces the part of the distance that comes from contamination by 0.0010 to 0.0014, and the clear dates that it discards add 0.0018 to 0.0025. With the limited constant the distance grows by 0.0001 to 0.0003, and no change is supported. The changes depend on few regions: without the ten ROIs that change most, the growth is 0.0002 to 0.0007 (exploratory).
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs8}
+\caption{What the change of the composite depends on, for the shadow-optimal constant in the eight models examined first. (a) Change in the distance to the reference, by the number of dates that the annotators call clear in the pixel, with 95\% bootstrap intervals; above zero, the composite is farther from the reference. (b) Share of the 194 ROIs with both scores in which a score rises and the composite gets closer, or falls and the composite gets farther. Exploratory.}
+\label{fig:s-composite}
+\end{figure*}
+
+Fig.~\ref{fig:s-composite} shows that the average combines two regimes. In the 9\% of pixels with a single clear date, any contamination enters the image directly, and the constant brings it 0.0023 to 0.0031 closer to the reference. With three or more clear dates the median already rejects a contaminated value, so the constant only discards good observations, and the image gets 0.0016 to 0.0031 farther. By region, the change in the balanced accuracy of the mask points in the same direction as the change in the image in 81\% to 87\% of the ROIs, and that of shadow in 26\% to 39\%, partly because the balanced accuracy of shadow rises in nearly every region.
+
+\section{Options for a User of a Trained Model}
+\input{tables/tab-sup-options}
+Table~\ref{tab:sup-options} summarizes what each way of choosing an operating point did in this study.
 
 \end{document}
