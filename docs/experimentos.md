@@ -51,6 +51,7 @@ Atualizado em 02/01/2027.
 | E31 | 31/12/2026 | O que a constante gasta em cada faixa de céu limpo | Exploratório. O gasto varia de 3 a 5 vezes entre as faixas e o preço do patch, mais de 100 vezes. Em 60% a 72% dos patches a constante gasta mais que o preço |
 | E32 | 31/12/2026 | A constante em toda a máscara, em vez de só na sombra; e o que muda no KappaSet | A soma deixa menos contaminação que a constante só na sombra pelo mesmo céu limpo: −0,09 a −0,59 no CloudSEN12+ (7 de 8 intervalos sem o 0) e −0,29 a −0,68 no KappaSet (6 de 6). Com preço 3, custa 3% a 20% menos que a dilatação. Ainda baixa a nota da máscara. Previsão da calibração falhou |
 | E33 | 31/12/2026 | Contas pedidas pelos avaliadores: versões publicadas em pares, 60 épocas na máscara, preço do patch como previsor | Exploratório. Nenhum par de versões do OmniCloudMask tem as duas notas em lados opostos com sustentação. Com 60 épocas a máscara ainda cai, 0,7 a 1,9. O preço do patch acerta o sinal em 79% a 83% dos patches |
+| E34 | 02/01/2027 | Modelos publicados de outras famílias (UNetMobV2, DTACSNet, CloudS2Mask e cinco máscaras prontas) e a soma na imagem sem nuvem | Regra registrada; ainda não rodou |
 
 ---
 
@@ -1882,6 +1883,60 @@ O efeito continua. Intervalo só com as regiões, porque há uma seed.
 **c) O preço do patch.** Supondo que o modelo gasta o mesmo em todo patch, o preço (limpo ÷ contaminado) acerta o sinal da mudança da máscara em 79% a 83% dos patches que mudam. Responder sempre o sinal mais comum acerta 65% a 74%. A correlação de postos entre o preço e a mudança é de 0,69 a 0,72.
 
 **Fontes:** `results/trade-off-version-pairs.csv`, `trade-off-long-training.csv` e `trade-off-price-predicts.csv`; código em `pipelines/trade_off.py`.
+
+---
+
+### E34. Modelos publicados de outras famílias, e a soma na imagem sem nuvem
+
+**Data:** regra registrada em 02/01/2027, antes de rodar.
+
+**Perguntas:** (a) a constante de sombra também sobe a nota de sombra e baixa a da máscara em outras redes publicadas? (b) entre modelos publicados, as duas notas chegam a dar vencedores diferentes? (c) a soma de E32 também é melhor que a constante de sombra e que a dilatação na imagem sem nuvem de E29?
+
+**De onde veio:** na segunda avaliação do rascunho (02/01/2027), os quatro agentes deram a novidade como o ponto mais fraco. Todos os modelos do artigo são nossos ou do OmniCloudMask, e a soma, que o artigo passou a recomendar, não foi testada no uso.
+
+**Já visto antes desta regra:** todos os resultados de E01 a E33. Das outras famílias, nenhuma nota foi calculada aqui; só se leram o código, as licenças e os dados de treino. [Luo 2025](literatura/fichas/luo-2025-swin-unet.md) relata que o CloudS2Mask tem F1 de sombra maior e F1 de céu limpo menor que a rede deles.
+
+**Modelos conferidos antes:**
+
+| Modelo | O que há | Licença | Treino e risco de favorecimento no nosso teste |
+|---|---|---|---|
+| UNetMobV2 V1 e V2 ([pesos](https://huggingface.co/isp-uv-es/cloudsen12_models)) | Probabilidades, 13 bandas L1C | CC BY-NC 4.0 | Da equipe do CloudSEN12. A V1 serviu de referência na revisão dos rótulos do CloudSEN12+, o que pode favorecê-la. A página não diz que splits a V2 usou |
+| DTACSNet (`dtacs4bands`, mesma página) | Probabilidades, B08, B04, B03 e B02 | CC BY-NC 4.0 | Treino no CloudSEN12 |
+| CloudS2Mask ([código e pesos](https://github.com/DPIRD-DMA/CloudS2Mask)) | Probabilidades, 13 bandas L1C | MIT | CloudSEN12, KappaSet e outros. Dos 12.135 patches extras que os autores publicam, nenhum é de um produto do nosso teste, e 10 dos 975 patches do teste têm algum no mesmo quadrado de 110 km. Luo 2025 diz que o treino incluiu o teste do CloudSEN12+; o resumo do artigo original usa esse mesmo teste para avaliar. Não dá para decidir daqui |
+| SEnSeIv2, Sen2Cor | Só a máscara pronta (`cloudsen12-extra`) | A do CloudSEN12+ | SEnSeIv2: treino com vários conjuntos, CloudSEN12 entre eles. Sen2Cor: regras físicas |
+| Fmask 4 e KappaMask L1C e L2A | Só a máscara pronta ([CloudSEN12-high](https://huggingface.co/datasets/csaybar/CloudSEN12-high)) | CC BY-NC 4.0 | Fmask: regras físicas. KappaMask: treino no KappaSet, não no CloudSEN12 |
+
+Ficam de fora: s2cloudless, QA60, Cloud Score+ e CD-FCNN, que não têm classe de sombra; `landsat30`, feito para 30 m; e a entrada `cloudsen12`, versão anterior da mesma rede.
+
+**Regra** `[SUGESTÃO DE IA]`:
+1. **Inferência:** cada rede como os autores a distribuem, com a configuração padrão. UNetMobV2 e DTACSNet recebem a reflectância (número ÷ 10.000). O CloudS2Mask roda a 10 m, com um modelo só e sem aumento no teste. Todas com borda espelhada até 512 pixels.
+2. **Conferência:** a máscara da UNetMobV2 V1 e da V2 feita aqui contra a que acompanha o conjunto, nas três classes. Menos de 95% de pixels iguais é erro de entrada, e nada abaixo vale. Toda rede com probabilidades tem de passar de 80 de nota mediana em nuvem.
+3. **(a) Constante:** nas quatro redes com probabilidades, a constante de maior nota de sombra na validação, lida no teste, nas duas notas. Intervalo com regiões, teste de troca, Holm sobre 8. Também a soma contra a constante de sombra com o mesmo céu limpo perdido, como em E32 (estimativa e intervalo).
+4. **(b) Vencedores:** os 13 modelos publicados, como distribuídos: OmniCloudMask 1.0 a 4.0, as quatro redes de (a) e as cinco máscaras prontas. As duas notas de cada um no teste e a diferença em cada um dos 78 pares, com Holm sobre 156. Um par é "oposto" quando as duas notas vão para lados diferentes e as duas diferenças se sustentam. Cada par é lido nos patches que os dois modelos têm.
+5. **Classes das máscaras prontas:** Sen2Cor 3 = sombra, 8, 9 e 10 = nuvem; KappaMask 2 = sombra, 3 e 4 = nuvem; Fmask 2 = sombra, 4 = nuvem; SEnSeIv2 como o CloudSEN12 (1 e 2 = nuvem, 3 = sombra). O resto é limpo. O SEnSeIv2 não tem os códigos documentados na página: se houver código fora de 0 a 3, ele fica de fora.
+6. **Ordem dos patches:** o CloudSEN12-high não traz os nomes ao lado das matrizes. Cada linha é ligada ao patch com a anotação mais parecida, com pelo menos 90% de pixels iguais. Linhas sem par ficam de fora. Se menos de 80% dos patches com alguma nota tiverem par, essas três máscaras saem.
+7. **(c) Imagem sem nuvem:** a composição e a distância de E29, agora também com a soma, com constantes de −2 a 2. Doze modelos: os oito de E29 e as quatro redes de (a).
+   - *Principal:* a soma menos a constante de sombra, e a soma menos 20 m de dilatação, cada uma com o mesmo céu limpo perdido no teste. Estimativa e intervalo de 95%, com o pareamento refeito em cada reamostragem.
+   - *Contra nenhuma constante:* a soma na constante que, na validação, perde o céu limpo que a constante de sombra perde. Teste de troca por região, Holm sobre 12.
+   - Tudo se repete contra a referência com a máscara do anotador alargada em 20 m.
+
+**Previsões** `[SUGESTÃO DE IA]`:
+1. a constante sobe a nota de sombra, com diferença sustentada, nas quatro redes;
+2. ela baixa a nota da máscara, com diferença sustentada, em pelo menos três das quatro;
+3. com o mesmo céu limpo perdido, a soma deixa menos contaminação que a constante de sombra em pelo menos três das quatro, com intervalo sem o 0;
+4. há pelo menos um par oposto, e o CloudS2Mask está nele;
+5. na imagem, com o mesmo céu limpo perdido, a soma fica mais perto da referência que a constante de sombra em pelo menos dez dos doze modelos, com intervalo sem o 0 em pelo menos seis;
+6. contra 20 m de dilatação, a soma fica mais perto em pelo menos sete, com intervalo sem o 0 em menos da metade;
+7. mesmo assim, a soma afasta a imagem da referência, contra nenhuma constante, em pelo menos nove dos doze.
+
+**O que cada resultado muda no artigo, decidido antes:**
+- se 1 e 2 se confirmarem, o artigo diz que o efeito aparece em redes de três grupos (o nosso, o do OmniCloudMask e CloudS2Mask, que têm o mesmo primeiro autor, e o do CloudSEN12); se a máscara cair em menos de três das quatro, o resumo passa a limitar o efeito às redes nossas e ao OmniCloudMask;
+- se houver par oposto, o artigo diz que a coluna escolhida muda o vencedor entre modelos publicados e dá o nome do par; se não houver, diz isso no mesmo lugar em que hoje fala só das versões do OmniCloudMask;
+- um par oposto que só exista com a UNetMobV2 V1 ou com o CloudS2Mask leva junto a ressalva de favorecimento da tabela acima;
+- se a soma ficar mais perto que a constante de sombra em dez ou mais, a recomendação da soma vale também para compor imagens; se ficar mais longe em sete ou mais, o artigo limita a recomendação à contagem de pixels;
+- se a soma também afastar a imagem contra nenhuma constante em nove ou mais, o artigo mantém o aviso de E29: para compor com várias datas, não mascarar mais do que a rede já mascara.
+
+**Onde roda:** `notebooks/05_l1c13_training/families_molab.py`, no molab, com GPU. Código em `src/cloudband/pipelines/families.py`.
 
 ---
 
