@@ -13,7 +13,9 @@ patch; e a Focal Tversky volta como exemplo real (E26). `[SUGESTÃO DE IA, aprov
 - o teste de uso está em reflectância (0,0007 a 0,0013), com o aviso de que depende de poucas regiões e da referência;
 - raridade, eficácia e revocação igualada foram para o complementar. São 6 figuras no artigo e 6 no complementar.
 
-**O que ainda falta:** rodar a comparação com a constante em toda a máscara (E32, regra registrada, notebook `joint_molab.py`) e pôr o resultado no artigo. Hoje ela aparece só como limitação. Depois disso, montar o repositório aberto.
+**Terceira versão, 02/01/2027, com a constante em toda a máscara (E32).** Somar a constante à nuvem e à sombra juntas deixa menos contaminação que somá-la só à sombra, pelo mesmo céu limpo perdido: 0,09 a 0,59 ponto a menos no CloudSEN12+ (7 de 8 intervalos sem o 0) e 0,29 a 0,68 no KappaSet (6 de 6). Com preço 3, custa 3% a 20% menos que a dilatação. A constante só na sombra e a dilatação são equivalentes dentro de ±0,5 ponto nos dois conjuntos. Ainda assim, a soma também baixa a nota da máscara. O artigo passa a recomendá-la a quem só usa a máscara. Onde este plano diz que o KappaSet não foi medido com a dilatação, ou recomenda dilatar, vale o que está aqui.
+
+**O que ainda falta:** montar o repositório aberto, e a revisão dos autores e do orientador.
 
 **Contribuição, em uma frase:** no CloudSEN12+, medimos quanto a nota de sombra pode subir antes de a nota da máscara final cair, mostramos que a queda vem dos patches com pouco céu limpo, que o ganho em sombra dá à
 máscara o mesmo que alargá-la em poucos pixels, e que uma imagem sem nuvem feita com ela fica mais longe da referência. Damos também uma receita, sem treinar nada, para ficar do lado barato dessa troca.
@@ -116,7 +118,7 @@ Títulos alternativos:
 
 | # | O quê | Que crítica responde | Custo |
 |---|---|---|---|
-| 0 | **A constante em toda a máscara e o KappaSet (E32):** contra a constante só na sombra e a dilatação | "Por que não mexer direto no limite do céu limpo?" | Só inferência; notebook pronto. **Fazer antes de submeter** |
+| 0 | **A constante em toda a máscara e o KappaSet (E32):** contra a constante só na sombra e a dilatação | "Por que não mexer direto no limite do céu limpo?" | **Feito em 01/01/2027** |
 | 1 | **Onde cai a sombra falsa:** água, solo escuro, relevo. A maior parte do pixel limpo perdido está longe das bordas do rótulo (E25) | "Que superfícies confundem?" | Inferência e um mapa de cobertura; opcional |
 | 2 | **A dilatação no KappaSet** | "O empate vale fora do CloudSEN12+?" | Só inferência; opcional |
 | 3 | **Varredura de nuvem nas versões publicadas**; uma segunda perda; PixBox S2 | Críticas que perderam peso | Opcional; não recomendado agora |
@@ -331,7 +333,7 @@ a que preço compensa, em modelos publicados e em outro conjunto.
 
 **"A queda é um efeito da mediana dos patches."** É, em boa parte, e o artigo mostra as quatro formas de somar. A mediana é a leitura do próprio benchmark. Com os pixels somados a queda é de 0,2 a 0,7, e no OCM não se distingue de 0.
 
-**"Por que não só dilatar a máscara?"** Para a máscara junta, não detectamos vantagem da constante, e o artigo diz (E27). Isso reforça o ponto: 3,5 a 4,5 pontos a mais na coluna de sombra dão à máscara o que uma borda de 23 a 30 m já daria. A constante continua útil para quem precisa da classe sombra.
+**"Por que não só dilatar a máscara?"** Para a máscara junta, a constante só na sombra equivale à dilatação, e o artigo diz (E27, E32). Melhor que as duas é a constante em nuvem e sombra juntas, com preço 3 nos dois conjuntos e com preço 2 no KappaSet (E32). Isso reforça o ponto: 3,5 a 4,5 pontos a mais na coluna de sombra dão à máscara o que uma borda de 23 a 30 m já daria. A constante continua útil para quem precisa da classe sombra.
 
 **"Vocês usam a mesma métrica que criticam."** De propósito. O argumento é que duas colunas da mesma tabela discordam, sem dizer que uma está certa. Precisão, F1, pixel limpo e contaminação são relatados ao lado.
 

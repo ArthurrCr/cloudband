@@ -273,11 +273,15 @@ def figure_4():
 
 
 def figure_5():
-    """The constant against widening the mask."""
+    """The constant on shadow against widening the mask and against one constant on the whole
+    contamination."""
     path = pd.read_csv(RESULTS / "dilation-path.csv")
     same = pd.read_csv(RESULTS / "dilation-same-clear.csv")
-    cost = pd.read_csv(RESULTS / "dilation-cost.csv").query("price == 3")
-    fig, (a, b, c) = plt.subplots(1, 3, figsize=(WIDTH - 0.08, 3.6), width_ratios=(1.25, 1, 1))
+    names = {**NETWORKS, **{f"{v} (library)": v for v in PUBLISHED}}
+    groups = [("CloudSEN12+", "joint-same-clear.csv", "joint-cost.csv", list(names)),
+              ("KappaSet", "joint-kappaset-same-clear.csv", "joint-kappaset-cost.csv",
+               list(names)[:6])]
+    fig, (a, b, c) = plt.subplots(1, 3, figsize=(WIDTH - 0.08, 4.5), width_ratios=(1.15, 1, 1))
 
     for model, color in ((ENSEMBLE, OURS), ("OmniCloudMask 4.0 (library)", THEIRS)):
         line = path[path["model"] == model]
@@ -291,25 +295,40 @@ def figure_5():
           ylabel="Cloud and shadow left in (%)")
     a.grid(color="0.92", lw=0.6)
 
-    names = {**NETWORKS, **{f"{v} (library)": v for v in PUBLISHED}}
-    places = {model: -i for i, model in enumerate(names)}
-    rows = same[same["metres"] == 20].set_index("model").loc[list(names)]
-    _interval(b, rows, [places[m] for m in rows.index], "o", RUST)
-    b.set_xlabel("Cloud and shadow left in,\nconstant minus dilation\n(% of cloud and shadow)")
-    for comparison, marker, color, shift in (
-        ("bias - dilation", "o", RUST, 0.17), ("bias and dilation - dilation", "D", BLUE, -0.17)
-    ):
-        rows = cost[cost["comparison"] == comparison].set_index("model").loc[list(names)]
-        _interval(c, rows, [places[m] + shift for m in rows.index], marker, color)
-    c.set_xlabel("Cost at a price of 3,\nminus that of dilation\n(clear pixels per 100)")
+    ticks, labels, heads, position = [], [], [], 0.0
+    for title, left, costs, models in groups:
+        ticks.append(position)
+        labels.append(title)
+        heads.append(len(labels) - 1)
+        y = np.array([position - 1 - i for i in range(len(models))])
+        ticks += list(y)
+        labels += [names[m] for m in models]
+        position = y[-1] - 1.4
+        found = pd.read_csv(RESULTS / left).set_index(["way", "model"])
+        for way, marker, color, shift in (("sum of the probabilities", "D", BLUE, 0.17),
+                                          ("dilation", "o", RUST, -0.17)):
+            _interval(b, found.loc[way].loc[models], y + shift, marker, color)
+        found = pd.read_csv(RESULTS / costs).query(
+            "comparison == 'sum of the probabilities - dilation'"
+        ).copy()
+        for column in ("diff", "ci95 low", "ci95 high"):
+            found[column] *= 100 / found["cost, dilation"]
+        for price, marker, color, shift in ((2, "^", "#7aa3dc", 0.17), (3, "D", BLUE, -0.17)):
+            _interval(c, found[found["price"] == price].set_index("model").loc[models],
+                      y + shift, marker, color)
+    b.set(xlim=(-0.98, 0.62), xticks=[-0.5, 0, 0.5],
+          xlabel="Cloud and shadow left in,\nminus the constant on\nshadow (percentage points)")
+    c.set(xlim=(-28, 5), xticks=[-20, -10, 0],
+          xlabel="Cost of the constant on\nall contaminated classes,\nminus dilation (%)")
     for ax in (b, c):
         ax.axvline(0, color="0.6", lw=0.8, zorder=0)
-        ax.set_ylim(-7.6, 0.6)
+        ax.set_ylim(position + 0.8, 0.5)
         ax.tick_params(axis="y", length=0)
         ax.grid(axis="x", color="0.92", lw=0.6)
-    b.set_xlim(-0.45, 0.45)
-    b.set_yticks(list(places.values()), list(names.values()))
-    c.set_yticks(list(places.values()), [])
+    b.set_yticks(ticks, labels)
+    for head in heads:
+        b.get_yticklabels()[head].set_fontweight("bold")
+    c.set_yticks(ticks, [])
     for ax in (a, b, c):
         ax.set_axisbelow(True)
     letter(a, "a", -14)
@@ -321,10 +340,14 @@ def figure_5():
         plt.Line2D([], [], ls="", marker="s", ms=4.8, color="0.25", label="Unmodified mask (a)"),
         plt.Line2D([], [], ls="", marker="o", ms=4.8, mfc="white", mec="0.25", mew=1.1,
                    label="Dilation, 10 to 60 m (a)"),
-        plt.Line2D([], [], ls="", marker="o", ms=4.8, color=RUST, label="Constant (b, c)"),
-        plt.Line2D([], [], ls="", marker="D", ms=4.8, color=BLUE, label="Constant and dilation (c)"),
+        plt.Line2D([], [], ls="", marker="o", ms=4.8, color=RUST, label="Dilation (b)"),
+        plt.Line2D([], [], ls="", marker="D", ms=4.8, color=BLUE,
+                   label="All contaminated classes (b)"),
+        plt.Line2D([], [], ls="", marker="^", ms=4.8, color="#7aa3dc", label="Price of 2 (c)"),
+        plt.Line2D([], [], ls="", marker="D", ms=4.8, color=BLUE, label="Price of 3 (c)"),
     ]
-    fig.legend(handles=handles, loc="outside lower center", ncols=3, columnspacing=1.6)
+    fig.legend(handles=handles, loc="outside lower center", ncols=4, columnspacing=1.2,
+               handletextpad=0.5)
     return fig
 
 

@@ -72,6 +72,13 @@ Compositing & The shadow-optimal constant lowers the part from contamination and
  & The limited constant changes the distance less & Held in the eight models \\
  & At equal clear pixels lost, the constant leaves more empty pixels than dilation in at least six models & Failed: no difference \\
  & The constant does not beat dilation in any model & Held \\
+\addlinespace
+Joint constant & At equal clear pixels lost, it leaves less contamination than the constant on shadow in the eight models of \cs, with intervals below zero in at least six & Held: in eight, and seven \\
+ & At prices of 2 and 3 it costs less than dilation in at least five models, supported; at 1, in fewer than half & Held at 1 and 3; failed at 2 (three models) \\
+ & It also lowers the mask score, with intervals below zero in at least six models & Held: in seven \\
+ & It raises the shadow score less than the constant on shadow in the eight models & Held \\
+ & At a price of 2 its best value exceeds $\ln\lambda$ in at least five models & Failed: in two \\
+ & On \ks, the shadow-optimal constant lowers the mask score of \ocm{} 1.0 and 2.0 & Held \\
 \bottomrule
 \end{tabular}
 \end{table*}

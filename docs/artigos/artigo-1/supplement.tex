@@ -109,8 +109,15 @@ Versions 3.0 and 4.0 of \ocm{} added training data. We compared the 975 test pat
 
 \section{Expectations Written Before the Runs}
 \input{tables/tab-sup-expect}
-Tables~\ref{tab:sup-expect} and~\ref{tab:sup-expect2} list what was written down before each run and what came out. The record is our own, in the dated history of the development repository. For all experiments but two, the hosting service shows that the expectations were pushed before the results. For the mask score on \ks{} and for the cost curve, expectations and results were pushed together, so their order rests on the dates that we set ourselves. For the last five experiments, the rules also said what each outcome would change in the article. For the limited constant, changes without intervals had already been seen on both data sets when the rule was written.
+Tables~\ref{tab:sup-expect} and~\ref{tab:sup-expect2} list what was written down before each run and what came out. The record is our own, in the dated history of the development repository. For all experiments but two, the hosting service shows that the expectations were pushed before the results. For the mask score on \ks{} and for the cost curve, expectations and results were pushed together, so their order rests on the dates that we set ourselves. For the last six experiments, the rules also said what each outcome would change in the article. For the limited constant, changes without intervals had already been seen on both data sets when the rule was written.
 
 One expectation of the cost curve was derived incorrectly. We took $\ln\lambda$ as the best constant for a price of $\lambda$ under calibrated probabilities. That holds for a decision between two classes, or for a constant added to the sum of all contaminated classes, but not for a constant on shadow alone. For example, with probabilities of 0.6 for clear, 0.2 for shadow, and 0.2 for thin cloud, a price of two favors masking the pixel ($2\times0.4>0.6$), but adding $\ln2$ to shadow leaves it clear ($0.4<0.6$). The failure of this expectation above a price of two therefore says nothing about calibration.
+
+\section{A Constant on All Contaminated Classes}
+\input{tables/tab-sup-joint}
+\input{tables/tab-sup-joint-cost}
+Tables~\ref{tab:sup-joint} and~\ref{tab:sup-joint-cost} give the comparisons behind Fig.~5 of the article. With no constant, the masks are identical to those of the earlier runs in every patch of \cs.
+
+If the probabilities were calibrated, the joint constant of lowest cost would be $\ln\lambda$. On the validation split it differs from $\ln\lambda$ by $-$0.59 to $+$0.11 at a price of two and by $-$0.40 to $+$0.22 at a price of three. We had expected it to exceed $\ln\lambda$ at a price of two in at least five models, which would have meant too much confidence in clear sky. It did so in two.
 
 \end{document}
